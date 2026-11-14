@@ -44,13 +44,35 @@
   8. Common mistakes analysis (`common_mistakes`)
   9. Corrective mechanical demonstration (`corrective_demo`)
   10. Guided practice checkpoint (`guided_practice`)
+- [x] Complete 13-Lesson Guitar Beginner Journey in `src/data/animatedLessonsCollection.ts`:
+  - [x] Animated guitar introduction (`guitar_intro_welcome`)
+  - [x] Guitar anatomy demonstration (`guitar_anatomy_explorer`)
+  - [x] Correct sitting posture (`guitar_sitting_posture`)
+  - [x] Guitar holding technique (`guitar_holding_technique`)
+  - [x] String identification (`guitar_string_identification`)
+  - [x] Guitar tuning (`guitar_tuning_basics`)
+  - [x] Finger placement mechanics (`guitar_finger_placement`)
+  - [x] Open chords introduction (`guitar_open_chords_intro`)
+  - [x] C Major chord animation (`guitar_c_major_complete`)
+  - [x] G Major chord animation (`guitar_g_major_complete`)
+  - [x] D Major chord animation (`guitar_d_major_complete`)
+  - [x] Basic strumming patterns (`guitar_basic_strumming`)
+  - [x] First simple song progression (`guitar_first_song_progression`)
+- [x] Multi-instrument foundational masterclasses:
+  - [x] Keyboard/Piano: `keyboard_middle_c_triad`
+  - [x] Violin: `violin_open_strings_bowing`
+  - [x] Bansuri: `bansuri_holy_sa_shuddha`
 - [x] Build multi-camera perspective switcher (`front_full`, `closeup_action`, `overhead_hands`, `side_posture`)
 - [x] Build dynamic movement path vector renderer (SVG arrows for finger drops, strums, bow glides, breath jets)
 - [x] Implement color-coded finger highlights with knuckle arch indicators
-- [x] Create initial collection of complete 10-step lessons for all 4 instruments in `ANIMATED_LESSONS_COLLECTION`
+- [x] Build `AnimatedLessonFramework.tsx` reusable player component with:
+  - [x] Curriculum Journey Drawer for instant navigation across all lessons
+  - [x] Ultra slow-motion controls (`0.25x`, `0.5x`, `0.75x`, `1.0x`, `1.25x`)
+  - [x] Replay Phase action (`handleReplayCurrentStep`) and step looping
+  - [x] PiP modal triggers for live AI Vision Posture and Audio Tuner DSP
 - [x] Implement explicit tier badge distinction (`fully_implemented_animation`, `rendered_video_asset`, `interactive_3d_demonstration`, `planned_content`)
-- [x] Build `AnimatedLessonFramework.tsx` reusable player component
 - [x] Wire masterclass launcher into `LearnView.tsx` and `PracticeMapView.tsx`
+- [x] Author automated test suite `tests/animatedLessonPlayback.test.ts` (7 tests, 104 total tests passing)
 
 ## 5. AI Music Mentor & Audio Intelligence
 - [x] Build `AIMentorPanel.tsx` interactive pedagogy chat with AI Mentor Aria / Vibe Maestro

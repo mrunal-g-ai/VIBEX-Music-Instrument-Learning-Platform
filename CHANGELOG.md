@@ -8,6 +8,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Reusable Procedural Animated Lesson Engine & Complete Guitar Beginner Journey**:
+  - Implemented 13 complete 10-step masterclasses for the Guitar Beginner Learning Journey in `src/data/animatedLessonsCollection.ts`:
+    1. `guitar_intro_welcome`: Animated Guitar Introduction & Fundamentals (Acoustic resonance, daily practice mindset)
+    2. `guitar_anatomy_explorer`: Guitar Anatomy & Structural Demonstration (Headstock, tuning pegs, neck, frets, body, soundhole, bridge)
+    3. `guitar_sitting_posture`: Ergonomic Sitting Posture & Body Alignment (Casual & Classical positions, footstool, 30° headstock angle)
+    4. `guitar_holding_technique`: Guitar Holding: The 4 Points of Balance (Right thigh, forearm counterbalance, sternum, weightless fretting hand)
+    5. `guitar_string_identification`: String Identification: The 6 Acoustic Pathways (E-A-D-G-B-E, string gauges, mnemonics)
+    6. `guitar_tuning_basics`: Precision Tuning: The Standard E-A-D-G-B-E Guide (Peg rotation direction, pitch calibration, tuning UP into pitch)
+    7. `guitar_finger_placement`: Finger Placement & The Zero-Buzz Rule (Fret wire proximity, curved knuckles, thumb centerline anchor)
+    8. `guitar_open_chords_intro`: Open Chords: Em & E Major Foundations (2-finger Em, 3-finger E Major, simultaneous string ringing)
+    9. `guitar_c_major_complete`: Master C Major Chord — Shape, Arch & Strum (3-finger diagonal cascade, knuckle arch clearance)
+    10. `guitar_g_major_complete`: Master G Major Chord — 3-Finger & 4-Finger Voicings (Pinky anchor, 6-string acoustic resonance)
+    11. `guitar_d_major_complete`: Master D Major Chord — Triangle Shape & Clean Ring (String 4 root, high strings clarity, thumb mute)
+    12. `guitar_basic_strumming`: Foundational Strumming Patterns & Down-Up Mechanics (Pendulum wrist, down-down-up-up-down-up)
+    13. `guitar_first_song_progression`: Your First Song: The G - C - D Progression (4-bar progression cadence, synchronized finger landing)
+  - Extended foundational 10-step masterclasses to all four instruments:
+    - Keyboard/Piano: `keyboard_middle_c_triad` (Finding Middle C, two black key landmark, 5-finger dome, C Major triad)
+    - Violin: `violin_open_strings_bowing` (Collarbone shelf, bow grip, G-D-A-E open strings, parallel bowing)
+    - Bansuri: `bansuri_holy_sa_shuddha` (Embouchure angle, Tanpura drone, Swara Sa at 261.63 Hz, flat finger pad seal)
+  - Enhanced `src/components/lessons/AnimatedLessonFramework.tsx`:
+    - **Curriculum Journey Drawer**: Instant switching between all 13 guitar foundational lessons and multi-instrument masterclasses.
+    - **Ultra Slow-Mo Controls**: Added `0.25x` speed preset alongside `0.5x`, `0.75x`, `1.0x`, and `1.25x`.
+    - **Replay Phase Action**: Instant reset and replay of current pedagogical phase (`<RotateCcw>`).
+    - **Multi-Camera Perspective Switching**: Full teacher, action closeup zoom, hand dome overhead, and side posture angles.
+    - **Direct PiP Integrations**: Integrated modals for live **AI Vision Posture Monitor** (`VisionMonitor`) and **Audio DSP Tuner** (`AudioIntelligenceStudio`).
+  - Authored automated test suite `tests/animatedLessonPlayback.test.ts` (7 tests covering lesson completeness, speed scaling factors, step looping vs advance logic, acoustic frequency validity, and practice checkpoints). Total automated test count raised to **104 passing** (96 Frontend + 8 Backend).
 - **Web Audio Polyphonic Chord FFT Analyzer & Microtonal 22-Shruti Swara Tuner (Batch 3)**:
   - Created `src/types/audioAnalysis.ts` defining data models for chromagram energy distributions, chord candidates (Major, Minor, 7th, Maj7, Min7, Dim, Aug, Sus4, Sus2, 5th), 22 Shrutis, Swaras, string tuning, violin vibrato, and bansuri breath stability.
   - Implemented `src/services/polyphonicChordAnalyzer.ts`:

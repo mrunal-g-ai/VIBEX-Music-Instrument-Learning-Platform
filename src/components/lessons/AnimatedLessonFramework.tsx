@@ -20,6 +20,8 @@ import { MasterGuitarFretboard } from '../instruments/MasterGuitarFretboard';
 import { VibexAudioEngine } from '../../services/audioEngine';
 import { SpeechCoach } from '../../services/speechCoach';
 import { GuitarProgressService } from '../../services/guitarProgressService';
+import { VisionMonitor } from '../practice/VisionMonitor';
+import { AudioIntelligenceStudio } from '../audio/AudioIntelligenceStudio';
 import {
   Play,
   Pause,
@@ -45,6 +47,9 @@ import {
   Activity,
   Compass,
   Zap,
+  BookOpen,
+  List,
+  Sliders,
 } from 'lucide-react';
 
 interface AnimatedLessonFrameworkProps {
@@ -60,10 +65,24 @@ export const AnimatedLessonFramework: React.FC<AnimatedLessonFrameworkProps> = (
   onClose,
   onComplete,
 }) => {
+  const [selectedLessonId, setSelectedLessonId] = useState<string>(
+    lessonId || (instrument === 'keyboard'
+      ? 'keyboard_middle_c_triad'
+      : instrument === 'violin'
+      ? 'violin_open_strings_bowing'
+      : instrument === 'bansuri'
+      ? 'bansuri_holy_sa_shuddha'
+      : 'guitar_intro_welcome')
+  );
+
+  const [isCurriculumDrawerOpen, setIsCurriculumDrawerOpen] = useState<boolean>(false);
+  const [isVisionModalOpen, setIsVisionModalOpen] = useState<boolean>(false);
+  const [isAudioStudioModalOpen, setIsAudioStudioModalOpen] = useState<boolean>(false);
+
   // Resolve active lesson from collection
   const activeLesson: EducationalAnimatedLesson = React.useMemo(() => {
-    if (lessonId && ANIMATED_LESSONS_COLLECTION[lessonId]) {
-      return ANIMATED_LESSONS_COLLECTION[lessonId];
+    if (selectedLessonId && ANIMATED_LESSONS_COLLECTION[selectedLessonId]) {
+      return ANIMATED_LESSONS_COLLECTION[selectedLessonId];
     }
     if (instrument === 'keyboard') {
       return ANIMATED_LESSONS_COLLECTION.keyboard_middle_c_triad;
@@ -73,7 +92,7 @@ export const AnimatedLessonFramework: React.FC<AnimatedLessonFrameworkProps> = (
       return ANIMATED_LESSONS_COLLECTION.bansuri_holy_sa_shuddha;
     }
     return ANIMATED_LESSONS_COLLECTION.guitar_c_major_complete;
-  }, [lessonId, instrument]);
+  }, [selectedLessonId, instrument]);
 
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -90,6 +109,26 @@ export const AnimatedLessonFramework: React.FC<AnimatedLessonFrameworkProps> = (
   const [isListeningMic, setIsListeningMic] = useState<boolean>(false);
   const [livePitch, setLivePitch] = useState<{ note: string; frequency: number; cents: number } | null>(null);
   const [practiceVerified, setPracticeVerified] = useState<boolean>(false);
+
+  // Filter lessons for the current instrument
+  const instrumentLessons = React.useMemo(() => {
+    return Object.values(ANIMATED_LESSONS_COLLECTION).filter(
+      (l) => l.instrument === activeLesson.instrument
+    );
+  }, [activeLesson.instrument]);
+
+  const handleSelectLesson = (id: string) => {
+    setSelectedLessonId(id);
+    setCurrentStepIndex(0);
+    setStepTimerProgress(0);
+    setIsPlaying(false);
+    setIsCurriculumDrawerOpen(false);
+  };
+
+  const handleReplayCurrentStep = () => {
+    setStepTimerProgress(0);
+    setIsPlaying(true);
+  };
 
   const containerRef = useRef<HTMLDivElement>(null);
   const stepTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -356,9 +395,21 @@ export const AnimatedLessonFramework: React.FC<AnimatedLessonFrameworkProps> = (
                 {activeLesson.instrument} • {activeLesson.difficulty}
               </span>
             </div>
-            <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
-              {activeLesson.title}
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+                {activeLesson.title}
+              </h1>
+              {instrumentLessons.length > 1 && (
+                <button
+                  onClick={() => setIsCurriculumDrawerOpen((prev) => !prev)}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#151725] hover:bg-[#202336] border border-[#303348] text-xs font-mono text-[#8067FF] hover:text-white transition-all ml-1"
+                  title="Browse Curriculum Journey"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Journey ({instrumentLessons.length})</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -385,6 +436,26 @@ export const AnimatedLessonFramework: React.FC<AnimatedLessonFrameworkProps> = (
               </button>
             ))}
           </div>
+
+          {/* AI Posture Monitor Modal Toggle */}
+          <button
+            onClick={() => setIsVisionModalOpen(true)}
+            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#151725] hover:bg-[#202336] border border-[#303348] text-xs font-mono text-[#A9A8BA] hover:text-emerald-400 transition-all"
+            title="Open AI Vision Posture Monitor"
+          >
+            <Activity className="w-3.5 h-3.5 text-emerald-400" />
+            <span>AI Posture</span>
+          </button>
+
+          {/* Audio Tuner Modal Toggle */}
+          <button
+            onClick={() => setIsAudioStudioModalOpen(true)}
+            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#151725] hover:bg-[#202336] border border-[#303348] text-xs font-mono text-[#A9A8BA] hover:text-amber-400 transition-all"
+            title="Open Audio Tuner & DSP"
+          >
+            <Sliders className="w-3.5 h-3.5 text-amber-400" />
+            <span>Tuner</span>
+          </button>
 
           {/* Subtitles CC */}
           <button
@@ -720,10 +791,10 @@ export const AnimatedLessonFramework: React.FC<AnimatedLessonFrameworkProps> = (
         </div>
 
         <div className="flex items-center justify-between flex-wrap gap-3">
-          {/* Left: Speed presets & Loop */}
+          {/* Left: Speed presets, Replay, & Loop */}
           <div className="flex items-center gap-2">
             <div className="flex items-center bg-[#151725] rounded-xl border border-[#303348] p-0.5">
-              {[0.5, 0.75, 1.0, 1.25].map((spd) => (
+              {[0.25, 0.5, 0.75, 1.0, 1.25].map((spd) => (
                 <button
                   key={spd}
                   onClick={() => setPlaybackSpeed(spd)}
@@ -732,11 +803,20 @@ export const AnimatedLessonFramework: React.FC<AnimatedLessonFrameworkProps> = (
                       ? 'bg-[#8067FF] text-white font-bold'
                       : 'text-[#A9A8BA] hover:text-white'
                   }`}
+                  title={`${spd}x Speed`}
                 >
                   {spd}x
                 </button>
               ))}
             </div>
+
+            <button
+              onClick={handleReplayCurrentStep}
+              className="p-2 rounded-xl border border-[#303348] bg-[#151725] hover:bg-[#202336] text-xs text-[#A9A8BA] hover:text-white transition-all"
+              title="Replay Current Phase"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
 
             <button
               onClick={() => setIsLoopingStep((p) => !p)}
@@ -840,6 +920,120 @@ export const AnimatedLessonFramework: React.FC<AnimatedLessonFrameworkProps> = (
               >
                 Finish & Claim
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* 6. CURRICULUM JOURNEY DRAWER */}
+      {/* ========================================================= */}
+      {isCurriculumDrawerOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-start">
+          <div className="w-full max-w-md bg-[#0D0E17] border-r border-[#303348] h-full flex flex-col p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-4 border-b border-[#303348] mb-4">
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-[#8067FF]" />
+                <h3 className="text-lg font-bold text-white capitalize">{activeLesson.instrument} Journey</h3>
+              </div>
+              <button
+                onClick={() => setIsCurriculumDrawerOpen(false)}
+                className="w-8 h-8 rounded-lg bg-[#151725] hover:bg-[#202336] border border-[#303348] flex items-center justify-center text-[#A9A8BA] hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#A9A8BA] mb-4 font-mono">
+              Select any foundational lesson to begin step-by-step procedural instruction:
+            </p>
+
+            <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+              {instrumentLessons.map((l, idx) => {
+                const isSelected = l.id === activeLesson.id;
+                const badge = getTierBadge(l.implementationTier);
+                return (
+                  <button
+                    key={l.id}
+                    onClick={() => handleSelectLesson(l.id)}
+                    className={`w-full text-left p-3.5 rounded-2xl border transition-all flex flex-col gap-1.5 ${
+                      isSelected
+                        ? 'bg-[#8067FF]/20 border-[#8067FF] text-white shadow-lg'
+                        : 'bg-[#151725] border-[#303348] text-[#A9A8BA] hover:border-[#8067FF]/40 hover:text-white'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-white/10 text-[10px] font-mono flex items-center justify-center font-bold text-white">
+                          {idx + 1}
+                        </span>
+                        <span className="text-xs font-bold text-white truncate max-w-[210px]">{l.title}</span>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-mono border ${badge.bg} ${badge.text} ${badge.border}`}>
+                        {l.difficulty}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#A9A8BA] line-clamp-2 leading-relaxed">
+                      {l.subtitle || l.learningObjectives[0]}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="flex-1 cursor-pointer" onClick={() => setIsCurriculumDrawerOpen(false)} />
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* 7. AI POSTURE VISION MODAL */}
+      {/* ========================================================= */}
+      {isVisionModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-[#0D0E17] border border-[#303348] rounded-3xl w-full max-w-4xl p-6 shadow-2xl relative max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-[#303348] mb-4">
+              <div className="flex items-center gap-2">
+                <Activity className="w-5 h-5 text-emerald-400" />
+                <h3 className="text-base font-bold text-white font-mono">
+                  Live AI Vision Biomechanics ({activeLesson.instrument.toUpperCase()})
+                </h3>
+              </div>
+              <button
+                onClick={() => setIsVisionModalOpen(false)}
+                className="w-8 h-8 rounded-lg bg-[#151725] hover:bg-[#202336] border border-[#303348] flex items-center justify-center text-[#A9A8BA] hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              <VisionMonitor instrument={activeLesson.instrument} isActive={isVisionModalOpen} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* 8. AUDIO INTELLIGENCE TUNER MODAL */}
+      {/* ========================================================= */}
+      {isAudioStudioModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-[#0D0E17] border border-[#303348] rounded-3xl w-full max-w-4xl p-6 shadow-2xl relative max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-[#303348] mb-4">
+              <div className="flex items-center gap-2">
+                <Sliders className="w-5 h-5 text-amber-400" />
+                <h3 className="text-base font-bold text-white font-mono">
+                  Real-Time Polyphonic & Swara Audio Intelligence Studio
+                </h3>
+              </div>
+              <button
+                onClick={() => setIsAudioStudioModalOpen(false)}
+                className="w-8 h-8 rounded-lg bg-[#151725] hover:bg-[#202336] border border-[#303348] flex items-center justify-center text-[#A9A8BA] hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              <AudioIntelligenceStudio instrument={activeLesson.instrument} />
             </div>
           </div>
         </div>
