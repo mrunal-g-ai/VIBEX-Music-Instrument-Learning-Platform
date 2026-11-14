@@ -8,6 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **10-Step Reusable Animated Music Lesson Content Engine**:
+  - Defined structured lesson specification in `src/types/animatedLessonEngine.ts` enforcing the complete 10-step pedagogical model across all instruments:
+    1. Animated instructor introduction (`intro`)
+    2. Instrument demonstration (`instrument_demo`)
+    3. Correct body posture (`posture_guide`)
+    4. Correct hand positioning (`hand_positioning`)
+    5. Finger-by-finger movement (`finger_movement`)
+    6. Note or chord demonstration (`note_chord_demo`)
+    7. Reference sound (`reference_sound`)
+    8. Common mistakes analysis (`common_mistakes`)
+    9. Corrective mechanical demonstration (`corrective_demo`)
+    10. Guided practice checkpoint (`guided_practice`)
+  - Built `AnimatedLessonFramework.tsx` reusable player component with dynamic perspective switcher:
+    - *Full Teacher View* (`front_full`)
+    - *Action Zoom View* (`closeup_action`)
+    - *Hand Dome View* (`overhead_hands`)
+    - *Posture Angle Profile* (`side_posture`)
+  - Created dynamic movement path vector renderer with animated SVG arrows indicating finger trajectory, pick direction, bow stroke, and breath airstreams.
+  - Implemented color-coded finger numbering (0=Thumb, 1=Index, 2=Middle, 3=Ring, 4=Pinky) with knuckle arch indicators.
+  - Built Common Mistakes vs Corrective Fix comparison view featuring root-cause mechanical analysis and corrective actions.
+  - Created initial complete 10-step animated educational lesson collection across Guitar, Keyboard, Violin, and Bansuri in `ANIMATED_LESSONS_COLLECTION`.
+  - Implemented explicit implementation tier tracking (`fully_implemented_animation`, `rendered_video_asset`, `interactive_3d_demonstration`, `planned_content`) to prevent presenting unfinished content as complete videos.
+  - Added automated test suite `tests/animatedLessonFramework.test.ts` (6 tests).
 - **Multi-Track Accompaniment & Dedicated Song Learning Studio (Phase 6)**:
   - Upgraded `MultiInstrumentSongStudio.tsx` to a complete interactive song learning environment supporting all 4 instruments (Guitar, Keyboard, Violin, Bansuri).
   - Added classic Guitar repertoire arrangements (*Smoke on the Water (0-3-5 Riff)* by Deep Purple, *Nothing Else Matters (Em Arpeggio)* by Metallica) with fretboard visualizer support.
@@ -19,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Procedural Animated Lesson Engine (Phase 3)**:
   - Created `ProceduralMentorPlayer.tsx` featuring timeline scrubber, play/pause (spacebar support), playback speed presets (0.5x, 0.75x, 1.0x, 1.25x), loop mode, step-by-step navigation, captions toggle, mentor view toggle, and fullscreen support.
   - Created `AnimatedMentorAvatar.tsx` 2D vector music mentor with facial expressions, automatic blinking, dialogue lip-sync, instrument-specific postures, and audio resonance wavelets.
-  - Authored curated procedural animation scripts for Guitar (C Major Chord & Finger Arch), Keyboard (Middle C & Triad Harmonic Drop), Violin (Collarbone Posture & Open A/E String Bowing), and Bansuri (Embouchure & Holy Sa Swara) in `proceduralLessonsData.ts`.
+  - Authored curated procedural animation scripts for Guitar, Keyboard, Violin, and Bansuri in `proceduralLessonsData.ts`.
   - Added live interactive checkpoints during lessons with real-time microphone pitch evaluation and cent deviation gauge.
   - Connected animated lesson launcher across `PracticeMapView` and `LearnView` for all supported instruments.
 - **AI Music Mentor & Voice Pedagogy (Phase 4)**:
@@ -35,7 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Built `src/services/apiClient.ts` with bearer token auth and transparent offline fallback for all REST endpoints.
   - Embedded `AIMentorPanel` and `VisionMonitor` directly into `MultiInstrumentPracticeStudio.tsx` via intuitive tabbed interface.
 - **Automated Testing**:
-  - Reached 41 passing frontend unit tests across 7 test suites and 8 passing backend integration tests (49 tests total).
+  - Reached 47 passing frontend unit tests across 8 test suites and 8 passing backend integration tests (55 tests total).
 
 ### Fixed
 - Fixed critical bug in `GamifiedLearningMap` where lesson status was hardcoded to "Completed" for all sub-lessons.

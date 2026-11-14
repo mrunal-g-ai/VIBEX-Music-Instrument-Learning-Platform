@@ -14,6 +14,7 @@ import { FullScreenLessonView } from '../components/lessons/FullScreenLessonView
 import { GamifiedLearningMap } from '../components/lessons/GamifiedLearningMap';
 import { Lesson1_1Player } from '../components/lessons/Lesson1_1Player';
 import { ProceduralMentorPlayer } from '../components/lessons/ProceduralMentorPlayer';
+import { AnimatedLessonFramework } from '../components/lessons/AnimatedLessonFramework';
 import { LessonPlayerEngine, LessonPlayerConfig } from '../components/lessons/LessonPlayerEngine';
 import { LESSON_1_2_CONFIG } from '../data/lesson1_2Config';
 import { LESSON_1_3_CONFIG } from '../data/lesson1_3Config';
@@ -51,6 +52,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
   const [activeLesson1_1, setActiveLesson1_1] = useState<boolean>(false);
   const [activeInteractiveConfig, setActiveInteractiveConfig] = useState<LessonPlayerConfig | null>(null);
   const [activeProceduralLesson, setActiveProceduralLesson] = useState<boolean>(false);
+  const [active10StepMasterclass, setActive10StepMasterclass] = useState<boolean>(false);
   const [activeLessonInitialStep, setActiveLessonInitialStep] = useState<number>(0);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
 
@@ -219,16 +221,26 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
                 Cancel
               </button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  onClick={() => {
+                    setSelectedLessonForPreview(null);
+                    setActive10StepMasterclass(true);
+                  }}
+                  className="px-4 py-3 rounded-xl bg-gradient-to-r from-[#8067FF] to-[#54D6C3] hover:brightness-110 text-white font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-[#8067FF]/25 transition-all hover:scale-[1.02]"
+                >
+                  <Sparkles className="w-4 h-4 fill-current" />
+                  <span>10-Step Masterclass</span>
+                </button>
+
                 <button
                   onClick={() => {
                     setSelectedLessonForPreview(null);
                     setActiveProceduralLesson(true);
                   }}
-                  className="px-4 py-3 rounded-xl bg-gradient-to-r from-[#8067FF] to-[#54D6C3] hover:brightness-110 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-[#8067FF]/25 transition-all hover:scale-[1.02]"
+                  className="px-3.5 py-3 rounded-xl bg-[#151725] border border-[#303348] hover:border-[#8067FF] text-[#A9A8BA] hover:text-white font-bold text-xs flex items-center gap-2 transition-all"
                 >
-                  <Sparkles className="w-4 h-4 fill-current" />
-                  <span>Animated Mentor</span>
+                  <span>Quick Demo</span>
                 </button>
 
                 <button
@@ -294,6 +306,18 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
           onClose={() => setActiveProceduralLesson(false)}
           onComplete={() => {
             setActiveProceduralLesson(false);
+            setRefreshTrigger((prev) => prev + 1);
+          }}
+        />
+      )}
+
+      {/* 10-STEP EDUCATIONAL ANIMATED MASTERCLASS */}
+      {active10StepMasterclass && (
+        <AnimatedLessonFramework
+          instrument="guitar"
+          onClose={() => setActive10StepMasterclass(false)}
+          onComplete={() => {
+            setActive10StepMasterclass(false);
             setRefreshTrigger((prev) => prev + 1);
           }}
         />

@@ -15,7 +15,8 @@
 - [x] Create automated unit tests for Guitar Progress Service (active state, skill unlocking, achievements, speed lab)
 - [x] Create automated unit tests for Curriculum Data integrity (Guitar, Piano, Violin, Bansuri)
 - [x] Create automated unit tests for Procedural Animated Lessons Engine & API client
-- [x] Create automated unit tests for Multi-Instrument Song Learning Studio (41 frontend + 8 backend = 49 tests passing)
+- [x] Create automated unit tests for Multi-Instrument Song Learning Studio
+- [x] Create automated unit tests for 10-Step Animated Educational Content Engine (47 frontend + 8 backend = 55 tests passing)
 - [x] Build robust HTTP & offline client (`src/services/apiClient.ts`) with transparent fallback
 
 ## 2. Gamified Learning Map & Guitar Curriculum Fixes
@@ -31,26 +32,39 @@
 - [x] Wire multi-instrument learning map in `LearnView.tsx` using `CURRICULA` and `PRACTICE_NODES_MAP`
 - [x] Implement multi-instrument practice views in `PracticeView.tsx` with dedicated visualizers (`PianoVisualizer`, `ViolinVisualizer`, `BansuriVisualizer`)
 
-## 4. Procedural Animated Lesson Engine (Phase 3)
-- [x] Build `AnimatedMentorAvatar.tsx` with dynamic 2D vector mentor (blinking, lip-sync speech, instrument hold, posture bar)
-- [x] Build `ProceduralMentorPlayer.tsx` with full player controls (play/pause, scrubber, speed 0.5x–1.25x, loop, step-by-step, captions, avatar toggle, fullscreen)
-- [x] Create curated animated lesson scripts for Guitar, Keyboard, Violin, and Bansuri in `proceduralLessonsData.ts`
-- [x] Integrate interactive checkpoints with live pitch matching and $\pm 50$ cents tolerance evaluation
-- [x] Wire animated lesson launcher into `PracticeMapView.tsx` and `LearnView.tsx`
+## 4. Reusable Animated Music Lesson Content Engine
+- [x] Define structured lesson data specification (`src/types/animatedLessonEngine.ts`) with strict 10-step pedagogical phase sequence:
+  1. Animated instructor introduction (`intro`)
+  2. Instrument demonstration (`instrument_demo`)
+  3. Correct body posture (`posture_guide`)
+  4. Correct hand positioning (`hand_positioning`)
+  5. Finger-by-finger movement (`finger_movement`)
+  6. Note or chord demonstration (`note_chord_demo`)
+  7. Reference sound (`reference_sound`)
+  8. Common mistakes analysis (`common_mistakes`)
+  9. Corrective mechanical demonstration (`corrective_demo`)
+  10. Guided practice checkpoint (`guided_practice`)
+- [x] Build multi-camera perspective switcher (`front_full`, `closeup_action`, `overhead_hands`, `side_posture`)
+- [x] Build dynamic movement path vector renderer (SVG arrows for finger drops, strums, bow glides, breath jets)
+- [x] Implement color-coded finger highlights with knuckle arch indicators
+- [x] Create initial collection of complete 10-step lessons for all 4 instruments in `ANIMATED_LESSONS_COLLECTION`
+- [x] Implement explicit tier badge distinction (`fully_implemented_animation`, `rendered_video_asset`, `interactive_3d_demonstration`, `planned_content`)
+- [x] Build `AnimatedLessonFramework.tsx` reusable player component
+- [x] Wire masterclass launcher into `LearnView.tsx` and `PracticeMapView.tsx`
 
-## 5. AI Music Mentor & Audio Intelligence (Phase 4)
+## 5. AI Music Mentor & Audio Intelligence
 - [x] Build `AIMentorPanel.tsx` interactive pedagogy chat with AI Mentor Aria / Vibe Maestro
 - [x] Connect `/api/ai/mentor/chat` with intelligent offline expert music pedagogy heuristics fallback
 - [x] Integrate live `SpeechCoach` voice playback for mentor responses
 - [x] Wire dynamic quick-action suggestion chips into multi-instrument studio
 
-## 6. Computer Vision & Biomechanical Posture Analysis (Phase 5)
+## 6. Computer Vision & Biomechanical Posture Analysis
 - [x] Build biomechanical skeletal landmark canvas overlay in `VisionMonitor.tsx`
 - [x] Multi-instrument calibration checklists (Guitar, Keyboard, Violin, Bansuri)
 - [x] Add simulated guide mode fallback when webcam is unavailable
 - [x] Real-time posture score meter and wrist angle metrics
 
-## 7. Multi-Track Accompaniment & Dedicated Song Learning Studio (Phase 6)
+## 7. Multi-Track Accompaniment & Dedicated Song Learning Studio
 - [x] Full repertoire arrangements for all 4 instruments (Guitar, Keyboard, Violin, Bansuri) in `MultiInstrumentSongStudio.tsx`
 - [x] Section-by-section breakdown (Intro, Themes, Cadence, Outro) with section looping (`isSectionLooping`)
 - [x] Multi-track backing stems mixer (Lead Guide, Rhythm Drums, Bass Root, Tanpura Drone)
