@@ -15,6 +15,7 @@ import { MetronomeTool } from './MetronomeTool';
 import { BansuriTunerModal } from '../tuner/BansuriTunerModal';
 import { VisionMonitor } from './VisionMonitor';
 import { AIMentorPanel } from './AIMentorPanel';
+import { AudioIntelligenceStudio } from '../audio/AudioIntelligenceStudio';
 import {
   Play,
   RotateCcw,
@@ -30,6 +31,7 @@ import {
   Disc,
   Camera,
   Bot,
+  Activity,
 } from 'lucide-react';
 
 interface MultiInstrumentPracticeStudioProps {
@@ -54,7 +56,7 @@ export const MultiInstrumentPracticeStudio: React.FC<MultiInstrumentPracticeStud
   const [selectedBansuriScale, setSelectedBansuriScale] = useState<BansuriScale>(BANSURI_SCALES[0]);
   const [isBansuriTunerOpen, setIsBansuriTunerOpen] = useState<boolean>(false);
   const [activeUtility, setActiveUtility] = useState<'none' | 'tuner' | 'metronome'>('none');
-  const [rightPanelTab, setRightPanelTab] = useState<'mentor' | 'vision' | 'rules'>('mentor');
+  const [rightPanelTab, setRightPanelTab] = useState<'mentor' | 'vision' | 'audio' | 'rules'>('mentor');
 
   const audioEngine = VibexAudioEngine.getInstance();
   const currentExercise = exercises[selectedExerciseIndex] || exercises[0];
@@ -359,7 +361,19 @@ export const MultiInstrumentPracticeStudio: React.FC<MultiInstrumentPracticeStud
               }`}
             >
               <Camera className="w-3.5 h-3.5" />
-              <span>AI Vision</span>
+              <span>Vision</span>
+            </button>
+
+            <button
+              onClick={() => setRightPanelTab('audio')}
+              className={`flex-1 py-2 rounded-xl text-xs font-bold font-mono flex items-center justify-center gap-1.5 transition-all ${
+                rightPanelTab === 'audio'
+                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
+                  : 'text-[#A9A8BA] hover:text-white'
+              }`}
+            >
+              <Activity className="w-3.5 h-3.5" />
+              <span>Audio DSP</span>
             </button>
 
             <button
@@ -371,7 +385,7 @@ export const MultiInstrumentPracticeStudio: React.FC<MultiInstrumentPracticeStud
               }`}
             >
               <Compass className="w-3.5 h-3.5" />
-              <span>Ergonomics</span>
+              <span>Posture</span>
             </button>
           </div>
 
@@ -387,6 +401,12 @@ export const MultiInstrumentPracticeStudio: React.FC<MultiInstrumentPracticeStud
             <VisionMonitor
               instrument={activeInstrument}
               isActive={true}
+            />
+          )}
+
+          {rightPanelTab === 'audio' && (
+            <AudioIntelligenceStudio
+              instrument={activeInstrument}
             />
           )}
 

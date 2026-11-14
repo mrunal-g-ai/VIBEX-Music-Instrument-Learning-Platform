@@ -1,8 +1,8 @@
 # VIBEX — Live Development Progress & State Machine
 
-**Last Updated:** 2026-11-14 20:26:00 IST  
+**Last Updated:** 2026-11-14 20:31:00 IST  
 **Autonomous Execution Loop:** Ralph Loop  
-**Current Status:** Batch 2 Completed — Ready for Batch 3 Resumption  
+**Current Status:** Batch 3 Completed — Ready for Batch 4 Resumption  
 
 ---
 
@@ -10,12 +10,12 @@
 
 | Parameter | Value |
 | :--- | :--- |
-| **Current Batch** | **Batch 2: MediaPipe Live Landmark & Biomechanics Monitoring System** |
+| **Current Batch** | **Batch 3: Web Audio Polyphonic Chord FFT Analyzer & Microtonal Swara Tuner** |
 | **Batch Status** | **COMPLETED** |
 | **Active Branch** | `main` |
-| **Automated Test Count** | **73 Passing** (65 Frontend Unit Tests + 8 Backend Integration Tests) |
+| **Automated Test Count** | **97 Passing** (89 Frontend Unit Tests + 8 Backend Integration Tests) |
 | **TypeScript Status** | **0 Errors** (`tsc --noEmit` passing cleanly) |
-| **Build Status** | **Passing** (`vite build` -> `dist/` created in 424ms) |
+| **Build Status** | **Passing** (`vite build` -> `dist/` created in 344ms) |
 | **Destructive Actions Blocked** | YES (Explicit approval required) |
 | **Remote Git Push Blocked** | YES (Explicit approval required) |
 
@@ -26,27 +26,35 @@
 ### Batch 1: Ralph Loop Setup & Workflow Memory Configuration (Completed)
 - [x] Initialized complete suite of persistent memory documents (`AGENT_INSTRUCTIONS.md`, `VIBEX_ROADMAP.md`, `TODO.md`, `PROGRESS.md`, `CHANGELOG.md`, `TEST_REPORT.md`).
 - [x] Verified full multi-instrument support (Guitar, Keyboard/Piano, Violin, Bansuri).
-- [x] Verified 10-step animated pedagogical lesson engine.
-- [x] Verified multi-track song studio with accompaniment mixer.
 - [x] Baseline test verification (55 tests passing).
 
 ### Batch 2: MediaPipe Live Landmark & Biomechanics Monitoring System (Completed)
-- [x] Built `src/types/vision.ts` with complete landmark indices (`POSE_LANDMARKS`, `HAND_LANDMARKS`), biomechanical metrics, tracking states, and posture violations.
-- [x] Implemented `src/services/visionBiomechanicsService.ts`:
-  - Mathematical 2D angle (`calculateAngle2D`), distance, and spine inclination (`calculateSpineAngle`) calculators.
-  - Finger knuckle curvature ratio (`calculateKnuckleCurvatureRatio`) distinguishing curled vs flat fingers.
-  - Safe dynamic script injection with timeout and offline protection (`DynamicMediaPipeLoader`).
-  - Webcam stream manager (`VisionCameraManager`) with typed error handling (`NotAllowedError` -> `camera_denied`, missing device -> `camera_not_found`).
-  - Evaluators for Guitar (wrist collapse, flat fingers), Keyboard (dropped wrists, flat dome), Violin (dropped scroll, "waiter's tray" wrist collapse), and Bansuri (arm over-extension, curled claw fingertips).
-  - Explicit technical limitation notices distinguishing macroscopic joint angles from micro-fret pressure.
-- [x] Upgraded `src/components/practice/VisionMonitor.tsx`:
-  - Live video preview with mirror flip.
-  - Canvas 2D skeletal landmark overlay with color-coded joint status (green for optimal, amber/red for violations).
-  - Real-time telemetry pills (Status, Detection Confidence %, Live Posture Score %, Wrist Angle, 60 FPS monitor).
-  - Biomechanical violations drawer with human-readable ergonomic corrections.
-  - Expandable "Webcam Scope & Realism" disclaimer modal.
-- [x] Authored `tests/visionBiomechanics.test.ts` (18 unit tests covering all edge cases, missing landmarks, camera denial, low confidence, and instrument posture checks).
-- [x] Total automated test count raised to 73/73 passing (100%).
+- [x] Built `src/types/vision.ts` and `src/services/visionBiomechanicsService.ts`.
+- [x] Biomechanical posture evaluation for Guitar, Keyboard, Violin, Bansuri.
+- [x] Upgraded `VisionMonitor.tsx` with live skeletal overlay, camera permissions, and disclaimer.
+- [x] Unit test suite `tests/visionBiomechanics.test.ts` (18 tests passing; 73 total tests passing).
+
+### Batch 3: Web Audio Polyphonic Chord FFT Analyzer & Microtonal Swara Tuner (Completed)
+- [x] Defined complete audio DSP data models in `src/types/audioAnalysis.ts`.
+- [x] Built `src/services/polyphonicChordAnalyzer.ts`:
+  - 12-pitch-class chromagram extraction with noise floor suppression (`extractChromagram`).
+  - Polyphonic chord template classification for Major, Minor, 7th, Maj7, Min7, Dim, Aug, Sus4, Sus2, 5th power chords (`classifyChordFromChromagram`).
+  - Authentic 22-Shruti Indian classical music framework with exact Just Intonation mathematical ratios and configurable tonic selection (Sa = C, C#, D, etc.) (`detectMicrotonalSwara`).
+  - Saptak determination (Mandra, Madhya, Taar).
+  - Guitar 6-string standard tuning tracker with peg tightening/loosening advice (`evaluateGuitarStringTuning`).
+  - Violin vibrato frequency modulation rate (Hz) and depth (cents) analyzer (`analyzeViolinVibrato`).
+  - Bansuri breath turbulence and pitch jitter stability analyzer (`analyzeBansuriStabilityAndBreath`).
+  - Guitar strumming rhythm & transient onset BPM estimator (`analyzeGuitarStrummingRhythm`).
+  - Audio pipeline controller (`LiveAudioIntelligenceEngine`) with safe mic lifecycle and headless fallback.
+- [x] Built interactive real-time UI `src/components/audio/AudioIntelligenceStudio.tsx`:
+  - Cents needle meter (-50c to +50c with ±5c sweet spot).
+  - Detected Chord & Notes display.
+  - 12-band Chromagram equalizer spectrum.
+  - 22-Shruti Swara HUD with configurable tonic picker.
+  - Guitar 6-string card array with live advice.
+  - Integrated into `MultiInstrumentPracticeStudio.tsx` under the new "Audio DSP" practice tab.
+- [x] Authored `tests/polyphonicChordAnalyzer.test.ts` (24 tests covering synthetic audio, known chords, noise, 22-shruti ratios, vibrato, tuning, and strumming rhythm).
+- [x] Total automated test count raised to 97/97 passing (100%).
 
 ---
 
@@ -62,11 +70,12 @@ Frontend Tests (node:test via tsx):
   ✔ tests/curriculum.test.ts (6 tests)
   ✔ tests/learningMap.test.ts (4 tests)
   ✔ tests/multiInstrument.test.ts (6 tests)
+  ✔ tests/polyphonicChordAnalyzer.test.ts (24 tests)
   ✔ tests/proceduralLessons.test.ts (5 tests)
   ✔ tests/progressService.test.ts (7 tests)
   ✔ tests/songStudio.test.ts (4 tests)
   ✔ tests/visionBiomechanics.test.ts (18 tests)
-  Total Frontend: 65 / 65 PASSED (0 failed)
+  Total Frontend: 89 / 89 PASSED (0 failed)
 
 Backend Tests (Python 3.11 unittest):
   ✔ test_health (backend/tests/test_api.py)
@@ -79,9 +88,9 @@ Backend Tests (Python 3.11 unittest):
   ✔ test_module_lesson_structure (backend/tests/test_curriculum.py)
   Total Backend: 8 / 8 PASSED (0 failed)
 
-COMBINED TOTAL: 73 / 73 TESTS PASSING (100% Pass Rate)
+COMBINED TOTAL: 97 / 97 TESTS PASSING (100% Pass Rate)
 TYPESCRIPT CHECK: 0 Errors (tsc --noEmit)
-PRODUCTION BUILD: dist/ (986 kB bundle, 0 errors)
+PRODUCTION BUILD: dist/ (1,009 kB bundle, 0 errors)
 ======================================================================
 ```
 
@@ -89,20 +98,19 @@ PRODUCTION BUILD: dist/ (986 kB bundle, 0 errors)
 
 ## 4. Known Issues & Non-Critical Debt
 
-1. **Audio Pitch Latency on Mobile**: Buffer sizes in Web Audio `ScriptProcessorNode` / `AudioWorkletNode` should be dynamically scaled on lower-end mobile devices to prevent buffer underrun.
-2. **Dynamic Chunk Splitting**: Main bundle `index.js` is ~986 kB; configure rollup dynamic code-splitting for heavy lesson assets in Phase 8.
+1. **Dynamic Chunk Splitting**: Main bundle `index.js` is ~1,009 kB; configure dynamic code-splitting for heavy lesson assets in Phase 8.
+2. **Audio Pitch Latency on Mobile**: Buffer sizes in Web Audio `ScriptProcessorNode` should be dynamically scaled on lower-end mobile devices.
 
 ---
 
 ## 5. Resumption Checkpoint (Exact Next Task)
 
-When starting the next iteration (**Batch 3**):
+When starting the next iteration (**Batch 4**):
 
 1. **Step 1**: Read `AGENT_INSTRUCTIONS.md`, `PROGRESS.md`, and `TODO.md`.
-2. **Step 2**: **Exact Next Task**: Implement **Web Audio Polyphonic Chord FFT Analyzer & Microtonal Swara Tuner**:
-   - Build a real-time chromagram feature extractor using Web Audio `AnalyserNode` FFT data in `src/services/polyphonicChordAnalyzer.ts`.
-   - Implement template matching for major, minor, 7th, and power chords on Guitar and Piano.
-   - Implement Indian classical microtonal Shruti / cents tracker for Bansuri and Violin (Sa, komal Re, shuddha Re, komal Ga, shuddha Ga, etc.).
-   - Author automated test suite `tests/polyphonicChordAnalyzer.test.ts`.
+2. **Step 2**: **Exact Next Task**: Implement **Offline PWA Service Worker & IndexedDB State Persistence**:
+   - Create Service Worker with caching strategies (Cache-First for static audio/visuals, Network-First for API requests).
+   - Implement IndexedDB state synchronizer (`pwaStorageService.ts`) for practice logs, skill tree progress, and offline XP journal.
+   - Author automated test suite `tests/pwaOfflineStorage.test.ts`.
 3. **Step 3**: Run `npm test`, `npm run lint`, and `npm run build`.
 4. **Step 4**: Update `PROGRESS.md`, `TODO.md`, `CHANGELOG.md`, and `TEST_REPORT.md`.

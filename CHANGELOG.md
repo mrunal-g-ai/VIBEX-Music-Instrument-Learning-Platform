@@ -8,6 +8,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Web Audio Polyphonic Chord FFT Analyzer & Microtonal 22-Shruti Swara Tuner (Batch 3)**:
+  - Created `src/types/audioAnalysis.ts` defining data models for chromagram energy distributions, chord candidates (Major, Minor, 7th, Maj7, Min7, Dim, Aug, Sus4, Sus2, 5th), 22 Shrutis, Swaras, string tuning, violin vibrato, and bansuri breath stability.
+  - Implemented `src/services/polyphonicChordAnalyzer.ts`:
+    - Real-time 12-pitch-class chromagram feature extraction from 4096-point FFT magnitude buffers with noise floor suppression (`extractChromagram`).
+    - Polyphonic chord template matching with negative penalty for non-chord tones and root bonus (`classifyChordFromChromagram`).
+    - Authentic 22-Shruti Indian classical music framework using historical Just Intonation mathematical ratios and configurable tonic pitch selection (`detectMicrotonalSwara`).
+    - Saptak determination (Mandra, Madhya, Taar).
+    - Guitar 6-string standard tuning tracker with dynamic peg adjustment advice (`evaluateGuitarStringTuning`).
+    - Violin vibrato frequency modulation rate (Hz) and depth (cents) analyzer (`analyzeViolinVibrato`).
+    - Bansuri breath turbulence and pitch jitter stability analyzer (`analyzeBansuriStabilityAndBreath`).
+    - Guitar strumming rhythm & transient onset BPM estimator (`analyzeGuitarStrummingRhythm`).
+    - Audio pipeline controller (`LiveAudioIntelligenceEngine`) with safe mic lifecycle and headless fallback.
+  - Built interactive real-time UI `src/components/audio/AudioIntelligenceStudio.tsx`:
+    - Cents needle meter (-50c to +50c with ±5c sweet spot).
+    - Detected Chord & Notes display.
+    - 12-band Chromagram equalizer spectrum.
+    - 22-Shruti Swara HUD with configurable tonic picker.
+    - Guitar 6-string card array with live advice.
+    - Integrated into `MultiInstrumentPracticeStudio.tsx` under the new "Audio DSP" practice tab.
+  - Authored `tests/polyphonicChordAnalyzer.test.ts` (24 tests covering synthetic audio, known chords, noise, 22-shruti ratios, vibrato, tuning, and strumming rhythm).
+
 - **Computer Vision Biomechanical Monitoring System (Batch 2)**:
   - Created `src/types/vision.ts` establishing type-safe models for MediaPipe Pose (33 points) and Hand landmarks (21 points), biomechanical joint metrics, and ergonomic violations.
   - Implemented `src/services/visionBiomechanicsService.ts`:
