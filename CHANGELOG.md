@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Multi-Track Accompaniment & Dedicated Song Learning Studio (Phase 6)**:
+  - Upgraded `MultiInstrumentSongStudio.tsx` to a complete interactive song learning environment supporting all 4 instruments (Guitar, Keyboard, Violin, Bansuri).
+  - Added classic Guitar repertoire arrangements (*Smoke on the Water (0-3-5 Riff)* by Deep Purple, *Nothing Else Matters (Em Arpeggio)* by Metallica) with fretboard visualizer support.
+  - Implemented section-by-section breakdown (Intro, Themes, Ascents, Cadence, Outro) with seamless section looping.
+  - Created a 4-track backing stems mixer allowing users to independently toggle Lead Guide, Rhythm Drums (metronome woodblock), Bass Root fundamental, and Tanpura Drone.
+  - Added dynamic practice tempo scaling (50%, 65%, 75%, 85%, 100%) with proportionally scaled durations and intervals.
+  - Added interactive Play-Along Scoring Mode: uses live microphone pitch detection to calculate real-time hits, streaks, accuracy scores, and performance completion modals.
+  - Created `tests/songStudio.test.ts` unit test suite covering repertoire integrity, section boundaries, physical mappings, and tempo calculation (4 tests).
 - **Procedural Animated Lesson Engine (Phase 3)**:
   - Created `ProceduralMentorPlayer.tsx` featuring timeline scrubber, play/pause (spacebar support), playback speed presets (0.5x, 0.75x, 1.0x, 1.25x), loop mode, step-by-step navigation, captions toggle, mentor view toggle, and fullscreen support.
   - Created `AnimatedMentorAvatar.tsx` 2D vector music mentor with facial expressions, automatic blinking, dialogue lip-sync, instrument-specific postures, and audio resonance wavelets.
@@ -27,8 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Built `src/services/apiClient.ts` with bearer token auth and transparent offline fallback for all REST endpoints.
   - Embedded `AIMentorPanel` and `VisionMonitor` directly into `MultiInstrumentPracticeStudio.tsx` via intuitive tabbed interface.
 - **Automated Testing**:
-  - Added automated test suite `tests/proceduralLessons.test.ts` validating procedural scripts, timeline continuity, checkpoint pitch tolerances, and API client offline safety.
-  - Reached 37 passing frontend unit tests and 8 passing backend integration tests (45 tests total).
+  - Reached 41 passing frontend unit tests across 7 test suites and 8 passing backend integration tests (49 tests total).
 
 ### Fixed
 - Fixed critical bug in `GamifiedLearningMap` where lesson status was hardcoded to "Completed" for all sub-lessons.
