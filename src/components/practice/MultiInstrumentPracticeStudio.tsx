@@ -1,0 +1,383 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useEffect } from 'react';
+import { InstrumentType, NoteGuide, BansuriScale } from '../../types/vibex';
+import { CURRICULA, BANSURI_SCALES } from '../../data/curriculumData';
+import { VibexAudioEngine } from '../../services/audioEngine';
+import { PianoVisualizer } from '../instruments/PianoVisualizer';
+import { BansuriVisualizer } from '../instruments/BansuriVisualizer';
+import { ViolinVisualizer } from '../instruments/ViolinVisualizer';
+import { TunerTool } from './TunerTool';
+import { MetronomeTool } from './MetronomeTool';
+import { BansuriTunerModal } from '../tuner/BansuriTunerModal';
+import {
+  Play,
+  RotateCcw,
+  Sparkles,
+  Zap,
+  Volume2,
+  Sliders,
+  CheckCircle2,
+  Clock,
+  Music,
+  Compass,
+  ArrowRight,
+  Disc,
+} from 'lucide-react';
+
+interface MultiInstrumentPracticeStudioProps {
+  activeInstrument: InstrumentType;
+  onNavigateToLearn?: () => void;
+  onNavigateToSongs?: () => void;
+}
+
+export const MultiInstrumentPracticeStudio: React.FC<MultiInstrumentPracticeStudioProps> = ({
+  activeInstrument,
+  onNavigateToLearn,
+  onNavigateToSongs,
+}) => {
+  const curriculum = CURRICULA[activeInstrument] || CURRICULA.keyboard;
+  const tier1 = curriculum.levels[0];
+  const exercises = tier1?.exercises || [];
+
+  const [selectedExerciseIndex, setSelectedExerciseIndex] = useState<number>(0);
+  const [activeNote, setActiveNote] = useState<NoteGuide | null>(null);
+  const [isPlayingSequence, setIsPlayingSequence] = useState<boolean>(false);
+  const [isDroneActive, setIsDroneActive] = useState<boolean>(false);
+  const [selectedBansuriScale, setSelectedBansuriScale] = useState<BansuriScale>(BANSURI_SCALES[0]);
+  const [isBansuriTunerOpen, setIsBansuriTunerOpen] = useState<boolean>(false);
+  const [activeUtility, setActiveUtility] = useState<'none' | 'tuner' | 'metronome'>('none');
+
+  const audioEngine = VibexAudioEngine.getInstance();
+  const currentExercise = exercises[selectedExerciseIndex] || exercises[0];
+
+  // Stop drone & audio on unmount
+  useEffect(() => {
+    return () => {
+      audioEngine.stopTanpuraDrone();
+      audioEngine.stopMetronome();
+    };
+  }, []);
+
+  const toggleTanpuraDrone = () => {
+    if (isDroneActive) {
+      audioEngine.stopTanpuraDrone();
+      setIsDroneActive(false);
+    } else {
+      audioEngine.startTanpuraDrone('C4');
+      setIsDroneActive(true);
+    }
+  };
+
+  const handlePlaySequence = () => {
+    if (!currentExercise || currentExercise.notes.length === 0 || isPlayingSequence) return;
+    setIsPlayingSequence(true);
+
+    currentExercise.notes.forEach((note, idx) => {
+      const delay = idx * (note.durationMs + 200);
+      setTimeout(() => {
+        setActiveNote(note);
+        audioEngine.playInstrumentNote(activeInstrument, note.frequency, note.durationMs);
+
+        // If this is the last note, clear after duration
+        if (idx === currentExercise.notes.length - 1) {
+          setTimeout(() => {
+            setActiveNote(null);
+            setIsPlayingSequence(false);
+          }, note.durationMs);
+        }
+      }, delay);
+    });
+  };
+
+  return (
+    <div className="w-full flex flex-col gap-8 pb-24 text-[#F6F4FF] selection:bg-[#FF8066]/30">
+      {/* 1. Header with Title & Quick Tool Triggers */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#303348] pb-6">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: curriculum.accentColor }} />
+            <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: curriculum.accentColor }}>
+              {curriculum.displayName} Practice Studio
+            </span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F6F4FF] tracking-tight">
+            Interactive Instrument Lab
+          </h1>
+          <p className="text-xs text-[#A9A8BA] mt-0.5">
+            Test notes, play acoustic scales, track pitch accuracy, and refine posture in real time.
+          </p>
+        </div>
+
+        {/* Action utility buttons */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {activeInstrument === 'bansuri' && (
+            <>
+              <button
+                onClick={toggleTanpuraDrone}
+                className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 transition-all ${
+                  isDroneActive
+                    ? 'bg-[#54D6C3] text-[#0D0E17] shadow-lg shadow-[#54D6C3]/20 animate-pulse'
+                    : 'bg-[#151725] text-[#F6F4FF] border border-[#303348] hover:border-[#54D6C3]'
+                }`}
+                title="Toggle Pa-Sa-Sa-Sa acoustic Tanpura drone"
+              >
+                <Disc className={`w-3.5 h-3.5 ${isDroneActive ? 'animate-spin' : ''}`} />
+                <span>Tanpura Drone</span>
+              </button>
+
+              <button
+                onClick={() => setIsBansuriTunerOpen(true)}
+                className="px-3.5 py-2 rounded-xl bg-[#151725] text-[#F6F4FF] border border-[#303348] hover:border-[#54D6C3] text-xs font-mono font-bold flex items-center gap-2 transition-all"
+              >
+                <Sliders className="w-3.5 h-3.5 text-[#54D6C3]" />
+                <span>Scale Tuner</span>
+              </button>
+            </>
+          )}
+
+          <button
+            onClick={() => setActiveUtility(activeUtility === 'tuner' ? 'none' : 'tuner')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 transition-all ${
+              activeUtility === 'tuner'
+                ? 'bg-[#8067FF] text-white shadow-lg'
+                : 'bg-[#151725] text-[#F6F4FF] border border-[#303348] hover:border-[#8067FF]'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5 text-[#8067FF]" />
+            <span>Pitch Tuner</span>
+          </button>
+
+          <button
+            onClick={() => setActiveUtility(activeUtility === 'metronome' ? 'none' : 'metronome')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 transition-all ${
+              activeUtility === 'metronome'
+                ? 'bg-[#FF8066] text-white shadow-lg'
+                : 'bg-[#151725] text-[#F6F4FF] border border-[#303348] hover:border-[#FF8066]'
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5 text-[#FF8066]" />
+            <span>Metronome</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Utility Drawers / Modals */}
+      {activeUtility === 'tuner' && (
+        <div className="w-full bg-[#151725] border border-[#8067FF]/50 rounded-3xl p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+          <TunerTool onClose={() => setActiveUtility('none')} />
+        </div>
+      )}
+
+      {activeUtility === 'metronome' && (
+        <div className="w-full bg-[#151725] border border-[#FF8066]/50 rounded-3xl p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+          <MetronomeTool onClose={() => setActiveUtility('none')} />
+        </div>
+      )}
+
+      {isBansuriTunerOpen && (
+        <BansuriTunerModal
+          isOpen={isBansuriTunerOpen}
+          onClose={() => setIsBansuriTunerOpen(false)}
+          selectedScale={selectedBansuriScale}
+          onSelectScale={(scale) => setSelectedBansuriScale(scale)}
+        />
+      )}
+
+      {/* 2. Primary Instrument Visualizer Card */}
+      <div className="p-6 sm:p-8 rounded-3xl bg-[#151725] border border-[#303348] shadow-2xl flex flex-col gap-6 relative overflow-hidden">
+        <div
+          className="absolute -right-16 -top-16 w-64 h-64 rounded-full blur-3xl pointer-events-none opacity-15"
+          style={{ backgroundColor: curriculum.accentColor }}
+        />
+
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider block mb-1" style={{ color: curriculum.accentColor }}>
+              Acoustic Visualizer & Physical Model
+            </span>
+            <h2 className="text-xl sm:text-2xl font-black text-[#F6F4FF]">
+              {activeInstrument === 'keyboard' && '88-Key Grand Piano Roll'}
+              {activeInstrument === 'bansuri' && `6-Hole Bamboo Flute (${selectedBansuriScale.name})`}
+              {activeInstrument === 'violin' && '4-String Violin Fingerboard (G-D-A-E)'}
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handlePlaySequence}
+              disabled={isPlayingSequence}
+              className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shadow-md ${
+                isPlayingSequence
+                  ? 'opacity-50 cursor-not-allowed bg-[#303348] text-[#A9A8BA]'
+                  : 'text-white hover:scale-105'
+              }`}
+              style={{ backgroundColor: isPlayingSequence ? undefined : curriculum.accentColor }}
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>{isPlayingSequence ? 'Playing Target...' : 'Play Target Notes'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Visualizer Mounting */}
+        <div className="w-full flex justify-center py-4 bg-[#0D0E17]/60 rounded-2xl border border-[#303348]/60 p-4 overflow-x-auto">
+          {activeInstrument === 'keyboard' && (
+            <PianoVisualizer
+              activeNote={activeNote}
+              onKeyPlay={(name, freq) => {
+                setActiveNote({ id: 'live', name, frequency: freq, durationMs: 800, startTimeMs: 0 });
+              }}
+            />
+          )}
+
+          {activeInstrument === 'bansuri' && (
+            <BansuriVisualizer
+              activeNote={activeNote}
+              activeScale={selectedBansuriScale}
+              onSwaraPlay={(swara, freq) => {
+                setActiveNote({ id: 'live', name: swara, frequency: freq, durationMs: 1600, startTimeMs: 0 });
+              }}
+            />
+          )}
+
+          {activeInstrument === 'violin' && (
+            <ViolinVisualizer
+              activeNote={activeNote}
+              onNotePlay={(stringIdx, finger, freq) => {
+                setActiveNote({ id: 'live', name: `String ${stringIdx + 1} F${finger}`, frequency: freq, durationMs: 1200, startTimeMs: 0 });
+              }}
+            />
+          )}
+        </div>
+      </div>
+
+      {/* 3. Targeted Practice Exercises & Posture Rules */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left 2 Cols: Exercise Selector & Note Breakdown */}
+        <div className="lg:col-span-2 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-extrabold text-[#F6F4FF] flex items-center gap-2">
+              <Zap className="w-4 h-4" style={{ color: curriculum.accentColor }} />
+              Tier 1 Practice Exercises
+            </h3>
+            <span className="text-xs font-mono text-[#A9A8BA]">
+              {exercises.length} Exercises Available
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {exercises.map((ex, idx) => {
+              const isSelected = idx === selectedExerciseIndex;
+              return (
+                <div
+                  key={ex.id}
+                  onClick={() => {
+                    setSelectedExerciseIndex(idx);
+                    setActiveNote(null);
+                  }}
+                  className={`p-5 rounded-2xl border transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#151725] shadow-lg'
+                      : 'bg-[#11131E] border-[#303348] hover:border-[#4B4F6D]'
+                  }`}
+                  style={{ borderColor: isSelected ? curriculum.accentColor : undefined }}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-[10px] font-mono font-bold uppercase" style={{ color: curriculum.accentColor }}>
+                          Exercise {idx + 1}
+                        </span>
+                        <span className="text-[#303348]">·</span>
+                        <span className="text-[10px] font-mono text-[#A9A8BA]">{ex.category}</span>
+                      </div>
+                      <h4 className="font-bold text-base text-[#F6F4FF]">{ex.title}</h4>
+                      <p className="text-xs text-[#A9A8BA] mt-1 leading-relaxed">{ex.subtitle}</p>
+                    </div>
+
+                    <div className="flex flex-col items-end shrink-0">
+                      <span className="text-[11px] font-mono font-bold text-[#54D6C3] flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" /> {ex.durationMinutes} min
+                      </span>
+                      <span className="text-[10px] font-mono text-[#A9A8BA] mt-1">
+                        {ex.tempoBpm} BPM • {ex.timeSignature}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Target Notes Chips */}
+                  {ex.notes && ex.notes.length > 0 && (
+                    <div className="mt-4 pt-3 border-t border-[#303348]/60 flex items-center gap-2 flex-wrap">
+                      <span className="text-[10px] font-mono uppercase text-[#7A7E9F]">Notes:</span>
+                      {ex.notes.map((n, nIdx) => (
+                        <span
+                          key={nIdx}
+                          className="px-2.5 py-1 rounded-md bg-[#0D0E17] border border-[#303348] text-xs font-mono font-bold text-[#F6F4FF]"
+                        >
+                          {n.name} ({Math.round(n.frequency)}Hz)
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right 1 Col: Posture Guidance Box */}
+        <div className="flex flex-col gap-4">
+          <h3 className="text-base font-extrabold text-[#F6F4FF] flex items-center gap-2">
+            <Compass className="w-4 h-4 text-[#54D6C3]" />
+            Posture & Technique Guidance
+          </h3>
+
+          <div className="p-6 rounded-3xl bg-[#151725] border border-[#303348] flex flex-col gap-5 shadow-xl">
+            {/* Ideal */}
+            <div>
+              <span className="text-[10px] font-mono uppercase font-bold text-[#54D6C3] block mb-1">
+                Ideal Ergonomics
+              </span>
+              <p className="text-xs text-[#E2E1EC] leading-relaxed">
+                {currentExercise?.postureGuidance?.ideal || 'Maintain balanced spine and relaxed extremities.'}
+              </p>
+            </div>
+
+            {/* Common Mistakes */}
+            {currentExercise?.postureGuidance?.commonMistakes && (
+              <div>
+                <span className="text-[10px] font-mono uppercase font-bold text-[#FF8066] block mb-1">
+                  Common Pitfalls
+                </span>
+                <ul className="space-y-1.5 text-xs text-[#A9A8BA]">
+                  {currentExercise.postureGuidance.commonMistakes.map((m, mIdx) => (
+                    <li key={mIdx} className="flex items-start gap-2">
+                      <span className="text-[#FF8066] font-bold">•</span>
+                      <span>{m}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Corrective Tip */}
+            {currentExercise?.postureGuidance?.correctiveTip && (
+              <div className="p-3.5 rounded-2xl bg-[#0D0E17] border border-[#303348] text-xs">
+                <span className="text-[10px] font-mono uppercase font-bold text-[#8067FF] block mb-0.5">
+                  Pro Instructor Tip
+                </span>
+                <p className="text-[#E2E1EC] italic">
+                  "{currentExercise.postureGuidance.correctiveTip}"
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

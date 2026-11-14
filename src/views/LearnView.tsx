@@ -9,6 +9,7 @@ import { GuitarLesson, LessonStatus } from '../types/guitarLessons';
 import { GuitarProgressService } from '../services/guitarProgressService';
 import { useInstrument } from '../contexts/InstrumentContext';
 import { InstrumentEmptyState } from '../components/layout/InstrumentEmptyState';
+import { PracticeMapView } from './PracticeMapView';
 import { FullScreenLessonView } from '../components/lessons/FullScreenLessonView';
 import { GamifiedLearningMap } from '../components/lessons/GamifiedLearningMap';
 import { Lesson1_1Player } from '../components/lessons/Lesson1_1Player';
@@ -54,7 +55,15 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
   const { activeInstrument } = useInstrument();
 
   if (activeInstrument !== 'guitar') {
-    return <InstrumentEmptyState />;
+    return (
+      <PracticeMapView
+        activeInstrument={activeInstrument}
+        onSelectExercise={(exerciseId) => {
+          if (onNavigateToPractice) onNavigateToPractice(exerciseId);
+        }}
+        streakCount={7}
+      />
+    );
   }
 
   const progressService = GuitarProgressService.getInstance();

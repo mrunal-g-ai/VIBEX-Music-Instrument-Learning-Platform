@@ -47,7 +47,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
   }, []);
 
   if (activeInstrument !== 'guitar') {
-    return <InstrumentHomeView activeInstrument={activeInstrument} />;
+    return (
+      <InstrumentHomeView
+        activeInstrument={activeInstrument}
+        onNavigateToLearn={onNavigateToLearn}
+        onNavigateToPractice={onNavigateToPractice}
+        onNavigateToSongs={onNavigateToSongs}
+      />
+    );
   }
 
   const progressService = GuitarProgressService.getInstance();

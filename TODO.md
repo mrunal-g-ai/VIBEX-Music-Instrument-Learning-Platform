@@ -24,11 +24,11 @@
 - [x] Verify checkpoint reviews and progression unlock logic
 
 ## 3. Multi-Instrument Experience (Piano, Guitar, Violin, Bansuri)
-- [ ] Add compact Instrument Switcher in `Navbar.tsx` accessible from any screen
-- [ ] Enable all 4 instruments in `ProfileView.tsx` (remove hardcoded disabled state)
-- [ ] Wire multi-instrument learning map in `LearnView.tsx` using `CURRICULA` data
-- [ ] Implement multi-instrument practice views in `PracticeView.tsx` with dedicated visualizers (`PianoVisualizer`, `ViolinVisualizer`, `BansuriVisualizer`)
-- [ ] Multi-instrument song library and backing studio in `SongsView.tsx`
+- [x] Add compact Instrument Switcher in `Navbar.tsx` accessible from any screen
+- [x] Enable all 4 instruments in `ProfileView.tsx` (remove hardcoded disabled state)
+- [x] Wire multi-instrument learning map in `LearnView.tsx` using `CURRICULA` and `PRACTICE_NODES_MAP`
+- [x] Implement multi-instrument practice views in `PracticeView.tsx` with dedicated visualizers (`PianoVisualizer`, `ViolinVisualizer`, `BansuriVisualizer`)
+- [x] Multi-instrument song library and backing studio in `SongsView.tsx` via `MultiInstrumentSongStudio`
 
 ## 4. Audio Engine & Real-Time DSP Refinement
 - [ ] Verify and enhance physical modeling sound synthesis for Piano, Guitar, Violin, and Bansuri

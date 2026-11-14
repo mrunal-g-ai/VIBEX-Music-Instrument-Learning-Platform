@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { useInstrument } from '../contexts/InstrumentContext';
 import { InstrumentType } from '../types/vibex';
+import { CURRICULA } from '../data/curriculumData';
 import { GuitarProgressService } from '../services/guitarProgressService';
 import { VibeTeacherEngine, SKILL_CATEGORIES_METADATA } from '../services/vibeTeacherEngine';
 import {
@@ -44,9 +45,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
 
   const instruments: { id: InstrumentType; name: string; icon: string; accent: string; available: boolean }[] = [
     { id: 'guitar', name: 'Guitar', icon: '🎸', accent: '#FF8066', available: true },
-    { id: 'keyboard', name: 'Keyboard', icon: '🎹', accent: '#8067FF', available: false },
-    { id: 'violin', name: 'Violin', icon: '🎻', accent: '#E889A5', available: false },
-    { id: 'bansuri', name: 'Bansuri', icon: '🎋', accent: '#54D6C3', available: false },
+    { id: 'keyboard', name: 'Keyboard', icon: '🎹', accent: '#8067FF', available: true },
+    { id: 'violin', name: 'Violin', icon: '🎻', accent: '#E889A5', available: true },
+    { id: 'bansuri', name: 'Bansuri', icon: '🎋', accent: '#54D6C3', available: true },
   ];
 
   const currentInst = instruments.find(i => i.id === activeInstrument) || instruments[0];
@@ -331,14 +332,77 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
       </div>
       </>
       ) : (
-        <div className="p-12 rounded-3xl bg-[#151725] border border-[#303348] flex flex-col items-center justify-center text-center shadow-xl">
-          <span className="text-5xl mb-4">{currentInst.icon}</span>
-          <h2 className="text-2xl font-black text-[#F6F4FF] uppercase tracking-tight" style={{ color: currentInst.accent }}>
-            {currentInst.name}
-          </h2>
-          <p className="text-[#A9A8BA] mt-2 max-w-md mx-auto">
-            Learning path not available yet.
-          </p>
+        <div className="flex flex-col gap-6">
+          {/* Instrument Profile Header */}
+          <div className="p-6 sm:p-7 rounded-3xl bg-[#151725] border border-[#303348] flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 shadow-xl">
+            <div className="flex items-center gap-4">
+              <div 
+                className="w-16 h-16 rounded-2xl flex items-center justify-center text-white text-3xl font-black shadow-lg"
+                style={{ backgroundColor: `${currentInst.accent}33`, border: `2px solid ${currentInst.accent}` }}
+              >
+                {currentInst.icon}
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono font-bold uppercase" style={{ color: currentInst.accent }}>
+                    {currentInst.name} Musician
+                  </span>
+                  <span className="text-[#303348]">·</span>
+                  <span className="text-xs text-[#54D6C3] font-mono font-bold">VIBEX Studio</span>
+                </div>
+                <h1 className="text-xl sm:text-2xl font-bold text-[#F6F4FF] mt-0.5">
+                  Current Stage: {CURRICULA[activeInstrument]?.levels[0]?.title || 'Tier 1: Absolute Beginner'}
+                </h1>
+                <p className="text-xs text-[#A9A8BA] mt-0.5">
+                  {CURRICULA[activeInstrument]?.tagline || 'Master pitch, technique, and musical expression.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 bg-[#0D0E17] px-4 py-2 rounded-2xl border border-[#303348]">
+              <div className="flex flex-col items-center">
+                <span className="text-[10px] font-mono text-[#A9A8BA] uppercase font-bold">Streak</span>
+                <span className="text-base font-bold text-[#FF8066] flex items-center gap-1 font-mono">
+                  <Flame className="w-4 h-4" /> {streakCount}d
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Curriculum Focus Areas */}
+          <div className="p-6 rounded-3xl bg-[#151725] border border-[#303348] shadow-xl">
+            <h3 className="text-sm font-bold text-[#F6F4FF] uppercase tracking-wider mb-4 flex items-center gap-2">
+              <Zap className="w-4 h-4" style={{ color: currentInst.accent }} />
+              Key Focus Areas & Disciplines
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {CURRICULA[activeInstrument]?.focusAreas?.map((area, idx) => (
+                <div key={idx} className="flex items-start gap-3 p-3 rounded-2xl bg-[#0D0E17] border border-[#303348]/60 text-xs text-[#E2E1EC]">
+                  <CheckCircle2 className="w-4 h-4 text-[#54D6C3] shrink-0 mt-0.5" />
+                  <span>{area}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Repertoire Milestones */}
+          <div className="p-6 rounded-3xl bg-[#151725] border border-[#303348] shadow-xl">
+            <h3 className="text-sm font-bold text-[#F6F4FF] uppercase tracking-wider mb-4 flex items-center gap-2">
+              <Award className="w-4 h-4" style={{ color: currentInst.accent }} />
+              Repertoire Milestones (Tier 1)
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {CURRICULA[activeInstrument]?.levels[0]?.repertoireMilestones?.map((piece, idx) => (
+                <div key={idx} className="flex items-center justify-between p-3.5 rounded-2xl bg-[#0D0E17] border border-[#303348] text-xs">
+                  <div>
+                    <h4 className="font-bold text-[#F6F4FF]">{piece.title}</h4>
+                    <span className="text-[10px] text-[#A9A8BA]">{piece.artistOrComposer} • {piece.type}</span>
+                  </div>
+                  <span className="text-[10px] font-mono text-[#54D6C3] font-bold">{piece.tempoBpm} BPM</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>

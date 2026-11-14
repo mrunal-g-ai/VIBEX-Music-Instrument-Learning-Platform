@@ -12,6 +12,7 @@ import { InstrumentEmptyState } from '../components/layout/InstrumentEmptyState'
 import { GuitarProgressService } from '../services/guitarProgressService';
 import { SpeechCoach } from '../services/speechCoach';
 import { MasterGuitarFretboard } from '../components/instruments/MasterGuitarFretboard';
+import { MultiInstrumentSongStudio } from '../components/songs/MultiInstrumentSongStudio';
 import {
   Music,
   Play,
@@ -250,10 +251,7 @@ export const SongsView: React.FC = () => {
   // VIEW 1: SONG SELECTION OVERVIEW
   // ==========================================
   if (activeInstrument !== 'guitar') {
-    return <InstrumentEmptyState 
-      title={`${activeInstrument} Songs`} 
-      message={`The song library for ${activeInstrument} is coming soon.`}
-    />;
+    return <MultiInstrumentSongStudio activeInstrument={activeInstrument} />;
   }
 
   if (!selectedSong) {

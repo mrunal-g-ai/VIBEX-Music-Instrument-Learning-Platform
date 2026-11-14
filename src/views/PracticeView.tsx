@@ -12,6 +12,7 @@ import { SpeedLabView } from '../components/practice/SpeedLabView';
 import { MetronomeTool } from '../components/practice/MetronomeTool';
 import { TunerTool } from '../components/practice/TunerTool';
 import { InteractivePracticeSession } from '../components/practice/InteractivePracticeSession';
+import { MultiInstrumentPracticeStudio } from '../components/practice/MultiInstrumentPracticeStudio';
 import {
   Clock,
   BookOpen,
@@ -60,10 +61,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const { activeInstrument } = useInstrument();
 
   if (activeInstrument !== 'guitar') {
-    return <InstrumentEmptyState 
-      title={`${activeInstrument} Practice`} 
-      message={`Practice tools and exercises for ${activeInstrument} are coming soon.`}
-    />;
+    return (
+      <MultiInstrumentPracticeStudio
+        activeInstrument={activeInstrument}
+        onNavigateToLearn={onNavigateToLearn}
+        onNavigateToSongs={onNavigateToSongs}
+      />
+    );
   }
 
   const progressService = GuitarProgressService.getInstance();
