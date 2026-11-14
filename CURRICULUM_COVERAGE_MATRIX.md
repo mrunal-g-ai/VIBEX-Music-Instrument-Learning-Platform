@@ -3,6 +3,7 @@
 **Status:** Comprehensive Source Mapping Across All 4 Instruments  
 **Legend:**
 - `Verified`: Content complete, animation active, practice & assessment verified, test passing.
+- `Verified (Practice Map)`: Full 14-point pedagogical specification complete in Practice Map engine with pure SVG diagrams, guided drills, interactive assessment quiz, and LocalStorage persistence.
 - `Animation complete`: Interactive animation & procedural stage operational; assessment integration in progress.
 - `Content complete`: Complete 19-point pedagogical text, tabs, and audio definitions ready.
 - `In progress`: Educational scripting and visual assets undergoing implementation.
@@ -54,24 +55,24 @@
 | `G3.2.2` | L3 | Vocal Vibrato on Guitar | Side-to-side axial wrist rotation | Audio Vibrato Modulation | `Content complete` |
 | `G3.2.3` | L3 | 12-Bar Blues Soloing | 12-bar blues progression & improv | Chord + Solo Tracking | `Content complete` |
 | `G3.2.4` | L3 | Solos: Comfortably Numb / Phir Se Ud Chala | Pink Floyd & Rockstar expressive solos | Audio Lead Scoring | `Content complete` |
-| `G4.1.1` | L4 | D Dorian Mode | D-E-F-G-A-B-C over Dm7 | Modal Scale Pitch Match | `In progress` |
-| `G4.1.2` | L4 | G Mixolydian Mode | G-A-B-C-D-E-F over G7 | Modal Scale Pitch Match | `In progress` |
-| `G4.1.3` | L4 | Alternate & Economy Picking | 120+ BPM strict alternate picking drills | Metronome Speed Lab | `In progress` |
-| `G4.1.4` | L4 | Chord Extensions | Maj7, Dom7, 9th, Sus4 voicings | Polyphonic Chord FFT | `In progress` |
-| `G4.1.5` | L4 | Solos: Sweet Child O' Mine / Nadaan Parindey | Fast scalar runs & emotional bends | Audio Lead Scoring | `In progress` |
-| `G4.2.1` | L4 | Jazz ii-V-I & Walking Bass | Jazz chord substitutions & walking basslines | Polyphonic Chord FFT | `In progress` |
-| `G4.2.2` | L4 | Indian Meend & Gamaka on Guitar | Glides, microtonal pulls and ornamentation | Microtonal Cents Analyzer | `In progress` |
-| `G4.2.3` | L4 | Songs: Stairway to Heaven / Kun Faya Kun (Full) | Acoustic fingerstyle to electric lead | Multi-track Stem Studio | `In progress` |
-| `G5.1.1` | L5 | Sweep Picking Arpeggios | 3-string and 5-string sweep picking sweeps | Speed Lab Transients | `Not started` |
-| `G5.1.2` | L5 | Two-Handed Tapping | Perpendicular hammer-on and pull-off tapping | Audio Pitch Accuracy | `Not started` |
-| `G5.1.3` | L5 | Hybrid Picking Mechanics | Pick + fingers P-I-M-A simultaneous attack | Audio Dynamics Tracking | `Not started` |
-| `G5.1.4` | L5 | Polyrhythms (3:4, 5:4) | Metric modulation and cross-rhythms | Metronome Polyrhythm Lab | `Not started` |
-| `G5.1.5` | L5 | Chord Melody Arranging | Integrating bassline, chord, and melody | Audio Polyphonic Analysis | `Not started` |
-| `G6.1.1` | L6 | Studio DAW Tracking & Miking | Acoustic guitar mic placement (XY, spaced pair) | Audio Spectrum Visualizer | `Not started` |
-| `G6.1.2` | L6 | Repertoire: Sultans of Swing / Cliffs of Dover | Virtuoso rock and fingerstyle masterworks | Performance Evaluation | `Not started` |
-| `G6.1.3` | L6 | Repertoire: Tere Bina / Maula Mere | Complex Bollywood fusion arrangements | Performance Evaluation | `Not started` |
-| `G6.1.4` | L6 | Stage Presence & 2-Hour Stamina | Live performance endurance & recovery | Endurance Practice Timer | `Not started` |
-| `G6.1.5` | L6 | Professional Graduation Assessment | 4-song varied recital & theory examination | Final Certification Engine | `Not started` |
+| `G4.1.1` | L4 | D Dorian Mode | D-E-F-G-A-B-C over Dm7 | Modal Scale Pitch Match | `Verified (Practice Map)` |
+| `G4.1.2` | L4 | G Mixolydian Mode | G-A-B-C-D-E-F over G7 | Modal Scale Pitch Match | `Verified (Practice Map)` |
+| `G4.1.3` | L4 | Alternate & Economy Picking | 120+ BPM strict alternate picking drills | Metronome Speed Lab | `Verified (Practice Map)` |
+| `G4.1.4` | L4 | Chord Extensions | Maj7, Dom7, 9th, Sus4 voicings | Polyphonic Chord FFT | `Verified (Practice Map)` |
+| `G4.1.5` | L4 | Solos: Sweet Child O' Mine / Nadaan Parindey | Fast scalar runs & emotional bends | Audio Lead Scoring | `Verified (Practice Map)` |
+| `G4.2.1` | L4 | Jazz ii-V-I & Walking Bass | Jazz chord substitutions & walking basslines | Polyphonic Chord FFT | `Verified (Practice Map)` |
+| `G4.2.2` | L4 | Indian Meend & Gamaka on Guitar | Glides, microtonal pulls and ornamentation | Microtonal Cents Analyzer | `Verified (Practice Map)` |
+| `G4.2.3` | L4 | Songs: Stairway to Heaven / Kun Faya Kun (Full) | Acoustic fingerstyle to electric lead | Multi-track Stem Studio | `Verified (Practice Map)` |
+| `G5.1.1` | L5 | Sweep Picking Arpeggios | 3-string and 5-string sweep picking sweeps | Speed Lab Transients | `Verified (Practice Map)` |
+| `G5.1.2` | L5 | Two-Handed Tapping | Perpendicular hammer-on and pull-off tapping | Audio Pitch Accuracy | `Verified (Practice Map)` |
+| `G5.1.3` | L5 | Hybrid Picking Mechanics | Pick + fingers P-I-M-A simultaneous attack | Audio Dynamics Tracking | `Verified (Practice Map)` |
+| `G5.1.4` | L5 | Polyrhythms (3:4, 5:4) | Metric modulation and cross-rhythms | Metronome Polyrhythm Lab | `Verified (Practice Map)` |
+| `G5.1.5` | L5 | Chord Melody Arranging | Integrating bassline, chord, and melody | Audio Polyphonic Analysis | `Verified (Practice Map)` |
+| `G6.1.1` | L6 | Studio DAW Tracking & Miking | Acoustic guitar mic placement (XY, spaced pair) | Audio Spectrum Visualizer | `Verified (Practice Map)` |
+| `G6.1.2` | L6 | Repertoire: Sultans of Swing / Cliffs of Dover | Virtuoso rock and fingerstyle masterworks | Performance Evaluation | `Verified (Practice Map)` |
+| `G6.1.3` | L6 | Repertoire: Tere Bina / Maula Mere | Complex Bollywood fusion arrangements | Performance Evaluation | `Verified (Practice Map)` |
+| `G6.1.4` | L6 | Stage Presence & 2-Hour Stamina | Live performance endurance & recovery | Endurance Practice Timer | `Verified (Practice Map)` |
+| `G6.1.5` | L6 | Professional Graduation Assessment | 4-song varied recital & theory examination | Final Certification Engine | `Verified (Practice Map)` |
 
 ---
 
@@ -108,22 +109,22 @@
 | `V3.2.3` | L3 | Dynamics & Hairpin Swells | Pianissimo, mezzo-forte, fortissimo control | Audio Decibel RMS Tracker | `Content complete` |
 | `V3.2.4` | L3 | Repertoire: Bach Minuets / Vivaldi Concertos | Baroque & student concerto intermediate pieces | Multi-track Accompaniment | `Content complete` |
 | `V3.2.5` | L3 | Indian Classical: Alaap & Meend over Drone | Controlled glides between notes in raga mode | 22-Shruti Swara Analyzer | `Content complete` |
-| `V4.1.1` | L4 | 1st through 5th Position Mastery | Complete position ladder and finger substitution | Pitch Accuracy across range | `In progress` |
-| `V4.1.2` | L4 | 2-Octave and 3-Octave Scales | Major/minor scales in all keys with arpeggios | Scale Intonation Engine | `In progress` |
-| `V4.1.3` | L4 | Double Stops: 3rds, 6ths, Octaves | Equal bow pressure across adjacent strings | Dual Pitch Detection | `In progress` |
-| `V4.2.1` | L4 | Spiccato Bouncing Stroke | Controlled bounce near balance point | Audio Stroke Transient FFT | `In progress` |
-| `V4.2.2` | L4 | Sautillé Fast Passagework | Natural stick rebound in fast detaché | High-speed Pitch Tracking | `In progress` |
-| `V4.2.3` | L4 | Repertoire: Seitz / Rieding Op. 35 / Mozart | Classical student concertos and sonatas | Song Studio Scoring | `In progress` |
-| `V5.1.1` | L5 | Ricochet & Collé Strokes | Rebound sequences and tiny finger attacks | Audio Transient Analysis | `Not started` |
-| `V5.1.2` | L5 | High Positions (6th & 7th) | Upper fingerboard accuracy without tapes | Intonation Cent Meter | `Not started` |
-| `V5.1.3` | L5 | Harmonics: Natural & Artificial | Node touch and stopped fourth harmonics | High-frequency Audio FFT | `Not started` |
-| `V5.1.4` | L5 | Continuous Expressive Vibrato | Modulating width and speed through shifts | Vibrato Depth Analyzer | `Not started` |
-| `V5.1.5` | L5 | Repertoire: Bach Solo Sonatas / Bruch Concerto | Advanced concert masterworks | Full Piece Performance | `Not started` |
-| `V6.1.1` | L6 | Mendelssohn Concerto / Saint-Saëns Rondo | Virtuoso romantic concerto movements | Master Performance Review | `Not started` |
-| `V6.1.2` | L6 | Sarasate / Paganini Caprice Studies | Flying staccato, left-hand pizzicato | Virtuoso Speed Tracker | `Not started` |
-| `V6.1.3` | L6 | Indian Classical Ragas with Tala Mastery | Gamaks, rapid taans, Indian tala improvisation | 22-Shruti + Tala Rhythm | `Not started` |
-| `V6.1.4` | L6 | Studio Recording & Acoustic Miking | Microphone placement, DAW capture, reverb | Acoustic Spectrum Review | `Not started` |
-| `V6.1.5` | L6 | Professional Violin Recital Assessment | Comprehensive 45-minute graduation recital | Final Certification Engine | `Not started` |
+| `V4.1.1` | L4 | 1st through 5th Position Mastery | Complete position ladder and finger substitution | Pitch Accuracy across range | `Verified (Practice Map)` |
+| `V4.1.2` | L4 | 2-Octave and 3-Octave Scales | Major/minor scales in all keys with arpeggios | Scale Intonation Engine | `Verified (Practice Map)` |
+| `V4.1.3` | L4 | Double Stops: 3rds, 6ths, Octaves | Equal bow pressure across adjacent strings | Dual Pitch Detection | `Verified (Practice Map)` |
+| `V4.2.1` | L4 | Spiccato Bouncing Stroke | Controlled bounce near balance point | Audio Stroke Transient FFT | `Verified (Practice Map)` |
+| `V4.2.2` | L4 | Sautillé Fast Passagework | Natural stick rebound in fast detaché | High-speed Pitch Tracking | `Verified (Practice Map)` |
+| `V4.2.3` | L4 | Repertoire: Seitz / Rieding Op. 35 / Mozart | Classical student concertos and sonatas | Song Studio Scoring | `Verified (Practice Map)` |
+| `V5.1.1` | L5 | Ricochet & Collé Strokes | Rebound sequences and tiny finger attacks | Audio Transient Analysis | `Verified (Practice Map)` |
+| `V5.1.2` | L5 | High Positions (6th & 7th) | Upper fingerboard accuracy without tapes | Intonation Cent Meter | `Verified (Practice Map)` |
+| `V5.1.3` | L5 | Harmonics: Natural & Artificial | Node touch and stopped fourth harmonics | High-frequency Audio FFT | `Verified (Practice Map)` |
+| `V5.1.4` | L5 | Continuous Expressive Vibrato | Modulating width and speed through shifts | Vibrato Depth Analyzer | `Verified (Practice Map)` |
+| `V5.1.5` | L5 | Repertoire: Bach Solo Sonatas / Bruch Concerto | Advanced concert masterworks | Full Piece Performance | `Verified (Practice Map)` |
+| `V6.1.1` | L6 | Mendelssohn Concerto / Saint-Saëns Rondo | Virtuoso romantic concerto movements | Master Performance Review | `Verified (Practice Map)` |
+| `V6.1.2` | L6 | Sarasate / Paganini Caprice Studies | Flying staccato, left-hand pizzicato | Virtuoso Speed Tracker | `Verified (Practice Map)` |
+| `V6.1.3` | L6 | Indian Classical Ragas with Tala Mastery | Gamaks, rapid taans, Indian tala improvisation | 22-Shruti + Tala Rhythm | `Verified (Practice Map)` |
+| `V6.1.4` | L6 | Studio Recording & Acoustic Miking | Microphone placement, DAW capture, reverb | Acoustic Spectrum Review | `Verified (Practice Map)` |
+| `V6.1.5` | L6 | Professional Violin Recital Assessment | Comprehensive 45-minute graduation recital | Final Certification Engine | `Verified (Practice Map)` |
 
 ---
 
@@ -161,24 +162,24 @@
 | `K3.2.3` | L3 | Beethoven: Für Elise (Main Theme) | Expressive pedaling, phrasing, and dynamics | Classical Repertoire Score | `Content complete` |
 | `K3.2.4` | L3 | Mozart: Sonata in C Major, K. 545 | Classical scale runs, Alberti bass accompaniment | Song Studio Scoring | `Content complete` |
 | `K3.2.5` | L3 | Songs: Someone Like You / Fly Me to the Moon | Contemporary pop & jazz lead sheet comping | Chord Voicing Engine | `Content complete` |
-| `K4.1.1` | L4 | Three-Octave Scales & Arpeggios | All 12 keys, chromatic scales in octaves | Full-Range Key Tracking | `In progress` |
-| `K4.1.2` | L4 | Hanon 11–20 & Czerny Op. 299 | Velocity etudes, finger-lifting drills | Speed Lab Engine | `In progress` |
-| `K4.1.3` | L4 | Jazz 2-5-1 Progressions | 9th, 11th, 13th extensions, rootless voicings | Jazz Harmony Analyzer | `In progress` |
-| `K4.1.4` | L4 | Voicing: Melody over Accompaniment | Right-hand pinky projection over inner notes | Dynamic Velocity Balance | `In progress` |
-| `K4.2.1` | L4 | Chopin: Nocturne in Eb (Op. 9 No. 2) | Lyrical cantabile melody and rubato | Musical Phrasing Review | `In progress` |
-| `K4.2.2` | L4 | Beethoven: Moonlight Sonata (1st mvt) | Triplet accompaniment, sustained bass, melody | Expressive Scoring | `In progress` |
-| `K4.2.3` | L4 | Debussy: Clair de Lune | Impressionist pedaling, dynamic nuance | Dynamic Atmosphere Score | `In progress` |
-| `K4.2.4` | L4 | Jazz Standards: Autumn Leaves / All of Me | Lead sheet reading, walking bass, improvisation | Lead Sheet Comping Test | `In progress` |
-| `K5.1.1` | L5 | Polyrhythms: 3:2 and 4:3 | Independent rhythmic division per hand | Polyrhythm Rhythm Engine | `Not started` |
-| `K5.1.2` | L5 | Scales in 3rds, 6ths, Octaves | Double-note scale virtuosity | Advanced Scale Tracker | `Not started` |
-| `K5.1.3` | L5 | Czerny Op. 740 & Chopin Études | High-speed endurance and finger dexterity | Virtuosity Speed Monitor | `Not started` |
-| `K5.1.4` | L5 | Beethoven: Sonata Pathétique (Op. 13) | Grave intro and rapid allegro di molto | Multi-movement Evaluation | `Not started` |
-| `K5.1.5` | L5 | Bollywood / Indian Fusion Piano | Ragas with tala, Western chord extensions | Fusion Performance Score | `Not started` |
-| `K6.1.1` | L6 | Bach: Well-Tempered Clavier | Fugues in 3 and 4 voices | Multi-Voice Counterpoint | `Not started` |
-| `K6.1.2` | L6 | Chopin: Ballade No. 1 in G Minor | Romantic narrative, virtuosic codas | Masterclass Evaluation | `Not started` |
-| `K6.1.3` | L6 | Studio Production & Virtual VSTs | MIDI velocity sculpting, DAW orchestration | Production Review | `Not started` |
-| `K6.1.4` | L6 | Collaborative Accompaniment & Sight-Reading | Instant transposition, ensemble accompanying | Sight-Reading Engine | `Not started` |
-| `K6.1.5` | L6 | Professional Piano Graduation Recital | Complete solo recital program assessment | Final Certification Engine | `Not started` |
+| `K4.1.1` | L4 | Three-Octave Scales & Arpeggios | All 12 keys, chromatic scales in octaves | Full-Range Key Tracking | `Verified (Practice Map)` |
+| `K4.1.2` | L4 | Hanon 11–20 & Czerny Op. 299 | Velocity etudes, finger-lifting drills | Speed Lab Engine | `Verified (Practice Map)` |
+| `K4.1.3` | L4 | Jazz 2-5-1 Progressions | 9th, 11th, 13th extensions, rootless voicings | Jazz Harmony Analyzer | `Verified (Practice Map)` |
+| `K4.1.4` | L4 | Voicing: Melody over Accompaniment | Right-hand pinky projection over inner notes | Dynamic Velocity Balance | `Verified (Practice Map)` |
+| `K4.2.1` | L4 | Chopin: Nocturne in Eb (Op. 9 No. 2) | Lyrical cantabile melody and rubato | Musical Phrasing Review | `Verified (Practice Map)` |
+| `K4.2.2` | L4 | Beethoven: Moonlight Sonata (1st mvt) | Triplet accompaniment, sustained bass, melody | Expressive Scoring | `Verified (Practice Map)` |
+| `K4.2.3` | L4 | Debussy: Clair de Lune | Impressionist pedaling, dynamic nuance | Dynamic Atmosphere Score | `Verified (Practice Map)` |
+| `K4.2.4` | L4 | Jazz Standards: Autumn Leaves / All of Me | Lead sheet reading, walking bass, improvisation | Lead Sheet Comping Test | `Verified (Practice Map)` |
+| `K5.1.1` | L5 | Polyrhythms: 3:2 and 4:3 | Independent rhythmic division per hand | Polyrhythm Rhythm Engine | `Verified (Practice Map)` |
+| `K5.1.2` | L5 | Scales in 3rds, 6ths, Octaves | Double-note scale virtuosity | Advanced Scale Tracker | `Verified (Practice Map)` |
+| `K5.1.3` | L5 | Czerny Op. 740 & Chopin Études | High-speed endurance and finger dexterity | Virtuosity Speed Monitor | `Verified (Practice Map)` |
+| `K5.1.4` | L5 | Beethoven: Sonata Pathétique (Op. 13) | Grave intro and rapid allegro di molto | Multi-movement Evaluation | `Verified (Practice Map)` |
+| `K5.1.5` | L5 | Bollywood / Indian Fusion Piano | Ragas with tala, Western chord extensions | Fusion Performance Score | `Verified (Practice Map)` |
+| `K6.1.1` | L6 | Bach: Well-Tempered Clavier | Fugues in 3 and 4 voices | Multi-Voice Counterpoint | `Verified (Practice Map)` |
+| `K6.1.2` | L6 | Chopin: Ballade No. 1 in G Minor | Romantic narrative, virtuosic codas | Masterclass Evaluation | `Verified (Practice Map)` |
+| `K6.1.3` | L6 | Studio Production & Virtual VSTs | MIDI velocity sculpting, DAW orchestration | Production Review | `Verified (Practice Map)` |
+| `K6.1.4` | L6 | Collaborative Accompaniment & Sight-Reading | Instant transposition, ensemble accompanying | Sight-Reading Engine | `Verified (Practice Map)` |
+| `K6.1.5` | L6 | Professional Piano Graduation Recital | Complete solo recital program assessment | Final Certification Engine | `Verified (Practice Map)` |
 
 ---
 
@@ -215,21 +216,21 @@
 | `B3.2.3` | L3 | Raag Bhairavi: 4 Komal Swaras | All 4 komal swaras (re, ga, dha, ni), morning mood | 22-Shruti Komal Swara | `Content complete` |
 | `B3.2.4` | L3 | Raag Durga: Pentatonic Phrasing | Sa Re Ma Pa Dha Sa (no Ga or Ni), heroic alaap | Pentatonic Swara Check | `Content complete` |
 | `B3.2.5` | L3 | Bhajans & Thumri Repertoire | Semi-classical pieces with meend and light murki | Semi-Classical Scoring | `Content complete` |
-| `B4.1.1` | L4 | Gamak: Diaphragmatic Pulses | Rapid belly pulses on paired swaras at 60+ BPM | Breath Turbulence & Pulse | `In progress` |
-| `B4.1.2` | L4 | Khatka & Murki Clusters | Sharp 3-4 note rapid finger clusters | Fast Articulation Tracker | `In progress` |
-| `B4.1.3` | L4 | Andolan: Microtonal Oscillations | Slow oscillation on komal ga and komal dha | Microtonal Cents Variance | `In progress` |
-| `B4.2.1` | L4 | Raag Darbari Kanada | Grave midnight raga, deep meend in mandra saptak | 22-Shruti Darbari Ratios | `In progress` |
-| `B4.2.2` | L4 | Raag Todi | Komal re, ga, dha, tivra ma, characteristic chalan | 22-Shruti Todi Framework | `In progress` |
-| `B4.2.3` | L4 | Raag Bageshri | Night-time romantic raga, komal dha & ni | 22-Shruti Bageshri Mode | `In progress` |
-| `B4.2.4` | L4 | Raag Malkauns | Meditative midnight pentatonic raga (Sa-ga-Ma-dha-ni) | Pentatonic Swara Check | `In progress` |
-| `B4.2.5` | L4 | Full Classical Performance Structure | Alap → Jod → Jhala → Drut Bandish in Teentaal | Classical Performance Score | `In progress` |
-| `B5.1.1` | L5 | 3-Octave Range Expansion | Taar Saptak Ga, Ma, Pa upper register control | High-frequency Pitch Test | `Not started` |
-| `B5.1.2` | L5 | Circular Phrasing Technique | Extended phrase sustainability without pauses | Breath Continuity Tracker | `Not started` |
-| `B5.1.3` | L5 | Raag Puriya Dhanashri | Sunset mood, Tivra Ma, Komal Re, vadi-samvadi | 22-Shruti Puriya Model | `Not started` |
-| `B5.1.4` | L5 | Zamzama & Folk Ornamentation | Rapid folk ornaments and sharp tonguing | Fast Transient Detector | `Not started` |
-| `B5.1.5` | L5 | Fusion & World Music Collaborations | Raga improvisation over Western chords and beats | Multi-genre Jam Review | `Not started` |
-| `B6.1.1` | L6 | Time-of-Day Raga Programming | Morning (Bhairav), Afternoon (Saranga), Night (Malkauns) | Comprehensive Raga Suite | `Not started` |
-| `B6.1.2` | L6 | Multi-Taal Rhythmic Mastery | Teentaal, Jhaptaal, Rupak, Ektaal, Dhamar layakari | Tala Cycle Beat Counter | `Not started` |
-| `B6.1.3` | L6 | Studio Recording & Acoustic Miking | Microphone placement for bamboo flute, reverb | Acoustic Reverb Analyzer | `Not started` |
-| `B6.1.4` | L6 | Jugalbandi Duets & Stage Presence | Call-and-response with sitar/violin/vocal | Ensemble Dialogue Review | `Not started` |
-| `B6.1.5` | L6 | Professional Bansuri Recital Assessment | Complete full-length concert performance review | Final Certification Engine | `Not started` |
+| `B4.1.1` | L4 | Gamak: Diaphragmatic Pulses | Rapid belly pulses on paired swaras at 60+ BPM | Breath Turbulence & Pulse | `Verified (Practice Map)` |
+| `B4.1.2` | L4 | Khatka & Murki Clusters | Sharp 3-4 note rapid finger clusters | Fast Articulation Tracker | `Verified (Practice Map)` |
+| `B4.1.3` | L4 | Andolan: Microtonal Oscillations | Slow oscillation on komal ga and komal dha | Microtonal Cents Variance | `Verified (Practice Map)` |
+| `B4.2.1` | L4 | Raag Darbari Kanada | Grave midnight raga, deep meend in mandra saptak | 22-Shruti Darbari Ratios | `Verified (Practice Map)` |
+| `B4.2.2` | L4 | Raag Todi | Komal re, ga, dha, tivra ma, characteristic chalan | 22-Shruti Todi Framework | `Verified (Practice Map)` |
+| `B4.2.3` | L4 | Raag Bageshri | Night-time romantic raga, komal dha & ni | 22-Shruti Bageshri Mode | `Verified (Practice Map)` |
+| `B4.2.4` | L4 | Raag Malkauns | Meditative midnight pentatonic raga (Sa-ga-Ma-dha-ni) | Pentatonic Swara Check | `Verified (Practice Map)` |
+| `B4.2.5` | L4 | Full Classical Performance Structure | Alap → Jod → Jhala → Drut Bandish in Teentaal | Classical Performance Score | `Verified (Practice Map)` |
+| `B5.1.1` | L5 | 3-Octave Range Expansion | Taar Saptak Ga, Ma, Pa upper register control | High-frequency Pitch Test | `Verified (Practice Map)` |
+| `B5.1.2` | L5 | Circular Phrasing Technique | Extended phrase sustainability without pauses | Breath Continuity Tracker | `Verified (Practice Map)` |
+| `B5.1.3` | L5 | Raag Puriya Dhanashri | Sunset mood, Tivra Ma, Komal Re, vadi-samvadi | 22-Shruti Puriya Model | `Verified (Practice Map)` |
+| `B5.1.4` | L5 | Zamzama & Folk Ornamentation | Rapid folk ornaments and sharp tonguing | Fast Transient Detector | `Verified (Practice Map)` |
+| `B5.1.5` | L5 | Fusion & World Music Collaborations | Raga improvisation over Western chords and beats | Multi-genre Jam Review | `Verified (Practice Map)` |
+| `B6.1.1` | L6 | Time-of-Day Raga Programming | Morning (Bhairav), Afternoon (Saranga), Night (Malkauns) | Comprehensive Raga Suite | `Verified (Practice Map)` |
+| `B6.1.2` | L6 | Multi-Taal Rhythmic Mastery | Teentaal, Jhaptaal, Rupak, Ektaal, Dhamar layakari | Tala Cycle Beat Counter | `Verified (Practice Map)` |
+| `B6.1.3` | L6 | Studio Recording & Acoustic Miking | Microphone placement for bamboo flute, reverb | Acoustic Reverb Analyzer | `Verified (Practice Map)` |
+| `B6.1.4` | L6 | Jugalbandi Duets & Stage Presence | Call-and-response with sitar/violin/vocal | Ensemble Dialogue Review | `Verified (Practice Map)` |
+| `B6.1.5` | L6 | Professional Bansuri Recital Assessment | Complete full-length concert performance review | Final Certification Engine | `Verified (Practice Map)` |

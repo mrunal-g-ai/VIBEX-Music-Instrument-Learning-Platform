@@ -60,7 +60,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
 
   const { activeInstrument } = useInstrument();
 
-  const [curriculumViewMode, setCurriculumViewMode] = useState<'gamified_map' | 'master_explorer'>('gamified_map');
+  const [curriculumViewMode, setCurriculumViewMode] = useState<'gamified_map' | 'practice_map' | 'master_explorer'>('gamified_map');
   const [nonGuitarMode, setNonGuitarMode] = useState<'master_explorer' | 'practice_map'>('master_explorer');
 
   if (activeInstrument !== 'guitar') {
@@ -175,6 +175,17 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
             <span>Gamified Map</span>
           </button>
           <button
+            onClick={() => setCurriculumViewMode('practice_map')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              curriculumViewMode === 'practice_map'
+                ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
+                : 'text-[#A9A8BA] hover:text-white'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span>Practice Map</span>
+          </button>
+          <button
             onClick={() => setCurriculumViewMode('master_explorer')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
               curriculumViewMode === 'master_explorer'
@@ -188,8 +199,16 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
         </div>
       </div>
 
-      {/* Gamified Guitar Learning Map or 6-Level Master Explorer */}
-      {curriculumViewMode === 'master_explorer' ? (
+      {/* Gamified Guitar Learning Map, Practice Map, or 6-Level Master Explorer */}
+      {curriculumViewMode === 'practice_map' ? (
+        <PracticeMapView
+          activeInstrument="guitar"
+          onSelectExercise={(exerciseId) => {
+            if (onNavigateToPractice) onNavigateToPractice(exerciseId);
+          }}
+          streakCount={7}
+        />
+      ) : curriculumViewMode === 'master_explorer' ? (
         <ComprehensiveCurriculumView
           initialInstrument="guitar"
           onNavigateToPractice={onNavigateToPractice}

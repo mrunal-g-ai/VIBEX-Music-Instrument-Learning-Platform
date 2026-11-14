@@ -8,6 +8,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Practice Map Complete Multi-Instrument Curriculum & Minimalist UI (Batch 4.3)**:
+  - Extracted comprehensive pedagogical lessons from user-provided `vibex_music_lessons.docx` covering all 4 supported instruments across all 6 levels.
+  - Implemented typed domain models in `src/types/practiceMapCurriculum.ts` strictly validating all 14 mandatory educational points for each lesson:
+    1. Title & Subtitle
+    2. Learning Objectives (>=3 actionable items)
+    3. Prerequisites
+    4. In-Depth Musical Theory
+    5. Important Concepts (>=2 defined `{ term, definition }` pairs)
+    6. Instrument-Specific Schematic Diagram
+    7. Step-by-Step Instructions (>=3 with mechanical cues and visual focus)
+    8. Practical Drills (Guided drill with BPM and independent daily practice goals)
+    9. Common Mistakes (>=2 common mechanical errors)
+    10. Correction Guidance (Tactile, immediate fixes)
+    11. Knowledge Assessment Quiz (Multiple-choice with real-time feedback and detailed explanations)
+    12. Lesson Summary (Key takeaways and muscle memory anchors)
+    13. Practice Homework (Target daily repetitions and duration)
+    14. Completion Requirements (Passing score threshold and toggle)
+  - Authored comprehensive 6-level curriculum datasets in `src/data/practiceMap/`:
+    - `guitarPracticeCurriculum.ts`: 12 Chapters, 40 complete lessons (Levels 1–6).
+    - `keyboardPracticeCurriculum.ts`: 11 Chapters, 22 complete lessons (Levels 1–6).
+    - `violinPracticeCurriculum.ts`: 11 Chapters, 18 complete lessons (Levels 1–6).
+    - `bansuriPracticeCurriculum.ts`: 10 Chapters, 17 complete lessons (Levels 1–6).
+    - `practiceMapDatabase.ts`: Master registry (45 Chapters, 97 Lessons) with query helpers.
+  - Built minimalist UI components:
+    - `PracticeDiagramViewer.tsx`: Pure SVG renderer for Guitar fretboard, Piano keyboard, Violin fingerboard, and Bansuri bamboo flute.
+    - `MinimalistLessonModal.tsx`: High-contrast, clean 4-tab modal layout (`Theory & Concepts`, `Diagrams & Steps`, `Practice Drills`, `Quiz & Complete`) with immediate quiz checking and zero decorative noise.
+    - `MinimalistPracticeMapView.tsx`: Clean roadmap with instrument switcher pills, overall progress bar, collapsible level & chapter accordions, and status badges (`Locked`, `Not Started`, `In Progress`, `Completed`).
+  - Implemented `PracticeMapProgressService` singleton with LocalStorage persistence (`vibex_practice_map_progress_v1`) supporting sequential lesson unlocking and stats calculation.
+  - Authored automated test suite `tests/practiceMapCurriculum.test.ts` (7 tests verifying 100% 6-level coverage across all 4 instruments, 14-point completeness, sequential unlock mechanics, and stats calculation).
+  - Unified test suite results: **116 / 116 tests passing (108 Frontend + 8 Backend, 100% pass rate)**.
+
 - **Source-Based Master Music Education Curriculum & 19-Point Pedagogical Engine (Batch 4.2)**:
   - In-depth analysis of provided curriculum materials (`vibex_music_lessons.docx` and master prompt specifications) producing 4 authoritative architectural documents:
     - `CURRICULUM_SOURCE_ANALYSIS.md`: Complete terminology taxonomy, 18 violin categories, 11 keyboard categories, 12 bansuri categories, dual-repertoire song mappings (English + Hindi/Bollywood).

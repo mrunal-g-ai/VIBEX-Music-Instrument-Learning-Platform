@@ -10,12 +10,12 @@
 
 | Parameter | Value |
 | :--- | :--- |
-| **Current Batch** | **Batch 4.2: Source-Based Master Music Education Curriculum & 19-Point Pedagogical Engine** |
+| **Current Batch** | **Batch 4.3: Practice Map Complete Multi-Instrument Curriculum Implementation** |
 | **Batch Status** | **COMPLETED** |
 | **Active Branch** | `main` |
-| **Automated Test Count** | **109 Passing** (101 Frontend Unit Tests + 8 Backend Integration Tests) |
+| **Automated Test Count** | **116 Passing** (108 Frontend Unit Tests across 30 Suites + 8 Backend Integration Tests) |
 | **TypeScript Status** | **0 Errors** (`tsc --noEmit` passing cleanly) |
-| **Build Status** | **Passing** (`vite build` -> `dist/` created in 370ms) |
+| **Build Status** | **Passing** (`vite build` -> `dist/` created in 689ms) |
 | **Destructive Actions Blocked** | YES (Explicit approval required) |
 | **Remote Git Push Blocked** | YES (Explicit approval required) |
 
@@ -112,6 +112,38 @@
 - [x] Authored comprehensive test suite `tests/comprehensiveCurriculum.test.ts` (5 tests verifying 19-point completeness, chapter linkage, unique IDs, and level metadata).
 - [x] Total automated test count raised to **109 / 109 passing (100%)**.
 
+### Batch 4.3: Practice Map Complete Multi-Instrument Curriculum Implementation (Completed)
+- [x] Extracted and analyzed authentic pedagogical instructions from user-provided `vibex_music_lessons.docx` (113,737 characters of authentic curriculum content).
+- [x] Built typed domain models in `src/types/practiceMapCurriculum.ts` enforcing all 14 mandatory educational points for every lesson:
+  1. Title & Subtitle
+  2. Learning Objectives (>=3 actionable items)
+  3. Prerequisites
+  4. Detailed Musical Theory
+  5. Important Concepts (>=2 defined terms)
+  6. Instrument-Specific Schematic Diagram
+  7. Step-by-Step Instructions (>=3 with mechanical cues and visual focus)
+  8. Practical Drills (Guided drill with BPM and independent daily practice goals)
+  9. Common Mistakes (>=2 errors)
+  10. Correction Guidance (Tactile, immediate fixes)
+  11. Knowledge Assessment Quiz (Multiple-choice with instant feedback and explanations)
+  12. Lesson Summary (Key takeaways & muscle memory anchors)
+  13. Practice Homework (Target daily repetitions and duration)
+  14. Completion Requirements (Passing score threshold and toggle)
+- [x] Implemented complete 6-level curriculum datasets across all 4 instruments in `src/data/practiceMap/`:
+  - `guitarPracticeCurriculum.ts`: 12 Chapters, 40 complete lessons (Levels 1–6).
+  - `keyboardPracticeCurriculum.ts`: 11 Chapters, 22 complete lessons (Levels 1–6).
+  - `violinPracticeCurriculum.ts`: 11 Chapters, 18 complete lessons (Levels 1–6).
+  - `bansuriPracticeCurriculum.ts`: 10 Chapters, 17 complete lessons (Levels 1–6).
+  - Aggregated via `src/data/practiceMapDatabase.ts` (45 Chapters, 97 Lessons).
+- [x] Built minimalist UI components:
+  - `PracticeDiagramViewer.tsx`: Pure, lightweight SVG rendering for Guitar Fretboard, Piano Keyboard, Violin Fingerboard, and Bansuri Flute.
+  - `MinimalistLessonModal.tsx`: High-contrast, clean 4-tab modal layout with zero decorative noise and immediate quiz grading.
+  - `MinimalistPracticeMapView.tsx`: Instrument switcher pills, progress bar, collapsible level & chapter accordions, and status badges (`Locked`, `Not Started`, `In Progress`, `Completed`).
+- [x] Implemented `PracticeMapProgressService` singleton with LocalStorage persistence (`vibex_practice_map_progress_v1`) supporting sequential lesson unlocking and progress stat calculation.
+- [x] Authored `tests/practiceMapCurriculum.test.ts` (7 tests verifying 100% 6-level coverage across all 4 instruments, 14-point completeness, sequential unlock mechanics, and stats calculation).
+- [x] Total automated test count raised to **116 / 116 passing (108 Frontend Unit Tests across 30 suites + 8 Backend Integration Tests)**.
+- [x] Production bundle verified (`npm run build` completed in 689ms, 0 errors).
+
 ---
 
 ## 3. Test & Verification Baseline
@@ -129,11 +161,12 @@ Frontend Tests (node:test via tsx):
   ✔ tests/learningMap.test.ts (4 tests)
   ✔ tests/multiInstrument.test.ts (6 tests)
   ✔ tests/polyphonicChordAnalyzer.test.ts (24 tests)
+  ✔ tests/practiceMapCurriculum.test.ts (7 tests)
   ✔ tests/proceduralLessons.test.ts (5 tests)
   ✔ tests/progressService.test.ts (7 tests)
   ✔ tests/songStudio.test.ts (4 tests)
   ✔ tests/visionBiomechanics.test.ts (18 tests)
-  Total Frontend: 101 / 101 PASSED (0 failed)
+  Total Frontend: 108 / 108 PASSED (0 failed)
 
 Backend Tests (Python 3.11 unittest):
   ✔ test_health (backend/tests/test_api.py)

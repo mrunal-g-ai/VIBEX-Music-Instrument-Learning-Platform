@@ -132,6 +132,16 @@
   - [x] Interactive `ComprehensiveCurriculumView.tsx` with 4-instrument tabs, 6-level ladder selector, chapter navigation, and 5-pillar 19-point Masterclass Runner Modal with Web Audio tone synthesis
   - [x] Seamless view mode toggle in `LearnView.tsx` between Gamified Practice Map and 6-Level Master Explorer
   - [x] Automated test suite `tests/comprehensiveCurriculum.test.ts` (5 tests passing; 109 total tests passing)
+- [x] **Batch 4.3: Practice Map Complete Multi-Instrument Curriculum Implementation**
+  - [x] Extract and incorporate authentic pedagogical topics from `vibex_music_lessons.docx` across Guitar, Keyboard, Violin, and Bansuri
+  - [x] Define typed 14-point curriculum models in `src/types/practiceMapCurriculum.ts` (Objectives, Prerequisites, Theory, Concepts, Diagram, Step-by-Step, Guided Drills, Independent Homework, Common Mistakes, Correction Guidance, Quiz, Summary, Homework, Completion)
+  - [x] Implement 100% 6-level coverage across all 4 instruments in `src/data/practiceMap/` (45 Chapters, 97 Lessons)
+  - [x] Build minimalist UI with pure SVG diagrams (`PracticeDiagramViewer.tsx`) for fretboard, keyboard, fingerboard, and flute holes
+  - [x] Build 4-tab minimalist lesson modal (`MinimalistLessonModal.tsx`) with interactive multiple-choice quiz and instant grading
+  - [x] Build minimalist roadmap view (`MinimalistPracticeMapView.tsx`) with collapsible level/chapter accordions, progress metrics, and status badges
+  - [x] Implement LocalStorage persistence and sequential unlock logic (`PracticeMapProgressService`)
+  - [x] Automated test suite `tests/practiceMapCurriculum.test.ts` (7 tests passing; 116 total tests passing)
+  - [x] Verified zero TypeScript compilation errors and clean production build
 - [ ] **Batch 5: Offline PWA Service Worker & IndexedDB State Persistence**
   - [ ] Service worker caching strategy for audio samples, icons, and animated lessons
   - [ ] IndexedDB synchronization for offline practice logs and XP progress
