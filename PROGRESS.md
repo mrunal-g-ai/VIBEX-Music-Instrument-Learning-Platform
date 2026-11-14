@@ -1,8 +1,8 @@
 # VIBEX — Live Development Progress & State Machine
 
-**Last Updated:** 2026-11-14 19:42:00 IST  
+**Last Updated:** 2026-11-14 20:26:00 IST  
 **Autonomous Execution Loop:** Ralph Loop  
-**Current Status:** Ready for Batch 2 Resumption  
+**Current Status:** Batch 2 Completed — Ready for Batch 3 Resumption  
 
 ---
 
@@ -10,12 +10,12 @@
 
 | Parameter | Value |
 | :--- | :--- |
-| **Current Batch** | **Batch 1: Ralph Loop Setup & Core Platform Baseline** |
+| **Current Batch** | **Batch 2: MediaPipe Live Landmark & Biomechanics Monitoring System** |
 | **Batch Status** | **COMPLETED** |
-| **Active Branch** | `main` (Ahead of remote by 6 commits, pending workflow commit) |
-| **Automated Test Count** | **55 Passing** (47 Frontend Unit Tests + 8 Backend Integration Tests) |
+| **Active Branch** | `main` |
+| **Automated Test Count** | **73 Passing** (65 Frontend Unit Tests + 8 Backend Integration Tests) |
 | **TypeScript Status** | **0 Errors** (`tsc --noEmit` passing cleanly) |
-| **Build Status** | **Passing** (`vite build` -> `dist/` created in 300ms) |
+| **Build Status** | **Passing** (`vite build` -> `dist/` created in 424ms) |
 | **Destructive Actions Blocked** | YES (Explicit approval required) |
 | **Remote Git Push Blocked** | YES (Explicit approval required) |
 
@@ -24,22 +24,29 @@
 ## 2. Completed Milestones (Batches)
 
 ### Batch 1: Ralph Loop Setup & Workflow Memory Configuration (Completed)
-- [x] Initialized complete suite of persistent memory documents:
-  - `AGENT_INSTRUCTIONS.md`: Autonomous Ralph Loop operational rules, guardrails, and no-mock standards.
-  - `VIBEX_ROADMAP.md`: Master architectural blueprint, multi-instrument milestones, and phase schedules.
-  - `TODO.md`: Fine-grained task tracker with state legend.
-  - `PROGRESS.md`: Real-time state machine and resumption checkpoint.
-  - `CHANGELOG.md`: Standard Keep-a-Changelog record of versions and deliverables.
-  - `TEST_REPORT.md`: Granular test suite execution log and coverage metrics.
-- [x] Verified full multi-instrument support across:
-  - Guitar (11 modules, interactive fretboard, YIN pitch recognition)
-  - Keyboard / Piano (10 modules, 88-key interactive keyboard, chords/scales)
-  - Violin (8 modules, 4-string fingerboard, bow stroke direction)
-  - Bansuri (8 modules, 7-hole bamboo flute, Indian Swara notation Sa-Re-Ga-Ma-Pa-Dha-Ni)
-- [x] Verified 10-step animated pedagogical lesson engine (`AnimatedLessonFramework.tsx`, multi-camera angles, vector motion paths, tier badges).
-- [x] Verified multi-track song studio (`MultiInstrumentSongStudio.tsx`, 4-track stem mixer, section loopers, dynamic tempo scaling, play-along scoring).
-- [x] Verified AI mentor panel (`AIMentorPanel.tsx`, voice feedback, offline pedagogy heuristics).
-- [x] Verified computer vision biomechanics monitor (`VisionMonitor.tsx`, skeletal overlay, posture score, guide mode).
+- [x] Initialized complete suite of persistent memory documents (`AGENT_INSTRUCTIONS.md`, `VIBEX_ROADMAP.md`, `TODO.md`, `PROGRESS.md`, `CHANGELOG.md`, `TEST_REPORT.md`).
+- [x] Verified full multi-instrument support (Guitar, Keyboard/Piano, Violin, Bansuri).
+- [x] Verified 10-step animated pedagogical lesson engine.
+- [x] Verified multi-track song studio with accompaniment mixer.
+- [x] Baseline test verification (55 tests passing).
+
+### Batch 2: MediaPipe Live Landmark & Biomechanics Monitoring System (Completed)
+- [x] Built `src/types/vision.ts` with complete landmark indices (`POSE_LANDMARKS`, `HAND_LANDMARKS`), biomechanical metrics, tracking states, and posture violations.
+- [x] Implemented `src/services/visionBiomechanicsService.ts`:
+  - Mathematical 2D angle (`calculateAngle2D`), distance, and spine inclination (`calculateSpineAngle`) calculators.
+  - Finger knuckle curvature ratio (`calculateKnuckleCurvatureRatio`) distinguishing curled vs flat fingers.
+  - Safe dynamic script injection with timeout and offline protection (`DynamicMediaPipeLoader`).
+  - Webcam stream manager (`VisionCameraManager`) with typed error handling (`NotAllowedError` -> `camera_denied`, missing device -> `camera_not_found`).
+  - Evaluators for Guitar (wrist collapse, flat fingers), Keyboard (dropped wrists, flat dome), Violin (dropped scroll, "waiter's tray" wrist collapse), and Bansuri (arm over-extension, curled claw fingertips).
+  - Explicit technical limitation notices distinguishing macroscopic joint angles from micro-fret pressure.
+- [x] Upgraded `src/components/practice/VisionMonitor.tsx`:
+  - Live video preview with mirror flip.
+  - Canvas 2D skeletal landmark overlay with color-coded joint status (green for optimal, amber/red for violations).
+  - Real-time telemetry pills (Status, Detection Confidence %, Live Posture Score %, Wrist Angle, 60 FPS monitor).
+  - Biomechanical violations drawer with human-readable ergonomic corrections.
+  - Expandable "Webcam Scope & Realism" disclaimer modal.
+- [x] Authored `tests/visionBiomechanics.test.ts` (18 unit tests covering all edge cases, missing landmarks, camera denial, low confidence, and instrument posture checks).
+- [x] Total automated test count raised to 73/73 passing (100%).
 
 ---
 
@@ -50,14 +57,16 @@
 TEST SUITE EXECUTION SUMMARY
 ======================================================================
 Frontend Tests (node:test via tsx):
-  ✔ tests/audioEngine.test.ts (6 tests)
-  ✔ tests/guitarProgressService.test.ts (5 tests)
-  ✔ tests/curriculaData.test.ts (7 tests)
-  ✔ tests/apiClient.test.ts (6 tests)
+  ✔ tests/animatedLessonFramework.test.ts (6 tests)
+  ✔ tests/audioEngine.test.ts (9 tests)
+  ✔ tests/curriculum.test.ts (6 tests)
+  ✔ tests/learningMap.test.ts (4 tests)
+  ✔ tests/multiInstrument.test.ts (6 tests)
   ✔ tests/proceduralLessons.test.ts (5 tests)
-  ✔ tests/multiInstrumentSongStudio.test.ts (7 tests)
-  ✔ tests/animatedLessonFramework.test.ts (11 tests)
-  Total Frontend: 47 / 47 PASSED (0 failed)
+  ✔ tests/progressService.test.ts (7 tests)
+  ✔ tests/songStudio.test.ts (4 tests)
+  ✔ tests/visionBiomechanics.test.ts (18 tests)
+  Total Frontend: 65 / 65 PASSED (0 failed)
 
 Backend Tests (Python 3.11 unittest):
   ✔ test_health (backend/tests/test_api.py)
@@ -70,9 +79,9 @@ Backend Tests (Python 3.11 unittest):
   ✔ test_module_lesson_structure (backend/tests/test_curriculum.py)
   Total Backend: 8 / 8 PASSED (0 failed)
 
-COMBINED TOTAL: 55 / 55 TESTS PASSING (100% Pass Rate)
+COMBINED TOTAL: 73 / 73 TESTS PASSING (100% Pass Rate)
 TYPESCRIPT CHECK: 0 Errors (tsc --noEmit)
-PRODUCTION BUILD: dist/ (969 kB bundle, 0 errors)
+PRODUCTION BUILD: dist/ (986 kB bundle, 0 errors)
 ======================================================================
 ```
 
@@ -80,23 +89,20 @@ PRODUCTION BUILD: dist/ (969 kB bundle, 0 errors)
 
 ## 4. Known Issues & Non-Critical Debt
 
-1. **MediaPipe CDN Preloading**: When webcam is enabled in `VisionMonitor.tsx`, it currently relies on simulated biomechanical guide points if `@mediapipe/pose` CDN scripts fail to load in restricted network environments.
-2. **Audio Pitch Latency on Mobile**: Buffer sizes in Web Audio `ScriptProcessorNode` / `AudioWorkletNode` should be dynamically scaled on lower-end mobile devices to prevent buffer underrun.
+1. **Audio Pitch Latency on Mobile**: Buffer sizes in Web Audio `ScriptProcessorNode` / `AudioWorkletNode` should be dynamically scaled on lower-end mobile devices to prevent buffer underrun.
+2. **Dynamic Chunk Splitting**: Main bundle `index.js` is ~986 kB; configure rollup dynamic code-splitting for heavy lesson assets in Phase 8.
 
 ---
 
 ## 5. Resumption Checkpoint (Exact Next Task)
 
-When starting the next iteration (**Batch 2**):
+When starting the next iteration (**Batch 3**):
 
 1. **Step 1**: Read `AGENT_INSTRUCTIONS.md`, `PROGRESS.md`, and `TODO.md`.
-2. **Step 2**: **Exact Next Task**: Implement **MediaPipe Live Landmark Integration & Enhanced Biomechanical Error Detection** in `VisionMonitor.tsx`:
-   - Load `@mediapipe/camera_utils`, `@mediapipe/pose`, and `@mediapipe/hands` safely with dynamic script injection and graceful fallback.
-   - Detect ergonomic violations:
-     - Guitar: Slouching spine angle (< 70°), hyper-extended fretting wrist (> 45° bend).
-     - Piano: Dropped wrists below keyboard plane, tense elevated shoulders.
-     - Violin: Dropped scroll (flaccid arm angle), collapsed bow grip.
-     - Bansuri: Tilted neck asymmetry, unsealed finger pad leakage.
-   - Add automated test suite `tests/visionBiomechanics.test.ts`.
+2. **Step 2**: **Exact Next Task**: Implement **Web Audio Polyphonic Chord FFT Analyzer & Microtonal Swara Tuner**:
+   - Build a real-time chromagram feature extractor using Web Audio `AnalyserNode` FFT data in `src/services/polyphonicChordAnalyzer.ts`.
+   - Implement template matching for major, minor, 7th, and power chords on Guitar and Piano.
+   - Implement Indian classical microtonal Shruti / cents tracker for Bansuri and Violin (Sa, komal Re, shuddha Re, komal Ga, shuddha Ga, etc.).
+   - Author automated test suite `tests/polyphonicChordAnalyzer.test.ts`.
 3. **Step 3**: Run `npm test`, `npm run lint`, and `npm run build`.
 4. **Step 4**: Update `PROGRESS.md`, `TODO.md`, `CHANGELOG.md`, and `TEST_REPORT.md`.

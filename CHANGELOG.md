@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Computer Vision Biomechanical Monitoring System (Batch 2)**:
+  - Created `src/types/vision.ts` establishing type-safe models for MediaPipe Pose (33 points) and Hand landmarks (21 points), biomechanical joint metrics, and ergonomic violations.
+  - Implemented `src/services/visionBiomechanicsService.ts`:
+    - Mathematical 2D angle (`calculateAngle2D`), Euclidean distance, and spine inclination (`calculateSpineAngle`) calculators.
+    - Finger knuckle curvature ratio (`calculateKnuckleCurvatureRatio`) evaluating arched vs flat fingers.
+    - Dynamic script loader (`DynamicMediaPipeLoader`) with timeout and graceful offline fallback.
+    - Robust camera stream manager (`VisionCameraManager`) with typed error handling for `NotAllowedError` (camera permission denied) and `NotFoundError`.
+    - Multi-instrument ergonomic deviation detectors:
+      - Guitar: fretting wrist collapse (< 140° bend) and flattened fingers.
+      - Keyboard: dropped wrists below keybed plane and collapsed hand arch.
+      - Violin: dropped scroll (< 60° arm angle) and collapsed "waiter's tray" left wrist.
+      - Bansuri: arm over-extension and curled claw fingertips.
+    - Transparent technical limitation disclaimers communicating single 2D webcam physical boundaries.
+  - Upgraded `src/components/practice/VisionMonitor.tsx`:
+    - Real-time mirrored video stream and 2D canvas skeletal tracking overlay.
+    - Live telemetry pills (Status, Detection Confidence %, Posture Score %, Wrist Angle, 60 FPS monitor).
+    - Ergonomic violations drawer with specific mechanical corrections.
+    - Expandable "Webcam Scope & Realism" disclaimer modal.
+  - Authored automated unit test suite `tests/visionBiomechanics.test.ts` (18 tests covering all posture edge cases, missing landmarks, camera permission errors, and dynamic loader fallback).
+
 - **Autonomous Ralph Loop Execution Workflow & Persistent Memory Infrastructure**:
   - Authored `AGENT_INSTRUCTIONS.md` defining the 7-step loop lifecycle (Analyze → Plan → Implement → Test → Debug → Update Memory → Report), guardrails, and no-mock standards.
   - Created `VIBEX_ROADMAP.md` covering the master multi-instrument platform architecture, technical stack, 8-phase execution roadmap, and Ralph Loop iteration cadence.

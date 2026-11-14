@@ -83,10 +83,13 @@
   - [x] Create `PROGRESS.md` (Live execution state machine and exact next task resumption checkpoint)
   - [x] Update `TODO.md`, `CHANGELOG.md`, and `TEST_REPORT.md`
   - [x] Verify baseline tests (55 passing), TypeScript compilation (0 errors), and production build
-- [ ] **Batch 2: MediaPipe Live Landmark Integration & Advanced CV Biomechanics**
-  - [ ] Dynamic script loader for `@mediapipe/pose` and `@mediapipe/hands`
-  - [ ] Multi-instrument ergonomic deviation detectors (spine slouch, wrist collapse, neck tilt)
-  - [ ] Automated test suite `tests/visionBiomechanics.test.ts`
+- [x] **Batch 2: MediaPipe Live Landmark Integration & Advanced CV Biomechanics**
+  - [x] Define biomechanical and landmark data models (`src/types/vision.ts`)
+  - [x] Dynamic script loader with timeout and offline protection (`DynamicMediaPipeLoader`)
+  - [x] Camera lifecycle and permission denial handler (`VisionCameraManager`)
+  - [x] Multi-instrument posture evaluation engine for Guitar, Keyboard, Violin, Bansuri (`VisionBiomechanicsService`)
+  - [x] Real-time visual telemetry, skeletal overlay, and transparent limitation notice in `VisionMonitor.tsx`
+  - [x] Comprehensive test suite `tests/visionBiomechanics.test.ts` (18 tests passing; 73 total tests passing)
 - [ ] **Batch 3: Web Audio Polyphonic Chord FFT Analyzer & Microtonal Swara Tuner**
   - [ ] Real-time chromagram extraction for guitar and piano multi-note chords
   - [ ] High-precision microtonal shruti/cents tracker for bansuri and violin
