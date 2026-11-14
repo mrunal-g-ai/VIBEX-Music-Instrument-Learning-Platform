@@ -20,6 +20,7 @@ import { LESSON_1_2_CONFIG } from '../data/lesson1_2Config';
 import { LESSON_1_3_CONFIG } from '../data/lesson1_3Config';
 import { LESSON_1_4_CONFIG } from '../data/lesson1_4Config';
 import { LESSON_1_6_CONFIG } from '../data/lesson1_6Config';
+import { ComprehensiveCurriculumView } from '../components/curriculum/ComprehensiveCurriculumView';
 import {
   BookOpen,
   CheckCircle2,
@@ -32,6 +33,7 @@ import {
   Layers,
   ChevronRight,
   AlertCircle,
+  Compass,
 } from 'lucide-react';
 
 interface LearnViewProps {
@@ -58,15 +60,57 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
 
   const { activeInstrument } = useInstrument();
 
+  const [curriculumViewMode, setCurriculumViewMode] = useState<'gamified_map' | 'master_explorer'>('gamified_map');
+  const [nonGuitarMode, setNonGuitarMode] = useState<'master_explorer' | 'practice_map'>('master_explorer');
+
   if (activeInstrument !== 'guitar') {
     return (
-      <PracticeMapView
-        activeInstrument={activeInstrument}
-        onSelectExercise={(exerciseId) => {
-          if (onNavigateToPractice) onNavigateToPractice(exerciseId);
-        }}
-        streakCount={7}
-      />
+      <div className="w-full flex flex-col gap-6 text-[#F6F4FF]">
+        <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-[#25273B]">
+          <span className="text-xs font-mono text-[#8067FF] font-bold uppercase tracking-wider">
+            {activeInstrument.toUpperCase()} Curriculum Hub
+          </span>
+          <div className="flex items-center bg-[#07080E] p-1 rounded-xl border border-[#25273B]">
+            <button
+              onClick={() => setNonGuitarMode('master_explorer')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                nonGuitarMode === 'master_explorer'
+                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
+                  : 'text-[#A9A8BA] hover:text-white'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>6-Level Master Curriculum</span>
+            </button>
+            <button
+              onClick={() => setNonGuitarMode('practice_map')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                nonGuitarMode === 'practice_map'
+                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
+                  : 'text-[#A9A8BA] hover:text-white'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>Practice Map</span>
+            </button>
+          </div>
+        </div>
+
+        {nonGuitarMode === 'master_explorer' ? (
+          <ComprehensiveCurriculumView
+            initialInstrument={activeInstrument}
+            onNavigateToPractice={onNavigateToPractice}
+          />
+        ) : (
+          <PracticeMapView
+            activeInstrument={activeInstrument}
+            onSelectExercise={(exerciseId) => {
+              if (onNavigateToPractice) onNavigateToPractice(exerciseId);
+            }}
+            streakCount={7}
+          />
+        )}
+      </div>
     );
   }
 
@@ -111,12 +155,52 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
 
   return (
     <div className="w-full flex flex-col gap-6 text-[#F6F4FF]">
-      {/* Gamified Guitar Learning Map */}
-      <GamifiedLearningMap
-        modules={GUITAR_MODULES}
-        getLessonStatus={getLessonStatus}
-        onSelectLesson={handleSelectLesson}
-      />
+      {/* Top View Mode Switcher */}
+      <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-[#25273B]">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-mono text-[#8067FF] font-bold uppercase tracking-wider">
+            Guitar Learning Mode:
+          </span>
+        </div>
+        <div className="flex items-center bg-[#07080E] p-1 rounded-xl border border-[#25273B]">
+          <button
+            onClick={() => setCurriculumViewMode('gamified_map')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              curriculumViewMode === 'gamified_map'
+                ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
+                : 'text-[#A9A8BA] hover:text-white'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span>Gamified Map</span>
+          </button>
+          <button
+            onClick={() => setCurriculumViewMode('master_explorer')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              curriculumViewMode === 'master_explorer'
+                ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
+                : 'text-[#A9A8BA] hover:text-white'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>6-Level Master Explorer</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Gamified Guitar Learning Map or 6-Level Master Explorer */}
+      {curriculumViewMode === 'master_explorer' ? (
+        <ComprehensiveCurriculumView
+          initialInstrument="guitar"
+          onNavigateToPractice={onNavigateToPractice}
+        />
+      ) : (
+        <GamifiedLearningMap
+          modules={GUITAR_MODULES}
+          getLessonStatus={getLessonStatus}
+          onSelectLesson={handleSelectLesson}
+        />
+      )}
 
       {/* FULL-SCREEN LEVEL 1.1 INTERACTIVE EXPERIENCE */}
       {activeLesson1_1 && (

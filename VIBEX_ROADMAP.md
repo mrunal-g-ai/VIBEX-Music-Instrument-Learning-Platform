@@ -66,11 +66,13 @@ VIBEX is a production-grade, AI-powered music learning platform engineered to br
 - [x] Establish unified automated test suite (`npm test`: `node:test` + `tsx` for frontend, `unittest` for FastAPI backend).
 - [x] Implement robust offline-first API client (`apiClient.ts`) ensuring zero client breakage when the backend is offline.
 
-### Phase 2: Multi-Instrument Pedagogical Curricula (Completed & Expanding)
-- [x] **Guitar**: 11 structured modules (Fundamentals, Open Chords, Strumming Mechanics, Transitions, Barre Chords, Scales, Fingerstyle, Lead Guitar, Expression, Song Mastery, Performance Capstone).
-- [x] **Keyboard / Piano**: 10 structured modules (Key Geography, Finger Numbering 1–5, Middle C, Both-Hand Coordination, Major/Minor Triads, Inversions, Arpeggios, Sight Reading, Pedal Control, Classical/Pop Repertoire).
-- [x] **Violin**: 8 structured modules (Bow Hold 'Bunny Ear' mechanics, Open Strings G-D-A-E, First Position Tapes, Detaché & Legato Bowing, Intonation Accuracy, Shifting, Vibrato Preparation, Baroque & Folk Etudes).
-- [x] **Bansuri**: 8 structured modules (Embouchure Lip-Blowing Technique, Seven-Hole Finger Sealing, Sa-Re-Ga-Ma-Pa-Dha-Ni Swara mapping, Komal/Teevra microtones, Meend glides, Alankars, Raga Yaman, Raga Bhairav).
+### Phase 2: Multi-Instrument Pedagogical Curricula (Source-Based 6-Level Universal Engine)
+- [x] **Source-Based Curriculum Formulation**: Detailed extraction from authoritative source material (`vibex_music_lessons.docx`) across 46 structured chapters and 172 lessons.
+- [x] **Guitar**: 12 structured chapters across 6 levels (Anatomy, Spider Walk & Em, Core Chords C-G-D, Open Strumming, Bm & Travis Picking, Pentatonic Box 1, Reggae & Arpeggios, Movable Barre Shapes, Bending & Blues, Modes & Speed, Virtuoso Etudes & Tapping, Pro Recital & Repertoire).
+- [x] **Violin**: 11 structured chapters across 6 levels (Setup & Bow Hold, Open Strings Tone, First Notes on A, Finger Patterns & High-2, Bow Strokes & Articulation, Shifting 3rd Position, Vibrato Foundations, Positions 1–5, Off-String Spiccato, Virtuoso Bowing & Harmonics, Concert Mastery & Indian Tala).
+- [x] **Keyboard / Piano**: 11 structured chapters across 6 levels (Posture & Staff Reading, Five-Finger Patterns, Left-Hand Accompaniment, One-Octave Scales & Triads, Foundation Repertoire, Two-Octave Scales & 7th Chords, Hanon & Inventions, Three-Octave Scales & Jazz 2-5-1, Romantic & Impressionist, Polyrhythms 3:2 and 4:3, Pro Recital & Bach WTC).
+- [x] **Bansuri**: 11 structured chapters across 6 levels (Embouchure & Swar Sadhana, Flat Pad Sealing & Middle Octave, Note Frameworks & First Melodies, Alankars & Taar Sa, Foundational Ragas Bilawal/Yaman/Kafi, Two Octaves & 3 Layas, Meend & Raag Bhairavi/Durga, Gamak & Raag Darbari, Fast Taans & Raag Bageshri, Three Octaves & Puriya Dhanashri, Concert Raga Mastery & Multi-Taal).
+- [x] **19-Point Pedagogical Masterclass Engine**: Universal lesson architecture with in-depth theory, diagrams, animated cues, step-by-step practical steps, notation, synthesized audio references, guided practice, independent homework, mistake analysis, tactile fixes, AI evaluation, interactive quizzes, performance checkpoints, and muscle memory anchors.
 - [ ] Adaptive progression engine adjusting difficulty dynamically based on detected student accuracy.
 
 ### Phase 3: 10-Step Animated Educational Content Engine (Completed)
@@ -144,6 +146,7 @@ Analyze ──► Plan ──► Implement ──► Test ──► Debug ──
 | **Batch 2** | MediaPipe Hand/Pose Live Landmark Integration & Biomechanics | Completed |
 | **Batch 3** | Web Audio Polyphonic Chord FFT Analyzer & Microtonal Swara Tuner | Completed |
 | **Batch 4** | Procedural Animated Lesson Engine & 13-Lesson Guitar Beginner Journey | Completed |
+| **Batch 4.2** | Source-Based Master Music Education Curriculum & 19-Point Pedagogical Engine | Completed |
 | **Batch 5** | Offline PWA Service Worker, Audio Asset Preloading & IndexedDB | Scheduled |
 | **Batch 6** | Production Dockerization, Full-Stack E2E Test Suite & Hardening | Scheduled |
 
