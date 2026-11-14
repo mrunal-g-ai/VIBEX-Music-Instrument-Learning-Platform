@@ -11,8 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Created comprehensive `TODO.md` roadmap tracking autonomous development iterations.
 - Created `CHANGELOG.md` to document all architectural and feature advancements.
 - Created `TEST_REPORT.md` to report testing results, coverage, and unresolved issues.
+- Added comprehensive automated unit test suites for Audio Engine DSP, Curriculum Data Integrity, Guitar Progress Service, and GamifiedLearningMap Progression (23 tests passing).
+- Added multi-module navigator to `GamifiedLearningMap` supporting all 11 modules with previous/next controls and quick jump pills.
 
-### In Progress
-- Setting up automated unit and integration testing suite.
-- Fixing dynamic status rendering and multi-module navigation in `GamifiedLearningMap`.
-- Enabling full multi-instrument support across Piano, Violin, Bansuri, and Guitar.
+### Fixed
+- Fixed critical bug in `GamifiedLearningMap` where lesson status was hardcoded to "Completed" for all sub-lessons.
+- Fixed mastery calculation bug displaying 100% when progress was actually 0%.
+- Fixed missing `first_step` achievement auto-unlock on Lesson 1.1 completion.
+- Added missing `markLessonMastered` implementation in `GuitarProgressService`.

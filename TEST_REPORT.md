@@ -20,18 +20,17 @@ This report tracks automated and manual test runs, validation scripts, pass/fail
 | **Audio Engine DSP Math** | Note frequencies, MIDI mapping, cents deviation calculation, YIN & MPM algorithms | 6 | 6 | 0 | ✅ PASSED |
 | **Progress Service** | LocalStorage persistence, achievements, streak, lesson completion, speed lab | 7 | 7 | 0 | ✅ PASSED |
 | **Multi-Instrument Curricula** | Curricula data validation for Bansuri, Piano, Violin, Guitar | 6 | 6 | 0 | ✅ PASSED |
+| **Gamified Learning Map** | 0% mastery calculation, next stop pointer, 11-module navigation | 4 | 4 | 0 | ✅ PASSED |
 
 ---
 
 ## Known Issues & Blockers
-1. **GamifiedLearningMap**: Hardcoded `"Completed"` status and 100% mastery fallback for lessons in `GamifiedLearningMap.tsx`.
-2. **Instrument Switcher**: No switcher in top Navbar; other instruments marked disabled in `ProfileView.tsx`.
-3. **Empty States**: Non-guitar instruments show "Coming Soon" empty states instead of rendering available curriculum data.
+1. **Instrument Switcher**: No switcher in top Navbar; other instruments marked disabled in `ProfileView.tsx`.
+2. **Empty States**: Non-guitar instruments show "Coming Soon" empty states instead of rendering available curriculum data.
 
 ---
 
 ## Action Items
-1. Add automated test runner to `package.json`.
-2. Write unit tests for Audio Engine, Progress Service, and Curriculum.
-3. Fix dynamic status logic in `GamifiedLearningMap`.
-4. Enable multi-instrument switcher and views.
+1. Add interactive instrument switcher dropdown in `Navbar.tsx`.
+2. Enable all 4 instruments in `ProfileView.tsx`.
+3. Support multi-instrument curriculum in `LearnView.tsx` and multi-instrument practice in `PracticeView.tsx`.

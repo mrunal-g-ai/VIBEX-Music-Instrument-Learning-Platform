@@ -17,11 +17,11 @@
 - [/] Create automated component/integration tests
 
 ## 2. Gamified Learning Map & Guitar Curriculum Fixes
-- [ ] Fix hardcoded "Completed" status in `GamifiedLearningMap.tsx`
-- [ ] Fix mastery percentage calculation bug (displaying 100% when progress is 0%)
-- [ ] Implement multi-module navigation across all 11 modules in `guitarStructuredCurriculum.ts`
-- [ ] Connect interactive lesson engines for all configured lessons (1.1, 1.2, 1.3, 1.4, 1.6)
-- [ ] Verify checkpoint reviews and progression unlock logic
+- [x] Fix hardcoded "Completed" status in `GamifiedLearningMap.tsx`
+- [x] Fix mastery percentage calculation bug (displaying 100% when progress is 0%)
+- [x] Implement multi-module navigation across all 11 modules in `guitarStructuredCurriculum.ts`
+- [x] Connect interactive lesson engines for all configured lessons (1.1, 1.2, 1.3, 1.4, 1.6)
+- [x] Verify checkpoint reviews and progression unlock logic
 
 ## 3. Multi-Instrument Experience (Piano, Guitar, Violin, Bansuri)
 - [ ] Add compact Instrument Switcher in `Navbar.tsx` accessible from any screen
