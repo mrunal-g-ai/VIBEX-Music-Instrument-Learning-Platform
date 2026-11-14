@@ -1,0 +1,481 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { ProceduralLessonScript } from '../types/proceduralLesson';
+
+export const PROCEDURAL_LESSONS: Record<string, ProceduralLessonScript> = {
+  guitar_c_major: {
+    id: 'guitar_c_major',
+    instrument: 'guitar',
+    title: 'Guitar Posture & C Major Chord',
+    subtitle: 'Master body alignment, finger arch, and ring clean open strings',
+    category: 'Chords & Posture',
+    level: 'Beginner',
+    durationSeconds: 32,
+    bpm: 72,
+    cues: [
+      {
+        id: 'g_cue_1',
+        time: 0,
+        duration: 5,
+        title: 'Sitting Posture & Instrument Angle',
+        dialogue: 'Welcome! Sit up tall with shoulders relaxed. Rest the guitar body curve comfortably on your right thigh.',
+        mentorPosture: 'sitting_upright',
+        mentorAction: 'hold_posture',
+        instrumentState: {},
+        notationHighlight: {
+          symbol: 'Posture',
+          label: 'Spine straight, guitar tilted 15° back',
+        },
+      },
+      {
+        id: 'g_cue_2',
+        time: 5,
+        duration: 6,
+        title: 'Left-Hand Thumb & Knuckle Arch',
+        dialogue: 'Place your left thumb behind the center of the neck. Arch your knuckles like holding a small apple so fingertips land perpendicular.',
+        mentorPosture: 'demonstrating',
+        mentorAction: 'explain',
+        instrumentState: {
+          guitarFrets: [{ string: 4, fret: 1, finger: 1 }],
+        },
+        notationHighlight: {
+          symbol: 'Fingertip Arch',
+          label: 'Avoid flat pads touching adjacent strings',
+          finger: 1,
+        },
+      },
+      {
+        id: 'g_cue_3',
+        time: 11,
+        duration: 7,
+        title: 'Building the C Major Chord Shape',
+        dialogue: 'Index finger on 2nd string 1st fret (C). Middle finger on 4th string 2nd fret (E). Ring finger on 5th string 3rd fret (C).',
+        mentorPosture: 'focused',
+        mentorAction: 'fret_note',
+        instrumentState: {
+          guitarFrets: [
+            { string: 4, fret: 1, finger: 1 },
+            { string: 2, fret: 2, finger: 2 },
+            { string: 1, fret: 3, finger: 3 },
+          ],
+        },
+        audioAction: {
+          notes: [
+            { freq: 130.81, durationMs: 600, delayMs: 0, label: 'C3 (A str 3rd)' },
+            { freq: 164.81, durationMs: 600, delayMs: 400, label: 'E3 (D str 2nd)' },
+            { freq: 196.00, durationMs: 600, delayMs: 800, label: 'G3 (G str open)' },
+            { freq: 261.63, durationMs: 600, delayMs: 1200, label: 'C4 (B str 1st)' },
+            { freq: 329.63, durationMs: 600, delayMs: 1600, label: 'E4 (High E open)' },
+          ],
+        },
+        notationHighlight: {
+          symbol: 'C Major',
+          label: 'X - 3 - 2 - 0 - 1 - 0',
+          tabFret: 'C - E - G - C - E',
+        },
+      },
+      {
+        id: 'g_cue_4',
+        time: 18,
+        duration: 6,
+        title: 'Clean Down-Strum Demonstration',
+        dialogue: 'Listen to the full downward sweep across the top 5 strings. Each note rings clear with zero buzzing.',
+        mentorPosture: 'demonstrating',
+        mentorAction: 'strum_down',
+        instrumentState: {
+          guitarFrets: [
+            { string: 4, fret: 1, finger: 1 },
+            { string: 2, fret: 2, finger: 2 },
+            { string: 1, fret: 3, finger: 3 },
+          ],
+          strumDirection: 'down',
+        },
+        audioAction: {
+          notes: [
+            { freq: 130.81, durationMs: 1200, delayMs: 0 },
+            { freq: 164.81, durationMs: 1200, delayMs: 40 },
+            { freq: 196.00, durationMs: 1200, delayMs: 80 },
+            { freq: 261.63, durationMs: 1200, delayMs: 120 },
+            { freq: 329.63, durationMs: 1200, delayMs: 160 },
+          ],
+        },
+        notationHighlight: {
+          symbol: '↓ Strum',
+          label: 'Fluid downward wrist motion',
+        },
+      },
+      {
+        id: 'g_cue_5',
+        time: 24,
+        duration: 8,
+        title: 'Interactive Checkpoint: Your Turn',
+        dialogue: 'Now press the C Major shape with your fingers arched. Strum down once and let all five strings ring!',
+        mentorPosture: 'focused',
+        mentorAction: 'hold_posture',
+        instrumentState: {
+          guitarFrets: [
+            { string: 4, fret: 1, finger: 1 },
+            { string: 2, fret: 2, finger: 2 },
+            { string: 1, fret: 3, finger: 3 },
+          ],
+        },
+        notationHighlight: {
+          symbol: 'Practice Check',
+          label: 'Play C chord cleanly into microphone',
+        },
+        interactiveCheckpoint: {
+          prompt: 'Strum the C Major chord with clean tone',
+          targetChord: 'C',
+          targetFrequency: 261.63,
+          guidanceTip: 'Check that your 3rd finger is arched high and not touching the open G string below it.',
+          toleranceCents: 40,
+        },
+      },
+    ],
+  },
+
+  piano_c_triad: {
+    id: 'piano_c_triad',
+    instrument: 'keyboard',
+    title: 'Hand Position & The C Major Triad',
+    subtitle: 'Curve your fingers, locate Middle C, and balance 3-note harmonic resonance',
+    category: 'Keyboard Foundations',
+    level: 'Beginner',
+    durationSeconds: 30,
+    bpm: 76,
+    cues: [
+      {
+        id: 'p_cue_1',
+        time: 0,
+        duration: 5,
+        title: 'The Natural Hand Bubble Position',
+        dialogue: 'Sit comfortably with forearms parallel to the floor. Imagine holding a soft tennis ball in your palms so fingers curve naturally.',
+        mentorPosture: 'sitting_upright',
+        mentorAction: 'hand_posture_demo',
+        instrumentState: {},
+        notationHighlight: {
+          symbol: 'Hand Arch',
+          label: 'Relaxed wrists, curved fingertips',
+        },
+      },
+      {
+        id: 'p_cue_2',
+        time: 5,
+        duration: 6,
+        title: 'Locating Middle C (C4)',
+        dialogue: 'Find the two black keys in the center of the keyboard. The white key immediately to their left is Middle C.',
+        mentorPosture: 'demonstrating',
+        mentorAction: 'press_key',
+        instrumentState: {
+          pianoKeys: ['C4'],
+          pianoFingers: { C4: 1 },
+        },
+        audioAction: {
+          notes: [{ freq: 261.63, durationMs: 1200, delayMs: 0, label: 'C4' }],
+        },
+        notationHighlight: {
+          symbol: 'C4',
+          label: 'Middle C (Thumb = Finger 1)',
+          finger: 1,
+        },
+      },
+      {
+        id: 'p_cue_3',
+        time: 11,
+        duration: 6,
+        title: 'Building the Triad: C - E - G',
+        dialogue: 'Place Finger 1 on C4, Finger 3 on E4, and Finger 5 on G4. Notice how we skip one white key between each finger.',
+        mentorPosture: 'focused',
+        mentorAction: 'press_chord',
+        instrumentState: {
+          pianoKeys: ['C4', 'E4', 'G4'],
+          pianoFingers: { C4: 1, E4: 3, G4: 5 },
+        },
+        audioAction: {
+          notes: [
+            { freq: 261.63, durationMs: 700, delayMs: 0, label: 'C4' },
+            { freq: 329.63, durationMs: 700, delayMs: 400, label: 'E4' },
+            { freq: 392.00, durationMs: 700, delayMs: 800, label: 'G4' },
+          ],
+        },
+        notationHighlight: {
+          symbol: 'C - E - G',
+          label: 'Fingers 1 - 3 - 5',
+        },
+      },
+      {
+        id: 'p_cue_4',
+        time: 17,
+        duration: 6,
+        title: 'Simultaneous Chord Stroke',
+        dialogue: 'Drop your arm weight smoothly so all three notes sound at the exact same instant in pure harmony.',
+        mentorPosture: 'demonstrating',
+        mentorAction: 'press_chord',
+        instrumentState: {
+          pianoKeys: ['C4', 'E4', 'G4'],
+          pianoFingers: { C4: 1, E4: 3, G4: 5 },
+        },
+        audioAction: {
+          notes: [
+            { freq: 261.63, durationMs: 1800, delayMs: 0 },
+            { freq: 329.63, durationMs: 1800, delayMs: 0 },
+            { freq: 392.00, durationMs: 1800, delayMs: 0 },
+          ],
+        },
+        notationHighlight: {
+          symbol: 'C Major Triad',
+          label: 'Simultaneous 3-note harmonic resonance',
+        },
+      },
+      {
+        id: 'p_cue_5',
+        time: 23,
+        duration: 7,
+        title: 'Interactive Checkpoint: Play C Triad',
+        dialogue: 'Your turn! Press Middle C, E, and G together using fingers 1, 3, and 5.',
+        mentorPosture: 'focused',
+        mentorAction: 'hand_posture_demo',
+        instrumentState: {
+          pianoKeys: ['C4', 'E4', 'G4'],
+          pianoFingers: { C4: 1, E4: 3, G4: 5 },
+        },
+        notationHighlight: {
+          symbol: 'Practice Check',
+          label: 'Play C4 - E4 - G4 together',
+        },
+        interactiveCheckpoint: {
+          prompt: 'Play C-E-G triad on the piano or virtual keys',
+          targetNote: 'C4',
+          targetFrequency: 261.63,
+          guidanceTip: 'Keep your wrist flexible and press down using firm fingertips without collapsing knuckles.',
+        },
+      },
+    ],
+  },
+
+  violin_open_strings: {
+    id: 'violin_open_strings',
+    instrument: 'violin',
+    title: 'Posture, Bow Hold & Resonant Open Strings',
+    subtitle: 'Balance the instrument on collarbone, master the Franco-Belgian bow grip, and draw steady sound',
+    category: 'Violin Fundamentals',
+    level: 'Beginner',
+    durationSeconds: 30,
+    bpm: 64,
+    cues: [
+      {
+        id: 'v_cue_1',
+        time: 0,
+        duration: 5,
+        title: 'Collarbone Balance & Head Placement',
+        dialogue: 'Rest the violin edge on your left collarbone. Lower your chin gently onto the chinrest without tightening neck muscles.',
+        mentorPosture: 'sitting_upright',
+        mentorAction: 'hold_posture',
+        instrumentState: {},
+        notationHighlight: {
+          symbol: 'Violin Hold',
+          label: 'Scroll points straight forward, violin parallel to floor',
+        },
+      },
+      {
+        id: 'v_cue_2',
+        time: 5,
+        duration: 6,
+        title: 'The Bow Grip (Curved Pinky & Bent Thumb)',
+        dialogue: 'Hold the bow stick lightly. Thumb bent against the frog bump, middle fingers draped, pinky resting rounded on top.',
+        mentorPosture: 'demonstrating',
+        mentorAction: 'explain',
+        instrumentState: {},
+        notationHighlight: {
+          symbol: 'Bow Grip',
+          label: 'Bent thumb & curved pinky = full flexibility',
+        },
+      },
+      {
+        id: 'v_cue_3',
+        time: 11,
+        duration: 6,
+        title: 'Down-Bow on Open A String (440 Hz)',
+        dialogue: 'Place the hair halfway between bridge and fingerboard. Draw the bow downward (frog to tip) with steady forearm speed.',
+        mentorPosture: 'focused',
+        mentorAction: 'bow_down',
+        instrumentState: {
+          violinString: 'A',
+          violinBowPos: 0.8,
+          violinBowDirection: 'down',
+          violinFinger: 0,
+        },
+        audioAction: {
+          notes: [{ freq: 440.00, durationMs: 1800, delayMs: 0, label: 'A4 (440 Hz)' }],
+        },
+        notationHighlight: {
+          symbol: '⊓ Down-Bow',
+          label: 'Open A string (A4 = 440 Hz)',
+        },
+      },
+      {
+        id: 'v_cue_4',
+        time: 17,
+        duration: 6,
+        title: 'Up-Bow on Open E String (659.25 Hz)',
+        dialogue: 'Tilt your bow angle slightly lower to the E string. Push upward (tip to frog) with a soft, singing tone.',
+        mentorPosture: 'demonstrating',
+        mentorAction: 'bow_up',
+        instrumentState: {
+          violinString: 'E',
+          violinBowPos: 0.2,
+          violinBowDirection: 'up',
+          violinFinger: 0,
+        },
+        audioAction: {
+          notes: [{ freq: 659.25, durationMs: 1800, delayMs: 0, label: 'E5 (659.25 Hz)' }],
+        },
+        notationHighlight: {
+          symbol: '∨ Up-Bow',
+          label: 'Open E string (E5 = 659.25 Hz)',
+        },
+      },
+      {
+        id: 'v_cue_5',
+        time: 23,
+        duration: 7,
+        title: 'Interactive Checkpoint: Draw A String Bow',
+        dialogue: 'Now pick up your bow! Draw a steady down-bow on the open A string. Strive for consistent volume.',
+        mentorPosture: 'focused',
+        mentorAction: 'bow_down',
+        instrumentState: {
+          violinString: 'A',
+          violinBowPos: 0.5,
+          violinBowDirection: 'down',
+          violinFinger: 0,
+        },
+        notationHighlight: {
+          symbol: 'Practice Check',
+          label: 'Play pure 440 Hz open A string',
+        },
+        interactiveCheckpoint: {
+          prompt: 'Play open A string (440 Hz) with consistent bow speed',
+          targetNote: 'A4',
+          targetFrequency: 440.00,
+          guidanceTip: 'Keep the bow perpendicular to the string without sliding toward the fingerboard.',
+          toleranceCents: 30,
+        },
+      },
+    ],
+  },
+
+  bansuri_holy_sa: {
+    id: 'bansuri_holy_sa',
+    instrument: 'bansuri',
+    title: 'Embouchure, Breath Focus & The Holy Sa',
+    subtitle: 'Channel focused air across the blowing edge and seal the upper three tone holes',
+    category: 'Vedic Bansuri Foundations',
+    level: 'Beginner',
+    durationSeconds: 32,
+    bpm: 60,
+    cues: [
+      {
+        id: 'b_cue_1',
+        time: 0,
+        duration: 6,
+        title: 'Posture & Flute Holding Angle',
+        dialogue: 'Sit cross-legged or upright with shoulders relaxed. Hold the bansuri gently at roughly a 45 degree downward angle to the right.',
+        mentorPosture: 'sitting_upright',
+        mentorAction: 'hold_posture',
+        instrumentState: {},
+        notationHighlight: {
+          symbol: 'Asana & Dhyana',
+          label: 'Spine erect, chest open for diaphragmatic breath',
+        },
+      },
+      {
+        id: 'b_cue_2',
+        time: 6,
+        duration: 6,
+        title: 'The Embouchure: Narrow Focused Jet',
+        dialogue: 'Roll the blow-hole inward until it rests softly below your lower lip. Blow a focused stream of cool air across the outer sharp edge.',
+        mentorPosture: 'demonstrating',
+        mentorAction: 'embouchure_guide',
+        instrumentState: {
+          breathIntensity: 0.6,
+        },
+        notationHighlight: {
+          symbol: 'Phook (Blow)',
+          label: 'Aim 70% of breath across edge, 30% inside',
+        },
+      },
+      {
+        id: 'b_cue_3',
+        time: 12,
+        duration: 7,
+        title: 'Sealing the Upper 3 Holes for Sa',
+        dialogue: 'Seal holes 1, 2, and 3 completely with the flat pads of your left hand fingers. Leave holes 4, 5, and 6 wide open.',
+        mentorPosture: 'focused',
+        mentorAction: 'finger_transition',
+        instrumentState: {
+          bansuriSwara: 'Sa',
+          bansuriHoles: [true, true, true, false, false, false],
+          breathIntensity: 0.7,
+        },
+        audioAction: {
+          notes: [{ freq: 261.63, durationMs: 2200, delayMs: 0, label: 'Sa (C4)' }],
+        },
+        notationHighlight: {
+          symbol: 'सा (Sa)',
+          label: 'Top 3 holes closed: ● ● ● ○ ○ ○',
+          swara: 'सा (Shuddha Sa)',
+        },
+      },
+      {
+        id: 'b_cue_4',
+        time: 19,
+        duration: 6,
+        title: 'Smooth Transition to Re (रे)',
+        dialogue: 'Now lift your left ring finger from the 3rd hole. The pitch elevates cleanly to Shuddha Re.',
+        mentorPosture: 'demonstrating',
+        mentorAction: 'blow_medium',
+        instrumentState: {
+          bansuriSwara: 'Re',
+          bansuriHoles: [true, true, false, false, false, false],
+          breathIntensity: 0.7,
+        },
+        audioAction: {
+          notes: [{ freq: 293.66, durationMs: 2000, delayMs: 0, label: 'Re (D4)' }],
+        },
+        notationHighlight: {
+          symbol: 'रे (Re)',
+          label: 'Top 2 holes closed: ● ● ○ ○ ○ ○',
+          swara: 'रे (Shuddha Re)',
+        },
+      },
+      {
+        id: 'b_cue_5',
+        time: 25,
+        duration: 7,
+        title: 'Interactive Checkpoint: Sound the Holy Sa',
+        dialogue: 'Close the top 3 holes completely with finger pads. Blow a steady, warm breath and sustain Sa for 3 seconds.',
+        mentorPosture: 'focused',
+        mentorAction: 'blow_medium',
+        instrumentState: {
+          bansuriSwara: 'Sa',
+          bansuriHoles: [true, true, true, false, false, false],
+          breathIntensity: 0.8,
+        },
+        notationHighlight: {
+          symbol: 'Practice Check',
+          label: 'Sustain pure Sa (C4 / 261.6 Hz)',
+        },
+        interactiveCheckpoint: {
+          prompt: 'Sustain Shuddha Sa (● ● ● ○ ○ ○) steadily',
+          targetNote: 'C4',
+          targetFrequency: 261.63,
+          guidanceTip: 'Ensure pads cover holes flatly without light leaks. Blow smoothly from your diaphragm.',
+          toleranceCents: 45,
+        },
+      },
+    ],
+  },
+};

@@ -21,6 +21,7 @@ import { MasterGuitarLesson } from '../types/guitarCurriculum';
 import { InteractiveLessonRunner } from '../components/lessons/InteractiveLessonRunner';
 import { GuitarAnatomyExplorer } from '../components/lessons/GuitarAnatomyExplorer';
 import { MasterGuitarFretboard } from '../components/instruments/MasterGuitarFretboard';
+import { ProceduralMentorPlayer } from '../components/lessons/ProceduralMentorPlayer';
 import { EarTrainingGymView } from './EarTrainingGymView';
 import {
   Lock,
@@ -65,6 +66,7 @@ export const PracticeMapView: React.FC<PracticeMapViewProps> = ({
   const [activeInteractiveLesson, setActiveInteractiveLesson] = useState<MasterGuitarLesson | null>(null);
   const [isAnatomyOpen, setIsAnatomyOpen] = useState<boolean>(false);
   const [isFretboardLabOpen, setIsFretboardLabOpen] = useState<boolean>(false);
+  const [activeProceduralLesson, setActiveProceduralLesson] = useState<boolean>(false);
 
   const findMatchingGuitarLesson = (node: PracticeNode): MasterGuitarLesson => {
     const text = (node.title + ' ' + (node.subtitle || '')).toLowerCase();
@@ -514,7 +516,18 @@ export const PracticeMapView: React.FC<PracticeMapViewProps> = ({
                       <span>{selectedNode.durationMinutes} min lesson</span>
                     </span>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <button
+                        onClick={() => {
+                          setSelectedNode(null);
+                          setActiveProceduralLesson(true);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#8067FF] to-[#54D6C3] hover:brightness-110 text-white font-extrabold text-xs transition-all shadow-md shadow-[#8067FF]/25 flex items-center gap-1.5"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 fill-current" />
+                        <span>Watch Animated Mentor</span>
+                      </button>
+
                       {activeInstrument === 'guitar' && (
                         <button
                           onClick={() => {
@@ -525,7 +538,7 @@ export const PracticeMapView: React.FC<PracticeMapViewProps> = ({
                           className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#FF8066] to-[#E889A5] hover:brightness-110 text-[#0D0E17] font-extrabold text-xs transition-all shadow-md shadow-[#FF8066]/20 flex items-center gap-1.5"
                         >
                           <Sparkles className="w-3.5 h-3.5 fill-current" />
-                          <span>Launch Interactive Lesson</span>
+                          <span>Interactive Lesson</span>
                         </button>
                       )}
 
@@ -689,6 +702,17 @@ export const PracticeMapView: React.FC<PracticeMapViewProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Procedural Animated Mentor Lesson Player */}
+      {activeProceduralLesson && (
+        <ProceduralMentorPlayer
+          instrument={activeInstrument}
+          onClose={() => setActiveProceduralLesson(false)}
+          onComplete={() => {
+            setActiveProceduralLesson(false);
+          }}
+        />
       )}
     </div>
   );

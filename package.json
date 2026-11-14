@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/**/*.test.ts"
+    "test:frontend": "tsx --test tests/**/*.test.ts",
+    "test:backend": "python -m unittest discover -s backend/tests -p \"test_*.py\"",
+    "test": "npm run test:frontend && npm run test:backend",
+    "server": "uvicorn backend.app.main:app --port 8000 --reload"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

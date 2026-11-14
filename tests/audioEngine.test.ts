@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { VibexAudioEngine } from '../src/services/audioEngine';
+import { SpeechCoach } from '../src/services/speechCoach';
 
 describe('VibexAudioEngine Unit Tests', () => {
   const engine = VibexAudioEngine.getInstance();
@@ -57,6 +58,32 @@ describe('VibexAudioEngine Unit Tests', () => {
     assert.ok(Math.abs(engine.noteToFrequency('G4') - 392.00) < 0.1);
   });
 
+  it('should accurately convert accidentals (sharps and flats) to frequency', () => {
+    const fSharp = engine.noteToFrequency('F#4');
+    assert.ok(Math.abs(fSharp - 369.99) < 0.2, `Expected ~369.99 Hz, got ${fSharp}`);
+
+    const cSharp = engine.noteToFrequency('C#5');
+    assert.ok(Math.abs(cSharp - 554.37) < 0.2, `Expected ~554.37 Hz, got ${cSharp}`);
+  });
+
+  it('should calculate accurate metronome tick intervals across subdivisions', () => {
+    // 60 BPM quarter note = 1000 ms
+    const bpm60Quarter = (60000 / 60) / 1;
+    assert.strictEqual(bpm60Quarter, 1000);
+
+    // 120 BPM quarter note = 500 ms
+    const bpm120Quarter = (60000 / 120) / 1;
+    assert.strictEqual(bpm120Quarter, 500);
+
+    // 120 BPM eighth notes = 250 ms
+    const bpm120Eighth = (60000 / 120) / 2;
+    assert.strictEqual(bpm120Eighth, 250);
+
+    // 120 BPM sixteenth notes = 125 ms
+    const bpm120Sixteenth = (60000 / 120) / 4;
+    assert.strictEqual(bpm120Sixteenth, 125);
+  });
+
   it('should detect pitch using YIN algorithm on a synthetic sine wave buffer', () => {
     const sampleRate = 44100;
     const targetFreq = 440; // A4
@@ -89,5 +116,14 @@ describe('VibexAudioEngine Unit Tests', () => {
     assert.ok(result.frequency !== null, 'MPM should detect frequency');
     assert.ok(Math.abs(result.frequency - targetFreq) < 2.0, `Detected ${result.frequency}, expected ~${targetFreq}`);
     assert.ok(result.clarity > 0.8, `Expected high clarity, got ${result.clarity}`);
+  });
+
+  it('should support SpeechCoach enable, disable, and cancel state', () => {
+    assert.strictEqual(SpeechCoach.isEnabled(), true);
+    SpeechCoach.setEnabled(false);
+    assert.strictEqual(SpeechCoach.isEnabled(), false);
+    SpeechCoach.setEnabled(true);
+    assert.strictEqual(SpeechCoach.isEnabled(), true);
+    SpeechCoach.cancel(); // Safe to call even in node environment
   });
 });

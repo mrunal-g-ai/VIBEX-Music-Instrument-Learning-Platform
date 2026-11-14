@@ -10,11 +10,12 @@
 
 ## 1. Project Infrastructure & Testing
 - [x] Audit entire codebase and architecture
-- [x] Set up automated testing framework (`tsx --test`) and add `npm test` script
+- [x] Set up automated testing framework (`tsx --test` + `unittest`) and unified `npm test` script
 - [x] Create automated unit tests for Audio Engine (pitch math, note frequencies, cents deviation, YIN, MPM)
 - [x] Create automated unit tests for Guitar Progress Service (active state, skill unlocking, achievements, speed lab)
 - [x] Create automated unit tests for Curriculum Data integrity (Guitar, Piano, Violin, Bansuri)
-- [/] Create automated component/integration tests
+- [x] Create automated unit tests for Procedural Animated Lessons Engine & API client (37 frontend + 8 backend tests passing)
+- [x] Build robust HTTP & offline client (`src/services/apiClient.ts`) with transparent fallback
 
 ## 2. Gamified Learning Map & Guitar Curriculum Fixes
 - [x] Fix hardcoded "Completed" status in `GamifiedLearningMap.tsx`
@@ -30,15 +31,26 @@
 - [x] Implement multi-instrument practice views in `PracticeView.tsx` with dedicated visualizers (`PianoVisualizer`, `ViolinVisualizer`, `BansuriVisualizer`)
 - [x] Multi-instrument song library and backing studio in `SongsView.tsx` via `MultiInstrumentSongStudio`
 
-## 4. Audio Engine & Real-Time DSP Refinement
-- [ ] Verify and enhance physical modeling sound synthesis for Piano, Guitar, Violin, and Bansuri
-- [ ] Validate Tanpura drone synthesizer (`Pa-Sa-Sa-Sa`)
-- [ ] Validate Metronome timing and subdivisions
-- [ ] Verify YIN and MPM pitch tracking math and cents calculation
-- [ ] Ensure graceful fallbacks for microphone and camera streams
+## 4. Procedural Animated Lesson Engine (Phase 3)
+- [x] Build `AnimatedMentorAvatar.tsx` with dynamic 2D vector mentor (blinking, lip-sync speech, instrument hold, posture bar)
+- [x] Build `ProceduralMentorPlayer.tsx` with full player controls (play/pause, scrubber, speed 0.5x–1.25x, loop, step-by-step, captions, avatar toggle, fullscreen)
+- [x] Create curated animated lesson scripts for Guitar, Keyboard, Violin, and Bansuri in `proceduralLessonsData.ts`
+- [x] Integrate interactive checkpoints with live pitch matching and $\pm 50$ cents tolerance evaluation
+- [x] Wire animated lesson launcher into `PracticeMapView.tsx` and `LearnView.tsx`
 
-## 5. UI/UX, Accessibility & Documentation
-- [ ] Verify responsive layouts on desktop, tablet, and mobile
-- [ ] Check keyboard navigation and ARIA landmarks
-- [ ] Update `README.md`, `CHANGELOG.md`, and `TEST_REPORT.md`
+## 5. AI Music Mentor & Audio Intelligence (Phase 4)
+- [x] Build `AIMentorPanel.tsx` interactive pedagogy chat with AI Mentor Aria / Vibe Maestro
+- [x] Connect `/api/ai/mentor/chat` with intelligent offline expert music pedagogy heuristics fallback
+- [x] Integrate live `SpeechCoach` voice playback for mentor responses
+- [x] Wire dynamic quick-action suggestion chips into multi-instrument studio
+
+## 6. Computer Vision & Biomechanical Posture Analysis (Phase 5)
+- [x] Build biomechanical skeletal landmark canvas overlay in `VisionMonitor.tsx`
+- [x] Multi-instrument calibration checklists (Guitar, Keyboard, Violin, Bansuri)
+- [x] Add simulated guide mode fallback when webcam is unavailable
+- [x] Real-time posture score meter and wrist angle metrics
+
+## 7. UI/UX, Accessibility & Documentation
+- [/] Verify responsive layouts on desktop, tablet, and mobile
+- [x] Maintain `TODO.md`, `CHANGELOG.md`, and `TEST_REPORT.md`
 - [ ] Complete final review and production build verification

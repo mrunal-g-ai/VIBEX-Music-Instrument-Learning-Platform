@@ -13,6 +13,7 @@ import { PracticeMapView } from './PracticeMapView';
 import { FullScreenLessonView } from '../components/lessons/FullScreenLessonView';
 import { GamifiedLearningMap } from '../components/lessons/GamifiedLearningMap';
 import { Lesson1_1Player } from '../components/lessons/Lesson1_1Player';
+import { ProceduralMentorPlayer } from '../components/lessons/ProceduralMentorPlayer';
 import { LessonPlayerEngine, LessonPlayerConfig } from '../components/lessons/LessonPlayerEngine';
 import { LESSON_1_2_CONFIG } from '../data/lesson1_2Config';
 import { LESSON_1_3_CONFIG } from '../data/lesson1_3Config';
@@ -49,6 +50,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
   const [activeFullScreenLesson, setActiveFullScreenLesson] = useState<GuitarLesson | null>(null);
   const [activeLesson1_1, setActiveLesson1_1] = useState<boolean>(false);
   const [activeInteractiveConfig, setActiveInteractiveConfig] = useState<LessonPlayerConfig | null>(null);
+  const [activeProceduralLesson, setActiveProceduralLesson] = useState<boolean>(false);
   const [activeLessonInitialStep, setActiveLessonInitialStep] = useState<number>(0);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
 
@@ -217,36 +219,49 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
                 Cancel
               </button>
 
-              <button
-                onClick={() => {
-                  const target = selectedLessonForPreview;
-                  setSelectedLessonForPreview(null);
-                  if (target) {
-                    if (target.id === 'lesson_1_1') {
-                      const activeState = progressService.getActiveLessonState();
-                      let initialStep = 0;
-                      if (activeState && activeState.lessonId === target.id) {
-                        initialStep = activeState.stepIndex;
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    setSelectedLessonForPreview(null);
+                    setActiveProceduralLesson(true);
+                  }}
+                  className="px-4 py-3 rounded-xl bg-gradient-to-r from-[#8067FF] to-[#54D6C3] hover:brightness-110 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-[#8067FF]/25 transition-all hover:scale-[1.02]"
+                >
+                  <Sparkles className="w-4 h-4 fill-current" />
+                  <span>Animated Mentor</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    const target = selectedLessonForPreview;
+                    setSelectedLessonForPreview(null);
+                    if (target) {
+                      if (target.id === 'lesson_1_1') {
+                        const activeState = progressService.getActiveLessonState();
+                        let initialStep = 0;
+                        if (activeState && activeState.lessonId === target.id) {
+                          initialStep = activeState.stepIndex;
+                        }
+                        setActiveLessonInitialStep(initialStep);
+                        setActiveLesson1_1(true);
+                      } else {
+                        progressService.markLessonStarted(target.id);
+                        setActiveFullScreenLesson(target);
                       }
-                      setActiveLessonInitialStep(initialStep);
-                      setActiveLesson1_1(true);
-                    } else {
-                      progressService.markLessonStarted(target.id);
-                      setActiveFullScreenLesson(target);
                     }
-                  }
-                }}
-                className="px-6 py-3 rounded-xl bg-[#8067FF] hover:bg-[#6952E6] text-white font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-[#8067FF]/25 transition-all hover:scale-[1.02]"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                <span>
-                  {selectedLessonForPreview && getLessonStatus(selectedLessonForPreview.id) === 'in_progress'
-                    ? 'Continue Lesson'
-                    : selectedLessonForPreview && getLessonStatus(selectedLessonForPreview.id) === 'completed'
-                    ? 'Review Lesson'
-                    : 'Start Lesson'}
-                </span>
-              </button>
+                  }}
+                  className="px-6 py-3 rounded-xl bg-[#8067FF] hover:bg-[#6952E6] text-white font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-[#8067FF]/25 transition-all hover:scale-[1.02]"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>
+                    {selectedLessonForPreview && getLessonStatus(selectedLessonForPreview.id) === 'in_progress'
+                      ? 'Continue Lesson'
+                      : selectedLessonForPreview && getLessonStatus(selectedLessonForPreview.id) === 'completed'
+                      ? 'Review Lesson'
+                      : 'Start Lesson'}
+                  </span>
+                </button>
+              </div>
 
             </div>
           </div>
@@ -268,6 +283,18 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
           }}
           onNavigateToLearn={() => {
             setActiveFullScreenLesson(null);
+          }}
+        />
+      )}
+
+      {/* PROCEDURAL ANIMATED MENTOR PLAYER */}
+      {activeProceduralLesson && (
+        <ProceduralMentorPlayer
+          instrument="guitar"
+          onClose={() => setActiveProceduralLesson(false)}
+          onComplete={() => {
+            setActiveProceduralLesson(false);
+            setRefreshTrigger((prev) => prev + 1);
           }}
         />
       )}

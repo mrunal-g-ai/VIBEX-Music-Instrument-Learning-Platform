@@ -13,6 +13,8 @@ import { ViolinVisualizer } from '../instruments/ViolinVisualizer';
 import { TunerTool } from './TunerTool';
 import { MetronomeTool } from './MetronomeTool';
 import { BansuriTunerModal } from '../tuner/BansuriTunerModal';
+import { VisionMonitor } from './VisionMonitor';
+import { AIMentorPanel } from './AIMentorPanel';
 import {
   Play,
   RotateCcw,
@@ -26,6 +28,8 @@ import {
   Compass,
   ArrowRight,
   Disc,
+  Camera,
+  Bot,
 } from 'lucide-react';
 
 interface MultiInstrumentPracticeStudioProps {
@@ -50,6 +54,7 @@ export const MultiInstrumentPracticeStudio: React.FC<MultiInstrumentPracticeStud
   const [selectedBansuriScale, setSelectedBansuriScale] = useState<BansuriScale>(BANSURI_SCALES[0]);
   const [isBansuriTunerOpen, setIsBansuriTunerOpen] = useState<boolean>(false);
   const [activeUtility, setActiveUtility] = useState<'none' | 'tuner' | 'metronome'>('none');
+  const [rightPanelTab, setRightPanelTab] = useState<'mentor' | 'vision' | 'rules'>('mentor');
 
   const audioEngine = VibexAudioEngine.getInstance();
   const currentExercise = exercises[selectedExerciseIndex] || exercises[0];
@@ -329,53 +334,101 @@ export const MultiInstrumentPracticeStudio: React.FC<MultiInstrumentPracticeStud
           </div>
         </div>
 
-        {/* Right 1 Col: Posture Guidance Box */}
+        {/* Right 1 Col: AI Mentor, Vision Monitor & Posture Guidance */}
         <div className="flex flex-col gap-4">
-          <h3 className="text-base font-extrabold text-[#F6F4FF] flex items-center gap-2">
-            <Compass className="w-4 h-4 text-[#54D6C3]" />
-            Posture & Technique Guidance
-          </h3>
+          {/* Tab Selector */}
+          <div className="flex items-center justify-between bg-[#151725] rounded-2xl border border-[#303348] p-1">
+            <button
+              onClick={() => setRightPanelTab('mentor')}
+              className={`flex-1 py-2 rounded-xl text-xs font-bold font-mono flex items-center justify-center gap-1.5 transition-all ${
+                rightPanelTab === 'mentor'
+                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
+                  : 'text-[#A9A8BA] hover:text-white'
+              }`}
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span>AI Mentor</span>
+            </button>
 
-          <div className="p-6 rounded-3xl bg-[#151725] border border-[#303348] flex flex-col gap-5 shadow-xl">
-            {/* Ideal */}
-            <div>
-              <span className="text-[10px] font-mono uppercase font-bold text-[#54D6C3] block mb-1">
-                Ideal Ergonomics
-              </span>
-              <p className="text-xs text-[#E2E1EC] leading-relaxed">
-                {currentExercise?.postureGuidance?.ideal || 'Maintain balanced spine and relaxed extremities.'}
-              </p>
-            </div>
+            <button
+              onClick={() => setRightPanelTab('vision')}
+              className={`flex-1 py-2 rounded-xl text-xs font-bold font-mono flex items-center justify-center gap-1.5 transition-all ${
+                rightPanelTab === 'vision'
+                  ? 'bg-[#54D6C3] text-[#0D0E17] shadow-md shadow-[#54D6C3]/30'
+                  : 'text-[#A9A8BA] hover:text-white'
+              }`}
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>AI Vision</span>
+            </button>
 
-            {/* Common Mistakes */}
-            {currentExercise?.postureGuidance?.commonMistakes && (
+            <button
+              onClick={() => setRightPanelTab('rules')}
+              className={`flex-1 py-2 rounded-xl text-xs font-bold font-mono flex items-center justify-center gap-1.5 transition-all ${
+                rightPanelTab === 'rules'
+                  ? 'bg-[#1D2032] text-white border border-[#303348]'
+                  : 'text-[#A9A8BA] hover:text-white'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>Ergonomics</span>
+            </button>
+          </div>
+
+          {/* Dynamic Tab Content */}
+          {rightPanelTab === 'mentor' && (
+            <AIMentorPanel
+              instrument={activeInstrument}
+              currentLessonTitle={currentExercise?.title}
+            />
+          )}
+
+          {rightPanelTab === 'vision' && (
+            <VisionMonitor
+              instrument={activeInstrument}
+              isActive={true}
+            />
+          )}
+
+          {rightPanelTab === 'rules' && (
+            <div className="p-6 rounded-3xl bg-[#151725] border border-[#303348] flex flex-col gap-5 shadow-xl">
               <div>
-                <span className="text-[10px] font-mono uppercase font-bold text-[#FF8066] block mb-1">
-                  Common Pitfalls
+                <span className="text-[10px] font-mono uppercase font-bold text-[#54D6C3] block mb-1">
+                  Ideal Ergonomics
                 </span>
-                <ul className="space-y-1.5 text-xs text-[#A9A8BA]">
-                  {currentExercise.postureGuidance.commonMistakes.map((m, mIdx) => (
-                    <li key={mIdx} className="flex items-start gap-2">
-                      <span className="text-[#FF8066] font-bold">•</span>
-                      <span>{m}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Corrective Tip */}
-            {currentExercise?.postureGuidance?.correctiveTip && (
-              <div className="p-3.5 rounded-2xl bg-[#0D0E17] border border-[#303348] text-xs">
-                <span className="text-[10px] font-mono uppercase font-bold text-[#8067FF] block mb-0.5">
-                  Pro Instructor Tip
-                </span>
-                <p className="text-[#E2E1EC] italic">
-                  "{currentExercise.postureGuidance.correctiveTip}"
+                <p className="text-xs text-[#E2E1EC] leading-relaxed">
+                  {currentExercise?.postureGuidance?.ideal || 'Maintain balanced spine and relaxed extremities.'}
                 </p>
               </div>
-            )}
-          </div>
+
+              {currentExercise?.postureGuidance?.commonMistakes && (
+                <div>
+                  <span className="text-[10px] font-mono uppercase font-bold text-[#FF8066] block mb-1">
+                    Common Pitfalls
+                  </span>
+                  <ul className="space-y-1.5 text-xs text-[#A9A8BA]">
+                    {currentExercise.postureGuidance.commonMistakes.map((m, mIdx) => (
+                      <li key={mIdx} className="flex items-start gap-2">
+                        <span className="text-[#FF8066] font-bold">•</span>
+                        <span>{m}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {currentExercise?.postureGuidance?.correctiveTip && (
+                <div className="p-3.5 rounded-2xl bg-[#0D0E17] border border-[#303348] text-xs">
+                  <span className="text-[10px] font-mono uppercase font-bold text-[#8067FF] block mb-0.5">
+                    Pro Instructor Tip
+                  </span>
+                  <p className="text-[#E2E1EC] italic">
+                    "{currentExercise.postureGuidance.correctiveTip}"
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
