@@ -149,7 +149,7 @@ export type PracticeVisualMode =
 export interface PracticeSkillItem {
   id: string;
   skillName: string;
-  category: 'Technique' | 'Chords' | 'Rhythm' | 'Chord Changes' | 'Songs';
+  category: 'Technique' | 'Chords' | 'Rhythm' | 'Chord Changes' | 'Songs' | 'Scales';
   description: string;
   status: PracticeSkillStatus;
   prerequisiteLessonId: string;
@@ -163,7 +163,7 @@ export interface PracticeSkillItem {
 export interface PracticeExerciseItem {
   id: string;
   title: string;
-  category: 'Technique' | 'Chords' | 'Rhythm' | 'Chord Changes' | 'Songs';
+  category: 'Technique' | 'Chords' | 'Rhythm' | 'Chord Changes' | 'Songs' | 'Scales';
   why: string;
   what: string;
   how: string;

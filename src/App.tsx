@@ -11,13 +11,23 @@ import { LearnView } from './views/LearnView';
 import { PracticeView } from './views/PracticeView';
 import { SongsView } from './views/SongsView';
 import { ProfileView } from './views/ProfileView';
+import { OnboardingView } from './views/OnboardingView';
 import { FullScreenLessonView } from './components/lessons/FullScreenLessonView';
+import { Lesson1_1Player } from './components/lessons/Lesson1_1Player';
 import { GuitarLesson } from './types/guitarLessons';
+import { useAuth } from './contexts/AuthContext';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<string>('home');
   const [streakCount, setStreakCount] = useState<number>(7);
   const [activeFullScreenLesson, setActiveFullScreenLesson] = useState<GuitarLesson | null>(null);
+  const [activeLessonInitialStep, setActiveLessonInitialStep] = useState<number>(0);
+
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <OnboardingView />;
+  }
 
   return (
     <div className="min-h-screen bg-[#0D0E17] text-[#F6F4FF] flex flex-col antialiased selection:bg-[#FF8066]/30">
@@ -36,7 +46,10 @@ export default function App() {
               onNavigateToLearn={() => setCurrentTab('learn')}
               onNavigateToPractice={() => setCurrentTab('practice')}
               onNavigateToSongs={() => setCurrentTab('songs')}
-              onStartLesson={(lesson) => setActiveFullScreenLesson(lesson)}
+              onStartLesson={(lesson, initialStepIndex = 0) => {
+                setActiveLessonInitialStep(initialStepIndex);
+                setActiveFullScreenLesson(lesson);
+              }}
               streakCount={streakCount}
             />
           )}
@@ -59,9 +72,22 @@ export default function App() {
       </main>
 
       {/* Full-Screen Lesson View (When opened from Home or Learn) */}
-      {activeFullScreenLesson && (
+      {activeFullScreenLesson && activeFullScreenLesson.id === 'lesson_1_1' ? (
+        <Lesson1_1Player
+          initialStageIndex={activeLessonInitialStep}
+          onClose={() => setActiveFullScreenLesson(null)}
+          onComplete={() => {
+            setActiveFullScreenLesson(null);
+          }}
+          onNavigateToPractice={(skill) => {
+            setActiveFullScreenLesson(null);
+            setCurrentTab('practice');
+          }}
+        />
+      ) : activeFullScreenLesson ? (
         <FullScreenLessonView
           lesson={activeFullScreenLesson}
+          initialStepIndex={activeLessonInitialStep}
           onClose={() => setActiveFullScreenLesson(null)}
           onLessonCompleted={(lessonId) => {
             setActiveFullScreenLesson(null);
@@ -75,7 +101,7 @@ export default function App() {
             setCurrentTab('learn');
           }}
         />
-      )}
+      ) : null}
 
       {/* Mobile Bottom Navigation */}
       <div className="block md:hidden">

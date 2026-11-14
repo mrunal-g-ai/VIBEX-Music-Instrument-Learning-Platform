@@ -9,6 +9,7 @@ import { GuitarProgressService } from '../../services/guitarProgressService';
 import { VibexAudioEngine } from '../../services/audioEngine';
 import { SpeechCoach } from '../../services/speechCoach';
 import { MasterGuitarFretboard } from '../instruments/MasterGuitarFretboard';
+import { Lesson1_1Player } from './Lesson1_1Player';
 import {
   ArrowLeft,
   Volume2,
@@ -32,6 +33,7 @@ interface FullScreenLessonViewProps {
   onLessonCompleted: (lessonId: string) => void;
   onNavigateToPractice?: (skillName?: string) => void;
   onNavigateToLearn?: () => void;
+  initialStepIndex?: number;
 }
 
 export const FullScreenLessonView: React.FC<FullScreenLessonViewProps> = ({
@@ -40,8 +42,23 @@ export const FullScreenLessonView: React.FC<FullScreenLessonViewProps> = ({
   onLessonCompleted,
   onNavigateToPractice,
   onNavigateToLearn,
+  initialStepIndex = 0,
 }) => {
-  const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
+  if (lesson.id === 'lesson_1_1') {
+    return (
+      <Lesson1_1Player
+        initialStageIndex={initialStepIndex}
+        onClose={onClose}
+        onComplete={() => {
+          onLessonCompleted(lesson.id);
+          onClose();
+        }}
+        onNavigateToPractice={onNavigateToPractice}
+      />
+    );
+  }
+
+  const [currentStepIndex, setCurrentStepIndex] = useState<number>(initialStepIndex);
   const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
   const [selectedQuizIdx, setSelectedQuizIdx] = useState<number | null>(null);
   const [quizSubmitted, setQuizSubmitted] = useState<boolean>(false);
@@ -60,6 +77,11 @@ export const FullScreenLessonView: React.FC<FullScreenLessonViewProps> = ({
   useEffect(() => {
     if (currentStep) {
       SpeechCoach.speak(currentStep.vibeDialogue);
+      progressService.saveActiveLessonState(
+        lesson.id,
+        currentStepIndex,
+        currentStep.title || `Step ${currentStepIndex + 1}`
+      );
     }
     setSelectedQuizIdx(null);
     setQuizSubmitted(false);

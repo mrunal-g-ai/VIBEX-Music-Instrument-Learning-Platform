@@ -48,6 +48,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
   const [activeFullScreenLesson, setActiveFullScreenLesson] = useState<GuitarLesson | null>(null);
   const [activeLesson1_1, setActiveLesson1_1] = useState<boolean>(false);
   const [activeInteractiveConfig, setActiveInteractiveConfig] = useState<LessonPlayerConfig | null>(null);
+  const [activeLessonInitialStep, setActiveLessonInitialStep] = useState<number>(0);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
 
   const { activeInstrument } = useInstrument();
@@ -76,6 +77,14 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
   };
 
   const handleSelectLesson = (lesson: GuitarLesson) => {
+    // If we're resuming the active lesson, fetch its step index
+    const activeState = progressService.getActiveLessonState();
+    let initialStep = 0;
+    if (activeState && activeState.lessonId === lesson.id) {
+      initialStep = activeState.stepIndex;
+    }
+    setActiveLessonInitialStep(initialStep);
+
     if (lesson.id === 'lesson_1_1') {
       setActiveLesson1_1(true);
     } else if (INTERACTIVE_LESSON_CONFIGS[lesson.id]) {
@@ -105,6 +114,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
             setRefreshTrigger((prev) => prev + 1);
           }}
           onNavigateToPractice={onNavigateToPractice}
+          initialStageIndex={activeLessonInitialStep}
         />
       )}
 
@@ -118,6 +128,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
             setRefreshTrigger((prev) => prev + 1);
           }}
           onNavigateToPractice={onNavigateToPractice}
+          initialStageIndex={activeLessonInitialStep}
         />
       )}
 
@@ -202,8 +213,18 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
                   const target = selectedLessonForPreview;
                   setSelectedLessonForPreview(null);
                   if (target) {
-                    progressService.markLessonStarted(target.id);
-                    setActiveFullScreenLesson(target);
+                    if (target.id === 'lesson_1_1') {
+                      const activeState = progressService.getActiveLessonState();
+                      let initialStep = 0;
+                      if (activeState && activeState.lessonId === target.id) {
+                        initialStep = activeState.stepIndex;
+                      }
+                      setActiveLessonInitialStep(initialStep);
+                      setActiveLesson1_1(true);
+                    } else {
+                      progressService.markLessonStarted(target.id);
+                      setActiveFullScreenLesson(target);
+                    }
                   }
                 }}
                 className="px-6 py-3 rounded-xl bg-[#8067FF] hover:bg-[#6952E6] text-white font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-[#8067FF]/25 transition-all hover:scale-[1.02]"
@@ -228,6 +249,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
         <FullScreenLessonView
           lesson={activeFullScreenLesson}
           onClose={() => setActiveFullScreenLesson(null)}
+          initialStepIndex={activeLessonInitialStep}
           onLessonCompleted={(lessonId) => {
             setActiveFullScreenLesson(null);
           }}

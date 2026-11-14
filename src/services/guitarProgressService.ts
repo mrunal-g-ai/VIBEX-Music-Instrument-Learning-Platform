@@ -14,6 +14,8 @@ import {
 } from '../types/guitarLessons';
 
 const STORAGE_KEY_LESSON_PROGRESS = 'vibex_guitar_lesson_progress';
+const STORAGE_KEY_ACTIVE_LESSON_STATE = 'vibex_guitar_active_lesson_state';
+const STORAGE_KEY_ACTIVE_PRACTICE_STATE = 'vibex_guitar_active_practice_state';
 const STORAGE_KEY_COMPLETED_SKILLS = 'vibex_guitar_completed_skills';
 const STORAGE_KEY_SPEED_LAB_RECORDS = 'vibex_guitar_speed_lab_records';
 const STORAGE_KEY_CHORD_SPEED_BESTS = 'vibex_guitar_chord_speed_bests';
@@ -21,81 +23,166 @@ const STORAGE_KEY_PRACTICE_SESSIONS = 'vibex_guitar_practice_sessions';
 const STORAGE_KEY_ACHIEVEMENTS = 'vibex_guitar_achievements';
 const STORAGE_KEY_PRACTICE_SKILL_STATS = 'vibex_guitar_practice_skill_stats';
 
-export const PRACTICEABLE_SKILLS_REGISTRY = [
+export interface PracticeSkillRegistryItem {
+  id: string;
+  skillName: string;
+  category: 'Technique' | 'Chords' | 'Rhythm' | 'Chord Changes' | 'Scales';
+  description: string;
+  prerequisiteLessonId?: string;
+  prerequisiteLessonIds?: string[];
+  isSpeedBased: boolean;
+  defaultBpm?: number;
+}
+
+export const PRACTICEABLE_SKILLS_REGISTRY: PracticeSkillRegistryItem[] = [
+  // 1. OPEN STRING PICKING (Introduced in Guitar Basics: Six Strings & First Sound)
+  {
+    id: 'open_strings_picking',
+    skillName: 'Open String Picking',
+    category: 'Technique',
+    description: 'Clean picking across 6=Low E, 5=A, 4=D, 3=G, 2=B, 1=High E and reverse without looking.',
+    prerequisiteLessonId: 'lesson_1_1',
+    isSpeedBased: false,
+    defaultBpm: 60,
+  },
+  // 2. PICK CONTROL (Introduced in Guitar Basics: Pick Grip & Picking Motion)
+  {
+    id: 'pick_control',
+    skillName: 'Pick Control',
+    category: 'Technique',
+    description: 'Controlled downstroke, upstroke, down-up, and continuous picking motion with relaxed wrist.',
+    prerequisiteLessonId: 'lesson_1_1',
+    isSpeedBased: true,
+    defaultBpm: 60,
+  },
+  // 3. FINGER PLACEMENT (Introduced in Guitar Basics: Left-Hand Position)
+  {
+    id: 'finger_placement',
+    skillName: 'Finger Placement',
+    category: 'Technique',
+    description: 'Fingertip placement right behind the fret wire, curved knuckle arch, and thumb support.',
+    prerequisiteLessonId: 'lesson_1_1',
+    isSpeedBased: false,
+    defaultBpm: 50,
+  },
+  // 4. FIRST FRETTED NOTES (Introduced in Lesson 1.6: Your First Fretted Notes)
+  {
+    id: 'first_fretted_notes',
+    skillName: 'First Fretted Notes',
+    category: 'Technique',
+    description: 'Simple individual fretted notes with correct string, fret, and finger targeting without buzzing.',
+    prerequisiteLessonId: 'lesson_1_6',
+    isSpeedBased: false,
+    defaultBpm: 50,
+  },
+  // 5. SPIDER WALK (Introduced in Finger Independence Module 3)
   {
     id: 'spider_walk',
     skillName: 'Spider Walk (1-2-3-4)',
-    category: 'Technique' as const,
-    description: 'Finger independence and synchronization drill across frets 1 to 4 on all 6 strings.',
-    prerequisiteLessonId: 'lesson_2_4',
+    category: 'Technique',
+    description: 'Chromatic finger independence across strings 6 to 1 and reverse at controlled tempos.',
+    prerequisiteLessonId: 'lesson_3_1',
     isSpeedBased: true,
     defaultBpm: 50,
   },
+  // D. BASIC CHORDS
   {
-    id: 'open_strings_picking',
-    skillName: 'Open String Recognition & Picking',
-    category: 'Technique' as const,
-    description: 'Direct string targeting and clean plucking across E, A, D, G, B, E without looking.',
-    prerequisiteLessonId: 'lesson_1_3',
+    id: 'e_minor_chord',
+    skillName: 'E Minor Chord (Em)',
+    category: 'Chords',
+    description: 'Two-finger foundation chord with all six strings resonating openly (0 2 2 0 0 0).',
+    prerequisiteLessonId: 'lesson_4_1',
     isSpeedBased: false,
   },
   {
     id: 'c_major_chord',
     skillName: 'C Major Chord',
-    category: 'Chords' as const,
-    description: 'Fingers 1, 2, 3 diagonal arch, muted 6th string, and individual string clarity.',
+    category: 'Chords',
+    description: 'Fingers 1, 2, 3 diagonal arch, muted 6th string, and individual string clarity (X 3 2 0 1 0).',
     prerequisiteLessonId: 'lesson_4_2',
-    isSpeedBased: false,
-  },
-  {
-    id: 'e_minor_chord',
-    skillName: 'E Minor Chord',
-    category: 'Chords' as const,
-    description: 'Two-finger foundation chord with all six strings resonating openly.',
-    prerequisiteLessonId: 'lesson_4_1',
     isSpeedBased: false,
   },
   {
     id: 'g_major_chord',
     skillName: 'G Major Chord',
-    category: 'Chords' as const,
-    description: 'Fingers 1, 2, 3 wide arch with open treble strings ringing purely.',
+    category: 'Chords',
+    description: 'Three-finger wide acoustic arch with resonant open treble strings (3 2 0 0 0 3).',
     prerequisiteLessonId: 'lesson_4_3',
     isSpeedBased: false,
   },
   {
     id: 'd_major_chord',
     skillName: 'D Major Chord',
-    category: 'Chords' as const,
-    description: 'Top-4 strings triangle shape with open string 4 (D) bass root.',
+    category: 'Chords',
+    description: 'Top-4 strings triangle shape with open string 4 (D) bass root (X X 0 2 3 2).',
     prerequisiteLessonId: 'lesson_4_4',
     isSpeedBased: false,
   },
   {
     id: 'a_minor_chord',
-    skillName: 'A Minor Chord',
-    category: 'Chords' as const,
-    description: 'Relative minor voicing sharing finger anchors with C Major.',
+    skillName: 'A Minor Chord (Am)',
+    category: 'Chords',
+    description: 'Relative minor voicing sharing finger anchors with C Major (X 0 2 2 1 0).',
     prerequisiteLessonId: 'lesson_4_7',
     isSpeedBased: false,
   },
+  // E. CHORD SWITCHING
   {
     id: 'c_g_switching',
     skillName: 'C → G Chord Switching',
-    category: 'Chord Changes' as const,
-    description: 'Rhythmic transition between C Major and G Major at steady pulse without stopping.',
-    prerequisiteLessonId: 'lesson_4_2',
+    category: 'Chord Changes',
+    description: 'Rhythmic transition between C Major and G Major at steady pulse without pausing.',
+    prerequisiteLessonIds: ['lesson_4_2', 'lesson_4_3'],
     isSpeedBased: true,
     defaultBpm: 50,
   },
   {
+    id: 'g_d_switching',
+    skillName: 'G → D Chord Switching',
+    category: 'Chord Changes',
+    description: 'Acoustic standard progression transition with compact finger lift and pivot.',
+    prerequisiteLessonIds: ['lesson_4_3', 'lesson_4_4'],
+    isSpeedBased: true,
+    defaultBpm: 50,
+  },
+  // F. BASIC STRUMMING
+  {
+    id: 'basic_strumming',
+    skillName: 'Basic Downstrokes & Upstrokes',
+    category: 'Rhythm',
+    description: 'Loose wrist pendulum motion with steady 4/4 downstrokes and upstrokes.',
+    prerequisiteLessonId: 'lesson_1_7',
+    isSpeedBased: true,
+    defaultBpm: 60,
+  },
+  {
     id: 'folk_strumming',
     skillName: 'Folk Strumming (D-D-U-U-D)',
-    category: 'Rhythm' as const,
-    description: 'Steady pendulum right-hand strumming with syncopated upstrokes.',
-    prerequisiteLessonId: 'lesson_5_1',
+    category: 'Rhythm',
+    description: 'Syncopated acoustic pendulum rhythm: 1, 2, & of 2, & of 3, 4.',
+    prerequisiteLessonId: 'lesson_3_1',
     isSpeedBased: true,
     defaultBpm: 65,
+  },
+  // G. STRING SKIPPING & H. ALTERNATE PICKING
+  {
+    id: 'alternate_picking',
+    skillName: 'Alternate Picking (Down-Up)',
+    category: 'Technique',
+    description: 'Strict alternating pick attack (↓ ↑ ↓ ↑) for speed and economy of motion.',
+    prerequisiteLessonId: 'lesson_2_1',
+    isSpeedBased: true,
+    defaultBpm: 60,
+  },
+  // J. BASIC RHYTHM & TIMING
+  {
+    id: 'rhythm_timing_pulse',
+    skillName: 'Metronome Pulse & Beat Awareness',
+    category: 'Rhythm',
+    description: 'Developing internal clock and locking pick attack with steady quarter-note metronome pulse.',
+    prerequisiteLessonId: 'lesson_1_1',
+    isSpeedBased: true,
+    defaultBpm: 60,
   },
 ];
 
@@ -103,7 +190,7 @@ const INITIAL_ACHIEVEMENTS: AchievementItem[] = [
   {
     id: 'first_step',
     title: 'First Step',
-    description: 'Completed Lesson 1.1: What is a Guitar?',
+    description: 'Completed Lesson 1.1: Guitar Basics',
     isUnlocked: false,
     icon: 'Sparkles',
   },
@@ -160,6 +247,100 @@ export class GuitarProgressService {
   // ==========================================
   // LESSON STATUS PERSISTENCE
   // ==========================================
+  public getActiveLessonState(): {
+    lessonId: string;
+    stepIndex: number;
+    currentStepIndex: number;
+    stepLabel: string;
+    lessonStatus: LessonStatus;
+    lastUpdated: string;
+  } | null {
+    if (typeof window === 'undefined') return null;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_ACTIVE_LESSON_STATE);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return null;
+  }
+
+  public saveActiveLessonState(lessonId: string, stepIndex: number, stepLabel: string): void {
+    if (typeof window === 'undefined') return;
+    try {
+      const state = {
+        lessonId,
+        stepIndex,
+        currentStepIndex: stepIndex,
+        stepLabel,
+        lessonStatus: this.getLessonStatus(lessonId),
+        lastUpdated: new Date().toISOString(),
+      };
+      localStorage.setItem(STORAGE_KEY_ACTIVE_LESSON_STATE, JSON.stringify(state));
+      window.dispatchEvent(new Event('storage'));
+    } catch {
+      // ignore
+    }
+  }
+
+  public clearActiveLessonState(): void {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(STORAGE_KEY_ACTIVE_LESSON_STATE);
+    window.dispatchEvent(new Event('storage'));
+  }
+
+  // ==========================================
+  // ACTIVE PRACTICE STATE
+  // ==========================================
+  public getActivePracticeState(): {
+    title: string;
+    duration: number;
+    exercises: any[];
+    currentExerciseIndex: number;
+    currentRound: number;
+    currentStage?: string;
+    lastUpdated: string;
+  } | null {
+    if (typeof window === 'undefined') return null;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_ACTIVE_PRACTICE_STATE);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return null;
+  }
+
+  public saveActivePracticeState(
+    title: string,
+    duration: number,
+    exercises: any[],
+    currentExerciseIndex: number,
+    currentRound: number,
+    currentStage?: string
+  ): void {
+    if (typeof window === 'undefined') return;
+    try {
+      const state = {
+        title,
+        duration,
+        exercises,
+        currentExerciseIndex,
+        currentRound,
+        currentStage,
+        lastUpdated: new Date().toISOString(),
+      };
+      localStorage.setItem(STORAGE_KEY_ACTIVE_PRACTICE_STATE, JSON.stringify(state));
+    } catch {
+      // ignore
+    }
+  }
+
+  public clearActivePracticeState(): void {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(STORAGE_KEY_ACTIVE_PRACTICE_STATE);
+  }
+
   public getLessonStatus(lessonId: string): LessonStatus {
     if (typeof window === 'undefined') return 'not_started';
     try {
@@ -181,6 +362,7 @@ export class GuitarProgressService {
       const parsed = saved ? JSON.parse(saved) : {};
       parsed[lessonId] = status;
       localStorage.setItem(STORAGE_KEY_LESSON_PROGRESS, JSON.stringify(parsed));
+      window.dispatchEvent(new Event('storage'));
     } catch {
       // ignore
     }
@@ -202,6 +384,10 @@ export class GuitarProgressService {
     }
   ): void {
     this.setLessonStatus(lessonId, 'completed');
+
+    if (lessonId === 'lesson_1_1') {
+      this.unlockAchievement('first_step');
+    }
 
     if (skillData) {
       const skills = this.getCompletedSkills();
@@ -234,6 +420,10 @@ export class GuitarProgressService {
     }
   }
 
+  public markLessonMastered(lessonId: string): void {
+    this.setLessonStatus(lessonId, 'mastered');
+  }
+
   public getCompletedLessonsCount(): number {
     if (typeof window === 'undefined') return 0;
     try {
@@ -261,8 +451,17 @@ export class GuitarProgressService {
     }
 
     return PRACTICEABLE_SKILLS_REGISTRY.map((reg) => {
-      const lessonStatus = this.getLessonStatus(reg.prerequisiteLessonId);
-      const isLessonComplete = lessonStatus === 'completed' || lessonStatus === 'mastered';
+      let isLessonComplete = false;
+      if (reg.prerequisiteLessonIds && reg.prerequisiteLessonIds.length > 0) {
+        isLessonComplete = reg.prerequisiteLessonIds.every((id) => {
+          const s = this.getLessonStatus(id);
+          return s === 'completed' || s === 'mastered';
+        });
+      } else if (reg.prerequisiteLessonId) {
+        const lessonStatus = this.getLessonStatus(reg.prerequisiteLessonId);
+        isLessonComplete = lessonStatus === 'completed' || lessonStatus === 'mastered';
+      }
+
       const stat = statsMap[reg.id] || { practiceCount: 0 };
 
       let status: PracticeSkillStatus = 'NOT_LEARNED';
@@ -284,7 +483,7 @@ export class GuitarProgressService {
         category: reg.category,
         description: reg.description,
         status,
-        prerequisiteLessonId: reg.prerequisiteLessonId,
+        prerequisiteLessonId: reg.prerequisiteLessonId || reg.prerequisiteLessonIds?.[0] || '',
         learnedDate: isLessonComplete ? new Date().toISOString() : undefined,
         lastPracticedDate: stat.lastPracticedDate,
         practiceCount: stat.practiceCount,

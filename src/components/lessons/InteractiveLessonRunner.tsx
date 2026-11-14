@@ -47,14 +47,16 @@ interface InteractiveLessonRunnerProps {
   lesson: MasterGuitarLesson;
   onComplete: (record: LessonMasteryRecord) => void;
   onClose: () => void;
+  initialStepIndex?: number;
 }
 
 export const InteractiveLessonRunner: React.FC<InteractiveLessonRunnerProps> = ({
   lesson,
   onComplete,
   onClose,
+  initialStepIndex = 0,
 }) => {
-  const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
+  const [currentStepIndex, setCurrentStepIndex] = useState<number>(initialStepIndex);
   const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
   const [isVisionActive, setIsVisionActive] = useState<boolean>(false);
   const [isMetronomeActive, setIsMetronomeActive] = useState<boolean>(false);
@@ -81,6 +83,13 @@ export const InteractiveLessonRunner: React.FC<InteractiveLessonRunnerProps> = (
   useEffect(() => {
     if (currentStep) {
       SpeechCoach.speak(currentStep.vibeDialogue);
+      import('../../services/guitarProgressService').then(({ GuitarProgressService }) => {
+        GuitarProgressService.getInstance().saveActiveLessonState(
+          lesson.id,
+          currentStepIndex,
+          currentStep.title || `Step ${currentStepIndex + 1}`
+        );
+      });
     }
     // Stop metronome when changing steps
     audioEngine.stopMetronome();

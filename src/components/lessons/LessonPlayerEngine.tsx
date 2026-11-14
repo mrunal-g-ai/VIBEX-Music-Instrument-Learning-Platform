@@ -137,6 +137,7 @@ interface LessonPlayerEngineProps {
   onClose: () => void;
   onComplete: () => void;
   onNavigateToPractice?: (skillName?: string) => void;
+  initialStageIndex?: number;
 }
 
 // =========================================================================
@@ -147,8 +148,9 @@ export const LessonPlayerEngine: React.FC<LessonPlayerEngineProps> = ({
   onClose,
   onComplete,
   onNavigateToPractice,
+  initialStageIndex = 0,
 }) => {
-  const [currentStageIdx, setCurrentStageIdx] = useState<number>(0);
+  const [currentStageIdx, setCurrentStageIdx] = useState<number>(initialStageIndex);
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(true);
 
   // Interactive state
@@ -178,6 +180,14 @@ export const LessonPlayerEngine: React.FC<LessonPlayerEngineProps> = ({
   const isFirstStage = currentStageIdx === 0;
   const isLastStage = currentStageIdx === config.stages.length - 1;
   const progressPercent = ((currentStageIdx + 1) / config.stages.length) * 100;
+
+  useEffect(() => {
+    progressService.saveActiveLessonState(
+      config.lessonId,
+      currentStageIdx,
+      stage?.title || `Stage ${currentStageIdx + 1}`
+    );
+  }, [config.lessonId, currentStageIdx, stage]);
 
   // Determine current expression based on stage state
   const getMentorExpression = (): MentorExpression => {

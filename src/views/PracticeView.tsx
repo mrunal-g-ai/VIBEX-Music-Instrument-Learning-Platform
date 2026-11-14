@@ -50,6 +50,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     title: string;
     duration: number;
     exercises: PracticeExerciseItem[];
+    initialExerciseIndex?: number;
+    initialRoundCount?: number;
   } | null>(null);
 
   // Utility Drawer / Modal State (Tuner & Metronome)
@@ -94,6 +96,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   } => {
     const hasC = practiceSkills.find((s) => s.id === 'c_major_chord')?.status !== 'NOT_LEARNED';
     const hasSpider = practiceSkills.find((s) => s.id === 'spider_walk')?.status !== 'NOT_LEARNED';
+    const hasFirstFretted = practiceSkills.find((s) => s.id === 'first_fretted_notes')?.status !== 'NOT_LEARNED';
+    const hasFingerPlacement = practiceSkills.find((s) => s.id === 'finger_placement')?.status !== 'NOT_LEARNED';
+    const hasPickControl = practiceSkills.find((s) => s.id === 'pick_control')?.status !== 'NOT_LEARNED';
     const hasSwitching = practiceSkills.find((s) => s.id === 'c_g_switching')?.status !== 'NOT_LEARNED';
     const hasFolkStrumming = practiceSkills.find((s) => s.id === 'folk_strumming')?.status !== 'NOT_LEARNED';
 
@@ -104,7 +109,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     if (hasSpider) {
       exercises.push({
         id: 'spider_walk',
-        title: 'Spider Walk (1-2-3-4)',
+        title: 'Spider Walk',
         category: 'Technique',
         why: 'Builds finger independence so each fretting finger moves without stiffness or tension.',
         what: 'Play frets 1, 2, 3, 4 sequentially on each string from 6th (Low E) down to 1st (High E).',
@@ -115,24 +120,79 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         skillId: 'spider_walk',
       });
       phases.push({
-        name: 'Spider Walk (1-2-3-4)',
+        name: 'Spider Walk',
         minutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
         action: 'Chromatic finger independence across strings 6 to 1',
+      });
+    } else if (hasFirstFretted) {
+      exercises.push({
+        id: 'first_fretted_notes',
+        title: 'First Fretted Notes',
+        category: 'Technique',
+        why: 'Introduces individual fretted note accuracy and tone clarity across strings.',
+        what: 'Target specific string, fret, and finger positions without buzzing.',
+        how: 'Place fingertip right behind the metal fret wire. Press firmly and pluck cleanly.',
+        visualMode: 'TECHNIQUE',
+        targetTempo: 50,
+        durationMinutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
+        skillId: 'first_fretted_notes',
+      });
+      phases.push({
+        name: 'First Fretted Notes',
+        minutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
+        action: 'Clean fretted notes across string targets',
+      });
+    } else if (hasFingerPlacement) {
+      exercises.push({
+        id: 'finger_placement',
+        title: 'Finger Placement',
+        category: 'Technique',
+        why: 'Develops clean, buzz-free fretting with curved knuckles, perpendicular fingertips, and centered thumb.',
+        what: 'Position specified fingers on target strings and frets with optimal hand ergonomics.',
+        how: 'Press right behind the fretwire, never on top. Arch knuckles high and relax your wrist.',
+        visualMode: 'TECHNIQUE',
+        targetTempo: 50,
+        durationMinutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
+        skillId: 'finger_placement',
+      });
+      phases.push({
+        name: 'Finger Placement',
+        minutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
+        action: 'Hand positioning and arched knuckle drills',
+      });
+    } else if (hasPickControl) {
+      exercises.push({
+        id: 'pick_control',
+        title: 'Pick Control',
+        category: 'Technique',
+        why: 'Develops steady, relaxed pick attack across downstrokes, upstrokes, and continuous alternating motion.',
+        what: 'Follow the animated direction: Downstroke → Upstroke → Down-Up → Continuous picking.',
+        how: 'Hold pick firmly but relaxed between thumb and index finger. Move from wrist joint.',
+        visualMode: 'TECHNIQUE',
+        targetTempo: 60,
+        durationMinutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
+        skillId: 'pick_control',
+      });
+      phases.push({
+        name: 'Pick Control',
+        minutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
+        action: 'Downstroke, upstroke, and down-up pick attack drills',
       });
     } else {
       exercises.push({
         id: 'open_strings_picking',
-        title: 'Open String Targeting & Picking',
+        title: 'Open String Picking',
         category: 'Technique',
         why: 'Builds muscle memory for your picking hand without needing to stare down at the strings.',
-        what: 'Pluck strings 6, 5, 4, 3, 2, 1 cleanly with steady downstrokes.',
+        what: 'Pluck strings 6, 5, 4, 3, 2, 1 cleanly with steady downstrokes, then reverse.',
         how: 'Rest your right forearm comfortably and pluck each string cleanly with your pick or thumb.',
         visualMode: 'TECHNIQUE',
+        targetTempo: 60,
         durationMinutes: duration >= 15 ? 3 : 2,
         skillId: 'open_strings_picking',
       });
       phases.push({
-        name: 'Open String Targeting',
+        name: 'Open String Picking',
         minutes: duration >= 15 ? 3 : 2,
         action: 'Clean plucking across all 6 strings',
       });
@@ -247,18 +307,109 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const handleLaunchSingleSkill = (skill: PracticeSkillItem) => {
     let ex: PracticeExerciseItem;
 
-    if (skill.id === 'spider_walk') {
+    if (skill.id === 'open_strings_picking') {
+      ex = {
+        id: 'open_strings_picking',
+        title: 'Open String Picking',
+        category: 'Technique',
+        why: 'Builds muscle memory for your picking hand without needing to stare down at the strings.',
+        what: 'Pluck strings 6 down to 1 (Low E → A → D → G → B → High E) and reverse cleanly with steady strokes.',
+        how: 'Rest your right forearm comfortably and pluck each string cleanly with your pick.',
+        visualMode: 'TECHNIQUE',
+        targetTempo: 60,
+        durationMinutes: 5,
+        skillId: 'open_strings_picking',
+      };
+    } else if (skill.id === 'pick_control') {
+      ex = {
+        id: 'pick_control',
+        title: 'Pick Control',
+        category: 'Technique',
+        why: 'Develops controlled pick attack: Downstroke → Upstroke → Down-Up → Continuous picking.',
+        what: 'Follow the animated direction: Downstroke (↓), Upstroke (↑), Down-Up (↓↑).',
+        how: 'Hold pick firmly but relaxed between thumb and index finger. Move from wrist joint.',
+        visualMode: 'TECHNIQUE',
+        targetTempo: 60,
+        durationMinutes: 5,
+        skillId: 'pick_control',
+      };
+    } else if (skill.id === 'first_fretted_notes') {
+      ex = {
+        id: 'first_fretted_notes',
+        title: 'First Fretted Notes',
+        category: 'Technique',
+        why: 'Introduces individual fretted note accuracy and tone clarity across strings without buzzing.',
+        what: 'Play target fretted notes: String, Fret, and Finger (e.g. String 6 Fret 1 Finger 1).',
+        how: 'Place fingertip right behind the metal fret wire. Press firmly and pluck cleanly.',
+        visualMode: 'TECHNIQUE',
+        targetTempo: 50,
+        durationMinutes: 5,
+        skillId: 'first_fretted_notes',
+      };
+    } else if (skill.id === 'finger_placement') {
+      ex = {
+        id: 'finger_placement',
+        title: 'Finger Placement',
+        category: 'Technique',
+        why: 'Develops proper fingertip placement, knuckle curvature, and thumb support behind the neck.',
+        what: 'Target frets with arched fingers 1, 2, 3, 4 while keeping knuckles curved and wrist relaxed.',
+        how: 'Press with fingertips right behind fretwire. Keep thumb centered behind neck.',
+        visualMode: 'TECHNIQUE',
+        targetTempo: 50,
+        durationMinutes: 5,
+        skillId: 'finger_placement',
+      };
+    } else if (skill.id === 'spider_walk') {
       ex = {
         id: 'spider_walk',
-        title: 'Spider Walk (1-2-3-4)',
+        title: 'Spider Walk',
         category: 'Technique',
-        why: 'Builds finger independence so each fretting finger moves without stiffness or tension.',
-        what: 'Play frets 1, 2, 3, 4 sequentially on each string from 6th (Low E) down to 1st (High E).',
+        why: 'Builds chromatic finger independence and agility across all 6 strings.',
+        what: 'Play 1 → 2 → 3 → 4 on strings 6 down to 1, then reverse 4 → 3 → 2 → 1.',
         how: 'Finger 1 on fret 1, Finger 2 on fret 2, Finger 3 on fret 3, Finger 4 on fret 4. Keep knuckles arched.',
         visualMode: 'TECHNIQUE',
         targetTempo: skill.bestBpm || 50,
         durationMinutes: 5,
         skillId: 'spider_walk',
+      };
+    } else if (skill.id === 'basic_strumming') {
+      ex = {
+        id: 'basic_strumming',
+        title: 'Basic Downstrokes & Upstrokes',
+        category: 'Rhythm',
+        why: 'Establishes continuous loose wrist pendulum movement.',
+        what: 'Maintain steady 4/4 downstrokes and upstrokes with loose wrist.',
+        how: 'Swing from the wrist joint, not stiff from the elbow.',
+        visualMode: 'RHYTHM_GRID',
+        targetTempo: 60,
+        durationMinutes: 5,
+        skillId: 'basic_strumming',
+      };
+    } else if (skill.id === 'folk_strumming') {
+      ex = {
+        id: 'folk_strumming',
+        title: 'Folk Strumming Pattern (D - D - U - U - D)',
+        category: 'Rhythm',
+        why: 'The essential acoustic strumming rhythm used in hundreds of folk and rock anthems.',
+        what: 'Swing your right hand in a continuous pendulum. Strike strings on 1, 2, & of 2, & of 3, 4.',
+        how: 'Down on 1, Down on 2, Up on &, Up on &, Down on 4.',
+        visualMode: 'RHYTHM_GRID',
+        targetTempo: 65,
+        durationMinutes: 5,
+        skillId: 'folk_strumming',
+      };
+    } else if (skill.id === 'c_g_switching' || skill.id === 'g_d_switching') {
+      ex = {
+        id: skill.id,
+        title: skill.skillName,
+        category: 'Chord Changes',
+        why: 'Eliminates pauses between chord shapes for fluid musical performance.',
+        what: 'Switch smoothly on the beat with the metronome without stopping.',
+        how: 'Keep movement compact and use finger pivots where possible.',
+        visualMode: 'CHORD_DIAGRAM',
+        targetTempo: skill.bestBpm || 50,
+        durationMinutes: 5,
+        skillId: skill.id,
       };
     } else if (skill.category === 'Chords') {
       ex = {
@@ -272,28 +423,16 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         durationMinutes: 5,
         skillId: skill.id,
       };
-    } else if (skill.id === 'c_g_switching') {
-      ex = {
-        id: 'c_g_switching',
-        title: 'C → G Chord Switching',
-        category: 'Chord Changes',
-        why: 'Eliminates pauses between chord shapes for fluid musical performance.',
-        what: 'Switch from C Major to G Major every 4 beats with the metronome.',
-        how: 'Keep movement compact and use finger pivots where possible.',
-        visualMode: 'CHORD_DIAGRAM',
-        targetTempo: skill.bestBpm || 50,
-        durationMinutes: 5,
-        skillId: 'c_g_switching',
-      };
     } else {
       ex = {
         id: skill.id,
-        title: `${skill.skillName} Practice`,
+        title: skill.skillName,
         category: skill.category,
         why: skill.description,
         what: 'Practice with steady tempo and clean technique.',
         how: 'Listen carefully to each note and follow the metronome pulse.',
-        visualMode: 'RHYTHM_GRID',
+        visualMode: 'TECHNIQUE',
+        targetTempo: skill.bestBpm || 60,
         durationMinutes: 5,
         skillId: skill.id,
       };
@@ -365,6 +504,118 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <MetronomeTool onClose={() => setActiveUtility('none')} />
         </div>
       )}
+
+      {/* SECTION 20: CONTINUE PRACTICE (RESUME LAST PRACTICE) */}
+      {(() => {
+        const activePracticeState = progressService.getActivePracticeState();
+        if (!activePracticeState) return null;
+
+        return (
+          <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-[#1D2032] via-[#151725] to-[#1D2032] border border-[#FF8066]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl animate-in fade-in">
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#FF8066] animate-pulse" />
+                <span className="text-[10px] font-mono uppercase font-bold text-[#FF8066] tracking-wider">
+                  CONTINUE PRACTICE
+                </span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-extrabold text-[#F6F4FF]">
+                {activePracticeState.title}
+              </h3>
+              <div className="flex items-center gap-3 text-xs text-[#A9A8BA] font-mono">
+                <span>{activePracticeState.duration} min routine</span>
+                <span>•</span>
+                <span>
+                  Activity {(activePracticeState.currentExerciseIndex || 0) + 1} of{' '}
+                  {activePracticeState.exercises?.length || 1}
+                </span>
+                {activePracticeState.currentRound > 0 && (
+                  <>
+                    <span>•</span>
+                    <span className="text-[#54D6C3]">
+                      Round {activePracticeState.currentRound}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                setActivePracticeSession({
+                  title: activePracticeState.title,
+                  duration: activePracticeState.duration,
+                  exercises: activePracticeState.exercises,
+                  initialExerciseIndex: activePracticeState.currentExerciseIndex,
+                  initialRoundCount: activePracticeState.currentRound,
+                });
+              }}
+              className="px-6 py-3.5 rounded-xl bg-[#FF8066] hover:bg-[#ff6e50] text-[#0D0E17] font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#FF8066]/20 transition-all hover:scale-105 shrink-0"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>Continue Practice →</span>
+            </button>
+          </div>
+        );
+      })()}
+
+      {/* SECTION 20: AVAILABLE PRACTICE (SKILLS UNLOCKED FROM LEARN) */}
+      <div className="flex flex-col gap-2.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-mono font-bold text-[#54D6C3] uppercase tracking-wider">
+              AVAILABLE PRACTICE
+            </span>
+            <span className="text-[10px] font-mono text-[#A9A8BA]">
+              ({practiceSkills.filter((s) => s.status !== 'NOT_LEARNED').length} of {practiceSkills.length} unlocked from Learn)
+            </span>
+          </div>
+          {practiceSkills.filter((s) => s.status !== 'NOT_LEARNED').length === 0 && (
+            <button
+              onClick={onNavigateToLearn}
+              className="text-[11px] font-mono text-[#8067FF] hover:text-[#A99BFF] flex items-center gap-1"
+            >
+              <span>Unlock in Learn →</span>
+            </button>
+          )}
+        </div>
+
+        {practiceSkills.filter((s) => s.status !== 'NOT_LEARNED').length > 0 ? (
+          <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+            {practiceSkills
+              .filter((s) => s.status !== 'NOT_LEARNED')
+              .map((skill) => (
+                <button
+                  key={skill.id}
+                  onClick={() => handleLaunchSingleSkill(skill)}
+                  className="px-4 py-2.5 rounded-xl bg-[#151725] border border-[#303348] hover:border-[#8067FF] text-left shrink-0 transition-all group flex items-center gap-3 shadow-md"
+                >
+                  <div className="flex flex-col">
+                    <span className="text-[9px] font-mono text-[#A9A8BA] uppercase">
+                      {skill.category}
+                    </span>
+                    <span className="text-xs font-bold text-[#F6F4FF] group-hover:text-[#FF8066] transition-colors whitespace-nowrap">
+                      {skill.skillName}
+                    </span>
+                  </div>
+                  <ChevronRight className="w-3.5 h-3.5 text-[#A9A8BA] group-hover:text-[#FF8066] group-hover:translate-x-0.5 transition-all" />
+                </button>
+              ))}
+          </div>
+        ) : (
+          <div className="p-4 rounded-2xl bg-[#151725] border border-[#303348] text-xs text-[#A9A8BA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span>
+              Complete foundational lessons in Learn to unlock practice exercises here.
+            </span>
+            <button
+              onClick={onNavigateToLearn}
+              className="px-4 py-2 rounded-xl bg-[#8067FF] hover:bg-[#6952E6] text-white font-bold text-xs self-start sm:self-auto transition-colors"
+            >
+              Start in Learn
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* 2. PRIMARY NAVIGATION (Section 4: Quick Practice, My Skills, Speed Lab) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
@@ -631,6 +882,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           routineTitle={activePracticeSession.title}
           totalDurationMinutes={activePracticeSession.duration}
           exercises={activePracticeSession.exercises}
+          initialExerciseIndex={activePracticeSession.initialExerciseIndex}
+          initialRoundCount={activePracticeSession.initialRoundCount}
           onClose={() => setActivePracticeSession(null)}
           onFinishSession={(minutes) => {
             setActivePracticeSession(null);
