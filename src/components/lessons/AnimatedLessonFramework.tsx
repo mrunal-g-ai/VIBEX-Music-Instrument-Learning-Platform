@@ -376,33 +376,33 @@ export const AnimatedLessonFramework: React.FC<AnimatedLessonFrameworkProps> = (
       {/* ========================================================= */}
       {/* 1. TOP HEADER & CAMERA CONTROLS BAR */}
       {/* ========================================================= */}
-      <header className="h-16 px-6 bg-[#0D0E17]/95 border-b border-[#303348] flex items-center justify-between z-30 backdrop-blur-md">
-        <div className="flex items-center gap-4">
+      <header className="min-h-16 py-2.5 px-4 sm:px-6 bg-[#0D0E17]/95 border-b border-[#303348] flex items-center justify-between gap-4 z-30 backdrop-blur-md shrink-0">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <button
             onClick={onClose}
-            className="w-10 h-10 rounded-xl bg-[#151725] hover:bg-[#202336] border border-[#303348] flex items-center justify-center text-[#A9A8BA] hover:text-white transition-all"
+            className="w-10 h-10 rounded-xl bg-[#151725] hover:bg-[#202336] border border-[#303348] flex items-center justify-center text-[#A9A8BA] hover:text-white transition-all shrink-0"
             title="Exit Lesson"
           >
             <X className="w-5 h-5" />
           </button>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className={`px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold uppercase ${tierBadge.bg} ${tierBadge.text} ${tierBadge.border}`}>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+              <span className={`px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold uppercase ${tierBadge.bg} ${tierBadge.text} ${tierBadge.border} shrink-0`}>
                 {tierBadge.label}
               </span>
-              <span className="text-[#303348]">•</span>
-              <span className="text-xs font-mono text-[#8067FF] font-semibold uppercase">
+              <span className="text-[#303348] hidden sm:inline">•</span>
+              <span className="text-[11px] font-mono text-[#8067FF] font-semibold uppercase shrink-0">
                 {activeLesson.instrument} • {activeLesson.difficulty}
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-sm sm:text-base md:text-lg font-extrabold tracking-tight text-white leading-tight truncate">
                 {activeLesson.title}
               </h1>
               {instrumentLessons.length > 1 && (
                 <button
                   onClick={() => setIsCurriculumDrawerOpen((prev) => !prev)}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#151725] hover:bg-[#202336] border border-[#303348] text-xs font-mono text-[#8067FF] hover:text-white transition-all ml-1"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#151725] hover:bg-[#202336] border border-[#303348] text-xs font-mono text-[#8067FF] hover:text-white transition-all ml-1 shrink-0"
                   title="Browse Curriculum Journey"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
