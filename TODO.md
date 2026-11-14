@@ -75,3 +75,27 @@
 - [x] Verified responsive layouts on desktop, tablet, and mobile
 - [x] Maintained `TODO.md`, `CHANGELOG.md`, and `TEST_REPORT.md`
 - [x] Verified production build (`vite build` passing, `dist/` ready)
+
+## 9. Ralph Loop Iteration Batches
+- [x] **Batch 1: Ralph Loop Setup & Workflow Memory Configuration**
+  - [x] Create `AGENT_INSTRUCTIONS.md` (Operational protocols, 7-step loop lifecycle, guardrails)
+  - [x] Create `VIBEX_ROADMAP.md` (Master architecture blueprint, multi-instrument milestones, phase schedule)
+  - [x] Create `PROGRESS.md` (Live execution state machine and exact next task resumption checkpoint)
+  - [x] Update `TODO.md`, `CHANGELOG.md`, and `TEST_REPORT.md`
+  - [x] Verify baseline tests (55 passing), TypeScript compilation (0 errors), and production build
+- [ ] **Batch 2: MediaPipe Live Landmark Integration & Advanced CV Biomechanics**
+  - [ ] Dynamic script loader for `@mediapipe/pose` and `@mediapipe/hands`
+  - [ ] Multi-instrument ergonomic deviation detectors (spine slouch, wrist collapse, neck tilt)
+  - [ ] Automated test suite `tests/visionBiomechanics.test.ts`
+- [ ] **Batch 3: Web Audio Polyphonic Chord FFT Analyzer & Microtonal Swara Tuner**
+  - [ ] Real-time chromagram extraction for guitar and piano multi-note chords
+  - [ ] High-precision microtonal shruti/cents tracker for bansuri and violin
+  - [ ] Automated test suite `tests/polyphonicChordAnalyzer.test.ts`
+- [ ] **Batch 4: Offline PWA Service Worker & IndexedDB State Persistence**
+  - [ ] Service worker caching strategy for audio samples, icons, and animated lessons
+  - [ ] IndexedDB synchronization for offline practice logs and XP progress
+  - [ ] Automated test suite `tests/pwaOfflineStorage.test.ts`
+- [ ] **Batch 5: Production Dockerization, Full-Stack E2E Suite & Release Hardening**
+  - [ ] Multi-container Docker compose setup (FastAPI, Redis, PostgreSQL, Nginx)
+  - [ ] E2E smoke tests and performance profiling
+
