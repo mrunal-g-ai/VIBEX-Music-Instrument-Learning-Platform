@@ -16,14 +16,23 @@ import { FullScreenLessonView } from './components/lessons/FullScreenLessonView'
 import { Lesson1_1Player } from './components/lessons/Lesson1_1Player';
 import { GuitarLesson } from './types/guitarLessons';
 import { useAuth } from './contexts/AuthContext';
+import { useInstrument } from './contexts/InstrumentContext';
+import { PianoKingdomMap } from './components/piano/PianoKingdomMap';
+import { PianoLearnView } from './components/piano/PianoLearnView';
+import { PianoPracticeStudio } from './components/piano/PianoPracticeStudio';
+import { PracticeMapView } from './views/PracticeMapView';
+import { PianoLesson } from './types/pianoKingdom';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<string>('home');
   const [streakCount, setStreakCount] = useState<number>(7);
   const [activeFullScreenLesson, setActiveFullScreenLesson] = useState<GuitarLesson | null>(null);
   const [activeLessonInitialStep, setActiveLessonInitialStep] = useState<number>(0);
+  const [pianoLearnLesson, setPianoLearnLesson] = useState<PianoLesson | null>(null);
+  const [pianoPracticeLesson, setPianoPracticeLesson] = useState<PianoLesson | null>(null);
 
   const { isAuthenticated } = useAuth();
+  const { activeInstrument } = useInstrument();
 
   if (!isAuthenticated) {
     return <OnboardingView />;
@@ -63,6 +72,48 @@ export default function App() {
               onNavigateToLearn={() => setCurrentTab('learn')}
               onNavigateToSongs={() => setCurrentTab('songs')}
             />
+          )}
+
+          {currentTab === 'map' && (
+            activeInstrument === 'keyboard' ? (
+              pianoLearnLesson ? (
+                <PianoLearnView
+                  lesson={pianoLearnLesson}
+                  onStartPractice={(l) => {
+                    setPianoLearnLesson(null);
+                    setPianoPracticeLesson(l);
+                  }}
+                  onBackToMap={() => setPianoLearnLesson(null)}
+                />
+              ) : pianoPracticeLesson ? (
+                <PianoPracticeStudio
+                  lesson={pianoPracticeLesson}
+                  onBackToMap={() => setPianoPracticeLesson(null)}
+                  onOpenLearn={(l) => {
+                    setPianoPracticeLesson(null);
+                    setPianoLearnLesson(l);
+                  }}
+                  onSelectNextLesson={(next) => setPianoPracticeLesson(next)}
+                />
+              ) : (
+                <PianoKingdomMap
+                  onSelectLearn={(l) => {
+                    setPianoPracticeLesson(null);
+                    setPianoLearnLesson(l);
+                  }}
+                  onSelectPractice={(l) => {
+                    setPianoLearnLesson(null);
+                    setPianoPracticeLesson(l);
+                  }}
+                />
+              )
+            ) : (
+              <PracticeMapView
+                activeInstrument={activeInstrument}
+                onSelectExercise={() => setCurrentTab('practice')}
+                streakCount={streakCount}
+              />
+            )
           )}
 
           {currentTab === 'songs' && <SongsView />}

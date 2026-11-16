@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Home, BookOpen, Zap, Music, User } from 'lucide-react';
+import { Home, BookOpen, Zap, Music, User, MapPin } from 'lucide-react';
 import { useInstrument } from '../../contexts/InstrumentContext';
 import { InstrumentType } from '../../types/vibex';
 
@@ -28,6 +28,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
     { id: 'home', label: 'Home', icon: Home },
     { id: 'learn', label: 'Learn', icon: BookOpen },
     { id: 'practice', label: 'Practice', icon: Zap },
+    { id: 'map', label: 'Map', icon: MapPin },
     { id: 'songs', label: 'Songs', icon: Music },
     { id: 'profile', label: 'Profile', icon: User },
   ];

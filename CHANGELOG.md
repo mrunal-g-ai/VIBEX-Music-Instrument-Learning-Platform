@@ -8,6 +8,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Beginner Piano Learning Experience ("Piano Kingdom") (Batch 5.0)**:
+  - Complete 24-lesson curriculum structured across 6 themed musical worlds (`src/types/pianoKingdom.ts` and `src/data/pianoKingdomCurriculum.ts`):
+    - World 1: Piano Garden (Meet Your Piano — Lessons 1–4, Boss 4: Keyboard Geography Challenge)
+    - World 2: Finger Forest (Meet Your Fingers — Lessons 5–8, Boss 8: Both-Hand Coordination)
+    - World 3: Melody Mountains (Discover Musical Notes — Lessons 9–12, Boss 12: Grand Staff Sight-Reading)
+    - World 4: Rhythm River (Rhythm and Timing — Lessons 13–16, Boss 16: Metronome Precision Mastery)
+    - World 5: Harmony Meadows (Your First Melodies — Lessons 17–20, Boss 20: Ode to Joy Recital)
+    - World 6: Grand Piano Castle (First Piano Performance — Lessons 21–24, Final Boss 24: Grand Recital)
+  - Full 14-point pedagogical structure on all 24 lessons (Objectives, Detailed Theory, Terminology, Common Mistakes with Fixes, Keybed Diagrams, Video Storyboards, Practice Specifications, and Quizzes).
+  - Video Asset Registry (`src/services/videoAssetRegistry.ts`):
+    - Managed manifests for all 24 lessons marked honestly as `awaiting_generation`.
+    - Detailed scene-by-scene prompts with camera perspectives, lighting, actions, and consistent character baseline for Instructor Aria.
+    - JSON manifest export for offline AI video pipeline ingestion.
+  - Instructor Avatar component (`src/components/piano/PianoInstructorAvatar.tsx`):
+    - Responsive avatar supporting 6 expressive poses (`welcome`, `explaining`, `playing`, `pointing`, `correcting`, `celebrating`).
+    - Speaking animations and automatic fallback from `/assets/instructor_character.png` to SVG vector portrait.
+  - Dedicated Learn Mode (`src/components/piano/PianoLearnView.tsx`):
+    - High-fidelity interactive procedural video simulation with keybed lighting up in sync with grand piano audio synthesis.
+    - Web Speech API speech coach voice toggle with natural speech synthesis.
+    - Deep-dive theory flashcards, common mistakes side-by-side comparison ("Avoid ❌" vs "Do this ✅"), and interactive comprehension quiz.
+    - Prominent glowing bottom banner: **"READY TO PRACTICE →"** with clean separation from graded drills.
+  - Dedicated Practice Studio (`src/components/piano/PianoPracticeStudio.tsx`):
+    - 2-octave Grand Piano keybed with Web Audio synthesis and multi-input support (Touch/Mouse, Computer Keys `A-S-D-F-G-H-J-K-L-;`, and Live Microphone pitch tracking via YIN algorithm).
+    - Guided Practice mode with finger guidance vs Independent Recital mode.
+    - Interactive Metronome with BPM adjustment (40–160 BPM) and visual beat pulse.
+    - Real-time note stream tracking target notes and instant rating toasts.
+    - Practice Results Modal awarding 1–3 stars, accuracy %, XP (+50 to +250), boss badges, and retry/continue actions.
+  - Candy Crush-inspired winding roadmap (`src/components/piano/PianoKingdomMap.tsx`):
+    - 24 sequential nodes across 6 themed pastel worlds with custom ambient lighting and glowing connectors.
+    - Gamified header displaying total stars (Stars/72), XP, day streak, and progress percentage.
+    - Frosted-glass lesson preview card with dual CTAs: **"LEARN"** and **"PRACTICE"**.
+  - Gamification persistence service (`src/services/pianoProgressService.ts`):
+    - Sequential node unlocking, 1–3 star calculations, XP rewards, world milestone badges, and LocalStorage persistence (`vibex_piano_kingdom_progress_v1`).
+  - Navigation integration:
+    - Added "Map" tab to `Navbar.tsx` and `BottomNav.tsx`.
+    - Wired Piano Kingdom in `App.tsx`, `LearnView.tsx`, and `PracticeView.tsx`.
+  - Automated test suite `tests/pianoKingdom.test.ts` (12 tests passing; 128 total tests passing across 34 suites).
+  - Browser QA audit on `http://localhost:3001/` verifying the entire user flow from Map to Learn to Practice to Results.
 - **Practice Map Complete Multi-Instrument Curriculum & Minimalist UI (Batch 4.3)**:
   - Extracted comprehensive pedagogical lessons from user-provided `vibex_music_lessons.docx` covering all 4 supported instruments across all 6 levels.
   - Implemented typed domain models in `src/types/practiceMapCurriculum.ts` strictly validating all 14 mandatory educational points for each lesson:

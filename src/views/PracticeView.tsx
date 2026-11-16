@@ -13,6 +13,12 @@ import { MetronomeTool } from '../components/practice/MetronomeTool';
 import { TunerTool } from '../components/practice/TunerTool';
 import { InteractivePracticeSession } from '../components/practice/InteractivePracticeSession';
 import { MultiInstrumentPracticeStudio } from '../components/practice/MultiInstrumentPracticeStudio';
+import { PianoPracticeStudio } from '../components/piano/PianoPracticeStudio';
+import { PianoLearnView } from '../components/piano/PianoLearnView';
+import { PianoKingdomMap } from '../components/piano/PianoKingdomMap';
+import { PianoProgressService } from '../services/pianoProgressService';
+import { getPianoKingdomLessonById } from '../data/pianoKingdomCurriculum';
+import { PianoLesson } from '../types/pianoKingdom';
 import {
   Clock,
   BookOpen,
@@ -59,6 +65,108 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const [activeUtility, setActiveUtility] = useState<'none' | 'tuner' | 'metronome'>('none');
 
   const { activeInstrument } = useInstrument();
+
+  const [keyboardPracticeTab, setKeyboardPracticeTab] = useState<'piano_studio' | 'multi_lab' | 'map'>('piano_studio');
+  const [selectedPianoLesson, setSelectedPianoLesson] = useState<PianoLesson | null>(null);
+  const [activePianoLearnMode, setActivePianoLearnMode] = useState<PianoLesson | null>(null);
+
+  if (activeInstrument === 'keyboard') {
+    const currentProgress = PianoProgressService.getInstance().getUserProgress();
+    const activeLesson =
+      selectedPianoLesson ||
+      getPianoKingdomLessonById(currentProgress.currentLessonId) ||
+      getPianoKingdomLessonById('pk_01')!;
+
+    if (activePianoLearnMode) {
+      return (
+        <PianoLearnView
+          lesson={activePianoLearnMode}
+          onStartPractice={(l) => {
+            setActivePianoLearnMode(null);
+            setSelectedPianoLesson(l);
+            setKeyboardPracticeTab('piano_studio');
+          }}
+          onBackToMap={() => {
+            setActivePianoLearnMode(null);
+            setKeyboardPracticeTab('map');
+          }}
+        />
+      );
+    }
+
+    return (
+      <div className="w-full flex flex-col gap-6 text-[#F6F4FF]">
+        {/* Top Studio Switcher */}
+        <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-[#25273B]">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#8067FF]" />
+            <span className="text-xs font-mono text-[#8067FF] font-bold uppercase tracking-wider">
+              Piano Practice Studio & Audio Lab
+            </span>
+          </div>
+
+          <div className="flex items-center bg-[#07080E] p-1 rounded-xl border border-[#25273B]">
+            <button
+              onClick={() => setKeyboardPracticeTab('piano_studio')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                keyboardPracticeTab === 'piano_studio'
+                  ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/30'
+                  : 'text-[#A9A8BA] hover:text-white'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>Piano Kingdom Studio (Lesson {activeLesson.lessonNumber})</span>
+            </button>
+            <button
+              onClick={() => setKeyboardPracticeTab('map')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                keyboardPracticeTab === 'map'
+                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
+                  : 'text-[#A9A8BA] hover:text-white'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Kingdom Map</span>
+            </button>
+            <button
+              onClick={() => setKeyboardPracticeTab('multi_lab')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                keyboardPracticeTab === 'multi_lab'
+                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
+                  : 'text-[#A9A8BA] hover:text-white'
+              }`}
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Multi-Instrument Lab</span>
+            </button>
+          </div>
+        </div>
+
+        {keyboardPracticeTab === 'piano_studio' ? (
+          <PianoPracticeStudio
+            lesson={activeLesson}
+            onBackToMap={() => setKeyboardPracticeTab('map')}
+            onOpenLearn={(l) => setActivePianoLearnMode(l)}
+            onSelectNextLesson={(next) => setSelectedPianoLesson(next)}
+          />
+        ) : keyboardPracticeTab === 'map' ? (
+          <PianoKingdomMap
+            onSelectLearn={(l) => setActivePianoLearnMode(l)}
+            onSelectPractice={(l) => {
+              setSelectedPianoLesson(l);
+              setKeyboardPracticeTab('piano_studio');
+            }}
+          />
+        ) : (
+          <MultiInstrumentPracticeStudio
+            activeInstrument="keyboard"
+            onNavigateToLearn={onNavigateToLearn}
+            onNavigateToSongs={onNavigateToSongs}
+          />
+        )}
+      </div>
+    );
+  }
 
   if (activeInstrument !== 'guitar') {
     return (
