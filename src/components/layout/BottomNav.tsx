@@ -4,16 +4,8 @@
  */
 
 import React from 'react';
-import { Home, BookOpen, Zap, Music, User, MapPin } from 'lucide-react';
+import { Home, Zap, Music, User, MapPin } from 'lucide-react';
 import { useInstrument } from '../../contexts/InstrumentContext';
-import { InstrumentType } from '../../types/vibex';
-
-const INSTRUMENT_DETAILS: Record<InstrumentType, { accent: string }> = {
-  guitar: { accent: '#FF8066' },
-  keyboard: { accent: '#8067FF' },
-  violin: { accent: '#E889A5' },
-  bansuri: { accent: '#54D6C3' },
-};
 
 interface BottomNavProps {
   currentTab: string;
@@ -21,8 +13,7 @@ interface BottomNavProps {
 }
 
 export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab }) => {
-  const { activeInstrument } = useInstrument();
-  const instDetails = INSTRUMENT_DETAILS[activeInstrument] || INSTRUMENT_DETAILS.guitar;
+  const { theme } = useInstrument();
 
   const items = [
     { id: 'home', label: 'Home', icon: Home },
@@ -33,7 +24,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
   ];
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 bg-[#151725]/95 backdrop-blur-md border-t border-[#303348] py-2 px-3 flex items-center justify-around">
+    <nav
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 backdrop-blur-md border-t py-2 px-3 flex items-center justify-around transition-colors duration-300"
+      style={{
+        backgroundColor: theme.navigation.bg,
+        borderColor: theme.navigation.border,
+      }}
+    >
       {items.map((item) => {
         const Icon = item.icon;
         const isActive = currentTab === item.id;
@@ -41,15 +38,22 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
           <button
             key={item.id}
             onClick={() => onSelectTab(item.id)}
-            className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg transition-colors ${
-              isActive
-                ? ''
-                : 'text-[#A9A8BA] hover:text-[#F6F4FF]'
-            }`}
-            style={{ color: isActive ? instDetails.accent : undefined }}
+            className="flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg transition-all"
+            style={{
+              color: isActive ? theme.palette.primary : theme.palette.textMuted,
+            }}
           >
-            <Icon className="w-5 h-5" />
-            <span className="text-[10px] font-medium tracking-tight whitespace-nowrap">
+            <div
+              className={`p-1 rounded-xl transition-all ${
+                isActive ? 'scale-110 shadow-sm' : ''
+              }`}
+              style={{
+                backgroundColor: isActive ? `${theme.palette.primary}20` : 'transparent',
+              }}
+            >
+              <Icon className="w-5 h-5" />
+            </div>
+            <span className="text-[10px] font-bold tracking-tight whitespace-nowrap">
               {item.label}
             </span>
           </button>

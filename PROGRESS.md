@@ -1,8 +1,8 @@
 # VIBEX — Live Development Progress & State Machine
 
-**Last Updated:** 2026-11-17 00:50:00 IST  
+**Last Updated:** 2026-11-17 01:10:00 IST  
 **Autonomous Execution Loop:** Ralph Loop  
-**Current Status:** Batch 5.0 Completed — Four Unique Musical Kingdoms with Dedicated Color Palettes Operational & Verified  
+**Current Status:** Batch 5.0 Extended: Complete Application-Wide Dynamic Instrument Theming & Content Isolation Operational & Verified  
 
 ---
 
@@ -10,12 +10,12 @@
 
 | Parameter | Value |
 | :--- | :--- |
-| **Current Batch** | **Batch 5.0: Four Unique Musical Kingdoms with Dedicated Colour Palettes** |
+| **Current Batch** | **Batch 5.0 Extended: Complete Application-Wide Dynamic Theming & Content Isolation** |
 | **Batch Status** | **COMPLETED & VERIFIED** |
 | **Active Branch** | `main` |
-| **Automated Test Count** | **140 Passing** (132 Frontend Unit Tests across 35 Suites + 8 Backend Integration Tests) |
+| **Automated Test Count** | **148 Passing** (140 Frontend Unit Tests across 36 Suites + 8 Backend Integration Tests) |
 | **TypeScript Status** | **0 Errors** (`tsc --noEmit` passing cleanly) |
-| **Build Status** | **Passing** (`vite build` -> `dist/` created in 814ms) |
+| **Build Status** | **Passing** (`vite build` -> `dist/` created in ~607ms) |
 | **Destructive Actions Blocked** | YES (Explicit approval required) |
 | **Remote Git Push Blocked** | YES (Explicit approval required) |
 
@@ -203,8 +203,21 @@
     - Sticky glassmorphic HUD with region selector, mentor chip, stars (⭐/72), XP, and streak.
     - Frosted-glass lesson preview popup with mentor guidance and dual `LEARN` vs `PRACTICE` CTAs.
   - Built `UnifiedKingdomProgressService` (`src/services/unifiedKingdomProgressService.ts`) managing multi-instrument progress, unlocking, star scoring (1–3), and LocalStorage persistence.
-  - Authored automated unit test suite `tests/fourMusicalKingdoms.test.ts` (9 tests passing). Total passing tests raised to **140 / 140**.
-  - Live browser audit on `http://localhost:3001/` verified 9/9 criteria: 4 kingdom switchers, official palettes, distinct landmarks, platform stones, mentor art, lesson modals, and 375x667 mobile responsiveness.
+  - Authored automated unit test suite `tests/fourMusicalKingdoms.test.ts` (9 tests passing).
+
+### Batch 5.0 Extended: Complete Application-Wide Dynamic Theming & Content Isolation (Completed)
+- [x] Engineered centralized theme configuration system in `src/types/theme.ts` and `src/theme/instrumentThemes.ts` covering all four instruments:
+  - **Piano Theme** (`keyboard` | Mentor: Vibe): Yellow `#F9C30C`, Coral `#F68586`, Pink `#DE85B9`, Deep Purple `#886196`, Blue `#6792E0`, Nature Green `#7EA758`.
+  - **Guitar Theme** (`guitar` | Mentor: Vibe): Lavender-Pink `#ECB0EB`, Purple `#987FD5`, Sky Blue `#64A0F1`, Deep Blue `#2371BA`, Teal `#4A9082`, Nature Green `#C3F79F`.
+  - **Violin Theme** (`violin` | Mentor: Echo): Deep Olive `#3B4029`, Dark Indigo `#3A3472`, Lavender `#8A70C7`, Mauve `#B368A9`, Rose `#E687B1`, Light Pink `#FDCFEA`.
+  - **Bansuri Theme** (`bansuri` | Mentor: Echo): Peach `#E7AE75`, Wheat `#F6DFB3`, Misty Rose `#FAD6D3`, Salmon Pink `#F28AA1`, Earth Brown `#83513E`.
+- [x] Built runtime theme engine (`src/theme/themeEngine.ts`) dynamically injecting CSS variables onto `:root` and bridging legacy design tokens (`--bg-main`, `--surface-navy`, `--brand-violet`, etc.) with zero styling leakage.
+- [x] Implemented smooth animated transition overlay (`src/components/theme/InstrumentTransitionOverlay.tsx`) displaying entering kingdom and mentor on switch.
+- [x] Implemented universal Instrument Switcher modal (`src/components/theme/InstrumentSwitcherModal.tsx`) with instant kingdom preview and status indicators.
+- [x] Built universal mentor component (`src/components/common/VibexMentorAvatar.tsx`) strictly enforcing Vibe (Piano & Guitar) and Echo (Violin & Bansuri) with official character reference assets and expression states.
+- [x] Enforced strict Map content isolation in `src/components/kingdoms/MusicalKingdomAdventureView.tsx`: map displays ONLY the selected instrument's kingdom and curriculum, removing all cross-kingdom tab pollutions.
+- [x] Transformed all application views: Navbar, BottomNav, Home/Dashboard (`InstrumentHomeView.tsx`), Learn, Practice (`MultiInstrumentPracticeStudio.tsx`), Songs (`MultiInstrumentSongStudio.tsx`), and Profile (`ProfileView.tsx`).
+- [x] Authored automated unit test suite `tests/dynamicTheming.test.ts` (8 tests passing; 148 total tests passing across 36 frontend suites + 8 backend tests).
 
 ---
 
@@ -220,6 +233,7 @@ Frontend Tests (node:test via tsx):
   ✔ tests/audioEngine.test.ts (9 tests)
   ✔ tests/comprehensiveCurriculum.test.ts (5 tests)
   ✔ tests/curriculum.test.ts (6 tests)
+  ✔ tests/dynamicTheming.test.ts (8 tests)
   ✔ tests/fourMusicalKingdoms.test.ts (9 tests)
   ✔ tests/learningMap.test.ts (4 tests)
   ✔ tests/multiInstrument.test.ts (6 tests)
@@ -230,7 +244,7 @@ Frontend Tests (node:test via tsx):
   ✔ tests/progressService.test.ts (7 tests)
   ✔ tests/songStudio.test.ts (4 tests)
   ✔ tests/visionBiomechanics.test.ts (18 tests)
-  Total Frontend: 132 / 132 PASSED (0 failed)
+  Total Frontend: 140 / 140 PASSED (0 failed)
 
 Backend Tests (Python 3.11 unittest):
   ✔ test_health (backend/tests/test_api.py)
@@ -243,9 +257,9 @@ Backend Tests (Python 3.11 unittest):
   ✔ test_module_lesson_structure (backend/tests/test_curriculum.py)
   Total Backend: 8 / 8 PASSED (0 failed)
 
-COMBINED TOTAL: 140 / 140 TESTS PASSING (100% Pass Rate)
+COMBINED TOTAL: 148 / 148 TESTS PASSING (100% Pass Rate)
 TYPESCRIPT CHECK: 0 Errors (tsc --noEmit)
-PRODUCTION BUILD: dist/ (built in 814ms, 0 errors)
+PRODUCTION BUILD: dist/ (built in ~607ms, 0 errors)
 ======================================================================
 ```
 

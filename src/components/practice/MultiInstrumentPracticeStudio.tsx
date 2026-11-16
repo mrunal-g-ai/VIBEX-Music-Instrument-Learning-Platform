@@ -16,6 +16,7 @@ import { BansuriTunerModal } from '../tuner/BansuriTunerModal';
 import { VisionMonitor } from './VisionMonitor';
 import { AIMentorPanel } from './AIMentorPanel';
 import { AudioIntelligenceStudio } from '../audio/AudioIntelligenceStudio';
+import { useInstrument } from '../../contexts/InstrumentContext';
 import {
   Play,
   RotateCcw,
@@ -45,6 +46,8 @@ export const MultiInstrumentPracticeStudio: React.FC<MultiInstrumentPracticeStud
   onNavigateToLearn,
   onNavigateToSongs,
 }) => {
+  const { theme } = useInstrument();
+  const p = theme.palette;
   const curriculum = CURRICULA[activeInstrument] || CURRICULA.keyboard;
   const tier1 = curriculum.levels[0];
   const exercises = tier1?.exercises || [];
@@ -103,12 +106,12 @@ export const MultiInstrumentPracticeStudio: React.FC<MultiInstrumentPracticeStud
   return (
     <div className="w-full flex flex-col gap-8 pb-24 text-[#F6F4FF] selection:bg-[#FF8066]/30">
       {/* 1. Header with Title & Quick Tool Triggers */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#303348] pb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-6" style={{ borderColor: p.borderSubtle }}>
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: curriculum.accentColor }} />
-            <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: curriculum.accentColor }}>
-              {curriculum.displayName} Practice Studio
+            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.primary }} />
+            <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: p.primary }}>
+              {theme.name} Practice Studio • {theme.kingdomName}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F6F4FF] tracking-tight">
@@ -195,15 +198,21 @@ export const MultiInstrumentPracticeStudio: React.FC<MultiInstrumentPracticeStud
       )}
 
       {/* 2. Primary Instrument Visualizer Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#151725] border border-[#303348] shadow-2xl flex flex-col gap-6 relative overflow-hidden">
+      <div
+        className="p-6 sm:p-8 rounded-3xl border shadow-2xl flex flex-col gap-6 relative overflow-hidden"
+        style={{
+          backgroundColor: p.bgCard,
+          borderColor: p.borderSubtle,
+        }}
+      >
         <div
-          className="absolute -right-16 -top-16 w-64 h-64 rounded-full blur-3xl pointer-events-none opacity-15"
-          style={{ backgroundColor: curriculum.accentColor }}
+          className="absolute -right-16 -top-16 w-64 h-64 rounded-full blur-3xl pointer-events-none opacity-20"
+          style={{ backgroundColor: p.primary }}
         />
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider block mb-1" style={{ color: curriculum.accentColor }}>
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider block mb-1" style={{ color: p.primary }}>
               Acoustic Visualizer & Physical Model
             </span>
             <h2 className="text-xl sm:text-2xl font-black text-[#F6F4FF]">
@@ -219,10 +228,14 @@ export const MultiInstrumentPracticeStudio: React.FC<MultiInstrumentPracticeStud
               disabled={isPlayingSequence}
               className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shadow-md ${
                 isPlayingSequence
-                  ? 'opacity-50 cursor-not-allowed bg-[#303348] text-[#A9A8BA]'
-                  : 'text-white hover:scale-105'
+                  ? 'opacity-50 cursor-not-allowed text-[#A9A8BA]'
+                  : 'hover:scale-105'
               }`}
-              style={{ backgroundColor: isPlayingSequence ? undefined : curriculum.accentColor }}
+              style={{
+                backgroundColor: isPlayingSequence ? p.borderSubtle : theme.buttons.primaryBg,
+                color: isPlayingSequence ? undefined : theme.buttons.primaryText,
+                boxShadow: isPlayingSequence ? undefined : theme.buttons.primaryShadow,
+              }}
             >
               <Play className="w-4 h-4 fill-current" />
               <span>{isPlayingSequence ? 'Playing Target...' : 'Play Target Notes'}</span>

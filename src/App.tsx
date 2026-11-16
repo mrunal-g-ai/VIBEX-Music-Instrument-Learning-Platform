@@ -18,6 +18,7 @@ import { GuitarLesson } from './types/guitarLessons';
 import { useAuth } from './contexts/AuthContext';
 import { useInstrument } from './contexts/InstrumentContext';
 import { MusicalKingdomAdventureView } from './components/kingdoms/MusicalKingdomAdventureView';
+import { InstrumentTransitionOverlay } from './components/theme/InstrumentTransitionOverlay';
 import { PianoLearnView } from './components/piano/PianoLearnView';
 import { PianoPracticeStudio } from './components/piano/PianoPracticeStudio';
 import { PianoLesson } from './types/pianoKingdom';
@@ -32,14 +33,23 @@ export default function App() {
   const [pianoPracticeLesson, setPianoPracticeLesson] = useState<PianoLesson | null>(null);
 
   const { isAuthenticated } = useAuth();
-  const { activeInstrument, setActiveInstrument } = useInstrument();
+  const { activeInstrument, setActiveInstrument, theme } = useInstrument();
 
   if (!isAuthenticated) {
     return <OnboardingView />;
   }
 
   return (
-    <div className="min-h-screen bg-[#0D0E17] text-[#F6F4FF] flex flex-col antialiased selection:bg-[#FF8066]/30">
+    <div
+      className="min-h-screen flex flex-col antialiased transition-colors duration-300"
+      style={{
+        backgroundColor: theme.palette.bgMain,
+        color: theme.palette.textPrimary,
+      }}
+    >
+      {/* Global Instrument Transition Overlay */}
+      <InstrumentTransitionOverlay />
+
       {/* Top Navbar */}
       <Navbar
         currentTab={currentTab}

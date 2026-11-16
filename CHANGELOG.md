@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Complete Application-Wide Dynamic Instrument Theming & Content Isolation (Batch 5.0 Extended)**:
+  - Engineered centralized theme configuration system in `src/types/theme.ts` and `src/theme/instrumentThemes.ts` covering all four instruments:
+    - **Piano Theme** (`keyboard` | Mentor: Vibe): Yellow `#F9C30C`, Coral `#F68586`, Pink `#DE85B9`, Deep Purple `#886196`, Blue `#6792E0`, Nature Green `#7EA758`.
+    - **Guitar Theme** (`guitar` | Mentor: Vibe): Lavender-Pink `#ECB0EB`, Purple `#987FD5`, Sky Blue `#64A0F1`, Deep Blue `#2371BA`, Teal `#4A9082`, Nature Green `#C3F79F`.
+    - **Violin Theme** (`violin` | Mentor: Echo): Deep Olive `#3B4029`, Dark Indigo `#3A3472`, Lavender `#8A70C7`, Mauve `#B368A9`, Rose `#E687B1`, Light Pink `#FDCFEA`.
+    - **Bansuri Theme** (`bansuri` | Mentor: Echo): Peach `#E7AE75`, Wheat `#F6DFB3`, Misty Rose `#FAD6D3`, Salmon Pink `#F28AA1`, Earth Brown `#83513E`.
+  - Built runtime theme engine (`src/theme/themeEngine.ts`) dynamically injecting CSS variables onto `:root` and bridging legacy design tokens (`--bg-main`, `--surface-navy`, `--brand-violet`, etc.) with zero styling leakage.
+  - Implemented smooth animated transition overlay (`src/components/theme/InstrumentTransitionOverlay.tsx`) displaying entering kingdom and mentor on switch.
+  - Implemented universal Instrument Switcher modal (`src/components/theme/InstrumentSwitcherModal.tsx`) with instant kingdom preview and status indicators.
+  - Built universal mentor component (`src/components/common/VibexMentorAvatar.tsx`) strictly enforcing Vibe (Piano & Guitar) and Echo (Violin & Bansuri) with official character reference assets and expression states.
+  - Enforced strict Map content isolation in `src/components/kingdoms/MusicalKingdomAdventureView.tsx`: map displays ONLY the selected instrument's kingdom and curriculum, removing all cross-kingdom tab pollutions.
+  - Transformed all application views: Navbar, BottomNav, Home/Dashboard (`InstrumentHomeView.tsx`), Learn, Practice (`MultiInstrumentPracticeStudio.tsx`), Songs (`MultiInstrumentSongStudio.tsx`), and Profile (`ProfileView.tsx`).
+  - Authored automated unit test suite `tests/dynamicTheming.test.ts` (8 tests passing; 148 total tests passing across 36 frontend suites + 8 backend tests).
 - **Four Unique Musical Kingdoms with Dedicated Colour Palettes (Batch 5.0)**:
   - Designed and built 4 distinct fantasy musical kingdoms with exclusive color palettes, environmental identities, architectural landmarks, and platform designs:
     - **Piano Kingdom** (`piano_kingdom` | Mentor: Vibe): Pastel flower kingdom with turquoise river, flower petals, piano key stepping stones, cottage pagodas, and Grand Piano Castle.

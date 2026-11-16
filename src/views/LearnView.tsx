@@ -62,7 +62,8 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
   const [activeLessonInitialStep, setActiveLessonInitialStep] = useState<number>(0);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
 
-  const { activeInstrument } = useInstrument();
+  const { activeInstrument, theme } = useInstrument();
+  const p = theme.palette;
 
   const [curriculumViewMode, setCurriculumViewMode] = useState<'gamified_map' | 'practice_map' | 'master_explorer'>('gamified_map');
   const [nonGuitarMode, setNonGuitarMode] = useState<'master_explorer' | 'practice_map'>('master_explorer');
@@ -103,22 +104,26 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
     return (
       <div className="w-full flex flex-col gap-6 text-[#F6F4FF]">
         {/* Navigation Mode Switcher */}
-        <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-[#25273B]">
+        <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b" style={{ borderColor: p.borderSubtle }}>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#8067FF]" />
-            <span className="text-xs font-mono text-[#8067FF] font-bold uppercase tracking-wider">
+            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.primary }} />
+            <span className="text-xs font-mono font-bold uppercase tracking-wider" style={{ color: p.primary }}>
               Piano / Keyboard Curriculum Hub
             </span>
           </div>
 
-          <div className="flex items-center bg-[#07080E] p-1 rounded-xl border border-[#25273B]">
+          <div className="flex items-center p-1 rounded-xl border" style={{ backgroundColor: p.bgCard, borderColor: p.borderSubtle }}>
             <button
               onClick={() => setKeyboardMode('piano_kingdom')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 keyboardMode === 'piano_kingdom'
-                  ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/30'
-                  : 'text-[#A9A8BA] hover:text-white'
+                  ? 'shadow-md text-white'
+                  : 'text-slate-400 hover:text-white'
               }`}
+              style={{
+                backgroundColor: keyboardMode === 'piano_kingdom' ? p.primary : 'transparent',
+                color: keyboardMode === 'piano_kingdom' ? p.textInverse : undefined,
+              }}
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Piano Kingdom (24 Lessons)</span>
@@ -127,9 +132,13 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
               onClick={() => setKeyboardMode('master_explorer')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 keyboardMode === 'master_explorer'
-                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
-                  : 'text-[#A9A8BA] hover:text-white'
+                  ? 'shadow-md'
+                  : 'text-slate-400 hover:text-white'
               }`}
+              style={{
+                backgroundColor: keyboardMode === 'master_explorer' ? p.primary : 'transparent',
+                color: keyboardMode === 'master_explorer' ? p.textInverse : undefined,
+              }}
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>6-Level Master Curriculum</span>
@@ -138,9 +147,13 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
               onClick={() => setKeyboardMode('practice_map')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 keyboardMode === 'practice_map'
-                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
-                  : 'text-[#A9A8BA] hover:text-white'
+                  ? 'shadow-md'
+                  : 'text-slate-400 hover:text-white'
               }`}
+              style={{
+                backgroundColor: keyboardMode === 'practice_map' ? p.primary : 'transparent',
+                color: keyboardMode === 'practice_map' ? p.textInverse : undefined,
+              }}
             >
               <Compass className="w-3.5 h-3.5" />
               <span>Practice Map</span>
@@ -174,18 +187,25 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
   if (activeInstrument !== 'guitar') {
     return (
       <div className="w-full flex flex-col gap-6 text-[#F6F4FF]">
-        <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-[#25273B]">
-          <span className="text-xs font-mono text-[#8067FF] font-bold uppercase tracking-wider">
-            {activeInstrument.toUpperCase()} Curriculum Hub
-          </span>
-          <div className="flex items-center bg-[#07080E] p-1 rounded-xl border border-[#25273B]">
+        <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b" style={{ borderColor: p.borderSubtle }}>
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.primary }} />
+            <span className="text-xs font-mono font-bold uppercase tracking-wider" style={{ color: p.primary }}>
+              {theme.name} Curriculum Hub • {theme.kingdomName}
+            </span>
+          </div>
+          <div className="flex items-center p-1 rounded-xl border" style={{ backgroundColor: p.bgCard, borderColor: p.borderSubtle }}>
             <button
               onClick={() => setNonGuitarMode('master_explorer')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 nonGuitarMode === 'master_explorer'
-                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
-                  : 'text-[#A9A8BA] hover:text-white'
+                  ? 'shadow-md'
+                  : 'text-slate-400 hover:text-white'
               }`}
+              style={{
+                backgroundColor: nonGuitarMode === 'master_explorer' ? p.primary : 'transparent',
+                color: nonGuitarMode === 'master_explorer' ? p.textInverse : undefined,
+              }}
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>6-Level Master Curriculum</span>
@@ -194,9 +214,13 @@ export const LearnView: React.FC<LearnViewProps> = ({ onNavigateToPractice }) =>
               onClick={() => setNonGuitarMode('practice_map')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 nonGuitarMode === 'practice_map'
-                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
-                  : 'text-[#A9A8BA] hover:text-white'
+                  ? 'shadow-md'
+                  : 'text-slate-400 hover:text-white'
               }`}
+              style={{
+                backgroundColor: nonGuitarMode === 'practice_map' ? p.primary : 'transparent',
+                color: nonGuitarMode === 'practice_map' ? p.textInverse : undefined,
+              }}
             >
               <Compass className="w-3.5 h-3.5" />
               <span>Practice Map</span>

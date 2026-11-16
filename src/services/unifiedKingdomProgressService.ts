@@ -150,8 +150,13 @@ export class UnifiedKingdomProgressService {
     return this.getLessonStatus(instrument, lessonId) !== 'locked';
   }
 
-  public getLessonStars(lessonId: string): number {
+  public getLessonStars(instrumentOrId: string, maybeLessonId?: string): number {
+    const lessonId = maybeLessonId || instrumentOrId;
     return this.state.completedLessons[lessonId]?.stars || 0;
+  }
+
+  public getCurrentLessonNumber(instrument: InstrumentType): number {
+    return this.getActiveLesson(instrument).lessonNumber;
   }
 
   public getLessonProgress(lessonId: string) {
@@ -188,6 +193,7 @@ export class UnifiedKingdomProgressService {
     totalXp: number;
     streakDays: number;
     currentLesson: KingdomLesson;
+    bossBadges: { id: string; title: string }[];
   } {
     const kingdom = getKingdomByInstrument(instrument);
     let totalStars = 0;
@@ -205,6 +211,9 @@ export class UnifiedKingdomProgressService {
     const totalPossibleStars = totalCount * 3; // 72
     const progressPercent = Math.round((completedCount / totalCount) * 100);
     const currentLesson = this.getActiveLesson(instrument);
+    const bossBadges = kingdom.lessons
+      .filter((l) => l.isBoss && this.state.completedLessons[l.id])
+      .map((l) => ({ id: `badge_${l.id}`, title: l.bossTitle || l.title }));
 
     return {
       totalStars,
@@ -215,6 +224,7 @@ export class UnifiedKingdomProgressService {
       totalXp: this.state.totalXp,
       streakDays: this.state.streakDays,
       currentLesson,
+      bossBadges,
     };
   }
 

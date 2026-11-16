@@ -12,6 +12,7 @@ import { BansuriVisualizer } from '../instruments/BansuriVisualizer';
 import { ViolinVisualizer } from '../instruments/ViolinVisualizer';
 import { MasterGuitarFretboard } from '../instruments/MasterGuitarFretboard';
 import { GuitarProgressService } from '../../services/guitarProgressService';
+import { useInstrument } from '../../contexts/InstrumentContext';
 import {
   Music,
   Play,
@@ -331,6 +332,8 @@ export const INSTRUMENT_SONGS: Record<InstrumentType, SongItem[]> = {
 export const MultiInstrumentSongStudio: React.FC<MultiInstrumentSongStudioProps> = ({
   activeInstrument,
 }) => {
+  const { theme } = useInstrument();
+  const p = theme.palette;
   const songs = INSTRUMENT_SONGS[activeInstrument] || INSTRUMENT_SONGS.keyboard;
   const [selectedSongIndex, setSelectedSongIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -530,19 +533,19 @@ export const MultiInstrumentSongStudio: React.FC<MultiInstrumentSongStudioProps>
   return (
     <div className="w-full max-w-6xl mx-auto flex flex-col gap-6 pb-24 text-[#F6F4FF] animate-in fade-in duration-300">
       {/* 1. Header & Instrument Badge */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#303348] pb-5">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-5" style={{ borderColor: p.borderSubtle }}>
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: curriculum.accentColor }} />
-            <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: curriculum.accentColor }}>
-              {curriculum.displayName} Multi-Track Studio
+            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.primary }} />
+            <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: p.primary }}>
+              {theme.name} Multi-Track Studio • {theme.kingdomName}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F6F4FF] tracking-tight">
             Song Learning & Backing Studio
           </h1>
           <p className="text-xs text-[#A9A8BA] mt-0.5">
-            Step-by-step section breakdown, tempo scaling, and multi-track accompaniment.
+            Step-by-step section breakdown, tempo scaling, and multi-track accompaniment for {theme.name}.
           </p>
         </div>
 
@@ -552,8 +555,12 @@ export const MultiInstrumentSongStudio: React.FC<MultiInstrumentSongStudioProps>
           className={`px-4 py-2.5 rounded-xl text-xs font-mono font-bold flex items-center gap-2 transition-all border ${
             isScoringMode
               ? 'bg-amber-500/20 border-amber-500 text-amber-300 shadow-lg shadow-amber-500/20'
-              : 'bg-[#151725] text-[#A9A8BA] border-[#303348] hover:text-white'
+              : 'text-[#A9A8BA] hover:text-white'
           }`}
+          style={{
+            backgroundColor: isScoringMode ? undefined : p.bgCard,
+            borderColor: isScoringMode ? undefined : p.borderSubtle,
+          }}
         >
           <Mic className="w-4 h-4" />
           <span>{isScoringMode ? 'Scoring: ACTIVE' : 'Play-Along Scoring'}</span>
@@ -568,16 +575,16 @@ export const MultiInstrumentSongStudio: React.FC<MultiInstrumentSongStudioProps>
             <div
               key={song.id}
               onClick={() => setSelectedSongIndex(idx)}
-              className={`p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
-                isSelected
-                  ? 'bg-[#151725] shadow-xl'
-                  : 'bg-[#0D0E17]/60 border-[#303348] hover:border-[#4B4F6D]'
-              }`}
-              style={{ borderColor: isSelected ? curriculum.accentColor : undefined }}
+              className="p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between"
+              style={{
+                backgroundColor: isSelected ? p.bgCard : `${p.bgSurface}80`,
+                borderColor: isSelected ? p.primary : p.borderSubtle,
+                boxShadow: isSelected ? `0 8px 24px -4px ${p.glow}` : undefined,
+              }}
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[10px] font-mono font-bold uppercase" style={{ color: curriculum.accentColor }}>
+                  <span className="text-[10px] font-mono font-bold uppercase" style={{ color: p.primary }}>
                     {song.difficulty}
                   </span>
                   <span className="text-[10px] font-mono text-[#A9A8BA]">
@@ -588,7 +595,7 @@ export const MultiInstrumentSongStudio: React.FC<MultiInstrumentSongStudioProps>
                 <p className="text-xs text-[#A9A8BA]">{song.composer}</p>
               </div>
 
-              <div className="mt-3 pt-2 border-t border-[#25273B] flex items-center justify-between text-[11px] font-mono text-[#A9A8BA]">
+              <div className="mt-3 pt-2 border-t flex items-center justify-between text-[11px] font-mono text-[#A9A8BA]" style={{ borderColor: p.borderSubtle }}>
                 <span>{song.keyOrScale}</span>
                 <span>{song.melodyNotes.length} notes</span>
               </div>
@@ -598,14 +605,24 @@ export const MultiInstrumentSongStudio: React.FC<MultiInstrumentSongStudioProps>
       </div>
 
       {/* 3. Main Stage: Transport, Tempo Scaler & Multi-Track Mixer */}
-      <div className="bg-[#151725] rounded-3xl border border-[#303348] p-5 sm:p-6 shadow-2xl flex flex-col gap-6">
+      <div
+        className="rounded-3xl border p-5 sm:p-6 shadow-2xl flex flex-col gap-6"
+        style={{
+          backgroundColor: p.bgCard,
+          borderColor: p.borderSubtle,
+        }}
+      >
         {/* Top Transport & Section Loop Controls */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#303348] pb-5">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-5" style={{ borderColor: p.borderSubtle }}>
           <div className="flex items-center gap-3">
             <button
               onClick={handleTogglePlay}
-              className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-xl hover:scale-105 active:scale-95 transition-all"
-              style={{ backgroundColor: curriculum.accentColor }}
+              className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-all"
+              style={{
+                backgroundColor: theme.buttons.primaryBg,
+                color: theme.buttons.primaryText,
+                boxShadow: theme.buttons.primaryShadow,
+              }}
             >
               {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5 fill-current" />}
             </button>
@@ -625,9 +642,14 @@ export const MultiInstrumentSongStudio: React.FC<MultiInstrumentSongStudioProps>
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all border ${
                 selectedSectionId === 'all'
-                  ? 'bg-[#8067FF] text-white border-white/20 font-bold'
-                  : 'bg-[#0D0E17] text-[#A9A8BA] border-[#303348]'
+                  ? 'border-white/20 font-bold'
+                  : 'text-[#A9A8BA]'
               }`}
+              style={{
+                backgroundColor: selectedSectionId === 'all' ? p.primary : p.bgSurface,
+                color: selectedSectionId === 'all' ? p.textInverse : undefined,
+                borderColor: selectedSectionId === 'all' ? p.primary : p.borderSubtle,
+              }}
             >
               All Song
             </button>
@@ -640,9 +662,14 @@ export const MultiInstrumentSongStudio: React.FC<MultiInstrumentSongStudioProps>
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all border ${
                   selectedSectionId === sec.id
-                    ? 'bg-[#8067FF] text-white border-white/20 font-bold'
-                    : 'bg-[#0D0E17] text-[#A9A8BA] border-[#303348]'
+                    ? 'border-white/20 font-bold'
+                    : 'text-[#A9A8BA]'
                 }`}
+                style={{
+                  backgroundColor: selectedSectionId === sec.id ? p.primary : p.bgSurface,
+                  color: selectedSectionId === sec.id ? p.textInverse : undefined,
+                  borderColor: selectedSectionId === sec.id ? p.primary : p.borderSubtle,
+                }}
               >
                 {sec.name}
               </button>
