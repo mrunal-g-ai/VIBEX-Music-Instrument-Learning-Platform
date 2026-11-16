@@ -66,7 +66,8 @@ export const AnimatedMentorAvatar: React.FC<AnimatedMentorAvatarProps> = ({
     return () => clearInterval(motionInterval);
   }, [isPlayingAudio]);
 
-  // Instrument-specific accent colors
+  // Instrument-specific accent colors & mentor identity
+  const mentorName = instrument === 'keyboard' || instrument === 'guitar' ? 'Vibe' : 'Echo';
   const accentColor =
     instrument === 'guitar'
       ? '#8067FF'
@@ -92,7 +93,7 @@ export const AnimatedMentorAvatar: React.FC<AnimatedMentorAvatarProps> = ({
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span className="text-[11px] font-mono tracking-wider text-[#A9A8BA] uppercase font-semibold">
-            AI Mentor • Aria
+            AI Mentor • {mentorName}
           </span>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#151725] border border-[#303348] text-[10px] font-mono text-emerald-300">

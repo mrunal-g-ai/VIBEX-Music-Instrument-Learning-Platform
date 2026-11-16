@@ -110,6 +110,7 @@ export interface PianoLesson {
   xpReward: number;
   isBoss: boolean;
   bossTitle?: string;
+  mentorId?: 'vibe' | 'echo'; // Vibe for piano/guitar, Echo for violin/bansuri
 
   // 1. LEARN SECTION CONTENT
   learningObjectives: string[];

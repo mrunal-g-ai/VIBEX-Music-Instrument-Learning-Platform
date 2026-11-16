@@ -7,6 +7,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { InstrumentType } from '../../types/vibex';
 import { VibexApiClient } from '../../services/apiClient';
 import { SpeechCoach } from '../../services/speechCoach';
+import { CharacterMentorService } from '../../services/characterMentorService';
 import {
   Sparkles,
   Send,
@@ -44,11 +45,13 @@ export const AIMentorPanel: React.FC<AIMentorPanelProps> = ({
   className = '',
   onSuggestionClick,
 }) => {
+  const mentorProfile = CharacterMentorService.getInstance().getMentorForInstrument(instrument);
+
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'welcome_1',
       sender: 'mentor',
-      text: `Hello! I'm Aria, your AI Music Mentor for ${instrument}. I'm listening to your tone, posture, and intonation. What would you like guidance on today?`,
+      text: `Hello! I'm ${mentorProfile.name}, your official AI Music Mentor for ${instrument.toUpperCase()}. I'm monitoring your posture, rhythm, and intonation. What would you like to master today?`,
       timestamp: 'Just now',
       exercises: ['Check my posture', 'How to improve tone', 'Speed transition tips'],
     },
@@ -195,16 +198,24 @@ export const AIMentorPanel: React.FC<AIMentorPanelProps> = ({
       {/* Header */}
       <div className="px-5 py-4 bg-[#0D0E17] border-b border-[#303348] flex items-center justify-between z-10">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#8067FF]/20 border border-[#8067FF]/40 flex items-center justify-center text-[#8067FF]">
-            <Bot className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-xl overflow-hidden border border-amber-500/40 bg-slate-900 flex items-center justify-center shrink-0">
+            <img
+              src={mentorProfile.assets.portrait}
+              alt={mentorProfile.name}
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                // Fallback to initial
+                e.currentTarget.style.display = 'none';
+              }}
+            />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-extrabold text-white">AI Mentor Aria</h3>
+              <h3 className="text-sm font-extrabold text-white">AI Mentor {mentorProfile.name}</h3>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             </div>
             <span className="text-[10px] font-mono text-[#A9A8BA]">
-              Real-Time Music Pedagogy Assistant
+              {mentorProfile.roleTitle} • {instrument.toUpperCase()}
             </span>
           </div>
         </div>
@@ -268,7 +279,7 @@ export const AIMentorPanel: React.FC<AIMentorPanelProps> = ({
         {isThinking && (
           <div className="flex items-center gap-2 text-xs font-mono text-[#8067FF]">
             <Sparkles className="w-4 h-4 animate-spin text-amber-300" />
-            <span>Aria is analyzing technique...</span>
+            <span>{mentorProfile.name} is analyzing technique...</span>
           </div>
         )}
         <div ref={messagesEndRef} />
@@ -283,7 +294,7 @@ export const AIMentorPanel: React.FC<AIMentorPanelProps> = ({
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleSendMessage();
           }}
-          placeholder={`Ask Aria about ${instrument} technique or posture...`}
+          placeholder={`Ask ${mentorProfile.name} about ${instrument} technique or posture...`}
           className="flex-1 bg-[#151725] border border-[#303348] focus:border-[#8067FF] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#A9A8BA] outline-none transition-colors font-sans"
         />
         <button

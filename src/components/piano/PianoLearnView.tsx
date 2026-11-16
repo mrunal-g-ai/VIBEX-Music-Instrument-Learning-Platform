@@ -13,6 +13,7 @@ import { PianoInstructorAvatar } from './PianoInstructorAvatar';
 import { VibexAudioEngine } from '../../services/audioEngine';
 import { PianoProgressService } from '../../services/pianoProgressService';
 import { VideoAssetRegistryService } from '../../services/videoAssetRegistry';
+import { VIBE_MENTOR_PROFILE } from '../../types/characterMentor';
 import {
   Play,
   Pause,
@@ -65,8 +66,30 @@ export const PianoLearnView: React.FC<PianoLearnViewProps> = ({
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState<Record<string, boolean>>({});
 
-  const scenes = lesson.videoScenes || [];
-  const currentScene: PianoVideoScene | undefined = scenes[currentSceneIdx];
+  // Load 8-scene production video manifest for this lesson
+  const manifest = videoRegistry.current.getVideoManifest(lesson.id);
+  const scenes = manifest && manifest.scenes && manifest.scenes.length > 0
+    ? manifest.scenes.map((s) => ({
+        sceneNumber: s.sceneIndex,
+        title: s.sceneTitle,
+        narration: s.audioNarrationScript,
+        visualCues: s.instructorActionDescription,
+        instructorPose:
+          s.cameraPerspective === 'closeup_knuckles'
+            ? ('playing' as const)
+            : s.sceneIndex === 1
+            ? ('welcome' as const)
+            : s.sceneIndex === 6
+            ? ('correcting' as const)
+            : s.sceneIndex === 7 || s.sceneIndex === 8
+            ? ('celebrating' as const)
+            : ('explaining' as const),
+        activeKeys: lesson.diagramKeybed.highlightKeys,
+        generationPrompt: s.fullVideoGenPrompt,
+      }))
+    : lesson.videoScenes || [];
+
+  const currentScene = scenes[currentSceneIdx];
 
   // Mark learn as completed when opened
   useEffect(() => {
@@ -96,7 +119,7 @@ export const PianoLearnView: React.FC<PianoLearnViewProps> = ({
       if (isPlaying) {
         const utterance = new SpeechSynthesisUtterance(currentScene.narration);
         utterance.rate = playbackSpeed;
-        utterance.pitch = 1.15; // Slightly warm feminine pitch for Aria
+        utterance.pitch = 1.2; // Bright, cheerful, energetic pitch for Vibe
 
         // Try to pick a natural English voice if available
         const voices = window.speechSynthesis.getVoices();
@@ -249,11 +272,11 @@ export const PianoLearnView: React.FC<PianoLearnViewProps> = ({
         {/* Top Video Header / Awaiting Gen Badge */}
         <div className="px-4 py-2.5 bg-slate-950/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <div className="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-ping" />
+            <div className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
             <span className="font-semibold text-slate-200">
-              Instructor Aria Masterclass Video
+              Vibe AI Masterclass Video (8-Scene Full Lesson)
             </span>
-            <span className="text-[11px] text-indigo-300/80 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20 hidden sm:inline-block">
+            <span className="text-[11px] text-amber-300/80 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 hidden sm:inline-block">
               Interactive Procedural Simulation · Awaiting 1080p AI Video Gen
             </span>
           </div>
@@ -280,13 +303,11 @@ export const PianoLearnView: React.FC<PianoLearnViewProps> = ({
             {/* Instructor Avatar with speaking expression */}
             <div className="flex flex-col items-center shrink-0">
               <PianoInstructorAvatar
+                mentorId="vibe"
                 pose={currentScene?.instructorPose || 'explaining'}
                 size="lg"
                 isSpeaking={isPlaying}
               />
-              <span className="mt-2 text-xs font-medium text-indigo-300/90 tracking-wide">
-                Instructor Aria
-              </span>
             </div>
 
             {/* Stage Speech Bubble & Action Display */}
@@ -513,7 +534,7 @@ export const PianoLearnView: React.FC<PianoLearnViewProps> = ({
                 title="Toggle Instructor Narration Voice"
               >
                 {speechEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-                <span>{speechEnabled ? 'Aria Voice On' : 'Voice Muted'}</span>
+                <span>{speechEnabled ? 'Vibe Voice On' : 'Voice Muted'}</span>
               </button>
 
               {/* Speed Switcher */}
@@ -775,22 +796,33 @@ export const PianoLearnView: React.FC<PianoLearnViewProps> = ({
             </div>
 
             <div className="mt-4 space-y-4 text-xs">
-              <div className="p-3 rounded-lg bg-indigo-950/40 border border-indigo-500/30 text-indigo-200">
-                <span className="font-semibold block mb-1">Consistency Baseline:</span>
-                Instructor Aria: female music instructor, mid-20s, styled dark chestnut hair in half-updo, lavender knit sweater, pearl buttons, warm expressive hazel eyes.
+              <div className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-200">
+                <span className="font-bold block mb-1 text-amber-300">
+                  Authoritative Visual Character Reference: VIBE (Female AI Mentor)
+                </span>
+                <p className="text-slate-300 mb-1.5">{VIBE_MENTOR_PROFILE.consistencyPromptBaseline}</p>
+                <div className="flex items-center gap-2 text-[10px] text-amber-400/90 font-mono">
+                  <span>Image Conditioning Reference:</span>
+                  <span className="bg-slate-950 px-2 py-0.5 rounded border border-amber-500/20">
+                    public/assets/characters/vibex-mentor-reference.png
+                  </span>
+                </div>
               </div>
 
-              {lesson.videoScenes.map((sc, i) => (
-                <div key={i} className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-amber-300">
-                      Scene {sc.sceneNumber}: {sc.title}
+              {scenes.map((sc, i) => (
+                <div key={i} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="font-bold text-amber-300 flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px]">
+                        {sc.sceneNumber}
+                      </span>
+                      {sc.title}
                     </span>
-                    <span className="text-[10px] text-slate-500">Pose: {sc.instructorPose}</span>
+                    <span className="text-[10px] text-slate-400 uppercase font-mono">Pose: {sc.instructorPose}</span>
                   </div>
                   <div className="text-slate-300 mb-1.5">
                     <span className="text-slate-400 font-semibold">Narration: </span>
-                    {sc.narration}
+                    &ldquo;{sc.narration}&rdquo;
                   </div>
                   <div className="text-indigo-300/80 font-mono text-[11px] bg-slate-900 p-2 rounded border border-slate-800">
                     <span className="text-indigo-400 font-sans font-semibold">Generation Prompt: </span>

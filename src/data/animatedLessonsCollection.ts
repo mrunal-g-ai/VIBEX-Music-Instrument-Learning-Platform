@@ -32,7 +32,7 @@ export const ANIMATED_LESSONS_COLLECTION: Record<string, EducationalAnimatedLess
         phase: 'intro',
         phaseNumber: 1,
         phaseTitle: '1. Animated Instructor Introduction',
-        dialogue: 'Welcome to VIBEX! I am Aria, your AI music mentor. Learning guitar is one of the most rewarding journeys you will ever take. Every chord you will play begins with understanding how sound is born from vibration.',
+        dialogue: 'Welcome to VIBEX! I am Vibe, your AI music mentor. Learning guitar is one of the most rewarding journeys you will ever take. Every chord you will play begins with understanding how sound is born from vibration.',
         durationSeconds: 8,
         suggestedCameraAngle: 'front_full',
         instrumentState: {},

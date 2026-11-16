@@ -5,6 +5,8 @@
 
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   PIANO_KINGDOM_WORLDS,
   PIANO_KINGDOM_LESSONS,
@@ -15,6 +17,8 @@ import {
 } from '../src/data/pianoKingdomCurriculum';
 import { VideoAssetRegistryService } from '../src/services/videoAssetRegistry';
 import { PianoProgressService } from '../src/services/pianoProgressService';
+import { CharacterMentorService } from '../src/services/characterMentorService';
+import { VIBE_MENTOR_PROFILE, ECHO_MENTOR_PROFILE } from '../src/types/characterMentor';
 
 describe('Piano Kingdom – Beginner Curriculum Architecture', () => {
   it('should define exactly 6 themed musical worlds', () => {
@@ -201,10 +205,10 @@ describe('Piano Kingdom – Beginner Curriculum Architecture', () => {
   });
 });
 
-describe('VideoAssetRegistryService & AI Generation Manifests', () => {
+describe('VideoAssetRegistryService & Official 8-Scene AI Manifests', () => {
   const registry = VideoAssetRegistryService.getInstance();
 
-  it('should manage manifests for all 24 lessons', () => {
+  it('should manage 8-scene manifests for all 24 lessons', () => {
     const allManifests = registry.getAllManifests();
     assert.strictEqual(allManifests.length, 24, 'Must have manifests for all 24 lessons');
 
@@ -213,26 +217,38 @@ describe('VideoAssetRegistryService & AI Generation Manifests', () => {
       assert.strictEqual(manifest.targetResolution, '1080p');
       assert.strictEqual(manifest.aspectRatio, '16:9');
       assert.strictEqual(manifest.status, 'awaiting_generation');
-      assert.ok(manifest.scenes.length >= 1, 'Manifest must have scene specs');
+      assert.strictEqual(manifest.scenes.length, 8, `Manifest for ${manifest.lessonId} must have all 8 mandatory scenes`);
 
       // Verify scene prompt specifications
-      manifest.scenes.forEach((scene) => {
-        assert.ok(scene.sceneIndex > 0, 'Scene index > 0');
+      manifest.scenes.forEach((scene, sIdx) => {
+        assert.strictEqual(scene.sceneIndex, sIdx + 1, 'Scene index matches');
         assert.ok(scene.sceneTitle, 'Scene title present');
         assert.ok(scene.cameraPerspective, 'Camera perspective set');
-        assert.ok(scene.characterConsistencyPrompt.includes('Aria'), 'Character baseline set');
+        assert.ok(scene.characterConsistencyPrompt.includes('Vibe'), 'Character baseline specifies Vibe');
+        assert.ok(scene.characterConsistencyPrompt.includes('navy-blue'), 'Character appearance specified');
         assert.ok(scene.fullVideoGenPrompt.length > 50, 'Full generation prompt formatted');
         assert.ok(scene.audioNarrationScript, 'Narration script set');
+        assert.ok(scene.closedCaptionsCue, 'Closed captions cue set');
       });
+
+      // Verify strict 8-scene titles
+      assert.ok(manifest.scenes[0].sceneTitle.includes('Introduction'), 'Scene 1 is Introduction');
+      assert.ok(manifest.scenes[1].sceneTitle.includes('Concept'), 'Scene 2 is Concept Explanation');
+      assert.ok(manifest.scenes[2].sceneTitle.includes('Demonstration'), 'Scene 3 is Instrument Demo');
+      assert.ok(manifest.scenes[3].sceneTitle.includes('Hand & Finger'), 'Scene 4 is Hand and Finger Demo');
+      assert.ok(manifest.scenes[4].sceneTitle.includes('Visual'), 'Scene 5 is Visual Explanation');
+      assert.ok(manifest.scenes[5].sceneTitle.includes('Mistakes'), 'Scene 6 is Common Mistakes');
+      assert.ok(manifest.scenes[6].sceneTitle.includes('Recap'), 'Scene 7 is Recap');
+      assert.ok(manifest.scenes[7].sceneTitle.includes('Transition'), 'Scene 8 is Transition to Practice');
     });
   });
 
-  it('should accurately compute registry statistics', () => {
+  it('should accurately compute registry statistics across 192 total scenes', () => {
     const stats = registry.getRegistryStats();
     assert.strictEqual(stats.totalLessons, 24);
     assert.strictEqual(stats.awaitingGeneration, 24);
     assert.strictEqual(stats.readyGenerated, 0);
-    assert.ok(stats.totalScenes >= 30, 'Expected at least 30 total scenes across 24 lessons');
+    assert.strictEqual(stats.totalScenes, 192, 'Expected 24 lessons * 8 scenes = 192 total scenes');
   });
 
   it('should export all prompts as valid JSON', () => {
@@ -240,6 +256,59 @@ describe('VideoAssetRegistryService & AI Generation Manifests', () => {
     const parsed = JSON.parse(jsonStr);
     assert.ok(Array.isArray(parsed));
     assert.strictEqual(parsed.length, 24);
+  });
+});
+
+describe('CharacterMentorService & Official Mentor Assignments', () => {
+  const mentorService = CharacterMentorService.getInstance();
+
+  it('should strictly assign Vibe to Piano and Guitar only', () => {
+    const keyboardMentor = mentorService.getMentorForInstrument('keyboard');
+    assert.strictEqual(keyboardMentor.id, 'vibe');
+    assert.strictEqual(keyboardMentor.name, 'Vibe');
+    assert.strictEqual(keyboardMentor.gender, 'female');
+
+    const guitarMentor = mentorService.getMentorForInstrument('guitar');
+    assert.strictEqual(guitarMentor.id, 'vibe');
+
+    // Strict validation
+    assert.strictEqual(mentorService.validateInstrumentAssignment('vibe', 'keyboard'), true);
+    assert.strictEqual(mentorService.validateInstrumentAssignment('vibe', 'guitar'), true);
+    assert.strictEqual(mentorService.validateInstrumentAssignment('vibe', 'violin'), false);
+    assert.strictEqual(mentorService.validateInstrumentAssignment('vibe', 'bansuri'), false);
+  });
+
+  it('should strictly assign Echo to Violin and Bansuri only', () => {
+    const violinMentor = mentorService.getMentorForInstrument('violin');
+    assert.strictEqual(violinMentor.id, 'echo');
+    assert.strictEqual(violinMentor.name, 'Echo');
+    assert.strictEqual(violinMentor.gender, 'male');
+
+    const bansuriMentor = mentorService.getMentorForInstrument('bansuri');
+    assert.strictEqual(bansuriMentor.id, 'echo');
+
+    // Strict validation
+    assert.strictEqual(mentorService.validateInstrumentAssignment('echo', 'violin'), true);
+    assert.strictEqual(mentorService.validateInstrumentAssignment('echo', 'bansuri'), true);
+    assert.strictEqual(mentorService.validateInstrumentAssignment('echo', 'keyboard'), false);
+    assert.strictEqual(mentorService.validateInstrumentAssignment('echo', 'guitar'), false);
+  });
+
+  it('should verify official character reference assets exist on disk', () => {
+    const refSheet = path.resolve(process.cwd(), 'public/assets/characters/vibex-mentor-reference.png');
+    assert.ok(fs.existsSync(refSheet), 'Authoritative reference sheet must exist on disk');
+
+    const vibePortrait = path.resolve(process.cwd(), 'public/assets/characters/vibe-portrait.png');
+    assert.ok(fs.existsSync(vibePortrait), 'Vibe portrait must exist');
+
+    const echoPortrait = path.resolve(process.cwd(), 'public/assets/characters/echo-portrait.png');
+    assert.ok(fs.existsSync(echoPortrait), 'Echo portrait must exist');
+
+    const vibeChibi = path.resolve(process.cwd(), 'public/assets/characters/vibe-chibi-celebrating.png');
+    assert.ok(fs.existsSync(vibeChibi), 'Vibe chibi celebrating must exist');
+
+    const echoChibi = path.resolve(process.cwd(), 'public/assets/characters/echo-chibi-celebrating.png');
+    assert.ok(fs.existsSync(echoChibi), 'Echo chibi celebrating must exist');
   });
 });
 
