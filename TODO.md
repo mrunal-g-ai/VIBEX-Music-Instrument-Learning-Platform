@@ -142,7 +142,7 @@
   - [x] Implement LocalStorage persistence and sequential unlock logic (`PracticeMapProgressService`)
   - [x] Automated test suite `tests/practiceMapCurriculum.test.ts` (7 tests passing; 116 total tests passing)
   - [x] Verified zero TypeScript compilation errors and clean production build
-- [x] **Batch 5.0: Beginner Piano Learning Experience ("PIANO KINGDOM") & Magical Illustrated Adventure Map**
+- [x] **Batch 5.0: Beginner Piano Learning Experience & Four Unique Musical Kingdoms with Dedicated Colour Palettes**
   - [x] Complete 24-lesson curriculum across 6 pastel musical worlds in `src/types/pianoKingdom.ts` & `src/data/pianoKingdomCurriculum.ts` (Piano Garden, Finger Forest, Melody Mountains, Rhythm River, Harmony Meadows, Grand Piano Castle)
   - [x] 6 Boss Challenge milestones (Lessons 4, 8, 12, 16, 20, and Final Recital Boss Lesson 24)
   - [x] Video Asset Registry & Storyboard Manifest Pipeline in `src/services/videoAssetRegistry.ts` (honest `awaiting_generation` status, scene prompts, camera angles, consistent character baseline for Vibe/Echo, JSON export)
@@ -160,10 +160,17 @@
     - Vibe mentor standing near active node with speech bubble
     - Frosted-glass lesson preview popup with separated "LEARN" and "PRACTICE" CTAs
     - Navigation cleanup: sequence strictly `HOME | MAP | PRACTICE | SONGS | PROFILE` (with `LEARN` completely removed from navbar)
-  - [x] Gamified persistence service (`src/services/pianoProgressService.ts`): sequential unlocking, star calculation, XP rewards, boss badges, and LocalStorage persistence
-  - [x] Full integration into `App.tsx`, `Navbar.tsx` (Map tab), `BottomNav.tsx`, `LearnView.tsx`, and `PracticeView.tsx`
-  - [x] Automated unit test suite `tests/pianoKingdom.test.ts` (15 tests passing; 131 total tests passing across 34 suites)
-  - [x] Full browser QA audit verifying navigation, map, lesson preview, learn mode, practice studio, key feedback, results evaluation, and 375x667 mobile responsiveness
+  - [x] Four Unique Musical Kingdoms with Dedicated Colour Palettes:
+    - [x] Piano Kingdom (`piano_kingdom`): Yellow `#F9C30C`, Coral `#F68586`, Pink `#DE85B9`, Purple `#886196`, Blue `#6792E0`, Green `#7EA758` | Mentor: Vibe
+    - [x] Guitar Grove (`guitar_grove`): Lavender-Pink `#ECB0EB`, Purple `#987FD5`, Sky Blue `#64A0F1`, Deep Blue `#2371BA`, Teal `#4A9082`, Lime Green `#C3F79F` | Mentor: Vibe
+    - [x] Violin Valley (`violin_valley`): Deep Olive `#3B4029`, Dark Indigo `#3A3472`, Lavender `#8A70C7`, Mauve `#B368A9`, Rose Pink `#E687B1`, Light Pink `#FDCFEA` | Mentor: Echo
+    - [x] Bansuri Bay (`bansuri_bay`): Warm Peach `#E7AE75`, Wheat `#F6DFB3`, Misty Rose `#FAD6D3`, Salmon Pink `#F28AA1`, Brown `#83513E` | Mentor: Echo
+    - [x] Dedicated SVG environment renderers: `PianoKingdomSvg.tsx`, `GuitarGroveSvg.tsx`, `ViolinValleySvg.tsx`, `BansuriBaySvg.tsx`
+    - [x] Complete 24-lesson curricula across 6 regions per kingdom (96 lessons total across 4 instruments) with authentic technique and 6 boss milestones each
+    - [x] Unified Kingdom Progress Service (`UnifiedKingdomProgressService`) with multi-instrument unlocking, 1–3 star scoring, XP calculation, and LocalStorage persistence
+    - [x] Master UI view `MusicalKingdomAdventureView.tsx` with top kingdom tab switcher, sticky HUD (stars/72, XP, streak, region jump), and frosted-glass lesson preview modal
+  - [x] Automated test suite `tests/fourMusicalKingdoms.test.ts` (9 tests passing; 140 total tests passing across 35 frontend suites + 8 backend tests)
+  - [x] Full browser QA audit verifying all 4 kingdom maps, distinct landmarks, palettes, node popups, and 375x667 mobile responsiveness
 - [ ] **Batch 5.1: Offline PWA Service Worker & IndexedDB State Persistence**
   - [ ] Service worker caching strategy for audio samples, icons, and animated lessons
   - [ ] IndexedDB synchronization for offline practice logs and XP progress

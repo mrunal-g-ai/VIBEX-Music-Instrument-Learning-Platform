@@ -1,8 +1,8 @@
 # VIBEX — Live Development Progress & State Machine
 
-**Last Updated:** 2026-11-17 00:22:00 IST  
+**Last Updated:** 2026-11-17 00:50:00 IST  
 **Autonomous Execution Loop:** Ralph Loop  
-**Current Status:** Batch 5.0 & Piano Kingdom Adventure Map Completed — Magical Illustrated Learning Adventure Map Operational  
+**Current Status:** Batch 5.0 Completed — Four Unique Musical Kingdoms with Dedicated Color Palettes Operational & Verified  
 
 ---
 
@@ -10,12 +10,12 @@
 
 | Parameter | Value |
 | :--- | :--- |
-| **Current Batch** | **Batch 5.0: Beginner Piano Experience & Magical Illustrated Adventure Map** |
+| **Current Batch** | **Batch 5.0: Four Unique Musical Kingdoms with Dedicated Colour Palettes** |
 | **Batch Status** | **COMPLETED & VERIFIED** |
 | **Active Branch** | `main` |
-| **Automated Test Count** | **131 Passing** (123 Frontend Unit Tests across 34 Suites + 8 Backend Integration Tests) |
+| **Automated Test Count** | **140 Passing** (132 Frontend Unit Tests across 35 Suites + 8 Backend Integration Tests) |
 | **TypeScript Status** | **0 Errors** (`tsc --noEmit` passing cleanly) |
-| **Build Status** | **Passing** (`vite build` -> `dist/` created in 816ms) |
+| **Build Status** | **Passing** (`vite build` -> `dist/` created in 814ms) |
 | **Destructive Actions Blocked** | YES (Explicit approval required) |
 | **Remote Git Push Blocked** | YES (Explicit approval required) |
 
@@ -182,10 +182,29 @@
   - Vibe mentor character standing near the active node with "Let's play! ♫" speech bubble.
   - Interactive frosted-glass preview popup with separated "LEARN" (video & theory) and "PRACTICE" (interactive studio) actions.
   - Navigation cleanup: Top navbar and BottomNav sequence strictly `HOME | MAP | PRACTICE | SONGS | PROFILE` (with `LEARN` completely removed from navbar).
-- [x] Built gamified persistence service `src/services/pianoProgressService.ts` managing sequential unlocking, 1–3 star calculations, XP awards, boss badges, and LocalStorage persistence.
-- [x] Integrated navigation in `App.tsx`, `Navbar.tsx` (Map tab), `BottomNav.tsx`, `LearnView.tsx`, and `PracticeView.tsx`.
-- [x] Authored unit test suite `tests/pianoKingdom.test.ts` (15 tests passing). Total passing tests raised to 131 / 131.
-- [x] Live browser audit on `http://localhost:3001/` verified 10/10 criteria: Navbar tab sequence, adventure map illustrated elements, level 1 frosted preview, learn mode, practice studio, return to map, and 375x667 mobile responsiveness.
+- [x] Implemented **Four Unique Musical Kingdoms with Dedicated Colour Palettes**:
+  - Defined universal kingdom types (`src/types/kingdomAdventure.ts`) and central registry (`src/data/kingdoms/kingdomRegistry.ts`).
+  - Implemented 4 distinct curricula with 24 lessons across 6 regions each (96 structured lessons total, 24 boss challenges):
+    1. **Piano Kingdom** (Mentor: Vibe | Palettes: `#F9C30C`, `#F68586`, `#DE85B9`, `#886196`, `#6792E0`, `#7EA758`):
+       - Floral musical kingdom with piano petal cottage, fairy leaf cottage, piano-key stone nodes with golden numbers, cute alligator, wizard ghost, and Grand Piano Castle summit.
+    2. **Guitar Grove** (Mentor: Vibe | Palettes: `#ECB0EB`, `#987FD5`, `#64A0F1`, `#2371BA`, `#4A9082`, `#C3F79F`):
+       - Enchanted forest with acoustic soundhole cabin, 6-string suspension footbridge, tuning peg pines, fretboard tree, and concert stage summit with dual amp stacks.
+    3. **Violin Valley** (Mentor: Echo | Palettes: `#3B4029`, `#3A3472`, `#8A70C7`, `#B368A9`, `#E687B1`, `#FDCFEA`):
+       - Twilight alpine valley with silvery lavender river, violin scroll cabin, arched bow footbridge, f-hole rock, cantabile staves, and Grand Philharmonic Hall summit.
+    4. **Bansuri Bay** (Mentor: Echo | Palettes: `#E7AE75`, `#F6DFB3`, `#FAD6D3`, `#F28AA1`, `#83513E`):
+       - Warm Indian musical landscape with sacred river, bamboo groves, terracotta cottage, bamboo flute bridge, swara shrine, and Sangeet Mandap on ghat steps with Devanagari swara nodes.
+  - Implemented dedicated SVG environment renderers:
+    - `src/components/kingdoms/environments/PianoKingdomSvg.tsx`
+    - `src/components/kingdoms/environments/GuitarGroveSvg.tsx`
+    - `src/components/kingdoms/environments/ViolinValleySvg.tsx`
+    - `src/components/kingdoms/environments/BansuriBaySvg.tsx`
+  - Built master view `src/components/kingdoms/MusicalKingdomAdventureView.tsx` with:
+    - Top kingdom tab switcher with one-tap switching between all 4 kingdoms.
+    - Sticky glassmorphic HUD with region selector, mentor chip, stars (⭐/72), XP, and streak.
+    - Frosted-glass lesson preview popup with mentor guidance and dual `LEARN` vs `PRACTICE` CTAs.
+  - Built `UnifiedKingdomProgressService` (`src/services/unifiedKingdomProgressService.ts`) managing multi-instrument progress, unlocking, star scoring (1–3), and LocalStorage persistence.
+  - Authored automated unit test suite `tests/fourMusicalKingdoms.test.ts` (9 tests passing). Total passing tests raised to **140 / 140**.
+  - Live browser audit on `http://localhost:3001/` verified 9/9 criteria: 4 kingdom switchers, official palettes, distinct landmarks, platform stones, mentor art, lesson modals, and 375x667 mobile responsiveness.
 
 ---
 
@@ -201,6 +220,7 @@ Frontend Tests (node:test via tsx):
   ✔ tests/audioEngine.test.ts (9 tests)
   ✔ tests/comprehensiveCurriculum.test.ts (5 tests)
   ✔ tests/curriculum.test.ts (6 tests)
+  ✔ tests/fourMusicalKingdoms.test.ts (9 tests)
   ✔ tests/learningMap.test.ts (4 tests)
   ✔ tests/multiInstrument.test.ts (6 tests)
   ✔ tests/pianoKingdom.test.ts (15 tests)
@@ -210,7 +230,7 @@ Frontend Tests (node:test via tsx):
   ✔ tests/progressService.test.ts (7 tests)
   ✔ tests/songStudio.test.ts (4 tests)
   ✔ tests/visionBiomechanics.test.ts (18 tests)
-  Total Frontend: 123 / 123 PASSED (0 failed)
+  Total Frontend: 132 / 132 PASSED (0 failed)
 
 Backend Tests (Python 3.11 unittest):
   ✔ test_health (backend/tests/test_api.py)
@@ -223,9 +243,9 @@ Backend Tests (Python 3.11 unittest):
   ✔ test_module_lesson_structure (backend/tests/test_curriculum.py)
   Total Backend: 8 / 8 PASSED (0 failed)
 
-COMBINED TOTAL: 131 / 131 TESTS PASSING (100% Pass Rate)
+COMBINED TOTAL: 140 / 140 TESTS PASSING (100% Pass Rate)
 TYPESCRIPT CHECK: 0 Errors (tsc --noEmit)
-PRODUCTION BUILD: dist/ (built in 816ms, 0 errors)
+PRODUCTION BUILD: dist/ (built in 814ms, 0 errors)
 ======================================================================
 ```
 
@@ -240,67 +260,7 @@ PRODUCTION BUILD: dist/ (built in 816ms, 0 errors)
 
 ## 5. Resumption Checkpoint (Exact Next Task)
 
-When starting the next iteration (**Batch 5**):
-
-1. **Step 1**: Read `AGENT_INSTRUCTIONS.md`, `PROGRESS.md`, and `TODO.md`.
-2. **Step 2**: **Exact Next Task**: Implement **Offline PWA Service Worker & IndexedDB State Persistence**:
-   - Create Service Worker with caching strategies (Cache-First for static audio/visuals, Network-First for API requests).
-   - Implement IndexedDB state synchronizer (`pwaStorageService.ts`) for practice logs, skill tree progress, and offline XP journal.
-   - Author automated test suite `tests/pwaOfflineStorage.test.ts`.
-3. **Step 3**: Run `npm test`, `npm run lint`, and `npm run build`.
-4. **Step 4**: Update `PROGRESS.md`, `TODO.md`, `CHANGELOG.md`, and `TEST_REPORT.md`.
-
----
-
-## 3. Test & Verification Baseline
-
-```
-======================================================================
-TEST SUITE EXECUTION SUMMARY
-======================================================================
-Frontend Tests (node:test via tsx):
-  ✔ tests/animatedLessonFramework.test.ts (6 tests)
-  ✔ tests/animatedLessonPlayback.test.ts (7 tests)
-  ✔ tests/audioEngine.test.ts (9 tests)
-  ✔ tests/curriculum.test.ts (6 tests)
-  ✔ tests/learningMap.test.ts (4 tests)
-  ✔ tests/multiInstrument.test.ts (6 tests)
-  ✔ tests/polyphonicChordAnalyzer.test.ts (24 tests)
-  ✔ tests/proceduralLessons.test.ts (5 tests)
-  ✔ tests/progressService.test.ts (7 tests)
-  ✔ tests/songStudio.test.ts (4 tests)
-  ✔ tests/visionBiomechanics.test.ts (18 tests)
-  Total Frontend: 96 / 96 PASSED (0 failed)
-
-Backend Tests (Python 3.11 unittest):
-  ✔ test_health (backend/tests/test_api.py)
-  ✔ test_instruments_list (backend/tests/test_api.py)
-  ✔ test_mentor_chat (backend/tests/test_api.py)
-  ✔ test_guitar_modules (backend/tests/test_curriculum.py)
-  ✔ test_piano_modules (backend/tests/test_curriculum.py)
-  ✔ test_violin_modules (backend/tests/test_curriculum.py)
-  ✔ test_bansuri_modules (backend/tests/test_curriculum.py)
-  ✔ test_module_lesson_structure (backend/tests/test_curriculum.py)
-  Total Backend: 8 / 8 PASSED (0 failed)
-
-COMBINED TOTAL: 104 / 104 TESTS PASSING (100% Pass Rate)
-TYPESCRIPT CHECK: 0 Errors (tsc --noEmit)
-PRODUCTION BUILD: dist/ (1,087 kB bundle, 0 errors)
-======================================================================
-```
-
----
-
-## 4. Known Issues & Non-Critical Debt
-
-1. **Dynamic Chunk Splitting**: Main bundle `index.js` is ~1,087 kB; configure dynamic code-splitting for heavy lesson assets in Phase 8.
-2. **Audio Pitch Latency on Mobile**: Buffer sizes in Web Audio `ScriptProcessorNode` should be dynamically scaled on lower-end mobile devices.
-
----
-
-## 5. Resumption Checkpoint (Exact Next Task)
-
-When starting the next iteration (**Batch 5**):
+When starting the next iteration (**Batch 5.1**):
 
 1. **Step 1**: Read `AGENT_INSTRUCTIONS.md`, `PROGRESS.md`, and `TODO.md`.
 2. **Step 2**: **Exact Next Task**: Implement **Offline PWA Service Worker & IndexedDB State Persistence**:

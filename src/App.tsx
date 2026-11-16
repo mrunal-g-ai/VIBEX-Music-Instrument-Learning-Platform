@@ -17,11 +17,11 @@ import { Lesson1_1Player } from './components/lessons/Lesson1_1Player';
 import { GuitarLesson } from './types/guitarLessons';
 import { useAuth } from './contexts/AuthContext';
 import { useInstrument } from './contexts/InstrumentContext';
-import { PianoKingdomAdventureMap } from './components/piano/PianoKingdomAdventureMap';
+import { MusicalKingdomAdventureView } from './components/kingdoms/MusicalKingdomAdventureView';
 import { PianoLearnView } from './components/piano/PianoLearnView';
 import { PianoPracticeStudio } from './components/piano/PianoPracticeStudio';
-import { PracticeMapView } from './views/PracticeMapView';
 import { PianoLesson } from './types/pianoKingdom';
+import { getPianoKingdomLessonById, getAllPianoKingdomLessons } from './data/pianoKingdomCurriculum';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<string>('home');
@@ -32,7 +32,7 @@ export default function App() {
   const [pianoPracticeLesson, setPianoPracticeLesson] = useState<PianoLesson | null>(null);
 
   const { isAuthenticated } = useAuth();
-  const { activeInstrument } = useInstrument();
+  const { activeInstrument, setActiveInstrument } = useInstrument();
 
   if (!isAuthenticated) {
     return <OnboardingView />;
@@ -75,43 +75,49 @@ export default function App() {
           )}
 
           {currentTab === 'map' && (
-            activeInstrument === 'keyboard' ? (
-              pianoLearnLesson ? (
-                <PianoLearnView
-                  lesson={pianoLearnLesson}
-                  onStartPractice={(l) => {
-                    setPianoLearnLesson(null);
-                    setPianoPracticeLesson(l);
-                  }}
-                  onBackToMap={() => setPianoLearnLesson(null)}
-                />
-              ) : pianoPracticeLesson ? (
-                <PianoPracticeStudio
-                  lesson={pianoPracticeLesson}
-                  onBackToMap={() => setPianoPracticeLesson(null)}
-                  onOpenLearn={(l) => {
-                    setPianoPracticeLesson(null);
-                    setPianoLearnLesson(l);
-                  }}
-                  onSelectNextLesson={(next) => setPianoPracticeLesson(next)}
-                />
-              ) : (
-                <PianoKingdomAdventureMap
-                  onSelectLearn={(l) => {
-                    setPianoPracticeLesson(null);
-                    setPianoLearnLesson(l);
-                  }}
-                  onSelectPractice={(l) => {
-                    setPianoLearnLesson(null);
-                    setPianoPracticeLesson(l);
-                  }}
-                />
-              )
+            pianoLearnLesson ? (
+              <PianoLearnView
+                lesson={pianoLearnLesson}
+                onStartPractice={(l) => {
+                  setPianoLearnLesson(null);
+                  setPianoPracticeLesson(l);
+                }}
+                onBackToMap={() => setPianoLearnLesson(null)}
+              />
+            ) : pianoPracticeLesson ? (
+              <PianoPracticeStudio
+                lesson={pianoPracticeLesson}
+                onBackToMap={() => setPianoPracticeLesson(null)}
+                onOpenLearn={(l) => {
+                  setPianoPracticeLesson(null);
+                  setPianoLearnLesson(l);
+                }}
+                onSelectNextLesson={(next) => setPianoPracticeLesson(next)}
+              />
             ) : (
-              <PracticeMapView
+              <MusicalKingdomAdventureView
                 activeInstrument={activeInstrument}
-                onSelectExercise={() => setCurrentTab('practice')}
-                streakCount={streakCount}
+                onSelectInstrument={setActiveInstrument}
+                onSelectLearn={(lesson) => {
+                  if (lesson.instrument === 'keyboard') {
+                    const pkLesson =
+                      getPianoKingdomLessonById(lesson.id) ||
+                      getAllPianoKingdomLessons()[0];
+                    setPianoLearnLesson(pkLesson);
+                  } else {
+                    setCurrentTab('practice');
+                  }
+                }}
+                onSelectPractice={(lesson) => {
+                  if (lesson.instrument === 'keyboard') {
+                    const pkLesson =
+                      getPianoKingdomLessonById(lesson.id) ||
+                      getAllPianoKingdomLessons()[0];
+                    setPianoPracticeLesson(pkLesson);
+                  } else {
+                    setCurrentTab('practice');
+                  }
+                }}
               />
             )
           )}

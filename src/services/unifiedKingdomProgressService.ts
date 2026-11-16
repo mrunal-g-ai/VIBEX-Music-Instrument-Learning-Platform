@@ -1,0 +1,280 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { InstrumentType } from '../types/vibex';
+import { KingdomLesson, KingdomProgressState } from '../types/kingdomAdventure';
+import { getKingdomByInstrument, getLessonInKingdom } from '../data/kingdoms/kingdomRegistry';
+
+const STORAGE_KEY = 'vibex_kingdom_progress_v2';
+const LEGACY_PIANO_KEY = 'vibex_piano_kingdom_progress_v1';
+const LEGACY_PRACTICE_MAP_KEY = 'vibex_practice_map_progress_v1';
+
+export class UnifiedKingdomProgressService {
+  private static instance: UnifiedKingdomProgressService;
+  private state: KingdomProgressState;
+
+  private constructor() {
+    this.state = this.loadState();
+  }
+
+  public static getInstance(): UnifiedKingdomProgressService {
+    if (!UnifiedKingdomProgressService.instance) {
+      UnifiedKingdomProgressService.instance = new UnifiedKingdomProgressService();
+    }
+    return UnifiedKingdomProgressService.instance;
+  }
+
+  private getDefaultState(): KingdomProgressState {
+    return {
+      completedLessons: {
+        // First lesson of piano is completed as starter demo
+        pk_01: {
+          stars: 3,
+          bestAccuracy: 98,
+          completedAt: new Date().toISOString(),
+          attempts: 2,
+        },
+      },
+      activeLessonId: {
+        keyboard: 'pk_02',
+        guitar: 'gg_01',
+        violin: 'vv_01',
+        bansuri: 'bb_01',
+      },
+      totalXp: 180,
+      streakDays: 7,
+      earnedBadges: [
+        {
+          id: 'badge_welcome',
+          kingdomId: 'piano_kingdom',
+          name: 'Musical Kingdom Traveler',
+          icon: '👑',
+          unlockedAt: new Date().toISOString(),
+        },
+      ],
+    };
+  }
+
+  private loadState(): KingdomProgressState {
+    if (typeof window === 'undefined') return this.getDefaultState();
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          ...this.getDefaultState(),
+          ...parsed,
+          completedLessons: {
+            ...this.getDefaultState().completedLessons,
+            ...(parsed.completedLessons || {}),
+          },
+          activeLessonId: {
+            ...this.getDefaultState().activeLessonId,
+            ...(parsed.activeLessonId || {}),
+          },
+        };
+      }
+
+      // Check legacy Piano Kingdom storage to import existing progress
+      const legacyPianoRaw = localStorage.getItem(LEGACY_PIANO_KEY);
+      const state = this.getDefaultState();
+
+      if (legacyPianoRaw) {
+        try {
+          const legacyPiano = JSON.parse(legacyPianoRaw);
+          if (legacyPiano.completedLessons) {
+            state.completedLessons = {
+              ...state.completedLessons,
+              ...legacyPiano.completedLessons,
+            };
+          }
+          if (legacyPiano.currentLessonId) {
+            state.activeLessonId.keyboard = legacyPiano.currentLessonId;
+          }
+          if (legacyPiano.totalXp) {
+            state.totalXp = Math.max(state.totalXp, legacyPiano.totalXp);
+          }
+          if (legacyPiano.streakDays) {
+            state.streakDays = legacyPiano.streakDays;
+          }
+        } catch {
+          // ignore
+        }
+      }
+
+      return state;
+    } catch {
+      return this.getDefaultState();
+    }
+  }
+
+  private saveState(): void {
+    if (typeof window === 'undefined') return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    } catch (e) {
+      console.error('Failed to save kingdom progress:', e);
+    }
+  }
+
+  public getLessonStatus(
+    instrument: InstrumentType,
+    lessonId: string
+  ): 'locked' | 'unlocked' | 'in_progress' | 'completed' {
+    if (this.state.completedLessons[lessonId]) {
+      return 'completed';
+    }
+
+    const kingdom = getKingdomByInstrument(instrument);
+    const lesson = kingdom.lessons.find((l) => l.id === lessonId);
+    if (!lesson) return 'locked';
+
+    // First lesson of any instrument is always unlocked
+    if (lesson.lessonNumber === 1) {
+      return 'unlocked';
+    }
+
+    // Previous lesson must be completed
+    const prevLesson = kingdom.lessons[lesson.lessonNumber - 2];
+    if (prevLesson && this.state.completedLessons[prevLesson.id]) {
+      return 'unlocked';
+    }
+
+    return 'locked';
+  }
+
+  public isLessonUnlocked(instrument: InstrumentType, lessonId: string): boolean {
+    return this.getLessonStatus(instrument, lessonId) !== 'locked';
+  }
+
+  public getLessonStars(lessonId: string): number {
+    return this.state.completedLessons[lessonId]?.stars || 0;
+  }
+
+  public getLessonProgress(lessonId: string) {
+    return this.state.completedLessons[lessonId];
+  }
+
+  public getActiveLessonId(instrument: InstrumentType): string {
+    const kingdom = getKingdomByInstrument(instrument);
+    const assigned = this.state.activeLessonId[instrument];
+    if (assigned && kingdom.lessons.some((l) => l.id === assigned)) {
+      return assigned;
+    }
+    // Find first non-completed
+    const firstNonCompleted = kingdom.lessons.find(
+      (l) => !this.state.completedLessons[l.id]
+    );
+    return firstNonCompleted ? firstNonCompleted.id : kingdom.lessons[0].id;
+  }
+
+  public getActiveLesson(instrument: InstrumentType): KingdomLesson {
+    const activeId = this.getActiveLessonId(instrument);
+    const kingdom = getKingdomByInstrument(instrument);
+    return (
+      kingdom.lessons.find((l) => l.id === activeId) || kingdom.lessons[0]
+    );
+  }
+
+  public getInstrumentStats(instrument: InstrumentType): {
+    totalStars: number;
+    totalPossibleStars: number;
+    completedCount: number;
+    totalCount: number;
+    progressPercent: number;
+    totalXp: number;
+    streakDays: number;
+    currentLesson: KingdomLesson;
+  } {
+    const kingdom = getKingdomByInstrument(instrument);
+    let totalStars = 0;
+    let completedCount = 0;
+
+    kingdom.lessons.forEach((l) => {
+      const entry = this.state.completedLessons[l.id];
+      if (entry) {
+        completedCount++;
+        totalStars += entry.stars;
+      }
+    });
+
+    const totalCount = kingdom.lessons.length; // 24
+    const totalPossibleStars = totalCount * 3; // 72
+    const progressPercent = Math.round((completedCount / totalCount) * 100);
+    const currentLesson = this.getActiveLesson(instrument);
+
+    return {
+      totalStars,
+      totalPossibleStars,
+      completedCount,
+      totalCount,
+      progressPercent,
+      totalXp: this.state.totalXp,
+      streakDays: this.state.streakDays,
+      currentLesson,
+    };
+  }
+
+  public recordLessonCompletion(
+    instrument: InstrumentType,
+    lessonId: string,
+    accuracy: number,
+    baseXp: number = 50
+  ): {
+    stars: number;
+    xpAwarded: number;
+    isNewCompletion: boolean;
+    unlockedNextLessonId?: string;
+  } {
+    let stars = 1;
+    if (accuracy >= 95) stars = 3;
+    else if (accuracy >= 85) stars = 2;
+
+    const existing = this.state.completedLessons[lessonId];
+    let isNewCompletion = false;
+    let xpAwarded = 0;
+    let unlockedNextLessonId: string | undefined;
+
+    if (!existing) {
+      isNewCompletion = true;
+      xpAwarded = baseXp + stars * 20;
+      this.state.totalXp += xpAwarded;
+      this.state.completedLessons[lessonId] = {
+        stars,
+        bestAccuracy: accuracy,
+        completedAt: new Date().toISOString(),
+        attempts: 1,
+      };
+
+      // Determine next lesson
+      const kingdom = getKingdomByInstrument(instrument);
+      const currIdx = kingdom.lessons.findIndex((l) => l.id === lessonId);
+      if (currIdx >= 0 && currIdx < kingdom.lessons.length - 1) {
+        unlockedNextLessonId = kingdom.lessons[currIdx + 1].id;
+        this.state.activeLessonId[instrument] = unlockedNextLessonId;
+      }
+    } else {
+      existing.attempts += 1;
+      if (accuracy > existing.bestAccuracy) {
+        existing.bestAccuracy = accuracy;
+      }
+      if (stars > existing.stars) {
+        const starDiff = stars - existing.stars;
+        xpAwarded = starDiff * 25;
+        this.state.totalXp += xpAwarded;
+        existing.stars = stars;
+      }
+    }
+
+    this.saveState();
+    return {
+      stars,
+      xpAwarded,
+      isNewCompletion,
+      unlockedNextLessonId,
+    };
+  }
+}

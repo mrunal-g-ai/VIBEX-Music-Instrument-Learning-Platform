@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Four Unique Musical Kingdoms with Dedicated Colour Palettes (Batch 5.0)**:
+  - Designed and built 4 distinct fantasy musical kingdoms with exclusive color palettes, environmental identities, architectural landmarks, and platform designs:
+    - **Piano Kingdom** (`piano_kingdom` | Mentor: Vibe): Pastel flower kingdom with turquoise river, flower petals, piano key stepping stones, cottage pagodas, and Grand Piano Castle.
+      - Palette: Yellow `#F9C30C`, Coral `#F68586`, Pink `#DE85B9`, Purple `#886196`, Blue `#6792E0`, Green `#7EA758`.
+    - **Guitar Grove** (`guitar_grove` | Mentor: Vibe): Enchanted musical forest with acoustic soundhole cabin, 6-string suspension footbridge, tuning peg pines, fretboard tree with pearloid fret inlays, chord canopy lodge, and outdoor concert festival stage with amplifier stacks.
+      - Palette: Lavender-Pink `#ECB0EB`, Purple `#987FD5`, Sky Blue `#64A0F1`, Deep Blue `#2371BA`, Teal `#4A9082`, Lime Green `#C3F79F`.
+    - **Violin Valley** (`violin_valley` | Mentor: Echo): Atmospheric alpine twilight valley with deep olive evergreens, silvery reflective river, violin scroll cabin, arched horsehair bow bridge, f-hole rock spires, cantabile staff waterfalls, and Grand Philharmonic Hall summit with acoustic shell.
+      - Palette: Deep Olive `#3B4029`, Dark Indigo `#3A3472`, Lavender `#8A70C7`, Mauve `#B368A9`, Rose Pink `#E687B1`, Light Pink `#FDCFEA`.
+    - **Bansuri Bay** (`bansuri_bay` | Mentor: Echo): Sacred Indian musical landscape with bamboo groves, terracotta tiled veranda cottage, bamboo flute bridge with 6 tone holes, swara shrine with giant lotus pond, bamboo disc stepping stones with Devanagari swara watermarks (`सा`, `रे`, `ग`, `म`, `प`, `ध`, `नि`), and Sunset Sangeet Mandap on ancient stone ghat steps.
+      - Palette: Warm Peach `#E7AE75`, Wheat `#F6DFB3`, Misty Rose `#FAD6D3`, Salmon Pink `#F28AA1`, Brown `#83513E`.
+  - Implemented dedicated SVG environment renderers: `PianoKingdomSvg.tsx`, `GuitarGroveSvg.tsx`, `ViolinValleySvg.tsx`, and `BansuriBaySvg.tsx`.
+  - Created 24 structured pedagogical lessons across 6 distinct regions per kingdom ($24 \times 4 = 96$ total kingdom lessons) with 6 boss challenges per kingdom (nodes 4, 8, 12, 16, 20, 24).
+  - Built `UnifiedKingdomProgressService` (`src/services/unifiedKingdomProgressService.ts`) for multi-instrument state management, sequential unlocking, 1–3 star scoring, XP awards, and LocalStorage persistence (`vibex_kingdom_progress_v2`).
+  - Built master view `MusicalKingdomAdventureView.tsx` with top 4-kingdom tab switcher, sticky HUD (region quick-jump, mentor avatar, ⭐/72 stars, XP, streak), auto-scrolling canvas, and frosted-glass lesson preview popup with dual `LEARN` vs `PRACTICE` paths.
+  - Authored automated test suite `tests/fourMusicalKingdoms.test.ts` (9 tests passing; 140 total tests passing).
 - **Magical Illustrated Learning Adventure Map ("Piano Kingdom Adventure Map")**:
   - Implemented rich SVG & canvas adventure map (`src/components/piano/PianoKingdomAdventureMap.tsx`) directly modeled after the user's fantasy reference image:
     - Winding turquoise river with soft foam ripples, gentle currents, and realistic water flow.
