@@ -2,42 +2,164 @@
 
 @layer base {
   :root {
-    --bg-main: #0D0E17;
-    --surface-navy: #151725;
-    --surface-slate: #1D2032;
-    --brand-violet: #8067FF;
-    --highlight-lavender: #A99BFF;
-    --accent-coral: #FF8066;
-    --accent-mint: #54D6C3;
-    --accent-green: #45D483;
-    --accent-amber: #F4BB55;
-    --accent-red: #F06B78;
-    --accent-rose: #E889A5;
-    --text-white: #F6F4FF;
-    --text-muted: #A9A8BA;
-    --border-slate: #303348;
+    /* Official VIBEX Brand Tokens */
+    --vibex-pink: #EC8EB0;
+    --vibex-magenta: #CA2D64;
+    --vibex-lime: #76773D;
+    --vibex-plum: #71286D;
+    --vibex-peach: #CB696A;
+    --vibex-warm-white: #FFF5F6;
+    --vibex-soft-blush: #FCE7ED;
+    --vibex-light-lavender: #F5E9F1;
+    --vibex-warm-cream: #F7EBDD;
+    --vibex-deep-neutral: #493947;
+
+    /* Semantic Defaults */
+    --bg-main: #FFF5F6;
+    --surface-navy: #FCE7ED;
+    --surface-slate: #F5E9F1;
+    --brand-violet: #CA2D64;
+    --highlight-lavender: #EC8EB0;
+    --accent-coral: #CB696A;
+    --accent-mint: #76773D;
+    --accent-green: #76773D;
+    --accent-amber: #CB696A;
+    --text-white: #71286D;
+    --text-muted: #7E687A;
+    --border-slate: rgba(236, 142, 176, 0.35);
+
+    /* Clay Shadows */
+    --clay-shadow-card: 8px 8px 18px rgba(113, 40, 109, 0.08), -6px -6px 14px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.9);
+    --clay-shadow-btn-primary: 0 5px 0 #9E1F4C, 0 10px 18px rgba(202, 45, 100, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    --clay-shadow-btn-secondary: 0 4px 0 #A84D4E, 0 8px 16px rgba(203, 105, 106, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+    --clay-shadow-btn-neutral: 4px 4px 10px rgba(113, 40, 109, 0.07), -3px -3px 8px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.85);
+    --clay-shadow-inset: inset 3px 3px 6px rgba(73, 57, 71, 0.14), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+    --clay-shadow-pill: 3px 3px 8px rgba(113, 40, 109, 0.08), -2px -2px 6px rgba(255, 255, 255, 0.95), inset 1px 1px 1px rgba(255, 255, 255, 0.9);
   }
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #0D0E17;
-    color: #F6F4FF;
+    background-color: #FFF5F6;
+    color: #71286D;
     overflow-x: hidden;
   }
 }
 
-/* Custom sleek scrollbar */
+/* Claymorphism Utility Classes */
+.clay-card {
+  background-color: #FCE7ED;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(236, 142, 176, 0.35);
+  box-shadow: 8px 8px 18px rgba(113, 40, 109, 0.08), -6px -6px 14px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+.clay-card-white {
+  background-color: #FFF5F6;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(236, 142, 176, 0.30);
+  box-shadow: 8px 8px 20px rgba(113, 40, 109, 0.07), -6px -6px 16px rgba(255, 255, 255, 1), inset 1px 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+.clay-btn-primary {
+  background-color: #CA2D64;
+  color: #FFF5F6;
+  font-weight: 800;
+  border-radius: 1rem;
+  box-shadow: 0 5px 0 #9E1F4C, 0 10px 18px rgba(202, 45, 100, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.clay-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #9E1F4C, 0 12px 22px rgba(202, 45, 100, 0.38), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+}
+
+.clay-btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #9E1F4C, 0 4px 8px rgba(202, 45, 100, 0.25), inset 0 3px 5px rgba(0, 0, 0, 0.25);
+}
+
+.clay-btn-secondary {
+  background-color: #CB696A;
+  color: #FFF5F6;
+  font-weight: 800;
+  border-radius: 1rem;
+  box-shadow: 0 4px 0 #A84D4E, 0 8px 16px rgba(203, 105, 106, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.clay-btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 #A84D4E, 0 10px 20px rgba(203, 105, 106, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+}
+
+.clay-btn-secondary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #A84D4E, 0 4px 8px rgba(203, 105, 106, 0.2), inset 0 3px 5px rgba(0, 0, 0, 0.2);
+}
+
+.clay-btn-neutral {
+  background-color: #FCE7ED;
+  color: #71286D;
+  font-weight: 700;
+  border-radius: 1rem;
+  border: 1px solid rgba(236, 142, 176, 0.40);
+  box-shadow: 4px 4px 10px rgba(113, 40, 109, 0.07), -3px -3px 8px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.85);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.clay-btn-neutral:hover {
+  transform: translateY(-1px);
+  background-color: #F8DFE7;
+}
+
+.clay-pill {
+  background-color: #F5E9F1;
+  border-radius: 9999px;
+  box-shadow: 3px 3px 8px rgba(113, 40, 109, 0.08), -2px -2px 6px rgba(255, 255, 255, 0.95), inset 1px 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+.clay-inset {
+  box-shadow: inset 3px 3px 6px rgba(73, 57, 71, 0.14), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+  border-radius: 1rem;
+}
+
+.clay-node {
+  box-shadow: 0 6px 14px rgba(113, 40, 109, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.75), inset 0 -3px 4px rgba(113, 40, 109, 0.12);
+}
+
+/* Custom sleek scrollbar harmonized with VIBEX Brand */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0D0E17;
+  background: #FFF5F6;
 }
 ::-webkit-scrollbar-thumb {
-  background: #303348;
+  background: #EC8EB0;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8067FF;
+  background: #CA2D64;
+}
+
+/* Unified Brand Harmonization Bridges for Legacy Hardcoded Hexes */
+.text-\[\#F6F4FF\] {
+  color: #71286D !important;
+}
+.text-\[\#A9A8BA\] {
+  color: #7E687A !important;
+}
+.bg-\[\#0D0E17\] {
+  background-color: #FFF5F6 !important;
+}
+.bg-\[\#151725\] {
+  background-color: #FCE7ED !important;
+}
+.bg-\[\#1D2032\] {
+  background-color: #F5E9F1 !important;
+}
+.border-\[\#303348\], .border-\[\#25273B\] {
+  border-color: rgba(236, 142, 176, 0.35) !important;
 }

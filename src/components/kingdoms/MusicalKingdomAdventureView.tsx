@@ -140,30 +140,42 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
 
   return (
     <div
-      className="relative w-full min-h-screen text-slate-100 flex flex-col items-center select-none overflow-x-hidden"
-      style={{ backgroundColor: theme.palette.bgMain }}
+      className="relative w-full min-h-screen flex flex-col items-center select-none overflow-x-hidden animate-in fade-in duration-300"
+      style={{
+        backgroundColor: theme.palette.bgMain,
+        color: theme.palette.textPrimary,
+      }}
     >
       {/* 1. KINGDOM HERO BANNER (Strictly isolated to active kingdom) */}
       <div
-        className="w-full max-w-3xl px-4 pt-3 pb-2 flex items-center justify-between gap-3 z-30 border-b"
+        className="w-full max-w-3xl px-4 pt-3 pb-2 flex items-center justify-between gap-3 z-30 border-b backdrop-blur-md"
         style={{
           borderColor: theme.palette.borderSubtle,
-          backgroundColor: `${theme.palette.bgCard}B3`,
+          backgroundColor: `${theme.palette.bgCard}E6`,
         }}
       >
         <div className="flex items-center gap-2.5">
-          <span className="text-2xl p-1.5 rounded-xl" style={{ backgroundColor: theme.palette.bgSurface }}>
+          <span
+            className="text-2xl p-1.5 rounded-2xl border clay-pill"
+            style={{
+              backgroundColor: theme.palette.bgSurface,
+              borderColor: theme.palette.borderSubtle,
+            }}
+          >
             {theme.icon}
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-black tracking-tight text-white uppercase">
+              <h1
+                className="text-base sm:text-lg font-black tracking-tight uppercase"
+                style={{ color: theme.palette.textPrimary }}
+              >
                 {currentKingdom.name}
               </h1>
               <span
-                className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider"
+                className="clay-pill px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border"
                 style={{
-                  backgroundColor: `${theme.palette.primary}26`,
+                  backgroundColor: `${theme.palette.primary}20`,
                   color: theme.palette.primary,
                   borderColor: `${theme.palette.primary}4D`,
                 }}
@@ -171,16 +183,16 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
                 {currentKingdom.regions.length} Regions
               </span>
             </div>
-            <p className="text-[11px] truncate max-w-xs sm:max-w-md" style={{ color: theme.palette.textMuted }}>
+            <p className="text-[11px] font-medium truncate max-w-xs sm:max-w-md" style={{ color: theme.palette.textMuted }}>
               {currentKingdom.tagline}
             </p>
           </div>
         </div>
 
-        {/* Discrete Instrument Switcher button */}
+        {/* Discrete Instrument Switcher button - Clay Pill */}
         <button
           onClick={() => setIsSwitcherModalOpen(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-mono font-bold transition-all hover:scale-105 shrink-0"
+          className="clay-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono font-bold transition-transform hover:scale-105 shrink-0"
           style={{
             backgroundColor: theme.palette.bgSurface,
             borderColor: theme.palette.borderMedium,
@@ -193,11 +205,11 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
         </button>
       </div>
 
-      {/* 2. STICKY TOP GLASSMORPHIC HUD */}
+      {/* 2. STICKY TOP CLAYMORPHIC HUD */}
       <header
-        className="sticky top-0 z-40 w-full max-w-3xl px-3 sm:px-6 py-2.5 backdrop-blur-xl border-b shadow-2xl flex items-center justify-between gap-3"
+        className="sticky top-0 z-40 w-full max-w-3xl px-3 sm:px-6 py-2.5 backdrop-blur-xl border-b shadow-md flex items-center justify-between gap-3"
         style={{
-          backgroundColor: `${theme.palette.bgCard}E6`,
+          backgroundColor: `${theme.palette.bgCard}F2`,
           borderColor: theme.palette.borderSubtle,
         }}
       >
@@ -205,48 +217,53 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
         <div className="relative">
           <button
             onClick={() => setIsRegionMenuOpen(!isRegionMenuOpen)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold text-white transition-colors"
+            className="clay-pill flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-bold transition-transform hover:scale-105"
             style={{
               backgroundColor: theme.palette.bgSurface,
               borderColor: theme.palette.borderMedium,
+              color: theme.palette.textPrimary,
             }}
           >
             <Compass className="w-4 h-4" style={{ color: theme.palette.primary }} />
             <span className="truncate max-w-[110px] sm:max-w-[150px]">
               {currentKingdom.name}
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            <ChevronDown className="w-3.5 h-3.5" style={{ color: theme.palette.textMuted }} />
           </button>
 
-          {/* Region Selection Dropdown */}
+          {/* Region Selection Dropdown - Clay Card */}
           {isRegionMenuOpen && (
             <div
-              className="absolute left-0 mt-2 w-64 rounded-2xl border p-2 shadow-2xl backdrop-blur-2xl z-50 flex flex-col gap-1 animate-in fade-in zoom-in-95 duration-150"
+              className="clay-card absolute left-0 mt-2 w-64 rounded-3xl border p-2 shadow-2xl backdrop-blur-2xl z-50 flex flex-col gap-1 animate-in fade-in zoom-in-95 duration-150"
               style={{
-                backgroundColor: `${theme.palette.bgCard}FA`,
+                backgroundColor: theme.palette.bgCard,
                 borderColor: theme.palette.borderFocus,
               }}
             >
-              <div className="px-3 py-1.5 text-[10px] font-mono font-bold tracking-wider text-slate-400 uppercase">
+              <div
+                className="px-3 py-1.5 text-[10px] font-mono font-bold tracking-wider uppercase"
+                style={{ color: theme.palette.textMuted }}
+              >
                 Jump to {currentKingdom.name} Region
               </div>
               {currentKingdom.regions.map((region) => (
                 <button
                   key={region.id}
                   onClick={() => handleJumpToRegion(region.id)}
-                  className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-300 hover:text-white transition-colors"
+                  className="w-full text-left px-3 py-2 rounded-2xl text-xs font-bold flex items-center justify-between transition-colors hover:bg-white/60"
                   style={{
-                    backgroundColor: 'transparent',
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.backgroundColor = `${theme.palette.primary}20`;
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent';
+                    color: theme.palette.textPrimary,
                   }}
                 >
                   <span className="truncate">{region.name}</span>
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md text-slate-400 bg-white/5">
+                  <span
+                    className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border"
+                    style={{
+                      backgroundColor: theme.palette.bgSurface,
+                      borderColor: theme.palette.borderSubtle,
+                      color: theme.palette.primary,
+                    }}
+                  >
                     Region {region.regionNumber}
                   </span>
                 </button>
@@ -255,9 +272,9 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
           )}
         </div>
 
-        {/* Center: Mentor Avatar Badge */}
+        {/* Center: Mentor Avatar Badge - Clay Pill */}
         <div
-          className="flex items-center gap-2 px-3 py-1 rounded-2xl border shadow-inner"
+          className="clay-pill flex items-center gap-2 px-3 py-1 rounded-full border shadow-sm"
           style={{
             backgroundColor: theme.palette.bgSurface,
             borderColor: theme.palette.borderSubtle,
@@ -265,7 +282,10 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
         >
           <VibexMentorAvatar size="sm" expression="happy" />
           <div className="flex flex-col">
-            <span className="text-[11px] font-black leading-none text-white">
+            <span
+              className="text-[11px] font-black leading-none"
+              style={{ color: theme.palette.textPrimary }}
+            >
               {theme.mentorName}
             </span>
             <span
@@ -279,40 +299,42 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
 
         {/* Right: Gamified Stats (Stars, XP, Streak) */}
         <div className="flex items-center gap-2">
-          {/* Stars */}
+          {/* Stars - Clay Pill */}
           <div
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-mono font-black"
+            className="clay-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-mono font-black"
             style={{
-              backgroundColor: `${theme.palette.primary}1A`,
-              borderColor: `${theme.palette.primary}4D`,
-              color: theme.palette.primary,
+              backgroundColor: theme.palette.bgSurface,
+              borderColor: theme.palette.secondary,
+              color: theme.palette.textPrimary,
             }}
           >
-            <Star className="w-3.5 h-3.5 fill-current" />
+            <Star className="w-3.5 h-3.5 fill-current text-[#CA2D64]" />
             <span>{stats.totalStars}/72</span>
           </div>
 
-          {/* XP */}
+          {/* XP - Clay Pill */}
           <div
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-mono font-black text-amber-300"
+            className="clay-pill hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-mono font-black"
             style={{
-              backgroundColor: '#F59E0B1A',
-              borderColor: '#F59E0B4D',
+              backgroundColor: theme.palette.bgSurface,
+              borderColor: theme.palette.natureGreen,
+              color: theme.palette.textPrimary,
             }}
           >
-            <Sparkles className="w-3.5 h-3.5 fill-current" />
+            <Sparkles className="w-3.5 h-3.5 fill-current text-[#76773D]" />
             <span>{stats.totalXp} XP</span>
           </div>
 
-          {/* Streak */}
+          {/* Streak - Clay Pill */}
           <div
-            className="flex items-center gap-1 px-2.5 py-1 rounded-xl border text-xs font-mono font-black text-orange-400"
+            className="clay-pill flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-mono font-black"
             style={{
-              backgroundColor: '#FB923C1A',
-              borderColor: '#FB923C4D',
+              backgroundColor: theme.palette.bgSurface,
+              borderColor: theme.palette.secondary,
+              color: theme.palette.textPrimary,
             }}
           >
-            <Flame className="w-3.5 h-3.5 fill-current" />
+            <Flame className="w-3.5 h-3.5 fill-current text-[#CB696A]" />
             <span>{stats.streakDays}d</span>
           </div>
         </div>
@@ -329,22 +351,24 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
         </div>
       </div>
 
-      {/* 4. FROSTED-GLASS LESSON PREVIEW POPUP */}
+      {/* 4. CLAYMORPHIC LESSON PREVIEW POPUP */}
       {selectedLesson && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
           <div
-            className="relative w-full max-w-md rounded-3xl border p-6 flex flex-col gap-5 shadow-2xl animate-in zoom-in-95 duration-200"
+            className="clay-card relative w-full max-w-md rounded-3xl border p-6 sm:p-7 flex flex-col gap-5 shadow-2xl animate-in zoom-in-95 duration-200"
             style={{
               backgroundColor: theme.palette.bgCard,
-              borderColor: theme.palette.borderFocus,
-              boxShadow: `0 20px 50px -10px ${theme.palette.glow}`,
+              borderColor: theme.palette.borderMedium,
             }}
           >
             {/* Close Button */}
             <button
               onClick={() => setSelectedLesson(null)}
-              className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white transition-colors"
-              style={{ backgroundColor: `${theme.palette.bgSurface}80` }}
+              className="clay-pill absolute top-4 right-4 p-2 rounded-full border text-slate-500 hover:text-black transition-transform hover:scale-110"
+              style={{
+                backgroundColor: theme.palette.bgSurface,
+                borderColor: theme.palette.borderSubtle,
+              }}
             >
               <X className="w-4 h-4" />
             </button>
@@ -352,7 +376,7 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
             {/* Header: Node Number & Kingdom Badge */}
             <div className="flex items-center gap-3">
               <div
-                className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl font-black shadow-lg"
+                className="clay-node w-12 h-12 rounded-2xl flex items-center justify-center text-xl font-black shrink-0"
                 style={{
                   backgroundColor: theme.palette.primary,
                   color: theme.palette.textInverse,
@@ -363,66 +387,89 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
               <div>
                 <div className="flex items-center gap-2">
                   <span
-                    className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md"
+                    className="clay-pill text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border"
                     style={{
                       backgroundColor: `${theme.palette.primary}20`,
                       color: theme.palette.primary,
+                      borderColor: `${theme.palette.primary}4D`,
                     }}
                   >
                     Level {selectedLesson.lessonNumber} • {currentKingdom.name}
                   </span>
                   {selectedLesson.isBoss && (
-                    <span className="text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                      ★ Boss Milestone
+                    <span
+                      className="clay-pill text-[10px] font-mono font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border"
+                      style={{
+                        backgroundColor: '#CA2D6420',
+                        color: theme.palette.primary,
+                        borderColor: theme.palette.primary,
+                      }}
+                    >
+                      ★ Boss Recital
                     </span>
                   )}
                 </div>
-                <h3 className="text-lg font-black text-white mt-1 leading-snug">
+                <h3
+                  className="text-lg font-black mt-1 leading-snug"
+                  style={{ color: theme.palette.textPrimary }}
+                >
                   {selectedLesson.title}
                 </h3>
               </div>
             </div>
 
             {/* Description & Objective */}
-            <p className="text-xs leading-relaxed text-slate-300">
+            <p
+              className="text-xs leading-relaxed font-medium"
+              style={{ color: theme.palette.textMuted }}
+            >
               {selectedLesson.subtitle}
             </p>
 
             {/* Lesson Metadata Pills */}
-            <div className="grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
               <div
-                className="p-2.5 rounded-xl border flex flex-col items-center gap-1"
+                className="clay-pill p-2.5 rounded-2xl border flex flex-col items-center gap-1"
                 style={{
                   backgroundColor: theme.palette.bgSurface,
                   borderColor: theme.palette.borderSubtle,
                 }}
               >
                 <Clock className="w-4 h-4" style={{ color: theme.palette.primary }} />
-                <span className="font-mono text-[11px] text-slate-300 font-bold">
+                <span
+                  className="font-mono text-[11px] font-bold"
+                  style={{ color: theme.palette.textPrimary }}
+                >
                   {selectedLesson.durationMinutes} min
                 </span>
               </div>
               <div
-                className="p-2.5 rounded-xl border flex flex-col items-center gap-1"
+                className="clay-pill p-2.5 rounded-2xl border flex flex-col items-center gap-1"
                 style={{
                   backgroundColor: theme.palette.bgSurface,
                   borderColor: theme.palette.borderSubtle,
                 }}
               >
-                <Sparkles className="w-4 h-4 text-amber-300" />
-                <span className="font-mono text-[11px] text-slate-300 font-bold">
+                <Sparkles className="w-4 h-4 text-[#76773D]" />
+                <span
+                  className="font-mono text-[11px] font-bold"
+                  style={{ color: theme.palette.textPrimary }}
+                >
                   +{selectedLesson.xpReward} XP
                 </span>
               </div>
               <div
-                className="p-2.5 rounded-xl border flex flex-col items-center gap-1"
+                className="clay-pill p-2.5 rounded-2xl border flex flex-col items-center gap-1"
                 style={{
                   backgroundColor: theme.palette.bgSurface,
                   borderColor: theme.palette.borderSubtle,
                 }}
               >
-                <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                <span className="font-mono text-[11px] text-slate-300 font-bold">
+                <Star className="w-4 h-4 fill-current text-[#CA2D64]" />
+                <span
+                  className="font-mono text-[11px] font-bold"
+                  style={{ color: theme.palette.textPrimary }}
+                >
                   {progressService.current.getLessonStars(activeInstrument, selectedLesson.id)} / 3 Stars
                 </span>
               </div>
@@ -430,18 +477,20 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
 
             {/* Mentor Guidance Tip */}
             <div
-              className="p-3.5 rounded-2xl border flex items-start gap-3"
+              className="clay-inset p-3.5 rounded-2xl flex items-start gap-3"
               style={{
                 backgroundColor: theme.palette.bgSurface,
-                borderColor: theme.palette.borderSubtle,
               }}
             >
               <VibexMentorAvatar size="sm" expression="encouraging" />
               <div className="text-xs leading-relaxed">
-                <span className="font-bold text-white block mb-0.5">
+                <span
+                  className="font-black block mb-0.5"
+                  style={{ color: theme.palette.textPrimary }}
+                >
                   {theme.mentorName} says:
                 </span>
-                <span className="text-slate-300">
+                <span style={{ color: theme.palette.textMuted }}>
                   {selectedLesson.isBoss
                     ? `This is a milestone recital challenge for ${currentKingdom.name}! Give it your all!`
                     : `Focus on clean tone and steady rhythm. You'll master this in no time!`}
@@ -450,19 +499,14 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
             </div>
 
             {/* Action Buttons: Dual LEARN & PRACTICE */}
-            <div className="flex items-center gap-3 pt-1">
+            <div className="flex items-center gap-3 pt-2">
               <button
                 onClick={() => {
                   const lesson = selectedLesson;
                   setSelectedLesson(null);
                   onSelectLearn(lesson);
                 }}
-                className="flex-1 py-3 px-4 rounded-xl font-black text-xs flex items-center justify-center gap-2 border transition-all hover:scale-105"
-                style={{
-                  backgroundColor: theme.palette.bgSurface,
-                  borderColor: theme.palette.borderMedium,
-                  color: theme.palette.primary,
-                }}
+                className="clay-btn-secondary flex-1 py-3.5 px-4 rounded-2xl font-black text-xs flex items-center justify-center gap-2 transition-transform"
               >
                 <BookOpen className="w-4 h-4" />
                 <span>LEARN</span>
@@ -474,12 +518,7 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
                   setSelectedLesson(null);
                   onSelectPractice(lesson);
                 }}
-                className="flex-1 py-3 px-4 rounded-xl font-black text-xs flex items-center justify-center gap-2 shadow-lg transition-all hover:scale-105"
-                style={{
-                  backgroundColor: theme.buttons.primaryBg,
-                  color: theme.buttons.primaryText,
-                  boxShadow: theme.buttons.primaryShadow,
-                }}
+                className="clay-btn-primary flex-1 py-3.5 px-4 rounded-2xl font-black text-xs flex items-center justify-center gap-2 transition-transform"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>PRACTICE</span>

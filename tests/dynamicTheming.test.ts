@@ -36,63 +36,60 @@ describe('VIBEX – Complete Application-Wide Dynamic Instrument Theming', () =>
     });
   });
 
-  it('should enforce official Piano Kingdom palette and Vibe mentor', () => {
+  it('should enforce official Unified Brand Palette and Vibe mentor for Piano Kingdom', () => {
     const theme = PIANO_THEME;
     assert.strictEqual(theme.id, 'keyboard');
     assert.strictEqual(theme.mentor, 'vibe');
     assert.strictEqual(theme.mentorName, 'Vibe');
 
     const p = theme.palette;
-    assert.strictEqual(p.primary, '#F9C30C', 'Piano primary must be #F9C30C (Yellow)');
-    assert.strictEqual(p.secondary, '#F68586', 'Piano secondary must be #F68586 (Coral)');
-    assert.strictEqual(p.accentPink, '#DE85B9', 'Piano accent pink must be #DE85B9');
-    assert.strictEqual(p.deepPurple, '#886196', 'Piano deep purple must be #886196');
-    assert.strictEqual(p.blue, '#6792E0', 'Piano blue must be #6792E0');
-    assert.strictEqual(p.natureGreen, '#7EA758', 'Piano green must be #7EA758');
+    assert.strictEqual(p.primary, '#CA2D64', 'Primary must be Berry Magenta #CA2D64');
+    assert.strictEqual(p.secondary, '#CB696A', 'Secondary must be Warm Peach #CB696A');
+    assert.strictEqual(p.accentPink, '#EC8EB0', 'Accent pink must be Soft Pink #EC8EB0');
+    assert.strictEqual(p.deepPurple, '#71286D', 'Deep purple must be Royal Plum #71286D');
+    assert.strictEqual(p.natureGreen, '#76773D', 'Nature green must be Muted Lime #76773D');
   });
 
-  it('should enforce official Guitar Grove palette and Vibe mentor', () => {
+  it('should enforce official Unified Brand Palette and Vibe mentor for Guitar Grove', () => {
     const theme = GUITAR_THEME;
     assert.strictEqual(theme.id, 'guitar');
     assert.strictEqual(theme.mentor, 'vibe');
     assert.strictEqual(theme.mentorName, 'Vibe');
 
     const p = theme.palette;
-    assert.strictEqual(p.primary, '#ECB0EB', 'Guitar primary must be #ECB0EB (Lavender Pink)');
-    assert.strictEqual(p.secondary, '#987FD5', 'Guitar secondary must be #987FD5 (Purple)');
-    assert.strictEqual(p.accentBlue, '#64A0F1', 'Guitar accent blue must be #64A0F1');
-    assert.strictEqual(p.deepBlue, '#2371BA', 'Guitar deep blue must be #2371BA');
-    assert.strictEqual(p.teal, '#4A9082', 'Guitar teal must be #4A9082');
-    assert.strictEqual(p.natureGreen, '#C3F79F', 'Guitar green must be #C3F79F');
+    assert.strictEqual(p.primary, '#CA2D64', 'Primary must be Berry Magenta #CA2D64');
+    assert.strictEqual(p.secondary, '#CB696A', 'Secondary must be Warm Peach #CB696A');
+    assert.strictEqual(p.accentPink, '#EC8EB0', 'Accent pink must be Soft Pink #EC8EB0');
+    assert.strictEqual(p.deepPurple, '#71286D', 'Deep purple must be Royal Plum #71286D');
+    assert.strictEqual(p.natureGreen, '#76773D', 'Nature green must be Muted Lime #76773D');
   });
 
-  it('should enforce official Violin Valley palette and Echo mentor', () => {
+  it('should enforce official Unified Brand Palette and Echo mentor for Violin Valley', () => {
     const theme = VIOLIN_THEME;
     assert.strictEqual(theme.id, 'violin');
     assert.strictEqual(theme.mentor, 'echo');
     assert.strictEqual(theme.mentorName, 'Echo');
 
     const p = theme.palette;
-    assert.strictEqual(p.primary, '#3B4029', 'Violin primary must be #3B4029 (Deep Olive)');
-    assert.strictEqual(p.secondary, '#3A3472', 'Violin secondary must be #3A3472 (Dark Indigo)');
-    assert.strictEqual(p.accentPurple, '#8A70C7', 'Violin lavender must be #8A70C7');
-    assert.strictEqual(p.mauve, '#B368A9', 'Violin mauve must be #B368A9');
-    assert.strictEqual(p.rose, '#E687B1', 'Violin rose must be #E687B1');
-    assert.strictEqual(p.lightPink, '#FDCFEA', 'Violin light pink must be #FDCFEA');
+    assert.strictEqual(p.primary, '#CA2D64', 'Primary must be Berry Magenta #CA2D64');
+    assert.strictEqual(p.secondary, '#CB696A', 'Secondary must be Warm Peach #CB696A');
+    assert.strictEqual(p.accentPink, '#EC8EB0', 'Accent pink must be Soft Pink #EC8EB0');
+    assert.strictEqual(p.deepPurple, '#71286D', 'Deep purple must be Royal Plum #71286D');
+    assert.strictEqual(p.natureGreen, '#76773D', 'Nature green must be Muted Lime #76773D');
   });
 
-  it('should enforce official Bansuri Bay palette and Echo mentor', () => {
+  it('should enforce official Unified Brand Palette and Echo mentor for Bansuri Bay', () => {
     const theme = BANSURI_THEME;
     assert.strictEqual(theme.id, 'bansuri');
     assert.strictEqual(theme.mentor, 'echo');
     assert.strictEqual(theme.mentorName, 'Echo');
 
     const p = theme.palette;
-    assert.strictEqual(p.primary, '#E7AE75', 'Bansuri primary must be #E7AE75 (Peach)');
-    assert.strictEqual(p.secondary, '#F6DFB3', 'Bansuri secondary must be #F6DFB3 (Wheat)');
-    assert.strictEqual(p.accent, '#FAD6D3', 'Bansuri accent must be #FAD6D3 (Misty Rose)');
-    assert.strictEqual(p.salmon, '#F28AA1', 'Bansuri salmon must be #F28AA1');
-    assert.strictEqual(p.earthBrown, '#83513E', 'Bansuri brown must be #83513E');
+    assert.strictEqual(p.primary, '#CA2D64', 'Primary must be Berry Magenta #CA2D64');
+    assert.strictEqual(p.secondary, '#CB696A', 'Secondary must be Warm Peach #CB696A');
+    assert.strictEqual(p.accentPink, '#EC8EB0', 'Accent pink must be Soft Pink #EC8EB0');
+    assert.strictEqual(p.deepPurple, '#71286D', 'Deep purple must be Royal Plum #71286D');
+    assert.strictEqual(p.natureGreen, '#76773D', 'Nature green must be Muted Lime #76773D');
   });
 
   it('should generate valid CSS variables for all themes including legacy token bridging', () => {

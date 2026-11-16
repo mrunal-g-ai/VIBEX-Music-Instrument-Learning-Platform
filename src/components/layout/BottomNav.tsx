@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Home, Zap, Music, User, MapPin } from 'lucide-react';
+import { Home, BookOpen, Zap, User, MapPin } from 'lucide-react';
 import { useInstrument } from '../../contexts/InstrumentContext';
 
 interface BottomNavProps {
@@ -17,9 +17,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
 
   const items = [
     { id: 'home', label: 'Home', icon: Home },
-    { id: 'map', label: 'Map', icon: MapPin },
+    { id: 'learn', label: 'Learn', icon: BookOpen },
     { id: 'practice', label: 'Practice', icon: Zap },
-    { id: 'songs', label: 'Songs', icon: Music },
+    { id: 'map', label: 'Map', icon: MapPin },
     { id: 'profile', label: 'Profile', icon: User },
   ];
 
@@ -29,6 +29,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
       style={{
         backgroundColor: theme.navigation.bg,
         borderColor: theme.navigation.border,
+        boxShadow: '0 -4px 16px rgba(113, 40, 109, 0.06)',
       }}
     >
       {items.map((item) => {
@@ -38,22 +39,27 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
           <button
             key={item.id}
             onClick={() => onSelectTab(item.id)}
-            className="flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg transition-all"
+            className="flex flex-col items-center gap-1 py-1 px-2.5 rounded-2xl transition-all"
             style={{
               color: isActive ? theme.palette.primary : theme.palette.textMuted,
             }}
           >
             <div
-              className={`p-1 rounded-xl transition-all ${
-                isActive ? 'scale-110 shadow-sm' : ''
+              className={`p-1.5 rounded-full transition-all ${
+                isActive ? 'scale-110 shadow-sm clay-pill' : ''
               }`}
               style={{
-                backgroundColor: isActive ? `${theme.palette.primary}20` : 'transparent',
+                backgroundColor: isActive ? theme.palette.primary : 'transparent',
+                color: isActive ? theme.palette.textInverse : undefined,
               }}
             >
-              <Icon className="w-5 h-5" />
+              <Icon className="w-4 h-4" />
             </div>
-            <span className="text-[10px] font-bold tracking-tight whitespace-nowrap">
+            <span
+              className={`text-[10px] font-bold tracking-tight whitespace-nowrap ${
+                isActive ? 'font-black' : ''
+              }`}
+            >
               {item.label}
             </span>
           </button>

@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Master Application Redesign & Unified Claymorphism Brand Experience (Batch 5.1)**:
+  - Implemented the official unified VIBEX brand palette across the entire platform:
+    - Soft Pink (`#EC8EB0`), Berry Magenta (`#CA2D64`), Muted Lime (`#76773D`), Royal Plum (`#71286D`), Warm Peach (`#CB696A`).
+    - Supporting Neutrals: Warm White (`#FFF5F6`), Soft Blush (`#FCE7ED`), Light Lavender (`#F5E9F1`), Warm Cream (`#F7EBDD`), Deep Neutral (`#493947`).
+  - Implemented a complete Claymorphism design system with soft 3D raised surfaces (`.clay-card`, `.clay-card-white`), sculpted buttons (`.clay-btn-primary`, `.clay-btn-secondary`, `.clay-btn-neutral`), smooth inset controls (`.clay-inset`), dimensional pills (`.clay-pill`), and stone stepping nodes (`.clay-node`).
+  - Standardized main application navigation to: `HOME | LEARN | PRACTICE | MAP | PROFILE`.
+  - Upgraded Desktop `Navbar` and Mobile `BottomNav` with claymorphic pills, instrument switcher trigger, streak tracker, and mentor avatar.
+  - Redesigned `InstrumentHomeView.tsx` with Royal Plum typography, clay cards, isolated instrument statistics, and quick action launcher.
+  - Refined `MusicalKingdomAdventureView.tsx` with 3D clay nodes, illustrated winding rivers, and a dual-action modal (`LEARN` and `PRACTICE`).
+  - Strictly enforced Learn vs. Practice separation:
+    - **Learn Mode**: Dedicated 8-scene instructional player with Vibe mentor, auditionable keybed diagrams, concept explanations, common mistakes & corrections, and knowledge check quiz with "Ready to Practice" button.
+    - **Practice Mode**: Dedicated independent interactive performance studio with virtual playable keyboard, note stream, metronome, mic pitch detection, and scoring results (no video playback).
+  - Maintained 100% test pass rate (148/148 tests) and verified zero TypeScript compilation errors.
+  - Verified comprehensive visual and functional quality audit with browser subagent on both desktop (1280x800) and mobile (375x667).
 - **Complete Application-Wide Dynamic Instrument Theming & Content Isolation (Batch 5.0 Extended)**:
   - Engineered centralized theme configuration system in `src/types/theme.ts` and `src/theme/instrumentThemes.ts` covering all four instruments:
     - **Piano Theme** (`keyboard` | Mentor: Vibe): Yellow `#F9C30C`, Coral `#F68586`, Pink `#DE85B9`, Deep Purple `#886196`, Blue `#6792E0`, Nature Green `#7EA758`.

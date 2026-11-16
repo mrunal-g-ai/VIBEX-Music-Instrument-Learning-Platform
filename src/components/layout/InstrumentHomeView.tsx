@@ -80,17 +80,20 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
               VIBEX • {theme.kingdomName.toUpperCase()}
             </span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight uppercase text-white">
+          <h1
+            className="text-3xl sm:text-4xl font-black tracking-tight uppercase"
+            style={{ color: p.textPrimary }}
+          >
             {getTimeGreeting()}, {userName}
           </h1>
-          <p className="text-sm max-w-lg" style={{ color: p.textMuted }}>
+          <p className="text-sm max-w-lg font-medium" style={{ color: p.textMuted }}>
             {theme.tagline}
           </p>
         </div>
 
-        {/* Mentor Greeting Card */}
+        {/* Mentor Greeting Card - Clay Card */}
         <div
-          className="flex items-center gap-3 p-3 rounded-2xl border backdrop-blur-md shadow-lg"
+          className="clay-card flex items-center gap-3 p-3.5 rounded-3xl border"
           style={{
             backgroundColor: p.bgCard,
             borderColor: p.borderMedium,
@@ -98,134 +101,140 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
         >
           <VibexMentorAvatar size="md" expression="happy" showBadge />
           <div className="flex flex-col">
-            <span className="text-xs font-black text-white">{theme.mentorName}</span>
-            <span className="text-[10px] font-mono" style={{ color: p.primary }}>
+            <span className="text-xs font-black" style={{ color: p.textPrimary }}>
+              {theme.mentorName}
+            </span>
+            <span className="text-[10px] font-mono font-bold" style={{ color: p.primary }}>
               {theme.mentorRole}
             </span>
-            <span className="text-[11px] text-slate-300 italic max-w-[170px] line-clamp-1 mt-0.5">
+            <span
+              className="text-[11px] italic max-w-[170px] line-clamp-1 mt-0.5"
+              style={{ color: p.textMuted }}
+            >
               "{theme.mentorTagline}"
             </span>
           </div>
         </div>
       </div>
 
-      {/* 2. Hero Action Card - Continue Adventure in Kingdom */}
+      {/* 2. Hero Action Card - Continue Adventure in Kingdom - Clay Card */}
       <div
-        className="group relative rounded-3xl border p-1 overflow-hidden shadow-2xl transition-all duration-300 hover:-translate-y-1"
+        className="clay-card group relative rounded-3xl border p-6 sm:p-8 flex flex-col gap-6 transition-all duration-300 hover:-translate-y-1"
         style={{
           borderColor: p.borderMedium,
-          background: p.cardGradient,
-          boxShadow: `0 16px 40px -10px ${p.glow}`,
+          backgroundColor: p.bgCard,
         }}
       >
-        <div
-          className="absolute top-0 right-0 w-64 h-64 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4 pointer-events-none opacity-20"
-          style={{ backgroundColor: p.primary }}
-        />
+        {/* Top row: Pill badge + Instrument Icon */}
+        <div className="flex items-center justify-between">
+          <span
+            className="clay-pill px-3.5 py-1.5 rounded-full border text-[10px] font-mono font-bold tracking-widest uppercase"
+            style={{
+              color: p.primary,
+              borderColor: `${p.primary}4D`,
+              backgroundColor: `${p.primary}15`,
+            }}
+          >
+            NEXT ADVENTURE NODE • LESSON {currentLesson.lessonNumber}
+          </span>
+          <span className="text-3xl">{theme.icon}</span>
+        </div>
 
-        <div
-          className="relative p-6 sm:p-8 rounded-[22px] flex flex-col gap-6 backdrop-blur-sm"
-          style={{ backgroundColor: `${p.bgCard}CC` }}
-        >
-          {/* Top row: Pill badge + Instrument Icon */}
-          <div className="flex items-center justify-between">
-            <span
-              className="px-3 py-1.5 rounded-full border text-[10px] font-mono font-bold tracking-widest uppercase"
-              style={{
-                color: p.primary,
-                borderColor: `${p.primary}4D`,
-                backgroundColor: `${p.primary}1A`,
-              }}
-            >
-              NEXT ADVENTURE NODE • LESSON {currentLesson.lessonNumber}
-            </span>
-            <span className="text-3xl">{theme.icon}</span>
+        {/* Lesson Title & Details */}
+        <div className="flex flex-col gap-2">
+          <span
+            className="font-mono text-xs font-bold tracking-wide"
+            style={{ color: p.primary }}
+          >
+            {kingdom.name} • Region: {currentLesson.regionName || 'Foundations'}
+          </span>
+          <h2
+            className="text-2xl sm:text-3xl font-black"
+            style={{ color: p.textPrimary }}
+          >
+            {currentLesson.title}
+          </h2>
+          <p
+            className="text-sm mt-1 max-w-xl leading-relaxed font-medium"
+            style={{ color: p.textMuted }}
+          >
+            {currentLesson.subtitle}
+          </p>
+        </div>
+
+        {/* Gamified Node Meta Chips */}
+        <div className="flex items-center gap-3 text-xs font-mono font-bold">
+          <div
+            className="clay-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border"
+            style={{
+              color: p.secondary,
+              borderColor: p.borderSubtle,
+              backgroundColor: p.bgSurface,
+            }}
+          >
+            <Star className="w-4 h-4 fill-current text-[#CA2D64]" />
+            <span>{stats.totalStars}/72 Stars</span>
           </div>
-
-          {/* Lesson Title & Details */}
-          <div className="flex flex-col gap-2">
-            <span
-              className="font-mono text-xs font-semibold tracking-wide"
-              style={{ color: p.primary }}
-            >
-              {kingdom.name} • Region: {currentLesson.regionName || 'Foundations'}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-              {currentLesson.title}
-            </h2>
-            <p className="text-sm mt-1 max-w-xl leading-relaxed" style={{ color: p.textMuted }}>
-              {currentLesson.subtitle}
-            </p>
+          <div
+            className="clay-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border"
+            style={{
+              color: p.natureGreen,
+              borderColor: p.borderSubtle,
+              backgroundColor: p.bgSurface,
+            }}
+          >
+            <Sparkles className="w-4 h-4 fill-current text-[#76773D]" />
+            <span>{stats.totalXp} XP</span>
           </div>
-
-          {/* Gamified Node Meta Chips */}
-          <div className="flex items-center gap-4 text-xs font-mono">
-            <div className="flex items-center gap-1.5 text-yellow-400">
-              <Star className="w-4 h-4 fill-current" />
-              <span>{stats.totalStars}/72 Stars</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-amber-300">
-              <Sparkles className="w-4 h-4 fill-current" />
-              <span>{stats.totalXp} XP</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-orange-400">
-              <Flame className="w-4 h-4 fill-current" />
-              <span>{stats.streakDays}d Streak</span>
-            </div>
+          <div
+            className="clay-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border"
+            style={{
+              color: p.primary,
+              borderColor: p.borderSubtle,
+              backgroundColor: p.bgSurface,
+            }}
+          >
+            <Flame className="w-4 h-4 fill-current text-[#CB696A]" />
+            <span>{stats.streakDays}d Streak</span>
           </div>
+        </div>
 
-          {/* Action CTAs */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+        {/* Action CTAs */}
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          <button
+            onClick={onNavigateToLearn}
+            className="clay-btn-primary px-8 py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-3 transition-transform"
+          >
+            <Compass className="w-4 h-4" />
+            <span>Open {theme.kingdomName} Map</span>
+            <ArrowRight className="w-4 h-4 opacity-80 group-hover:translate-x-1 transition-transform" />
+          </button>
+
+          <button
+            onClick={onNavigateToPractice}
+            className="clay-btn-secondary px-6 py-4 rounded-2xl font-bold text-sm flex items-center gap-2 transition-transform"
+          >
+            <Zap className="w-4 h-4" />
+            <span>Practice Studio</span>
+          </button>
+
+          {onNavigateToSongs && (
             <button
-              onClick={onNavigateToLearn}
-              className="px-8 py-4 rounded-xl font-extrabold text-sm flex items-center justify-center gap-3 shadow-lg transition-all hover:scale-[1.02]"
-              style={{
-                backgroundColor: theme.buttons.primaryBg,
-                color: theme.buttons.primaryText,
-                boxShadow: theme.buttons.primaryShadow,
-              }}
+              onClick={onNavigateToSongs}
+              className="clay-btn-neutral px-6 py-4 rounded-2xl font-bold text-sm flex items-center gap-2 transition-transform"
             >
-              <Compass className="w-4 h-4" />
-              <span>Open {theme.kingdomName} Map</span>
-              <ArrowRight className="w-4 h-4 opacity-70 group-hover:translate-x-1 transition-transform" />
+              <Music className="w-4 h-4" style={{ color: p.primary }} />
+              <span>Repertoire Songs</span>
             </button>
-
-            <button
-              onClick={onNavigateToPractice}
-              className="px-6 py-4 rounded-xl border text-sm font-bold flex items-center gap-2 transition-colors hover:brightness-110"
-              style={{
-                backgroundColor: p.bgSurface,
-                borderColor: p.borderMedium,
-                color: p.textPrimary,
-              }}
-            >
-              <Zap className="w-4 h-4" style={{ color: p.primary }} />
-              <span>Practice Studio</span>
-            </button>
-
-            {onNavigateToSongs && (
-              <button
-                onClick={onNavigateToSongs}
-                className="px-6 py-4 rounded-xl border text-sm font-bold flex items-center gap-2 transition-colors hover:brightness-110"
-                style={{
-                  backgroundColor: p.bgSurface,
-                  borderColor: p.borderMedium,
-                  color: p.textPrimary,
-                }}
-              >
-                <Music className="w-4 h-4" style={{ color: p.secondary }} />
-                <span>Repertoire Songs</span>
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
       {/* 3. Daily Practice Routine & Focus Areas */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Daily Routine */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* Daily Routine - Clay Card */}
         <div
-          className="p-6 rounded-3xl border flex flex-col gap-4 shadow-xl"
+          className="clay-card p-6 rounded-3xl border flex flex-col gap-4"
           style={{
             backgroundColor: p.bgCard,
             borderColor: p.borderSubtle,
@@ -233,7 +242,10 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
         >
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4" style={{ color: p.primary }} />
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+            <h3
+              className="text-xs font-black uppercase tracking-wider"
+              style={{ color: p.textPrimary }}
+            >
               Recommended Daily Routine ({tier1.dailyPracticeMinutes} min)
             </h3>
           </div>
@@ -241,25 +253,29 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
             {tier1.dailyRoutine.map((item, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between p-3 rounded-xl border text-xs"
+                className="clay-inset flex items-center justify-between p-3 rounded-2xl text-xs"
                 style={{
                   backgroundColor: p.bgSurface,
-                  borderColor: p.borderSubtle,
                 }}
               >
                 <div className="flex items-center gap-2.5">
                   <span
                     className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-bold"
                     style={{
-                      backgroundColor: `${p.primary}26`,
-                      color: p.primary,
+                      backgroundColor: p.primary,
+                      color: p.textInverse,
                     }}
                   >
                     {idx + 1}
                   </span>
-                  <span className="font-medium text-white">{item.activity}</span>
+                  <span className="font-bold" style={{ color: p.textPrimary }}>
+                    {item.activity}
+                  </span>
                 </div>
-                <span className="font-mono text-xs shrink-0 ml-2" style={{ color: p.textMuted }}>
+                <span
+                  className="font-mono text-xs font-bold shrink-0 ml-2"
+                  style={{ color: p.textMuted }}
+                >
                   {item.minutes} min
                 </span>
               </div>
@@ -267,9 +283,9 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
           </div>
         </div>
 
-        {/* Focus Disciplines */}
+        {/* Focus Disciplines - Clay Card */}
         <div
-          className="p-6 rounded-3xl border flex flex-col gap-4 shadow-xl"
+          className="clay-card p-6 rounded-3xl border flex flex-col gap-4"
           style={{
             backgroundColor: p.bgCard,
             borderColor: p.borderSubtle,
@@ -277,22 +293,29 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
         >
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4" style={{ color: p.primary }} />
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+            <h3
+              className="text-xs font-black uppercase tracking-wider"
+              style={{ color: p.textPrimary }}
+            >
               {theme.name} Core Disciplines
             </h3>
           </div>
-          <div className="grid grid-cols-1 gap-2 text-xs">
+          <div className="grid grid-cols-1 gap-2.5 text-xs">
             {curriculum.focusAreas.slice(0, 4).map((area, idx) => (
               <div
                 key={idx}
-                className="flex items-start gap-2.5 p-2.5 rounded-xl border"
+                className="clay-inset flex items-start gap-2.5 p-3 rounded-2xl"
                 style={{
-                  backgroundColor: `${p.bgSurface}99`,
-                  borderColor: p.borderSubtle,
+                  backgroundColor: p.bgSurface,
                 }}
               >
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" style={{ color: p.success }} />
-                <span className="text-slate-200">{area}</span>
+                <CheckCircle2
+                  className="w-4 h-4 shrink-0 mt-0.5"
+                  style={{ color: p.success }}
+                />
+                <span className="font-bold" style={{ color: p.textPrimary }}>
+                  {area}
+                </span>
               </div>
             ))}
           </div>
@@ -304,13 +327,13 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4" style={{ color: p.primary }} />
-            <h3 className="text-base font-extrabold text-white">
+            <h3 className="text-base font-black" style={{ color: p.textPrimary }}>
               {theme.name} Mastery Levels
             </h3>
           </div>
           <button
             onClick={onNavigateToLearn}
-            className="text-xs font-bold flex items-center gap-1 transition-colors hover:brightness-125"
+            className="text-xs font-bold flex items-center gap-1 transition-transform hover:translate-x-0.5"
             style={{ color: p.primary }}
           >
             <span>View All Levels</span>
@@ -322,7 +345,7 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
           {curriculum.levels.map((level) => (
             <div
               key={level.levelNumber}
-              className="border rounded-2xl p-5 flex flex-col justify-between gap-3 shadow-lg transition-all hover:scale-[1.02] cursor-pointer"
+              className="clay-card border rounded-3xl p-5 flex flex-col justify-between gap-3 transition-transform hover:-translate-y-1 cursor-pointer"
               style={{
                 backgroundColor: p.bgCard,
                 borderColor: p.borderSubtle,
@@ -332,17 +355,31 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <span
-                    className="text-[10px] font-mono font-bold uppercase tracking-wider"
-                    style={{ color: p.primary }}
+                    className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                    style={{
+                      backgroundColor: `${p.primary}20`,
+                      color: p.primary,
+                    }}
                   >
                     Level {level.levelNumber}
                   </span>
-                  <span className="text-[10px] font-mono" style={{ color: p.textMuted }}>
+                  <span
+                    className="text-[10px] font-mono font-semibold"
+                    style={{ color: p.textMuted }}
+                  >
                     {level.durationSpan}
                   </span>
                 </div>
-                <h4 className="font-bold text-white text-sm leading-snug">{level.title}</h4>
-                <p className="text-xs mt-2 line-clamp-2 leading-relaxed" style={{ color: p.textMuted }}>
+                <h4
+                  className="font-black text-sm leading-snug"
+                  style={{ color: p.textPrimary }}
+                >
+                  {level.title}
+                </h4>
+                <p
+                  className="text-xs mt-2 line-clamp-2 leading-relaxed font-medium"
+                  style={{ color: p.textMuted }}
+                >
                   {level.focusSummary}
                 </p>
               </div>
@@ -351,7 +388,10 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
                 className="pt-3 border-t flex items-center justify-between text-xs"
                 style={{ borderColor: p.borderSubtle }}
               >
-                <span className="text-[10px] font-mono font-bold" style={{ color: p.success }}>
+                <span
+                  className="text-[10px] font-mono font-bold"
+                  style={{ color: p.natureGreen }}
+                >
                   {level.exercises.length} Exercises
                 </span>
                 <span

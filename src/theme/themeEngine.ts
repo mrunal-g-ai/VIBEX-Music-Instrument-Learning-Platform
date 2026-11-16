@@ -6,6 +6,7 @@
 import { InstrumentType } from '../types/vibex';
 import { InstrumentTheme } from '../types/theme';
 import { getInstrumentTheme } from './instrumentThemes';
+import { VIBEX_OFFICIAL_COLORS, CLAY_SHADOWS } from './vibexBrandTheme';
 
 export function getCssVariablesForTheme(theme: InstrumentTheme): Record<string, string> {
   const p = theme.palette;
@@ -13,10 +14,32 @@ export function getCssVariablesForTheme(theme: InstrumentTheme): Record<string, 
   const n = theme.navigation;
 
   return {
-    // Standard theme tokens
+    // Official VIBEX Brand Tokens
+    '--vibex-pink': VIBEX_OFFICIAL_COLORS.softPink,
+    '--vibex-magenta': VIBEX_OFFICIAL_COLORS.berryMagenta,
+    '--vibex-lime': VIBEX_OFFICIAL_COLORS.mutedLime,
+    '--vibex-plum': VIBEX_OFFICIAL_COLORS.royalPlum,
+    '--vibex-peach': VIBEX_OFFICIAL_COLORS.warmPeach,
+    '--vibex-warm-white': VIBEX_OFFICIAL_COLORS.warmWhite,
+    '--vibex-soft-blush': VIBEX_OFFICIAL_COLORS.softBlush,
+    '--vibex-light-lavender': VIBEX_OFFICIAL_COLORS.lightLavender,
+    '--vibex-warm-cream': VIBEX_OFFICIAL_COLORS.warmCream,
+    '--vibex-deep-neutral': VIBEX_OFFICIAL_COLORS.deepNeutral,
+
+    // Claymorphism Shadow Tokens
+    '--clay-shadow-card': CLAY_SHADOWS.card,
+    '--clay-shadow-card-hover': CLAY_SHADOWS.cardHover,
+    '--clay-shadow-btn-primary': CLAY_SHADOWS.btnPrimary,
+    '--clay-shadow-btn-secondary': CLAY_SHADOWS.btnSecondary,
+    '--clay-shadow-btn-neutral': CLAY_SHADOWS.btnNeutral,
+    '--clay-shadow-inset': CLAY_SHADOWS.inset,
+    '--clay-shadow-pill': CLAY_SHADOWS.pill,
+    '--clay-shadow-node': CLAY_SHADOWS.node,
+
+    // Standard Theme Semantic Tokens
     '--theme-primary': p.primary,
     '--theme-secondary': p.secondary,
-    '--theme-accent': p.accent || p.accentPink || p.accentBlue || p.accentPurple || p.primary,
+    '--theme-accent': p.accentPink || VIBEX_OFFICIAL_COLORS.softPink,
     '--theme-bg-main': p.bgMain,
     '--theme-bg-card': p.bgCard,
     '--theme-bg-surface': p.bgSurface,
@@ -48,7 +71,7 @@ export function getCssVariablesForTheme(theme: InstrumentTheme): Record<string, 
     '--theme-nav-active': n.activeColor,
     '--theme-nav-inactive': n.inactiveColor,
 
-    // Legacy token bridging (so existing CSS variable usages seamlessly adapt)
+    // Legacy token bridging
     '--bg-main': p.bgMain,
     '--surface-navy': p.bgCard,
     '--surface-slate': p.bgSurface,
@@ -56,7 +79,7 @@ export function getCssVariablesForTheme(theme: InstrumentTheme): Record<string, 
     '--text-white': p.textPrimary,
     '--text-muted': p.textMuted,
     '--brand-violet': b.primaryBg,
-    '--highlight-lavender': p.primary,
+    '--highlight-lavender': p.accentPink || VIBEX_OFFICIAL_COLORS.softPink,
     '--accent-coral': p.secondary,
     '--accent-mint': p.success,
   };
@@ -79,7 +102,7 @@ export function applyThemeToDom(instrument: InstrumentType): InstrumentTheme {
 
   // Set theme data attributes and classes
   root.setAttribute('data-instrument', instrument);
-  root.setAttribute('data-theme', theme.kingdomId);
+  root.setAttribute('data-theme', 'vibex_unified');
 
   // Remove existing instrument class names and add current
   ['theme-keyboard', 'theme-guitar', 'theme-violin', 'theme-bansuri'].forEach((cls) => {
@@ -87,7 +110,7 @@ export function applyThemeToDom(instrument: InstrumentType): InstrumentTheme {
   });
   root.classList.add(`theme-${instrument}`);
 
-  // Apply root background color
+  // Apply root background color and text
   document.body.style.backgroundColor = theme.palette.bgMain;
   document.body.style.color = theme.palette.textPrimary;
 

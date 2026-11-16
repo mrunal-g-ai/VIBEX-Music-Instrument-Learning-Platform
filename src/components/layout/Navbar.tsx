@@ -40,9 +40,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navItems = [
     { id: 'home', label: 'Home' },
-    { id: 'map', label: 'Map' },
+    { id: 'learn', label: 'Learn' },
     { id: 'practice', label: 'Practice' },
-    { id: 'songs', label: 'Songs' },
+    { id: 'map', label: 'Map' },
     { id: 'profile', label: 'Profile' },
   ];
 
@@ -52,34 +52,36 @@ export const Navbar: React.FC<NavbarProps> = ({
       style={{
         backgroundColor: theme.navigation.bg,
         borderColor: theme.navigation.border,
+        boxShadow: '0 4px 16px rgba(113, 40, 109, 0.05)',
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Wordmark with Instrument identity & Quick Switcher Dropdown */}
-        <div className="relative flex items-center gap-2" ref={dropdownRef}>
+        <div className="relative flex items-center gap-3" ref={dropdownRef}>
           <button
             onClick={() => onSelectTab('home')}
-            className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-white hover:opacity-90 transition-opacity"
+            className="flex items-center gap-2 text-xl font-black tracking-tight transition-transform hover:scale-[1.02]"
+            style={{ color: theme.palette.textPrimary }}
           >
             <span
               className="w-2.5 h-2.5 rounded-full shadow-sm animate-pulse"
               style={{ backgroundColor: theme.palette.primary }}
             />
-            <span>VIBEX</span>
+            <span className="tracking-tighter">VIBEX</span>
           </button>
 
-          {/* Instrument Selector Trigger */}
+          {/* Instrument Selector Trigger - Clay Pill */}
           <button
             onClick={() => setIsSwitcherOpen(!isSwitcherOpen)}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-mono font-bold transition-all ml-1 hover:brightness-110"
+            className="clay-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono font-bold transition-all hover:scale-105"
             style={{
               color: theme.palette.primary,
               borderColor: theme.palette.borderMedium,
-              backgroundColor: `${theme.palette.primary}20`,
+              backgroundColor: theme.palette.bgCard,
             }}
             title="Switch learning instrument"
           >
-            <span>{theme.icon}</span>
+            <span className="text-sm">{theme.icon}</span>
             <span>{theme.name}</span>
             <ChevronDown
               className={`w-3.5 h-3.5 transition-transform duration-200 ${
@@ -88,18 +90,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             />
           </button>
 
-          {/* Switcher Dropdown Menu */}
+          {/* Switcher Dropdown Menu - Clay Card */}
           {isSwitcherOpen && (
             <div
-              className="absolute top-full left-0 mt-2 w-64 rounded-2xl p-2.5 shadow-2xl z-50 border animate-in fade-in zoom-in-95 duration-150"
+              className="clay-card absolute top-full left-0 mt-2 w-64 rounded-3xl p-3 shadow-2xl z-50 border animate-in fade-in zoom-in-95 duration-150"
               style={{
                 backgroundColor: theme.palette.bgCard,
-                borderColor: theme.palette.borderFocus,
-                boxShadow: `0 16px 40px -8px ${theme.palette.glow}`,
+                borderColor: theme.palette.borderMedium,
               }}
             >
-              <div className="flex items-center justify-between px-3 py-1 mb-1">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+              <div className="flex items-center justify-between px-3 py-1 mb-2">
+                <span
+                  className="text-[10px] font-mono uppercase tracking-wider font-bold"
+                  style={{ color: theme.palette.textMuted }}
+                >
                   Select Instrument
                 </span>
                 <button
@@ -114,7 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               </div>
 
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1.5">
                 {allThemes.map((instTheme) => {
                   const isSelected = instTheme.id === activeInstrument;
                   const p = instTheme.palette;
@@ -126,8 +130,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                         setActiveInstrument(instTheme.id);
                         setIsSwitcherOpen(false);
                       }}
-                      className={`flex items-center justify-between p-2.5 rounded-xl border transition-all text-left ${
-                        isSelected ? 'shadow-sm' : 'hover:bg-white/5'
+                      className={`flex items-center justify-between p-2.5 rounded-2xl border transition-all text-left ${
+                        isSelected
+                          ? 'shadow-sm font-bold'
+                          : 'hover:bg-white/60'
                       }`}
                       style={{
                         backgroundColor: isSelected ? p.bgSurface : 'transparent',
@@ -137,7 +143,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <div className="flex items-center gap-2.5">
                         <span className="text-xl">{instTheme.icon}</span>
                         <div>
-                          <span className="font-bold text-xs text-white block">
+                          <span
+                            className="font-bold text-xs block"
+                            style={{ color: p.textPrimary }}
+                          >
                             {instTheme.name}
                           </span>
                           <span
@@ -160,31 +169,26 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1">
+        {/* Desktop Navigation Links - Clay Pills */}
+        <nav className="hidden md:flex items-center gap-1.5">
           {navItems.map((item) => {
             const isActive = currentTab === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => onSelectTab(item.id)}
-                className={`relative px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`relative px-4 py-2 rounded-full text-xs font-bold transition-all ${
                   isActive
-                    ? 'text-white'
-                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                    ? 'shadow-md scale-105'
+                    : 'hover:bg-[#FCE7ED]/70'
                 }`}
                 style={{
-                  backgroundColor: isActive ? `${theme.palette.primary}22` : undefined,
-                  color: isActive ? theme.palette.primary : undefined,
+                  backgroundColor: isActive ? theme.palette.primary : 'transparent',
+                  color: isActive ? theme.palette.textInverse : theme.palette.textPrimary,
+                  boxShadow: isActive ? '0 4px 10px rgba(202, 45, 100, 0.35)' : undefined,
                 }}
               >
                 <span>{item.label}</span>
-                {isActive && (
-                  <span
-                    className="absolute bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full"
-                    style={{ backgroundColor: theme.palette.primary }}
-                  />
-                )}
               </button>
             );
           })}
@@ -194,7 +198,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-3">
           {/* Active Mentor Chip */}
           <div
-            className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-xl border"
+            className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border clay-pill"
             style={{
               backgroundColor: theme.palette.bgSurface,
               borderColor: theme.palette.borderSubtle,
@@ -202,10 +206,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <VibexMentorAvatar size="xs" expression="portrait" />
             <div className="flex flex-col text-left">
-              <span className="text-[11px] font-black leading-tight text-white">
+              <span
+                className="text-[11px] font-black leading-tight"
+                style={{ color: theme.palette.textPrimary }}
+              >
                 {theme.mentorName}
               </span>
-              <span className="text-[9px] font-mono leading-none" style={{ color: theme.palette.textMuted }}>
+              <span
+                className="text-[9px] font-mono leading-none"
+                style={{ color: theme.palette.textMuted }}
+              >
                 {theme.name} Mentor
               </span>
             </div>
@@ -213,14 +223,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Daily Practice Streak */}
           <div
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-mono font-bold"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono font-bold clay-pill"
             style={{
-              backgroundColor: `${theme.palette.primary}1A`,
-              borderColor: `${theme.palette.primary}4D`,
-              color: theme.palette.primary,
+              backgroundColor: `${theme.palette.secondary}22`,
+              borderColor: theme.palette.secondary,
+              color: theme.palette.textPrimary,
             }}
           >
-            <Flame className="w-4 h-4 fill-current text-orange-400" />
+            <Flame className="w-4 h-4 fill-current text-[#CB696A]" />
             <span>{streakCount}d Streak</span>
           </div>
         </div>
