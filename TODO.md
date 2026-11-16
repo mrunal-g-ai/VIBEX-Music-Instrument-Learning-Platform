@@ -142,18 +142,28 @@
   - [x] Implement LocalStorage persistence and sequential unlock logic (`PracticeMapProgressService`)
   - [x] Automated test suite `tests/practiceMapCurriculum.test.ts` (7 tests passing; 116 total tests passing)
   - [x] Verified zero TypeScript compilation errors and clean production build
-- [x] **Batch 5.0: Beginner Piano Learning Experience ("PIANO KINGDOM")**
+- [x] **Batch 5.0: Beginner Piano Learning Experience ("PIANO KINGDOM") & Magical Illustrated Adventure Map**
   - [x] Complete 24-lesson curriculum across 6 pastel musical worlds in `src/types/pianoKingdom.ts` & `src/data/pianoKingdomCurriculum.ts` (Piano Garden, Finger Forest, Melody Mountains, Rhythm River, Harmony Meadows, Grand Piano Castle)
   - [x] 6 Boss Challenge milestones (Lessons 4, 8, 12, 16, 20, and Final Recital Boss Lesson 24)
-  - [x] Video Asset Registry & Storyboard Manifest Pipeline in `src/services/videoAssetRegistry.ts` (honest `awaiting_generation` status, scene prompts, camera angles, consistent character baseline for Instructor Aria)
-  - [x] Consistent Instructor Aria visual character component (`src/components/piano/PianoInstructorAvatar.tsx`) with 6 poses and SVG fallback
+  - [x] Video Asset Registry & Storyboard Manifest Pipeline in `src/services/videoAssetRegistry.ts` (honest `awaiting_generation` status, scene prompts, camera angles, consistent character baseline for Vibe/Echo, JSON export)
+  - [x] Authoritative character reference integration (`public/assets/characters/vibex-mentor-reference.png`) with cropped sprites for Vibe & Echo (`vibe-portrait.png`, expressions, chibis)
+  - [x] Consistent Instructor character component (`src/components/piano/PianoInstructorAvatar.tsx`) strictly enforcing Vibe (Piano/Guitar) and Echo (Violin/Bansuri)
   - [x] Dedicated Learn Mode (`src/components/piano/PianoLearnView.tsx`): video player simulation, Web Speech narration, theory cards, common mistakes comparison, and prominent glowing "READY TO PRACTICE" transition button (strict separation from practice drills)
   - [x] Dedicated Practice Mode (`src/components/piano/PianoPracticeStudio.tsx`): 2-octave Grand Piano keybed with audio synthesis, Guided vs Independent modes, interactive metronome, live microphone pitch tracking, target note stream, and practice results modal with 1–3 stars & XP
-  - [x] Candy Crush-inspired winding roadmap (`src/components/piano/PianoKingdomMap.tsx`): 24 nodes, world ambient themes, gamified stats bar, and frosted-glass lesson preview card with dual "LEARN" and "PRACTICE" CTAs
+  - [x] Magical Illustrated Adventure Map (`src/components/piano/PianoKingdomAdventureMap.tsx`):
+    - Winding turquoise river with foam ripples and gentle currents
+    - Curving lush green islands, grassy hills, and sandbanks
+    - 24 numbered 3D stone level stepping platforms with cylindrical bevels, drop shadows, and golden stars (3 stars arched over completed nodes)
+    - Small wooden footbridges crossing scenic river turns
+    - Fantasy cottages: Red Petal Piano Cottage with wooden ladder dock, Fairy Leaf-Roof Cottage with snap pea vines, Water Lily Log Cabin, Ancient Tree with giant blooming lotus, Melody Mountain lookout with floating treble clef, Metronome watermill, Harmony Meadow conservatory, and Grand Piano Castle summit
+    - Whimsical creatures: River alligator peeking with big round eyes, Purple wizard hat ghost sprite
+    - Vibe mentor standing near active node with speech bubble
+    - Frosted-glass lesson preview popup with separated "LEARN" and "PRACTICE" CTAs
+    - Navigation cleanup: sequence strictly `HOME | MAP | PRACTICE | SONGS | PROFILE` (with `LEARN` completely removed from navbar)
   - [x] Gamified persistence service (`src/services/pianoProgressService.ts`): sequential unlocking, star calculation, XP rewards, boss badges, and LocalStorage persistence
   - [x] Full integration into `App.tsx`, `Navbar.tsx` (Map tab), `BottomNav.tsx`, `LearnView.tsx`, and `PracticeView.tsx`
-  - [x] Automated unit test suite `tests/pianoKingdom.test.ts` (12 tests passing; 128 total tests passing across 34 suites)
-  - [x] Full browser QA audit verifying navigation, map, lesson preview, learn mode, practice studio, key feedback, and results evaluation
+  - [x] Automated unit test suite `tests/pianoKingdom.test.ts` (15 tests passing; 131 total tests passing across 34 suites)
+  - [x] Full browser QA audit verifying navigation, map, lesson preview, learn mode, practice studio, key feedback, results evaluation, and 375x667 mobile responsiveness
 - [ ] **Batch 5.1: Offline PWA Service Worker & IndexedDB State Persistence**
   - [ ] Service worker caching strategy for audio samples, icons, and animated lessons
   - [ ] IndexedDB synchronization for offline practice logs and XP progress

@@ -8,6 +8,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Magical Illustrated Learning Adventure Map ("Piano Kingdom Adventure Map")**:
+  - Implemented rich SVG & canvas adventure map (`src/components/piano/PianoKingdomAdventureMap.tsx`) directly modeled after the user's fantasy reference image:
+    - Winding turquoise river with soft foam ripples, gentle currents, and realistic water flow.
+    - Curving lush green islands, grassy hills, and sandbanks.
+    - 24 numbered stone level stepping platforms with 3D cylindrical bevels, depth, and realistic drop shadows.
+    - 3 Golden stars floating above completed lesson nodes (left, center-higher, right).
+    - Small wooden footbridges crossing scenic river turns with wooden railings and golden ball finials.
+    - Fantasy cottages & landmark buildings:
+      - *Red Petal Piano Cottage*: Multi-tier pagoda petal roof with gold pinnacle ball, cream plaster cylindrical walls, blue round window, and wooden ladder dock dipping into the river.
+      - *Fairy Leaf-Roof Cottage*: Bulbous violet/indigo pumpkin roof with green snap-pea vine tendrils, pink scalloped awning trim, turquoise door, and wooden sun signpost.
+      - *Water Lily Log Cabin*: Horizontal log structure with giant overlapping bright green water lily pad roofs and pink lotus blossoms.
+      - *Ancient Hollow Music Tree*: Mossy ancient hollow tree trunk with glowing golden knothole windows and a giant blossoming pink lotus flower.
+      - *Melody Mountain Alpine Lookout*: Periwinkle mountain peaks with glowing crystal treble clef `𝄞` and floating musical staves.
+      - *Metronome Rhythm Watermill*: Working rhythmic watermill wheel and pendulum tower.
+      - *Harmony Meadow Conservatory*: Glasshouse with arched musical staves, flower gardens, and floating piano key bridge.
+      - *Grand Piano Castle*: Castle at summit with grand piano wing shapes, royal spires, golden banners, and fireworks/starlight sparkles.
+    - Whimsical creatures:
+      - Cute river alligator peeking out of the river with big white friendly cartoon eyes, smiling snout, and water ripples.
+      - Cute purple wizard hat ghost sprite floating on the grassy riverbank.
+    - Dotted golden journey trail connecting nodes 1 through 24.
+    - Vibe character standing near active node with speech bubble: *"Let's play! ♫"*.
+    - Frosted-glass lesson preview popup with separated **"LEARN"** (video & theory) and **"PRACTICE"** (interactive studio) actions.
+- **Mentor Visual Reference Integration (`public/assets/characters/`)**:
+  - Saved authoritative character turnaround sheet `vibex-mentor-reference.png`.
+  - Extracted high-resolution crops for Vibe (Piano & Guitar) and Echo (Violin & Bansuri) including front, 3/4, portrait, 10 facial expressions, and 5 chibi poses.
+  - Strictly enforced mentor roles: Vibe teaches Piano & Guitar; Echo teaches Violin & Bansuri.
+- **Navigation & Minimalist UX Cleanup**:
+  - Completely removed `LEARN` from the main navigation bar.
+  - Navbar and BottomNav sequence strictly enforced as: `HOME | MAP | PRACTICE | SONGS | PROFILE`.
+  - Removed unwanted developer jargon, redundant cards, and clutter for a clean, minimalist experience.
+- **Automated Tests & Quality Baseline**:
+  - Added test assertions to `tests/pianoKingdom.test.ts` for full 8-scene manifest coverage (192 total scenes) and mentor assignment; all 15 tests pass.
+  - Total test suite: 123 frontend unit tests across 34 suites + 8 backend tests = 131 / 131 tests passing (100%).
+  - Full browser visual audit completed on desktop and 375x667 mobile viewport with 10/10 criteria passing.
 - **Beginner Piano Learning Experience ("Piano Kingdom") (Batch 5.0)**:
   - Complete 24-lesson curriculum structured across 6 themed musical worlds (`src/types/pianoKingdom.ts` and `src/data/pianoKingdomCurriculum.ts`):
     - World 1: Piano Garden (Meet Your Piano — Lessons 1–4, Boss 4: Keyboard Geography Challenge)

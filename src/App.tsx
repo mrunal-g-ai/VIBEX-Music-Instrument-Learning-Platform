@@ -17,7 +17,7 @@ import { Lesson1_1Player } from './components/lessons/Lesson1_1Player';
 import { GuitarLesson } from './types/guitarLessons';
 import { useAuth } from './contexts/AuthContext';
 import { useInstrument } from './contexts/InstrumentContext';
-import { PianoKingdomMap } from './components/piano/PianoKingdomMap';
+import { PianoKingdomAdventureMap } from './components/piano/PianoKingdomAdventureMap';
 import { PianoLearnView } from './components/piano/PianoLearnView';
 import { PianoPracticeStudio } from './components/piano/PianoPracticeStudio';
 import { PracticeMapView } from './views/PracticeMapView';
@@ -52,7 +52,7 @@ export default function App() {
         <div className="w-full max-w-7xl">
           {currentTab === 'home' && (
             <HomeView
-              onNavigateToLearn={() => setCurrentTab('learn')}
+              onNavigateToLearn={() => setCurrentTab('map')}
               onNavigateToPractice={() => setCurrentTab('practice')}
               onNavigateToSongs={() => setCurrentTab('songs')}
               onStartLesson={(lesson, initialStepIndex = 0) => {
@@ -69,7 +69,7 @@ export default function App() {
 
           {currentTab === 'practice' && (
             <PracticeView
-              onNavigateToLearn={() => setCurrentTab('learn')}
+              onNavigateToLearn={() => setCurrentTab('map')}
               onNavigateToSongs={() => setCurrentTab('songs')}
             />
           )}
@@ -96,7 +96,7 @@ export default function App() {
                   onSelectNextLesson={(next) => setPianoPracticeLesson(next)}
                 />
               ) : (
-                <PianoKingdomMap
+                <PianoKingdomAdventureMap
                   onSelectLearn={(l) => {
                     setPianoPracticeLesson(null);
                     setPianoLearnLesson(l);

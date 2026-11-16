@@ -220,6 +220,10 @@ export class PianoProgressService {
     return this.progress.completedLessons[lessonId];
   }
 
+  public getLessonStars(lessonId: PianoLessonId): number {
+    return this.progress.completedLessons[lessonId]?.stars || 0;
+  }
+
   public getWorldProgress(worldId: PianoWorldId): {
     completedCount: number;
     totalCount: number;

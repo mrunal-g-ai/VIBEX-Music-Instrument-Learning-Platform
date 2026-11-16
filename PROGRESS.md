@@ -1,8 +1,8 @@
 # VIBEX — Live Development Progress & State Machine
 
-**Last Updated:** 2026-11-16 23:55:00 IST  
+**Last Updated:** 2026-11-17 00:22:00 IST  
 **Autonomous Execution Loop:** Ralph Loop  
-**Current Status:** Batch 5.0 Completed — Beginner Piano Learning Experience ("Piano Kingdom") Operational  
+**Current Status:** Batch 5.0 & Piano Kingdom Adventure Map Completed — Magical Illustrated Learning Adventure Map Operational  
 
 ---
 
@@ -10,12 +10,12 @@
 
 | Parameter | Value |
 | :--- | :--- |
-| **Current Batch** | **Batch 5.0: Beginner Piano Learning Experience ("PIANO KINGDOM")** |
-| **Batch Status** | **COMPLETED** |
+| **Current Batch** | **Batch 5.0: Beginner Piano Experience & Magical Illustrated Adventure Map** |
+| **Batch Status** | **COMPLETED & VERIFIED** |
 | **Active Branch** | `main` |
-| **Automated Test Count** | **128 Passing** (120 Frontend Unit Tests across 33 Suites + 8 Backend Integration Tests) |
+| **Automated Test Count** | **131 Passing** (123 Frontend Unit Tests across 34 Suites + 8 Backend Integration Tests) |
 | **TypeScript Status** | **0 Errors** (`tsc --noEmit` passing cleanly) |
-| **Build Status** | **Passing** (`vite build` -> `dist/` created in 963ms) |
+| **Build Status** | **Passing** (`vite build` -> `dist/` created in 816ms) |
 | **Destructive Actions Blocked** | YES (Explicit approval required) |
 | **Remote Git Push Blocked** | YES (Explicit approval required) |
 
@@ -157,15 +157,35 @@
   5. Harmony Meadows (Your First Melodies — Lessons 17–20, Boss 20: Ode to Joy Recital)
   6. Grand Piano Castle (First Piano Performance — Lessons 21–24, Final Boss 24: Two-Handed Grand Recital)
 - [x] Every lesson enforces full 14-point pedagogical completeness: Learning Objectives, Detailed Theory, Key Concepts, Common Mistakes with Fixes, Keybed Diagram, Video Storyboards, Practice Specification, and Comprehension Quiz.
-- [x] Built Video Asset Registry & Storyboard Pipeline in `src/services/videoAssetRegistry.ts` (transparent `awaiting_generation` status, scene-by-scene prompts, camera angles, consistent character baseline for Instructor Aria, JSON export).
-- [x] Built Instructor Character avatar component `src/components/piano/PianoInstructorAvatar.tsx` with 6 expressive poses and vector SVG fallback.
+- [x] Built Video Asset Registry & Storyboard Pipeline in `src/services/videoAssetRegistry.ts` (transparent `awaiting_generation` status, scene-by-scene prompts, camera angles, consistent character baseline for Vibe/Echo, JSON export).
+- [x] Built Instructor Character avatar component `src/components/piano/PianoInstructorAvatar.tsx` using authoritative character reference sheet crops (`vibe-portrait.png`, `vibe-chibi-encouraging.png`, etc.) and vector SVG fallback.
 - [x] Built dedicated Learn Mode `src/components/piano/PianoLearnView.tsx` with procedural video simulation, Web Speech voice narration, interactive keyboard keybed, theory flashcards, common mistakes, and prominent glowing "READY TO PRACTICE" transition button (strict separation from practice drills).
 - [x] Built dedicated Practice Mode `src/components/piano/PianoPracticeStudio.tsx` with 2-octave Grand Piano keybed, Guided vs Independent modes, interactive metronome (40–160 BPM), live microphone pitch tracking, target note stream, and practice results modal awarding 1–3 stars, XP, and boss badges.
-- [x] Built Candy Crush-inspired winding roadmap `src/components/piano/PianoKingdomMap.tsx` with 24 nodes, custom world ambient themes, gamified stats bar (Stars/72, XP, Streak, % Complete), and frosted-glass lesson preview card with dual "LEARN" and "PRACTICE" CTAs.
+- [x] Built Magical Illustrated Adventure Map `src/components/piano/PianoKingdomAdventureMap.tsx` adhering to the user's fantasy reference image:
+  - Continuous vertical SVG adventure map with winding turquoise river, white foam outlines, gentle water ripples.
+  - 24 numbered stone level stepping platforms with 3D cylindrical bevels, depth, and drop shadows.
+  - Floating 3 golden stars on completed nodes (left, center-higher, right).
+  - Small wooden bridges crossing the river at scenic turns.
+  - Whimsical illustrated fantasy cottages:
+    1. Red petal-roofed Piano Cottage with wooden ladder dock.
+    2. Fairy leaf-roofed cottage with green snap-pea tendrils, pink scalloped awning, and sun signpost.
+    3. Water Lily log cabin with rocks and pink lotus blossoms.
+    4. Ancient hollow tree with glowing knothole and giant pink blossoming lotus.
+    5. Melody mountain alpine peaks with crystal treble clef `𝄞` and staves.
+    6. Metronome rhythm watermill with turning wheel.
+    7. Harmony meadow conservatory with floating piano keys.
+    8. Grand Piano Castle at the summit with royal spires and starlight sparkles.
+  - Whimsical creatures:
+    - River alligator peeking out of the river with cute big cartoon eyes and ripples.
+    - Purple wizard hat ghost sprite on the riverbank.
+  - Dotted golden journey trail connecting all 24 nodes.
+  - Vibe mentor character standing near the active node with "Let's play! ♫" speech bubble.
+  - Interactive frosted-glass preview popup with separated "LEARN" (video & theory) and "PRACTICE" (interactive studio) actions.
+  - Navigation cleanup: Top navbar and BottomNav sequence strictly `HOME | MAP | PRACTICE | SONGS | PROFILE` (with `LEARN` completely removed from navbar).
 - [x] Built gamified persistence service `src/services/pianoProgressService.ts` managing sequential unlocking, 1–3 star calculations, XP awards, boss badges, and LocalStorage persistence.
 - [x] Integrated navigation in `App.tsx`, `Navbar.tsx` (Map tab), `BottomNav.tsx`, `LearnView.tsx`, and `PracticeView.tsx`.
-- [x] Authored unit test suite `tests/pianoKingdom.test.ts` (12 tests passing). Total passing tests raised to 128 / 128.
-- [x] Live browser audit on `http://localhost:3001/` verified instrument switching to Keyboard, Map navigation, lesson preview, learn mode, practice studio, active key feedback, and results modal evaluation.
+- [x] Authored unit test suite `tests/pianoKingdom.test.ts` (15 tests passing). Total passing tests raised to 131 / 131.
+- [x] Live browser audit on `http://localhost:3001/` verified 10/10 criteria: Navbar tab sequence, adventure map illustrated elements, level 1 frosted preview, learn mode, practice studio, return to map, and 375x667 mobile responsiveness.
 
 ---
 
@@ -183,14 +203,14 @@ Frontend Tests (node:test via tsx):
   ✔ tests/curriculum.test.ts (6 tests)
   ✔ tests/learningMap.test.ts (4 tests)
   ✔ tests/multiInstrument.test.ts (6 tests)
-  ✔ tests/pianoKingdom.test.ts (12 tests)
+  ✔ tests/pianoKingdom.test.ts (15 tests)
   ✔ tests/polyphonicChordAnalyzer.test.ts (24 tests)
   ✔ tests/practiceMapCurriculum.test.ts (7 tests)
   ✔ tests/proceduralLessons.test.ts (5 tests)
   ✔ tests/progressService.test.ts (7 tests)
   ✔ tests/songStudio.test.ts (4 tests)
   ✔ tests/visionBiomechanics.test.ts (18 tests)
-  Total Frontend: 120 / 120 PASSED (0 failed)
+  Total Frontend: 123 / 123 PASSED (0 failed)
 
 Backend Tests (Python 3.11 unittest):
   ✔ test_health (backend/tests/test_api.py)
@@ -203,9 +223,9 @@ Backend Tests (Python 3.11 unittest):
   ✔ test_module_lesson_structure (backend/tests/test_curriculum.py)
   Total Backend: 8 / 8 PASSED (0 failed)
 
-COMBINED TOTAL: 128 / 128 TESTS PASSING (100% Pass Rate)
+COMBINED TOTAL: 131 / 131 TESTS PASSING (100% Pass Rate)
 TYPESCRIPT CHECK: 0 Errors (tsc --noEmit)
-PRODUCTION BUILD: dist/ (1,675 kB bundle, built in 963ms, 0 errors)
+PRODUCTION BUILD: dist/ (built in 816ms, 0 errors)
 ======================================================================
 ```
 
