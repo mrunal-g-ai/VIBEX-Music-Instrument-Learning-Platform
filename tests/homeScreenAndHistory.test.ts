@@ -138,4 +138,39 @@ describe('VIBEX Home Screen, Brand Lock & Recently Played Persistence', () => {
     assert.ok(homeView.includes('RecentlyPlayed'), 'HomeView must render RecentlyPlayed');
     assert.ok(!homeView.includes('Choose an Instrument'), 'HomeView must NOT render an instrument-selection grid');
   });
+
+  it('implements all 8 reusable Home components, full-bleed sky hero -> #F4EAF9 lower surface, 6-item laptop sidebar with Achievements, and direct RecentlyPlayed audio', () => {
+    const root = process.cwd();
+    const requiredFiles = [
+      'src/components/common/VIBEXLogo.tsx',
+      'src/components/home/VIBEXHeader.tsx',
+      'src/components/home/ProgressMetricCard.tsx',
+      'src/components/home/MentorHero.tsx',
+      'src/components/home/ContinueJourneyCard.tsx',
+      'src/components/home/ProgressSummary.tsx',
+      'src/components/home/RecentlyPlayed.tsx',
+      'src/components/layout/ResponsiveNavigation.tsx',
+      'src/views/AchievementsView.tsx',
+    ];
+    for (const relPath of requiredFiles) {
+      assert.ok(fs.existsSync(path.join(root, relPath)), `Missing required component: ${relPath}`);
+    }
+
+    const vibexLogo = fs.readFileSync(path.join(root, 'src/components/common/VIBEXLogo.tsx'), 'utf-8');
+    const mentorHero = fs.readFileSync(path.join(root, 'src/components/home/MentorHero.tsx'), 'utf-8');
+    const homeView = fs.readFileSync(path.join(root, 'src/views/HomeView.tsx'), 'utf-8');
+    const appTsx = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf-8');
+    const respNav = fs.readFileSync(path.join(root, 'src/components/layout/ResponsiveNavigation.tsx'), 'utf-8');
+    const progressSummary = fs.readFileSync(path.join(root, 'src/components/home/ProgressSummary.tsx'), 'utf-8');
+    const recentlyPlayed = fs.readFileSync(path.join(root, 'src/components/home/RecentlyPlayed.tsx'), 'utf-8');
+
+    assert.ok(vibexLogo.includes('/assets/brand/vibex-logo.png'), 'VIBEXLogo must use locked PNG');
+    assert.ok(mentorHero.includes('#594EAD') && mentorHero.includes('#F2BBD9') && mentorHero.includes('#F4EAF9'), 'MentorHero must blend fantasy sky into #F4EAF9');
+    assert.ok(homeView.includes('#F4EAF9') && homeView.includes('#FCECF5'), 'HomeView must use bright pale lavender-blush lower surface');
+    assert.ok(appTsx.includes("currentTab === 'home'") && appTsx.includes('px-0 py-0'), 'App.tsx must allow full-bleed Home hero without outer padding');
+    assert.ok(appTsx.includes("currentTab === 'achievements'") && appTsx.includes('AchievementsView'), 'App.tsx must wire real Achievements view');
+    assert.ok(respNav.includes('Trophy') && respNav.includes("'achievements'") && respNav.includes('Achievements'), 'Laptop sidebar must include Achievements with Trophy icon');
+    assert.ok(progressSummary.includes('ProgressMetricCard'), 'ProgressSummary must use reusable ProgressMetricCard');
+    assert.ok(recentlyPlayed.includes('VibexAudioEngine'), 'RecentlyPlayed must support direct Web Audio playback via VibexAudioEngine');
+  });
 });

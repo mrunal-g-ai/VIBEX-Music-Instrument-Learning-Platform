@@ -20,7 +20,7 @@ import { MentorHero } from '../components/home/MentorHero';
 import { ContinueJourneyCard } from '../components/home/ContinueJourneyCard';
 import { ProgressSummary } from '../components/home/ProgressSummary';
 import { RecentlyPlayed } from '../components/home/RecentlyPlayed';
-import { HomeNotificationItem } from '../components/home/WelcomeHeader';
+import { HomeNotificationItem } from '../components/home/VIBEXHeader';
 
 export interface HomeViewProps {
   onNavigateToLearn: () => void;
@@ -66,7 +66,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     };
   }, []);
 
-  // Optional real backend /api/profile sync when authenticated (zero fabricated fallback)
+  // Optional non-blocking backend /api/profile sync when authenticated (zero fabricated fallback)
   useEffect(() => {
     let active = true;
     const token = vibexApiClient.getAuthToken();
@@ -116,6 +116,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
       activeStats.completedCount > 0 || activeLessonStatus === 'in_progress';
 
     const localPracticeMinutes = getTotalPracticeMinutes();
+    const sessionDurationSeconds = vibexApiClient
+      .getLocalPracticeSessions()
+      .reduce((sum, s) => sum + (Number.isFinite(s.durationSeconds) ? s.durationSeconds : 0), 0);
+    const sessionMinutes = sessionDurationSeconds > 0 ? Math.round(sessionDurationSeconds / 60) : 0;
 
     return {
       activeStats,
@@ -124,7 +128,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       overallCompleted,
       overallTotal,
       overallPercent,
-      localPracticeMinutes,
+      localPracticeMinutes: Math.max(localPracticeMinutes, sessionMinutes),
     };
   }, [progressService, activeInstrument, refreshTick]);
 
@@ -182,42 +186,51 @@ export const HomeView: React.FC<HomeViewProps> = ({
   );
 
   return (
-    <div className="w-full max-w-[460px] md:max-w-[920px] xl:max-w-[1120px] mx-auto flex flex-col gap-5 sm:gap-6">
-      {/* SECTION A: Magical Pastel Cloud Hero + Locked Vibe & Echo + WelcomeHeader */}
+    <div
+      className="w-full flex-1 min-h-screen flex flex-col"
+      style={{
+        background: 'linear-gradient(180deg, #F4EAF9 0%, #FCECF5 100%)',
+      }}
+    >
+      {/* SECTION A: Full-Bleed Edge-to-Edge Fantasy Sky Hero + Locked Vibe & Echo + VIBEXHeader */}
       <MentorHero
         userName={userName}
         notifications={notifications}
         onNavigateToProfile={onNavigateToProfile}
+        defaultMentorAvatar={activeMentor}
       />
 
-      {/* SECTIONS B & C: Stacked on Mobile/Tablet (< xl), Side-by-Side (7/5) on Laptop/Desktop (xl+) */}
-      <div className="flex flex-col gap-5 sm:gap-6 xl:grid xl:grid-cols-12 xl:gap-6 xl:items-stretch">
-        <div className="xl:col-span-7">
-          <ContinueJourneyCard
-            instrument={activeInstrument}
-            kingdomName={activeKingdom.name}
-            lessonNumber={progressMetrics.currentLessonNumber}
-            lessonTitle={progressMetrics.activeStats.currentLesson.title}
-            progressPercent={progressMetrics.activeStats.progressPercent}
-            completedCount={progressMetrics.activeStats.completedCount}
-            totalCount={progressMetrics.activeStats.totalCount}
-            hasStartedOrCompleted={progressMetrics.hasStartedOrCompleted}
-            onContinue={onNavigateToLearn}
-          />
+      {/* BRIGHT PALE LAVENDER-BLUSH LOWER CONTENT SURFACE */}
+      <div className="relative z-30 w-full max-w-[440px] md:max-w-[960px] xl:max-w-[1160px] mx-auto px-4 sm:px-6 xl:px-8 -mt-6 sm:-mt-7 md:-mt-6 xl:-mt-8 pb-24 sm:pb-24 xl:pb-8 flex flex-col gap-4 sm:gap-5 md:gap-3.5 lg:gap-4 xl:gap-5">
+        {/* SECTIONS B & C: Stacked on Mobile/Tablet (< xl), Side-by-Side (7/5) on Laptop/Desktop (xl+) */}
+        <div className="flex flex-col gap-4 sm:gap-5 md:gap-3.5 lg:gap-4 xl:grid xl:grid-cols-12 xl:gap-5 xl:items-stretch">
+          <div className="xl:col-span-7">
+            <ContinueJourneyCard
+              instrument={activeInstrument}
+              kingdomName={activeKingdom.name}
+              lessonNumber={progressMetrics.currentLessonNumber}
+              lessonTitle={progressMetrics.activeStats.currentLesson.title}
+              progressPercent={progressMetrics.activeStats.progressPercent}
+              completedCount={progressMetrics.activeStats.completedCount}
+              totalCount={progressMetrics.activeStats.totalCount}
+              hasStartedOrCompleted={progressMetrics.hasStartedOrCompleted}
+              onContinue={onNavigateToLearn}
+            />
+          </div>
+
+          <div className="xl:col-span-5">
+            <ProgressSummary
+              streakDays={effectiveStreak}
+              practiceMinutes={effectivePracticeMinutes}
+              overallPercent={progressMetrics.overallPercent}
+              completedLessons={progressMetrics.overallCompleted}
+            />
+          </div>
         </div>
 
-        <div className="xl:col-span-5">
-          <ProgressSummary
-            streakDays={effectiveStreak}
-            practiceMinutes={effectivePracticeMinutes}
-            overallPercent={progressMetrics.overallPercent}
-            completedLessons={progressMetrics.overallCompleted}
-          />
-        </div>
+        {/* SECTION D: Recently Played Songs (Max 3 Real Persisted Items or Honest Empty State) */}
+        <RecentlyPlayed onSeeAllSongs={onNavigateToSongs} />
       </div>
-
-      {/* SECTION D: Recently Played Songs (Max 3 Real Persisted Items or Honest Empty State) */}
-      <RecentlyPlayed onSeeAllSongs={onNavigateToSongs} />
     </div>
   );
 };

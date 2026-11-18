@@ -9,6 +9,7 @@ import { ResponsiveNavigation } from './components/layout/ResponsiveNavigation';
 import { HomeView } from './views/HomeView';
 import { PracticeView } from './views/PracticeView';
 import { SongsView } from './views/SongsView';
+import { AchievementsView } from './views/AchievementsView';
 import { ProfileView } from './views/ProfileView';
 import { OnboardingView } from './views/OnboardingView';
 import { FullScreenLessonView } from './components/lessons/FullScreenLessonView';
@@ -130,10 +131,10 @@ export default function App() {
       {/* Global Instrument Transition Overlay */}
       <InstrumentTransitionOverlay />
 
-      {/* Ambient Magical Floating Musical Notes (non-map views; map uses PixiJS FX) */}
-      {currentTab !== 'map' && <MagicalFloatingNotes count={14} />}
+      {/* Ambient Magical Floating Musical Notes (non-map, non-home views; Home & Map render their own sky FX) */}
+      {currentTab !== 'map' && currentTab !== 'home' && <MagicalFloatingNotes count={14} />}
 
-      {/* Unified Responsive Navigation Shell (Plum Purple Sidebar on xl+, Plum Bottom Dock on < xl) */}
+      {/* Unified Responsive Navigation Shell (Plum Purple 6-item Sidebar on xl+, 5-item Bottom Dock on < xl) */}
       <ResponsiveNavigation
         currentTab={currentTab}
         onSelectTab={handleSelectTab}
@@ -147,19 +148,19 @@ export default function App() {
           />
         )}
 
-        {/* Main Responsive Canvas Viewport (100% Full-Bleed Edge-to-Edge on Map Tab) */}
+        {/* Main Responsive Canvas Viewport (100% Full-Bleed Edge-to-Edge on Home & Map Tabs) */}
         <main
           className={
             currentTab === 'map'
               ? 'flex-1 flex flex-col w-full max-w-none px-0 py-0 overflow-hidden'
               : currentTab === 'home'
-              ? 'flex-1 flex justify-center w-full px-4 sm:px-6 xl:px-8 pt-4 sm:pt-6 xl:pt-7 pb-28 xl:pb-10 overflow-x-hidden'
+              ? 'flex-1 flex flex-col w-full max-w-none px-0 py-0 overflow-x-hidden'
               : 'flex-1 flex justify-center w-full px-4 sm:px-6 xl:px-8 py-6 pb-28 xl:pb-10 overflow-x-hidden'
           }
         >
           <div
             className={
-              currentTab === 'map'
+              currentTab === 'map' || currentTab === 'home'
                 ? 'w-full max-w-none flex-1 flex flex-col'
                 : 'w-full max-w-7xl'
             }
@@ -193,6 +194,15 @@ export default function App() {
             )}
 
             {currentTab === 'songs' && <SongsView />}
+
+            {currentTab === 'achievements' && (
+              <AchievementsView
+                streakCount={streakCount}
+                onNavigateToMap={() => handleSelectTab('map')}
+                onNavigateToPractice={() => handleSelectTab('practice')}
+                onNavigateToSongs={() => handleSelectTab('songs')}
+              />
+            )}
 
             {currentTab === 'profile' && <ProfileView streakCount={streakCount} />}
           </div>

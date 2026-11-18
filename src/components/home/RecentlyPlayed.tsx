@@ -4,13 +4,15 @@
  */
 
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { Play, Pause, ArrowRight, Disc3 } from 'lucide-react';
+import { Play, Pause, ArrowRight, Disc3, Volume2 } from 'lucide-react';
 import {
   getRecentlyPlayed,
   recordSongPlayed,
   RecentlyPlayedItem,
   HISTORY_UPDATED_EVENT,
 } from '../../services/recentlyPlayedService';
+import { VibexAudioEngine } from '../../services/audioEngine';
+import { InstrumentType } from '../../types/vibex';
 
 export interface RecentlyPlayedProps {
   onSeeAllSongs: () => void;
@@ -29,6 +31,110 @@ function formatInstrumentLabel(instrument: string): string {
   return INSTRUMENT_LABEL_MAP[key] || instrument || 'Music';
 }
 
+function normalizeInstrumentType(instrument: string): InstrumentType {
+  const key = (instrument || '').toLowerCase();
+  if (key === 'guitar') return 'guitar';
+  if (key === 'violin') return 'violin';
+  if (key === 'bansuri') return 'bansuri';
+  return 'keyboard';
+}
+
+interface MelodyStep {
+  freq: number;
+  durationMs: number;
+}
+
+const KNOWN_MELODIES: Record<string, MelodyStep[]> = {
+  'featured-twinkle': [
+    { freq: 261.63, durationMs: 320 },
+    { freq: 261.63, durationMs: 320 },
+    { freq: 392.0, durationMs: 320 },
+    { freq: 392.0, durationMs: 320 },
+    { freq: 440.0, durationMs: 320 },
+    { freq: 440.0, durationMs: 320 },
+    { freq: 392.0, durationMs: 560 },
+  ],
+  'featured-happy-birthday': [
+    { freq: 261.63, durationMs: 260 },
+    { freq: 261.63, durationMs: 260 },
+    { freq: 293.66, durationMs: 380 },
+    { freq: 261.63, durationMs: 380 },
+    { freq: 349.23, durationMs: 380 },
+    { freq: 329.63, durationMs: 560 },
+  ],
+  'featured-fur-elise': [
+    { freq: 659.25, durationMs: 250 },
+    { freq: 622.25, durationMs: 250 },
+    { freq: 659.25, durationMs: 250 },
+    { freq: 622.25, durationMs: 250 },
+    { freq: 659.25, durationMs: 250 },
+    { freq: 493.88, durationMs: 250 },
+    { freq: 587.33, durationMs: 250 },
+    { freq: 523.25, durationMs: 250 },
+    { freq: 440.0, durationMs: 520 },
+  ],
+  'featured-morning-sunrise': [
+    { freq: 261.63, durationMs: 360 },
+    { freq: 293.66, durationMs: 360 },
+    { freq: 329.63, durationMs: 360 },
+    { freq: 392.0, durationMs: 400 },
+    { freq: 440.0, durationMs: 420 },
+    { freq: 523.25, durationMs: 580 },
+  ],
+  'featured-river-flows': [
+    { freq: 440.0, durationMs: 280 },
+    { freq: 415.3, durationMs: 280 },
+    { freq: 440.0, durationMs: 280 },
+    { freq: 415.3, durationMs: 280 },
+    { freq: 440.0, durationMs: 280 },
+    { freq: 329.63, durationMs: 320 },
+    { freq: 440.0, durationMs: 320 },
+    { freq: 293.66, durationMs: 540 },
+  ],
+};
+
+function getMelodyForSong(item: RecentlyPlayedItem): MelodyStep[] {
+  if (KNOWN_MELODIES[item.id]) {
+    return KNOWN_MELODIES[item.id];
+  }
+  const inst = normalizeInstrumentType(String(item.instrument));
+  if (inst === 'guitar') {
+    return [
+      { freq: 196.0, durationMs: 300 },
+      { freq: 246.94, durationMs: 300 },
+      { freq: 293.66, durationMs: 300 },
+      { freq: 392.0, durationMs: 320 },
+      { freq: 329.63, durationMs: 320 },
+      { freq: 392.0, durationMs: 520 },
+    ];
+  }
+  if (inst === 'bansuri') {
+    return [
+      { freq: 293.66, durationMs: 340 },
+      { freq: 329.63, durationMs: 340 },
+      { freq: 392.0, durationMs: 360 },
+      { freq: 440.0, durationMs: 360 },
+      { freq: 523.25, durationMs: 540 },
+    ];
+  }
+  if (inst === 'violin') {
+    return [
+      { freq: 392.0, durationMs: 340 },
+      { freq: 440.0, durationMs: 340 },
+      { freq: 493.88, durationMs: 340 },
+      { freq: 587.33, durationMs: 400 },
+      { freq: 659.25, durationMs: 540 },
+    ];
+  }
+  return [
+    { freq: 261.63, durationMs: 300 },
+    { freq: 329.63, durationMs: 300 },
+    { freq: 392.0, durationMs: 300 },
+    { freq: 440.0, durationMs: 320 },
+    { freq: 523.25, durationMs: 520 },
+  ];
+}
+
 export const RecentlyPlayed: React.FC<RecentlyPlayedProps> = ({
   onSeeAllSongs,
 }) => {
@@ -36,8 +142,7 @@ export const RecentlyPlayed: React.FC<RecentlyPlayedProps> = ({
     getRecentlyPlayed(3)
   );
   const [playingId, setPlayingId] = useState<string | null>(null);
-  const previewTimerRef = useRef<number | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
+  const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
     const refresh = () => setItems(getRecentlyPlayed(3));
@@ -50,23 +155,17 @@ export const RecentlyPlayed: React.FC<RecentlyPlayedProps> = ({
     };
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (previewTimerRef.current !== null) {
-        window.clearTimeout(previewTimerRef.current);
-      }
-      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
-        audioCtxRef.current.close().catch(() => {});
-      }
-    };
+  const stopPreview = useCallback(() => {
+    timersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+    timersRef.current = [];
+    setPlayingId(null);
   }, []);
 
-  const stopPreview = useCallback(() => {
-    if (previewTimerRef.current !== null) {
-      window.clearTimeout(previewTimerRef.current);
-      previewTimerRef.current = null;
-    }
-    setPlayingId(null);
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+      timersRef.current = [];
+    };
   }, []);
 
   const playQuickAudioPreview = useCallback(
@@ -88,61 +187,43 @@ export const RecentlyPlayed: React.FC<RecentlyPlayedProps> = ({
       });
 
       if (typeof window === 'undefined') return;
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      if (!AudioCtx) {
-        onSeeAllSongs();
-        return;
-      }
 
       try {
-        if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
-          audioCtxRef.current = new AudioCtx();
-        }
-        const ctx = audioCtxRef.current;
-        if (ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
-
-        const freqs = [261.63, 329.63, 392.0, 523.25];
-        const inst = String(item.instrument).toLowerCase();
-        const wave: OscillatorType =
-          inst === 'bansuri'
-            ? 'sine'
-            : inst === 'violin'
-            ? 'sawtooth'
-            : 'triangle';
-
-        const now = ctx.currentTime;
-        freqs.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          const filter = ctx.createBiquadFilter();
-          osc.type = wave;
-          osc.frequency.setValueAtTime(freq, now + idx * 0.24);
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(2400, now + idx * 0.24);
-
-          gain.gain.setValueAtTime(0.0001, now + idx * 0.24);
-          gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.24 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.24 + 0.36);
-
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(ctx.destination);
-
-          osc.start(now + idx * 0.24);
-          osc.stop(now + idx * 0.24 + 0.38);
-        });
+        const audioEngine = VibexAudioEngine.getInstance();
+        const instrumentType = normalizeInstrumentType(String(item.instrument));
+        const melody = getMelodyForSong(item);
 
         setPlayingId(item.id);
-        previewTimerRef.current = window.setTimeout(() => {
-          setPlayingId(null);
-          previewTimerRef.current = null;
-        }, 1250);
+
+        let elapsedMs = 0;
+        const scheduledTimers: number[] = [];
+
+        melody.forEach((step) => {
+          const timerId = window.setTimeout(() => {
+            try {
+              audioEngine.playInstrumentNote(
+                instrumentType,
+                step.freq,
+                Math.max(step.durationMs + 140, 380),
+                0.72
+              );
+            } catch {
+              // ignore individual note synthesis errors
+            }
+          }, elapsedMs);
+          scheduledTimers.push(timerId);
+          elapsedMs += step.durationMs;
+        });
+
+        const endTimerId = window.setTimeout(() => {
+          setPlayingId((curr) => (curr === item.id ? null : curr));
+          timersRef.current = [];
+        }, elapsedMs + 220);
+        scheduledTimers.push(endTimerId);
+
+        timersRef.current = scheduledTimers;
       } catch {
+        stopPreview();
         onSeeAllSongs();
       }
     },
@@ -151,39 +232,39 @@ export const RecentlyPlayed: React.FC<RecentlyPlayedProps> = ({
 
   return (
     <section aria-label="Recently played songs">
-      {/* Header Row */}
-      <div className="flex items-center justify-between gap-2 mb-3 px-0.5">
-        <h2 className="text-base sm:text-lg xl:text-xl font-extrabold text-white tracking-tight drop-shadow-sm">
+      {/* Header Row — Bold Dark-Plum Heading & Plum Action Link */}
+      <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3 px-0.5">
+        <h2 className="text-[16px] sm:text-[18px] xl:text-xl font-black text-[#2D2654] tracking-tight">
           Recently Played
         </h2>
         <button
           type="button"
           onClick={onSeeAllSongs}
-          className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-white/90 hover:text-white transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-[#594EAD] hover:text-[#F4607B] transition-colors cursor-pointer"
         >
           <span>See All</span>
-          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={2.5} />
+          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={2.6} />
         </button>
       </div>
 
       {/* Honest Empty State (Zero Fake Listening History) */}
       {items.length === 0 ? (
         <div
-          className="bg-[#FFF9FD]/95 rounded-[26px] border border-white p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left"
+          className="bg-[#FFFDFE]/96 rounded-[26px] border border-white p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3.5 text-center sm:text-left"
           style={{
             boxShadow:
-              '0 14px 32px rgba(56, 39, 117, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.96)',
+              '0 12px 28px rgba(89, 78, 173, 0.11), 0 2px 6px rgba(89, 78, 173, 0.05), inset 0 2px 0 rgba(255, 255, 255, 1)',
           }}
         >
           <div className="flex flex-col sm:flex-row items-center gap-3.5 min-w-0">
             <div
-              className="w-14 h-14 rounded-[20px] shrink-0 flex items-center justify-center"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-[18px] shrink-0 flex items-center justify-center"
               style={{
-                background: 'linear-gradient(135deg, #ECE8FF 0%, #FFE4EC 100%)',
-                boxShadow: 'inset 0 2px 0 rgba(255, 255, 255, 0.9)',
+                background: 'linear-gradient(135deg, #EDE7FC 0%, #FFE4EC 100%)',
+                boxShadow: 'inset 0 2px 0 rgba(255, 255, 255, 0.92)',
               }}
             >
-              <Disc3 className="w-7 h-7 text-[#594EAD]" strokeWidth={2.2} />
+              <Disc3 className="w-6 h-6 sm:w-7 sm:h-7 text-[#594EAD]" strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
               <p className="text-sm sm:text-base font-extrabold text-[#2D2654]">
@@ -201,9 +282,9 @@ export const RecentlyPlayed: React.FC<RecentlyPlayedProps> = ({
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold text-white shrink-0 cursor-pointer transition-all hover:-translate-y-0.5 active:translate-y-0.5"
             style={{
               background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-              border: '2px solid rgba(255, 255, 255, 0.72)',
+              border: '2px solid rgba(255, 255, 255, 0.78)',
               boxShadow:
-                '0 8px 18px rgba(244, 96, 123, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.48)',
+                '0 8px 18px rgba(244, 96, 123, 0.36), inset 0 1.5px 0 rgba(255, 255, 255, 0.5)',
             }}
           >
             <span>Browse Songs</span>
@@ -211,10 +292,14 @@ export const RecentlyPlayed: React.FC<RecentlyPlayedProps> = ({
           </button>
         </div>
       ) : (
-        /* Real Persisted Song Cards (Max 3): Horizontal Scroll Row on Mobile, 3-Column Grid on Tablet & Desktop */
-        <div className="flex gap-3 overflow-x-auto pb-1 snap-x snap-mandatory md:grid md:grid-cols-3 md:gap-4 xl:gap-5 md:overflow-visible md:pb-0">
+        /* Real Persisted Song Cards (Max 3):
+           - Mobile (< md): sleek horizontal stack (zero overflow)
+           - Tablet (md .. < xl): 3-col vibrant pastel-illustrated banner cards
+           - Laptop (xl+): 3-col sleek horizontal cards */
+        <div className="flex flex-col gap-2.5 md:grid md:grid-cols-3 md:gap-3.5 xl:gap-5">
           {items.map((item) => {
             const isPlaying = playingId === item.id;
+            const instrumentLabel = formatInstrumentLabel(String(item.instrument));
 
             return (
               <div
@@ -228,55 +313,106 @@ export const RecentlyPlayed: React.FC<RecentlyPlayedProps> = ({
                     onSeeAllSongs();
                   }
                 }}
-                className="snap-start min-w-[260px] flex-1 md:min-w-0 bg-[#FFF9FD]/95 rounded-[24px] border border-white p-3.5 sm:p-4 flex items-center gap-3.5 cursor-pointer transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
+                className="group bg-[#FFFDFE]/96 rounded-[22px] xl:rounded-[24px] border border-white overflow-hidden flex flex-row md:flex-col xl:flex-row items-center md:items-stretch xl:items-center gap-3 md:gap-0 xl:gap-3.5 p-3 md:p-0 xl:p-3.5 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99]"
                 style={{
                   boxShadow:
-                    '0 12px 26px rgba(56, 39, 117, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.96)',
+                    '0 12px 26px rgba(89, 78, 173, 0.11), 0 2px 6px rgba(89, 78, 173, 0.05), inset 0 2px 0 rgba(255, 255, 255, 1)',
                 }}
               >
-                {/* Square Gradient Song Artwork */}
+                {/* TABLET ONLY (md .. < xl): Vibrant Pastel-Illustrated Banner Artwork on Top */}
                 <div
-                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] shrink-0 flex items-center justify-center shadow-sm border border-white/60"
+                  className="hidden md:flex xl:hidden relative w-full h-[74px] lg:h-[84px] items-center justify-center overflow-hidden shrink-0"
                   style={{ background: item.artworkGradient }}
                   aria-hidden="true"
                 >
-                  <span className="text-2xl sm:text-3xl leading-none select-none drop-shadow-sm">
+                  {/* Soft illustrated pastel clouds & musical note motif */}
+                  <svg
+                    viewBox="0 0 240 84"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    preserveAspectRatio="none"
+                    className="absolute inset-0 w-full h-full pointer-events-none"
+                  >
+                    <circle cx="38" cy="22" r="22" fill="#FFFFFF" opacity="0.16" />
+                    <circle cx="206" cy="26" r="26" fill="#FFFFFF" opacity="0.14" />
+                    <path
+                      d="M0 64 C36 46, 86 50, 126 62 C166 44, 208 46, 240 58 L240 84 L0 84 Z"
+                      fill="#FFFFFF"
+                      opacity="0.28"
+                    />
+                  </svg>
+                  <span className="absolute top-2 left-3 text-white/60 text-xs font-bold select-none">
+                    ♪
+                  </span>
+                  <span className="absolute top-2.5 right-3.5 text-white/60 text-xs font-bold select-none">
+                    ♫
+                  </span>
+                  <span className="relative z-10 text-3xl lg:text-4xl leading-none select-none drop-shadow-[0_4px_10px_rgba(45,30,98,0.22)]">
                     {item.artworkEmoji}
                   </span>
                 </div>
 
-                {/* Song Title & Instrument + Difficulty Subtitle */}
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-sm sm:text-[15px] font-extrabold text-[#2D2654] truncate leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs font-semibold text-[#625B84] truncate mt-0.5">
-                    {formatInstrumentLabel(String(item.instrument))} · {item.difficulty}
-                  </p>
+                {/* MOBILE (< md) & LAPTOP (xl+): Square Pastel Artwork on Left */}
+                <div
+                  className="flex md:hidden xl:flex w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] xl:rounded-[18px] shrink-0 items-center justify-center shadow-sm border border-white/70 relative overflow-hidden"
+                  style={{ background: item.artworkGradient }}
+                  aria-hidden="true"
+                >
+                  <span className="text-2xl xl:text-[26px] leading-none select-none drop-shadow-sm">
+                    {item.artworkEmoji}
+                  </span>
                 </div>
 
-                {/* Glossy Dusty Red Circular Play Button */}
-                <button
-                  type="button"
-                  aria-label={isPlaying ? `Stop preview for ${item.title}` : `Play ${item.title}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    playQuickAudioPreview(item);
-                  }}
-                  className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center text-white cursor-pointer transition-transform hover:scale-105 active:scale-95"
-                  style={{
-                    background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-                    border: '2px solid #FFFFFF',
-                    boxShadow:
-                      '0 6px 14px rgba(244, 96, 123, 0.42), inset 0 1.5px 2px rgba(255, 255, 255, 0.48)',
-                  }}
-                >
-                  {isPlaying ? (
-                    <Pause className="w-4 h-4 fill-white text-white" />
-                  ) : (
-                    <Play className="w-4 h-4 fill-white text-white ml-0.5" />
-                  )}
-                </button>
+                {/* Metadata + Glossy Dusty Red Play/Pause Button */}
+                <div className="flex-1 min-w-0 flex items-center justify-between gap-2.5 md:px-3 md:py-2.5 xl:p-0">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-[14px] sm:text-[15px] font-extrabold text-[#2D2654] truncate leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-[11px] sm:text-xs font-semibold text-[#625B84] truncate mt-0.5 flex items-center gap-1">
+                      {isPlaying ? (
+                        <>
+                          <Volume2 className="w-3 h-3 text-[#F4607B] animate-pulse shrink-0" />
+                          <span className="text-[#F4607B] font-bold truncate">
+                            Playing preview…
+                          </span>
+                        </>
+                      ) : (
+                        <span className="truncate">
+                          {instrumentLabel} · {item.difficulty}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+
+                  {/* Direct Live Audio Play/Pause Circle Button */}
+                  <button
+                    type="button"
+                    aria-label={isPlaying ? `Pause ${item.title}` : `Play ${item.title}`}
+                    aria-pressed={isPlaying}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      playQuickAudioPreview(item);
+                    }}
+                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0 flex items-center justify-center text-white cursor-pointer transition-transform hover:scale-105 active:scale-95 ${
+                      isPlaying ? 'ring-4 ring-[#F4607B]/25' : ''
+                    }`}
+                    style={{
+                      background: isPlaying
+                        ? 'linear-gradient(135deg, #594EAD 0%, #F4607B 100%)'
+                        : 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                      border: '2px solid #FFFFFF',
+                      boxShadow:
+                        '0 6px 14px rgba(244, 96, 123, 0.38), inset 0 1.5px 2px rgba(255, 255, 255, 0.5)',
+                    }}
+                  >
+                    {isPlaying ? (
+                      <Pause className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white text-white" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white text-white ml-0.5" />
+                    )}
+                  </button>
+                </div>
               </div>
             );
           })}

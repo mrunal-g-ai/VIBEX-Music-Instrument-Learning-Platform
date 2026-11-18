@@ -4,7 +4,8 @@
  */
 
 import React from 'react';
-import { Flame, Clock, BarChart3, CheckCircle2 } from 'lucide-react';
+import { Flame, Clock, CheckCircle2 } from 'lucide-react';
+import { ProgressMetricCard } from './ProgressMetricCard';
 
 export interface ProgressSummaryProps {
   streakDays: number;
@@ -25,88 +26,47 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
   const safeLessons = Math.max(0, Math.round(completedLessons));
 
   // Circular progress ring math for Laptop/Desktop (xl+)
-  const ringSize = 112;
-  const strokeWidth = 10;
+  const ringSize = 114;
+  const strokeWidth = 11;
   const radius = (ringSize - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (safePercent / 100) * circumference;
 
   return (
     <section aria-label="Your progress" className="h-full">
-      {/* ─── MOBILE & TABLET (< xl): Heading + 3 Compact Colour-Tinted Clay Tiles ─── */}
+      {/* ─── MOBILE & TABLET (< xl): Bold Dark-Plum Heading + 3 Reusable Pastel Clay Tiles ─── */}
       <div className="xl:hidden">
-        <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight drop-shadow-sm mb-3 px-0.5">
+        <h2 className="text-[16px] sm:text-[18px] font-black text-[#2D2654] tracking-tight mb-2.5 sm:mb-3 px-0.5">
           Your Progress
         </h2>
 
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-          {/* 1. Dreamcicle Tint — Day Streak */}
-          <div
-            className="rounded-[22px] bg-[#FFF0EC] border border-white p-3 sm:p-4 flex flex-col items-center text-center"
-            style={{
-              boxShadow:
-                '0 10px 24px rgba(56, 39, 117, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.92)',
-            }}
-          >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#F99E85]/22 flex items-center justify-center mb-2">
-              <Flame className="w-5 h-5 text-[#F4607B]" strokeWidth={2.4} />
-            </div>
-            <span className="text-xl sm:text-2xl font-black text-[#2D2654] leading-none tabular-nums">
-              {safeStreak}
-            </span>
-            <span className="mt-1 text-[11px] sm:text-xs font-bold text-[#625B84] leading-tight">
-              Day Streak
-            </span>
-          </div>
-
-          {/* 2. Blue Lagoon Tint — Practice Minutes */}
-          <div
-            className="rounded-[22px] bg-[#EBF5FF] border border-white p-3 sm:p-4 flex flex-col items-center text-center"
-            style={{
-              boxShadow:
-                '0 10px 24px rgba(56, 39, 117, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.92)',
-            }}
-          >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#5A9AD6]/20 flex items-center justify-center mb-2">
-              <Clock className="w-5 h-5 text-[#5A9AD6]" strokeWidth={2.4} />
-            </div>
-            <span className="text-xl sm:text-2xl font-black text-[#2D2654] leading-none tabular-nums">
-              {safeMinutes}
-            </span>
-            <span className="mt-1 text-[11px] sm:text-xs font-bold text-[#625B84] leading-tight">
-              <span className="sm:hidden">Minutes</span>
-              <span className="hidden sm:inline">Practice Minutes</span>
-            </span>
-          </div>
-
-          {/* 3. Spring Green Tint — Overall Progress */}
-          <div
-            className="rounded-[22px] bg-[#ECF9EF] border border-white p-3 sm:p-4 flex flex-col items-center text-center"
-            style={{
-              boxShadow:
-                '0 10px 24px rgba(56, 39, 117, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.92)',
-            }}
-          >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#78C681]/22 flex items-center justify-center mb-2">
-              <BarChart3 className="w-5 h-5 text-[#78C681]" strokeWidth={2.4} />
-            </div>
-            <span className="text-xl sm:text-2xl font-black text-[#2D2654] leading-none tabular-nums">
-              {safePercent}%
-            </span>
-            <span className="mt-1 text-[11px] sm:text-xs font-bold text-[#625B84] leading-tight">
-              <span className="sm:hidden">Overall</span>
-              <span className="hidden sm:inline">Overall Progress</span>
-            </span>
-          </div>
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5 md:gap-4">
+          <ProgressMetricCard
+            variant="streak"
+            value={safeStreak}
+            label="Day Streak"
+          />
+          <ProgressMetricCard
+            variant="minutes"
+            value={safeMinutes}
+            label="Practice Minutes"
+            compactLabel="Minutes"
+          />
+          <ProgressMetricCard
+            variant="progress"
+            value={`${safePercent}%`}
+            label="Overall Progress"
+            compactLabel="Overall"
+          />
         </div>
       </div>
 
       {/* ─── LAPTOP & DESKTOP (xl+): Creamy-White Clay Card with Circular Progress Ring ─── */}
       <div
-        className="hidden xl:flex h-full bg-[#FFF9FD]/95 rounded-[28px] border border-white p-6 flex-col justify-between gap-4"
+        className="hidden xl:flex h-full bg-[#FFFDFE]/96 rounded-[28px] border border-white p-6 flex-col justify-between gap-4"
         style={{
           boxShadow:
-            '0 14px 32px rgba(56, 39, 117, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.96)',
+            '0 14px 32px rgba(89, 78, 173, 0.13), 0 2px 6px rgba(89, 78, 173, 0.06), inset 0 2px 0 rgba(255, 255, 255, 1)',
         }}
       >
         <h2 className="text-xl font-black tracking-tight text-[#2D2654]">
@@ -114,8 +74,8 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
         </h2>
 
         <div className="flex items-center gap-5">
-          {/* Left: SVG Circular Progress Ring */}
-          <div className="relative shrink-0 w-[112px] h-[112px] flex items-center justify-center">
+          {/* Left: SVG Circular Progress Donut Ring */}
+          <div className="relative shrink-0 w-[114px] h-[114px] flex items-center justify-center">
             <svg
               width={ringSize}
               height={ringSize}
@@ -134,7 +94,7 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
                 cy={ringSize / 2}
                 r={radius}
                 fill="none"
-                stroke="#EAE5F9"
+                stroke="#ECE5FA"
                 strokeWidth={strokeWidth}
               />
               <circle
@@ -167,7 +127,7 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
                 <Flame className="w-4 h-4 text-[#F4607B]" strokeWidth={2.5} />
               </span>
               <div className="min-w-0 flex items-baseline gap-1.5">
-                <span className="text-sm font-black text-[#2D2654] tabular-nums">
+                <span className="text-[15px] font-black text-[#2D2654] tabular-nums">
                   {safeStreak}
                 </span>
                 <span className="text-xs font-bold text-[#625B84] truncate">
@@ -181,7 +141,7 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
                 <Clock className="w-4 h-4 text-[#5A9AD6]" strokeWidth={2.5} />
               </span>
               <div className="min-w-0 flex items-baseline gap-1.5">
-                <span className="text-sm font-black text-[#2D2654] tabular-nums">
+                <span className="text-[15px] font-black text-[#2D2654] tabular-nums">
                   {safeMinutes}
                 </span>
                 <span className="text-xs font-bold text-[#625B84] truncate">
@@ -192,10 +152,10 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
 
             <div className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-xl bg-[#ECF9EF] flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-4 h-4 text-[#78C681]" strokeWidth={2.5} />
+                <CheckCircle2 className="w-4 h-4 text-[#58B064]" strokeWidth={2.5} />
               </span>
               <div className="min-w-0 flex items-baseline gap-1.5">
-                <span className="text-sm font-black text-[#2D2654] tabular-nums">
+                <span className="text-[15px] font-black text-[#2D2654] tabular-nums">
                   {safeLessons}
                 </span>
                 <span className="text-xs font-bold text-[#625B84] truncate">

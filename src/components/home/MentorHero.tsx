@@ -4,99 +4,150 @@
  */
 
 import React from 'react';
-import { WelcomeHeader, HomeNotificationItem } from './WelcomeHeader';
+import { VIBEXHeader, HomeNotificationItem } from './VIBEXHeader';
 
 export interface MentorHeroProps {
   userName: string;
   notifications: HomeNotificationItem[];
   onNavigateToProfile: () => void;
+  defaultMentorAvatar?: 'vibe' | 'echo';
 }
 
 /**
- * Dreamy floating pastel fantasy castle silhouette on the far-right horizon
- * harmonized strictly with VIBEX pastel plum/pink/dandelion hues.
+ * Dreamy floating pastel fantasy castle island vignette on the right horizon,
+ * softly clipped from the official Piano Kingdom artwork and resting on fluffy clouds.
  */
-const FloatingCastleVignette: React.FC = () => (
-  <svg
-    viewBox="0 0 220 180"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
+const FloatingCastleIsland: React.FC = () => (
+  <div
     aria-hidden="true"
-    className="hidden md:block absolute right-3 xl:right-6 bottom-6 w-[150px] xl:w-[210px] h-auto opacity-45 pointer-events-none select-none z-0"
+    className="hidden md:block absolute right-2 lg:right-6 xl:right-10 bottom-6 lg:bottom-8 xl:bottom-10 w-[165px] lg:w-[205px] xl:w-[270px] h-[126px] lg:h-[154px] xl:h-[198px] pointer-events-none select-none z-[5]"
   >
-    {/* Soft glow behind castle */}
-    <ellipse cx="115" cy="108" rx="82" ry="52" fill="#FFF9FD" opacity="0.28" />
-    {/* Floating cloud island base */}
-    <path
-      d="M36 144 C36 130, 54 124, 68 128 C78 114, 102 112, 118 122 C134 114, 158 118, 166 130 C182 128, 194 136, 192 148 C190 158, 174 162, 158 160 L60 160 C44 160, 36 154, 36 144 Z"
-      fill="#FFF9FD"
-      opacity="0.72"
+    {/* Soft dreamy halo */}
+    <div
+      className="absolute inset-2 rounded-full blur-2xl opacity-55"
+      style={{
+        background:
+          'radial-gradient(circle, rgba(255,244,252,0.85) 0%, rgba(242,187,217,0.45) 55%, transparent 78%)',
+      }}
     />
-    {/* Left turret */}
-    <rect x="64" y="88" width="22" height="44" rx="4" fill="#ECE4FF" />
-    <path d="M60 88 L75 56 L90 88 Z" fill="#F4607B" opacity="0.78" />
-    <rect x="72" y="102" width="6" height="10" rx="3" fill="#594EAD" opacity="0.5" />
-    {/* Center grand spire */}
-    <rect x="92" y="64" width="38" height="68" rx="5" fill="#FFF9FD" />
-    <path d="M87 66 L111 26 L135 66 Z" fill="#594EAD" opacity="0.65" />
-    <path d="M111 16 L111 28 M111 16 L122 20 L111 24" stroke="#F6D781" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    <rect x="105" y="84" width="12" height="18" rx="6" fill="#F6D781" opacity="0.85" />
-    <path d="M101 132 L101 114 C101 108, 121 108, 121 114 L121 132 Z" fill="#594EAD" opacity="0.45" />
-    {/* Right turret */}
-    <rect x="136" y="82" width="24" height="50" rx="4" fill="#ECE4FF" />
-    <path d="M132 82 L148 48 L164 82 Z" fill="#F99E85" opacity="0.85" />
-    <rect x="145" y="98" width="6" height="10" rx="3" fill="#594EAD" opacity="0.5" />
-    {/* Sparkles */}
-    <path d="M52 46 L54 52 L60 54 L54 56 L52 62 L50 56 L44 54 L50 52 Z" fill="#F6D781" />
-    <path d="M174 38 L175.5 42.5 L180 44 L175.5 45.5 L174 50 L172.5 45.5 L168 44 L172.5 42.5 Z" fill="#FFF9FD" />
-  </svg>
+
+    {/* Softly masked pastel castle from official kingdom artwork */}
+    <div
+      className="relative w-full h-full overflow-hidden rounded-full opacity-90"
+      style={{
+        WebkitMaskImage:
+          'radial-gradient(ellipse 68% 64% at 52% 48%, rgba(0,0,0,0.96) 28%, rgba(0,0,0,0.62) 56%, transparent 88%)',
+        maskImage:
+          'radial-gradient(ellipse 68% 64% at 52% 48%, rgba(0,0,0,0.96) 28%, rgba(0,0,0,0.62) 56%, transparent 88%)',
+      }}
+    >
+      <img
+        src="/assets/maps/piano-kingdom-world.jpg"
+        alt=""
+        draggable={false}
+        className="w-full h-full object-cover object-[76%_8%] scale-[1.55] saturate-[0.95] brightness-[1.06]"
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(169,132,216,0.22) 0%, rgba(242,187,217,0.18) 58%, rgba(255,245,252,0.75) 100%)',
+        }}
+      />
+    </div>
+
+    {/* Fluffy cloud pillow underneath the floating castle */}
+    <svg
+      viewBox="0 0 260 68"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="absolute -bottom-2 inset-x-0 w-full h-12 xl:h-14"
+    >
+      <path
+        d="M18 52 C16 36, 36 28, 54 34 C66 16, 98 14, 118 28 C136 14, 174 16, 190 32 C210 26, 236 34, 240 48 C242 58, 226 64, 206 64 L48 64 C28 64, 18 60, 18 52 Z"
+        fill="#FFF6FC"
+        opacity="0.88"
+      />
+      <path
+        d="M42 56 C44 45, 62 40, 80 44 C94 33, 126 32, 144 43 C162 34, 194 36, 208 48 C218 54, 210 64, 192 64 L64 64 C48 64, 40 61, 42 56 Z"
+        fill="#FFFFFF"
+        opacity="0.92"
+      />
+    </svg>
+  </div>
 );
 
 export const MentorHero: React.FC<MentorHeroProps> = ({
   userName,
   notifications,
   onNavigateToProfile,
+  defaultMentorAvatar = 'vibe',
 }) => {
   return (
     <section
       aria-label="Welcome hero"
-      className="relative rounded-[28px] sm:rounded-[32px] overflow-hidden border border-white/30"
+      className="relative w-full overflow-hidden"
       style={{
         background:
-          'linear-gradient(155deg, #594EAD 0%, #7C68C8 46%, #C394DC 78%, #F2B5D4 100%)',
-        boxShadow:
-          '0 18px 42px rgba(45, 38, 84, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.34)',
+          'linear-gradient(165deg, #594EAD 0%, #7C66C8 46%, #B98EDD 76%, #F2BBD9 100%)',
       }}
     >
-      {/* Subtle Magical Sky Sparkles & Floating Musical Notes */}
-      <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+      {/* Subtle Magical Sky Sparkles & Floating White Musical Notes */}
+      <div
+        className="absolute inset-0 pointer-events-none select-none overflow-hidden"
+        aria-hidden="true"
+      >
+        {/* Soft sunlit pink-lavender atmospheric glow behind mentors */}
+        <div
+          className="absolute right-[10%] xl:right-[24%] bottom-[12%] w-64 h-64 xl:w-96 xl:h-96 rounded-full blur-3xl opacity-45"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255,244,250,0.85) 0%, rgba(242,187,217,0.4) 52%, transparent 75%)',
+          }}
+        />
+
         <span
-          className="absolute top-[22%] left-[44%] text-white/35 text-lg sm:text-xl font-bold"
-          style={{ transform: 'rotate(-12deg)' }}
+          className="absolute top-[20%] left-[44%] xl:left-[35%] text-white/45 text-lg sm:text-xl xl:text-2xl font-bold"
+          style={{ transform: 'rotate(-14deg)' }}
         >
           ♪
         </span>
         <span
-          className="absolute top-[16%] right-[36%] text-[#F6D781]/65 text-base sm:text-lg font-bold"
-          style={{ transform: 'rotate(10deg)' }}
+          className="absolute top-[14%] right-[36%] xl:right-[42%] text-white/50 text-base sm:text-lg xl:text-xl font-bold"
+          style={{ transform: 'rotate(12deg)' }}
         >
           ♫
         </span>
         <span
-          className="hidden sm:inline absolute top-[54%] left-[48%] text-white/28 text-xl font-bold"
+          className="hidden sm:inline absolute top-[46%] left-[48%] xl:left-[40%] text-white/35 text-xl font-bold"
           style={{ transform: 'rotate(-8deg)' }}
         >
-          ♩
+          ♪
         </span>
+        <span
+          className="hidden md:inline absolute top-[24%] right-[22%] text-[#F6D781]/80 text-lg font-bold"
+          style={{ transform: 'rotate(8deg)' }}
+        >
+          ♫
+        </span>
+
+        {/* Delicate 4-point sparkles */}
         <svg
-          className="absolute top-14 left-[34%] w-4 h-4 text-[#F6D781]/75"
+          className="absolute top-12 left-[32%] w-4 h-4 text-[#F6D781]/85"
           viewBox="0 0 24 24"
           fill="currentColor"
         >
           <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
         </svg>
         <svg
-          className="absolute top-10 right-[26%] w-3.5 h-3.5 text-white/65"
+          className="absolute top-9 right-[26%] w-3.5 h-3.5 text-white/75"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+        </svg>
+        <svg
+          className="hidden xl:block absolute top-24 left-[54%] w-3 h-3 text-white/70"
           viewBox="0 0 24 24"
           fill="currentColor"
         >
@@ -104,75 +155,91 @@ export const MentorHero: React.FC<MentorHeroProps> = ({
         </svg>
       </div>
 
-      {/* Dreamy Pastel Castle Vignette on Far-Right Horizon */}
-      <FloatingCastleVignette />
+      {/* Dreamy Pastel Castle Island Vignette on Far-Right Horizon */}
+      <FloatingCastleIsland />
 
-      {/* Soft Layered Pastel SVG Clouds Along Bottom Edge */}
+      {/* Back Fluffy Pastel Cloud Layer (behind mentors for dreamy depth) */}
       <svg
-        viewBox="0 0 960 120"
+        viewBox="0 0 1440 160"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         preserveAspectRatio="none"
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 w-full h-14 sm:h-20 xl:h-24 pointer-events-none select-none z-10"
+        className="absolute inset-x-0 bottom-0 w-full h-24 sm:h-28 xl:h-36 pointer-events-none select-none z-[6]"
       >
-        {/* Back pastel lavender-pink cloud layer */}
         <path
-          d="M0 95 C45 58, 115 62, 165 80 C215 44, 305 46, 360 76 C420 50, 505 56, 565 82 C625 46, 725 44, 795 76 C848 52, 915 58, 960 84 L960 120 L0 120 Z"
-          fill="#F9E3F3"
-          opacity="0.34"
-        />
-        {/* Front soft creamy cloud mist */}
-        <path
-          d="M0 105 C62 76, 138 82, 198 96 C268 70, 355 76, 422 98 C488 74, 576 78, 646 98 C722 72, 818 76, 892 98 C920 90, 944 92, 960 98 L960 120 L0 120 Z"
-          fill="#FFF9FD"
-          opacity="0.46"
+          d="M0 112 C62 68, 152 62, 224 94 C284 44, 396 40, 474 84 C544 46, 654 52, 730 92 C812 42, 938 38, 1028 84 C1104 46, 1216 48, 1296 86 C1352 60, 1404 66, 1440 84 L1440 160 L0 160 Z"
+          fill="#FCE4F3"
+          opacity="0.52"
         />
       </svg>
 
-      {/* Hero Foreground Layout */}
-      <div className="relative z-20 px-4 sm:px-6 md:px-8 pt-4 sm:pt-5 flex flex-col">
-        {/* Top Row: BrandLogo (< xl) + Notification Bell + Profile Avatar */}
-        <WelcomeHeader
+      {/* Hero Foreground Container (aligned with lower content column width) */}
+      <div className="relative z-20 w-full max-w-[440px] md:max-w-[960px] xl:max-w-[1160px] mx-auto px-4 sm:px-6 xl:px-8 pt-3.5 sm:pt-4 xl:pt-5">
+        {/* Top Row: VIBEXLogo (< xl) + Notification Bell & Circular Profile Avatar */}
+        <VIBEXHeader
           userName={userName}
           notifications={notifications}
           onNavigateToProfile={onNavigateToProfile}
+          defaultMentorAvatar={defaultMentorAvatar}
         />
 
-        {/* Greeting (Left) + Locked Vibe & Echo Standing Shoulder-to-Shoulder (Right) */}
-        <div className="mt-3 sm:mt-4 xl:mt-1 flex items-end justify-between gap-2 sm:gap-4 min-h-[150px] sm:min-h-[185px] md:min-h-[215px] xl:min-h-[230px]">
+        {/* Greeting (Left) + Large Locked Vibe & Echo Shoulder-to-Shoulder (Right) */}
+        <div className="mt-2 sm:mt-2.5 md:mt-1 xl:mt-0 flex items-end justify-between gap-2 sm:gap-4 min-h-[146px] sm:min-h-[164px] md:min-h-[158px] lg:min-h-[176px] xl:min-h-[240px]">
           {/* Personalized Greeting */}
-          <div className="flex-1 min-w-0 pb-6 sm:pb-8 md:pb-10 xl:pb-12 pr-1 sm:pr-4 z-20">
-            <h1 className="text-[24px] sm:text-3xl md:text-4xl xl:text-[42px] font-black text-white tracking-tight leading-[1.12] drop-shadow-[0_2px_10px_rgba(45,30,98,0.28)]">
+          <div className="flex-1 min-w-0 pb-10 sm:pb-12 md:pb-11 xl:pb-16 pr-1 sm:pr-4 z-20">
+            <h1 className="text-[24px] sm:text-[30px] md:text-[34px] xl:text-[44px] font-black text-white tracking-tight leading-[1.1] drop-shadow-[0_3px_12px_rgba(45,30,98,0.28)]">
               Hi, {userName}!{' '}
               <span role="img" aria-label="waving hand" className="inline-block">
                 👋
               </span>
             </h1>
-            <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm md:text-base xl:text-lg font-semibold text-white/92 leading-snug max-w-md drop-shadow-[0_1px_6px_rgba(45,30,98,0.20)]">
+            <p className="mt-1.5 sm:mt-2 text-[12px] sm:text-sm md:text-[15px] xl:text-[18px] font-semibold text-white/95 leading-snug max-w-[230px] sm:max-w-sm xl:max-w-md drop-shadow-[0_2px_8px_rgba(45,30,98,0.20)]">
               Ready for another musical adventure?
             </p>
           </div>
 
-          {/* Official Locked Vibe & Echo Hero Cutouts Standing Shoulder-to-Shoulder */}
-          <div className="relative shrink-0 self-end flex items-end justify-end z-20 pointer-events-none select-none xl:mr-14">
-            {/* Vibe (left, waving, slightly forward) */}
+          {/* Official Locked Vibe & Echo Standing Shoulder-to-Shoulder */}
+          <div className="relative shrink-0 self-end flex items-end justify-end z-20 pointer-events-none select-none pb-3 sm:pb-4 md:mr-24 lg:mr-32 xl:mr-44">
+            {/* Vibe (left, waving warmly) */}
             <img
               src="/assets/characters/vibe-hero-cutout.png"
               alt="Vibe, your VIBEX musical mentor"
               draggable={false}
-              className="relative z-20 h-[132px] sm:h-[172px] md:h-[208px] xl:h-[238px] w-auto object-contain object-bottom drop-shadow-[0_10px_18px_rgba(45,30,98,0.34)]"
+              className="relative z-20 h-[142px] sm:h-[168px] md:h-[168px] lg:h-[188px] xl:h-[244px] w-auto object-contain object-bottom drop-shadow-[0_12px_20px_rgba(45,30,98,0.32)]"
             />
             {/* Echo (right, headphones, right beside Vibe) */}
             <img
               src="/assets/characters/echo-hero-cutout.png"
               alt="Echo, your VIBEX musical mentor"
               draggable={false}
-              className="relative z-10 -ml-5 sm:-ml-6 md:-ml-7 xl:-ml-8 h-[138px] sm:h-[180px] md:h-[218px] xl:h-[248px] w-auto object-contain object-bottom drop-shadow-[0_10px_18px_rgba(45,30,98,0.32)]"
+              className="relative z-10 -ml-6 sm:-ml-7 md:-ml-7 xl:-ml-9 h-[150px] sm:h-[176px] md:h-[176px] lg:h-[198px] xl:h-[256px] w-auto object-contain object-bottom drop-shadow-[0_12px_20px_rgba(45,30,98,0.30)]"
             />
           </div>
         </div>
       </div>
+
+      {/* Front Fluffy Cloud Horizon Melting Seamlessly into #F4EAF9 Lower Surface */}
+      <svg
+        viewBox="0 0 1440 120"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 w-full h-14 sm:h-16 md:h-16 xl:h-[88px] pointer-events-none select-none z-[25]"
+      >
+        {/* Soft white-pink upper rim highlight */}
+        <path
+          d="M0 78 C78 38, 174 44, 248 72 C328 32, 434 36, 514 70 C596 36, 702 38, 782 72 C868 30, 984 32, 1072 70 C1154 34, 1260 38, 1344 68 C1384 54, 1418 54, 1440 62 L1440 120 L0 120 Z"
+          fill="#FFF8FD"
+          opacity="0.72"
+        />
+        {/* Seamless lower canvas merge (#F4EAF9) */}
+        <path
+          d="M0 92 C86 60, 184 66, 272 88 C362 54, 474 58, 564 88 C654 58, 764 60, 854 88 C948 52, 1068 56, 1164 86 C1252 58, 1356 60, 1440 82 L1440 120 L0 120 Z"
+          fill="#F4EAF9"
+        />
+      </svg>
     </section>
   );
 };
