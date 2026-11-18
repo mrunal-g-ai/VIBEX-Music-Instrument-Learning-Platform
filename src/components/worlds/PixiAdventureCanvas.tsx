@@ -28,6 +28,8 @@ interface PixiAdventureCanvasProps {
   world: AdventureWorldKey | InstrumentType;
   /** Optional parent element ref to capture pointer taps without blocking UI clicks */
   interactionTargetRef?: React.RefObject<HTMLElement | null>;
+  /** Optional vertical scroll ratio (0..1) for subtle atmospheric parallax drift */
+  scrollRatio?: number;
   className?: string;
 }
 
@@ -176,9 +178,12 @@ function normalizeWorld(world: AdventureWorldKey | InstrumentType): AdventureWor
 export const PixiAdventureCanvas: React.FC<PixiAdventureCanvasProps> = ({
   world,
   interactionTargetRef,
+  scrollRatio = 0,
   className = '',
 }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const scrollRatioRef = useRef<number>(scrollRatio);
+  scrollRatioRef.current = scrollRatio;
   const [fallbackActive, setFallbackActive] = useState(false);
 
   const normalizedWorld = normalizeWorld(world);
@@ -207,8 +212,8 @@ export const PixiAdventureCanvas: React.FC<PixiAdventureCanvasProps> = ({
     const initPixi = async () => {
       try {
         const rect = hostEl.getBoundingClientRect();
-        const initialWidth = Math.max(240, Math.round(hostEl.clientWidth || rect.width || 420));
-        const initialHeight = Math.max(360, Math.round(hostEl.clientHeight || rect.height || 740));
+        const initialWidth = Math.min(2048, Math.max(240, Math.round(hostEl.clientWidth || rect.width || 420)));
+        const initialHeight = Math.min(1600, Math.max(360, Math.round(hostEl.clientHeight || rect.height || 740)));
 
         const pixiApp = new Application();
         await pixiApp.init({
@@ -428,8 +433,8 @@ export const PixiAdventureCanvas: React.FC<PixiAdventureCanvasProps> = ({
           resizeObserver = new ResizeObserver((entries) => {
             if (cancelled || !app) return;
             for (const entry of entries) {
-              const nextW = Math.max(200, Math.round(entry.contentRect.width));
-              const nextH = Math.max(280, Math.round(entry.contentRect.height));
+              const nextW = Math.min(2048, Math.max(200, Math.round(entry.contentRect.width)));
+              const nextH = Math.min(1600, Math.max(280, Math.round(entry.contentRect.height)));
               if (Math.abs(nextW - viewW) > 4 || Math.abs(nextH - viewH) > 4) {
                 viewW = nextW;
                 viewH = nextH;
@@ -446,9 +451,12 @@ export const PixiAdventureCanvas: React.FC<PixiAdventureCanvasProps> = ({
 
         // 6. Main Animation Ticker
         let elapsed = 0;
+        let lastScrollRatio = scrollRatioRef.current;
         pixiApp.ticker.add((ticker) => {
           const dt = Math.min(ticker.deltaTime, 2.5);
           elapsed += dt;
+          const scrollDelta = scrollRatioRef.current - lastScrollRatio;
+          lastScrollRatio = scrollRatioRef.current;
 
           // Waterfall mist sparkles (y: 22%–48%)
           mistGraphics.clear();
@@ -493,12 +501,15 @@ export const PixiAdventureCanvas: React.FC<PixiAdventureCanvasProps> = ({
             }
           }
 
-          // Golden fireflies
+          // Golden fireflies (with subtle vertical parallax when scrolling continuous map)
           for (const f of fireflies) {
             f.nx += (f.vx + Math.sin(elapsed * f.swayFreq + f.phase) * f.swayAmp) * dt;
-            f.ny += f.vy * dt;
-            if (f.ny < 0.14) {
+            f.ny += f.vy * dt - scrollDelta * 0.45;
+            if (f.ny < 0.06) {
               f.ny = 0.94;
+              f.nx = 0.08 + Math.random() * 0.84;
+            } else if (f.ny > 0.96) {
+              f.ny = 0.08;
               f.nx = 0.08 + Math.random() * 0.84;
             }
             if (f.nx < 0.03) f.nx = 0.97;
@@ -513,10 +524,13 @@ export const PixiAdventureCanvas: React.FC<PixiAdventureCanvasProps> = ({
 
           // Pastel musical note glints
           for (const n of notes) {
-            n.ny += n.vy * dt;
+            n.ny += n.vy * dt - scrollDelta * 0.6;
             n.nx += (n.vx + Math.sin(elapsed * 0.022 + n.phase) * 0.00018) * dt;
-            if (n.ny < 0.16) {
+            if (n.ny < 0.08) {
               n.ny = 0.95;
+              n.nx = 0.1 + Math.random() * 0.8;
+            } else if (n.ny > 0.96) {
+              n.ny = 0.1;
               n.nx = 0.1 + Math.random() * 0.8;
             }
             if (n.nx < 0.04) n.nx = 0.96;

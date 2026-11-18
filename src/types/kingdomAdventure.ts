@@ -26,8 +26,30 @@ export interface KingdomPalette {
   officialHexes: Record<string, string>;
 }
 
+export type LessonActNumber = 1 | 2 | 3;
+export type LessonDifficultyLevel = 'beginner' | 'intermediate' | 'advanced';
+
+export interface LessonMistakeCorrection {
+  mistake: string;
+  correction: string;
+}
+
+export interface LessonPedagogyDetails {
+  learningObjective: string;
+  stepByStepExplanation: string[];
+  instrumentDemonstration: string;
+  practicalExercise: string;
+  commonMistakesAndCorrections: LessonMistakeCorrection[];
+  guidedPractice: string;
+  independentPractice: string;
+  shortAssessment: string;
+  completionCriteria: string;
+  mediaStatus?: 'video_available' | 'interactive_synth_demo' | 'pending_video';
+  videoUrl?: string;
+}
+
 export interface KingdomRegion {
-  regionNumber: number; // 1 to 6
+  regionNumber: number; // 1 to N (currently 9 regions across 3 Acts)
   id: string;
   name: string;
   subtitle: string;
@@ -44,9 +66,12 @@ export interface KingdomLesson {
   id: string; // e.g. 'pk_01', 'gg_01', 'vv_01', 'bb_01'
   instrument: InstrumentType;
   kingdomId: KingdomId;
-  lessonNumber: number; // 1 to 24
-  regionNumber: number; // 1 to 6
+  lessonNumber: number; // 1 to N (currently 36 per instrument)
+  regionNumber: number; // 1 to N (currently 9 per instrument)
   regionName: string;
+  actNumber?: LessonActNumber;
+  actName?: string;
+  difficulty?: LessonDifficultyLevel;
   title: string;
   subtitle: string;
   durationMinutes: number;
@@ -59,6 +84,7 @@ export interface KingdomLesson {
   practiceTarget: string;
   targetBpm: number;
   passingAccuracy: number;
+  pedagogy?: LessonPedagogyDetails;
 }
 
 export interface KingdomNodeCoord {

@@ -7,7 +7,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolveMapLessonNodes } from '../src/services/mapLessonResolver';
+import {
+  resolveContinuousWorldMap,
+  resolveMapLessonNodes,
+} from '../src/services/mapLessonResolver';
+import { getKingdomByInstrument } from '../src/data/kingdoms/kingdomRegistry';
 import { UnifiedKingdomProgressService } from '../src/services/unifiedKingdomProgressService';
 import { VibexUnityWorldBridge } from '../src/services/unityWorldBridge';
 import { getAllInstrumentThemes, VIBEX_OFFICIAL_COLORS } from '../src/theme/vibexBrandTheme';
@@ -48,18 +52,27 @@ describe('VIBEX — Map-Based Learning Restructure & Unified 6-Colour System', (
     }
   });
 
-  it('should resolve 24 real, instrument-isolated curriculum nodes for each of the four adventure maps', () => {
+  it('should resolve all real, instrument-isolated curriculum nodes dynamically for each of the four adventure maps', () => {
     const instruments = ['keyboard', 'guitar', 'violin', 'bansuri'] as const;
 
     for (const inst of instruments) {
-      const nodes = resolveMapLessonNodes(inst);
-      assert.strictEqual(nodes.length, 24, `${inst} map must have 24 real curriculum nodes`);
+      const kingdom = getKingdomByInstrument(inst);
+      const { layout, nodes } = resolveContinuousWorldMap(inst);
+      assert.strictEqual(
+        nodes.length,
+        kingdom.lessons.length,
+        `${inst} map must dynamically resolve every curriculum lesson without cap`
+      );
+      assert.ok(nodes.length >= 24, `${inst} map must contain at least 24 lessons (36 in full 3-Act curriculum)`);
 
       for (const node of nodes) {
         assert.strictEqual(node.lesson.instrument, inst, 'Nodes must be strictly isolated to active instrument');
         assert.ok(node.lesson.title.length > 0, 'Every node must have a real curriculum title');
-        assert.ok(node.x >= 100 && node.x <= 800, 'Node X coordinate within illustrated world');
-        assert.ok(node.y >= 300 && node.y <= 1550, 'Node Y coordinate within illustrated world');
+        assert.ok(node.x >= 200 && node.x <= 800, 'Node X coordinate within continuous S-curve bounds');
+        assert.ok(
+          node.y >= layout.topHeadroom && node.y <= layout.totalHeight,
+          'Node Y coordinate within dynamic continuous world height'
+        );
       }
     }
 

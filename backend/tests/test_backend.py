@@ -13,10 +13,16 @@ _TEST_DB_PATH = Path(_TEST_DB_DIR.name) / "vibex_test.db"
 os.environ["DATABASE_URL"] = f"sqlite:///{_TEST_DB_PATH.as_posix()}"
 
 from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy.orm import sessionmaker  # noqa: E402
 from backend.app.database import SessionLocal, engine, normalize_database_url  # noqa: E402
 from backend.app.main import app  # noqa: E402
-from backend.app.models import User  # noqa: E402
+from backend.app.models import Lesson, LessonProgress, User  # noqa: E402
 from backend.app.services.cache import cache  # noqa: E402
+from backend.app.services.curriculum_catalog import (  # noqa: E402
+    CURRICULUM_144_CATALOG,
+    REQUIRED_CONTENT_KEYS,
+    sync_curriculum_to_db,
+)
 from backend.app.services.security import hash_password  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -439,6 +445,17 @@ class TestVibexBackendAPI(unittest.TestCase):
         self.assertEqual(lesson_res.status_code, 201, msg=lesson_res.text)
         self.assertEqual(lesson_res.json()["slug"], "violin-m2-vibrato")
 
+        # Clean up temporary admin-created test lesson so authoritative 144-lesson catalog assertions remain isolated
+        db_cleanup = SessionLocal()
+        try:
+            temp_lesson = db_cleanup.query(Lesson).filter(Lesson.slug == "violin-m2-vibrato").first()
+            if temp_lesson:
+                db_cleanup.delete(temp_lesson)
+                db_cleanup.commit()
+            cache.delete_prefix("curriculum:")
+        finally:
+            db_cleanup.close()
+
         song_res = self.client.post(
             "/api/admin/songs",
             headers=admin_headers,
@@ -552,6 +569,200 @@ class TestVibexBackendAPI(unittest.TestCase):
         self.assertEqual(cache.get_json("test:key:1"), {"ok": True})
         cache.delete_prefix("test:key:")
         self.assertIsNone(cache.get_json("test:key:1"))
+
+    # ── Authoritative 144-Lesson Curriculum Catalog & Validation Tests ───────
+
+    def test_sync_curriculum_144_idempotent_and_preserves_admin_edits(self):
+        self.assertEqual(len(CURRICULUM_144_CATALOG), 144)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            iso_db = Path(tmpdir) / "sync_144.db"
+            iso_url = f"sqlite:///{iso_db.as_posix()}"
+            alembic_cfg = Config(str(ALEMBIC_INI))
+            alembic_cfg.set_main_option("sqlalchemy.url", iso_url)
+
+            with patch.dict(os.environ, {"DATABASE_URL": iso_url}):
+                command.upgrade(alembic_cfg, "head")
+
+            iso_engine = create_engine(iso_url)
+            IsoSession = sessionmaker(bind=iso_engine)
+            db = IsoSession()
+            try:
+                first_run = sync_curriculum_to_db(db)
+                self.assertEqual(first_run["inserted"], 144)
+                self.assertEqual(first_run["total_catalog"], 144)
+                self.assertEqual(db.query(Lesson).count(), 144)
+
+                # Running twice must be strictly idempotent with 0 duplicates and 0 fake users/progress
+                second_run = sync_curriculum_to_db(db)
+                self.assertEqual(second_run["inserted"], 0)
+                self.assertEqual(second_run["existing"], 144)
+                self.assertEqual(db.query(Lesson).count(), 144)
+                self.assertEqual(db.query(User).count(), 0)
+                self.assertEqual(db.query(LessonProgress).count(), 0)
+
+                # Simulate an admin editing a lesson row -> re-sync must NOT overwrite it
+                edited = db.query(Lesson).filter(Lesson.slug == "pk_01").first()
+                self.assertIsNotNone(edited)
+                edited.title = "Introduction to the Piano (Admin Curated)"
+                db.commit()
+
+                third_run = sync_curriculum_to_db(db)
+                self.assertEqual(third_run["inserted"], 0)
+                self.assertEqual(db.query(Lesson).count(), 144)
+                refreshed = db.query(Lesson).filter(Lesson.slug == "pk_01").first()
+                self.assertEqual(refreshed.title, "Introduction to the Piano (Admin Curated)")
+            finally:
+                db.close()
+                iso_engine.dispose()
+
+    def test_curriculum_lessons_endpoint_all_four_instruments(self):
+        expected_specs = [
+            ("piano", "keyboard", "pk_", "Vibe"),
+            ("keyboard", "keyboard", "pk_", "Vibe"),
+            ("guitar", "guitar", "gg_", "Vibe"),
+            ("violin", "violin", "vv_", "Echo"),
+            ("bansuri", "bansuri", "bb_", "Echo"),
+        ]
+
+        seen_global_titles = set()
+        seen_global_slugs = set()
+
+        for query_inst, canonical_inst, prefix, expected_mentor in expected_specs:
+            res = self.client.get(f"/api/curriculum/{query_inst}/lessons")
+            self.assertEqual(res.status_code, 200, msg=res.text)
+            lessons = res.json()
+            self.assertEqual(len(lessons), 36, msg=f"Expected 36 lessons for {query_inst}")
+
+            # Verify ordering 1..36 and slug naming
+            numbers = [l["lesson_number"] for l in lessons]
+            self.assertEqual(numbers, list(range(1, 37)))
+
+            slugs = [l["slug"] for l in lessons]
+            expected_slugs = [f"{prefix}{n:02d}" for n in range(1, 37)]
+            self.assertEqual(slugs, expected_slugs)
+
+            # Verify 12 beginner, 12 intermediate, 12 advanced & mentor alignment
+            difficulties = [l["difficulty"] for l in lessons]
+            self.assertEqual(difficulties.count("beginner"), 12)
+            self.assertEqual(difficulties.count("intermediate"), 12)
+            self.assertEqual(difficulties.count("advanced"), 12)
+
+            acts = [l["act_number"] for l in lessons]
+            self.assertEqual(acts.count(1), 12)
+            self.assertEqual(acts.count(2), 12)
+            self.assertEqual(acts.count(3), 12)
+
+            for lesson in lessons:
+                self.assertEqual(lesson["instrument_slug"], canonical_inst)
+                self.assertEqual(lesson["mentor_name"], expected_mentor)
+                self.assertTrue(lesson["learning_objective"])
+                self.assertIsInstance(lesson["content"], dict)
+                for req_key in REQUIRED_CONTENT_KEYS:
+                    self.assertTrue(
+                        lesson["content"].get(req_key),
+                        msg=f"Missing content key '{req_key}' in {lesson['slug']}",
+                    )
+
+                if query_inst != "piano":  # avoid double-counting alias with keyboard
+                    self.assertNotIn(lesson["slug"], seen_global_slugs)
+                    self.assertNotIn(lesson["title"].strip().lower(), seen_global_titles)
+                    seen_global_slugs.add(lesson["slug"])
+                    seen_global_titles.add(lesson["title"].strip().lower())
+
+        self.assertEqual(len(seen_global_slugs), 144)
+        self.assertEqual(len(seen_global_titles), 144)
+
+        # Also verify /api/curriculum/piano alias resolves cleanly to keyboard curriculum
+        piano_curr = self.client.get("/api/curriculum/piano")
+        self.assertEqual(piano_curr.status_code, 200)
+        self.assertEqual(piano_curr.json()["instrument"], "keyboard")
+        self.assertEqual(len(piano_curr.json()["lessons"]), 36)
+
+    def test_curriculum_validation_summary_endpoint(self):
+        res = self.client.get("/api/curriculum/validation-summary")
+        self.assertEqual(res.status_code, 200, msg=res.text)
+        summary = res.json()
+
+        self.assertEqual(summary["total_lessons"], 144)
+        self.assertEqual(summary["expected_total"], 144)
+        self.assertEqual(summary["duplicate_slug_count"], 0)
+        self.assertEqual(summary["duplicate_title_count"], 0)
+        self.assertEqual(summary["duplicate_count"], 0)
+        self.assertEqual(summary["missing_content_count"], 0)
+        self.assertTrue(summary["valid"])
+
+        for inst in ("keyboard", "guitar", "violin", "bansuri"):
+            self.assertIn(inst, summary["instruments"])
+            info = summary["instruments"][inst]
+            self.assertEqual(info["total"], 36)
+            self.assertEqual(info["beginner"], 12)
+            self.assertEqual(info["intermediate"], 12)
+            self.assertEqual(info["advanced"], 12)
+            self.assertEqual(info["duplicate_titles"], 0)
+            self.assertEqual(info["missing_content"], 0)
+
+    def test_alembic_migration_0001_to_0002_upgrade_downgrade(self):
+        new_cols = {
+            "act_number",
+            "difficulty",
+            "mentor_name",
+            "learning_objective",
+            "content_json",
+        }
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mig_db = Path(tmpdir) / "alembic_0002.db"
+            mig_url = f"sqlite:///{mig_db.as_posix()}"
+
+            alembic_cfg = Config(str(ALEMBIC_INI))
+            alembic_cfg.set_main_option("sqlalchemy.url", mig_url)
+
+            with patch.dict(os.environ, {"DATABASE_URL": mig_url}):
+                # Step 1: Upgrade to 0001 only -> new columns should NOT exist yet
+                command.upgrade(alembic_cfg, "0001_initial_vibex_schema")
+
+            mig_engine = create_engine(mig_url)
+            try:
+                cols_0001 = {c["name"] for c in inspect(mig_engine).get_columns("lessons")}
+                self.assertTrue(new_cols.isdisjoint(cols_0001))
+            finally:
+                mig_engine.dispose()
+
+            # Step 2: Upgrade 0001 -> 0002 (head) -> all 5 new columns MUST exist
+            with patch.dict(os.environ, {"DATABASE_URL": mig_url}):
+                command.upgrade(alembic_cfg, "head")
+
+            mig_engine = create_engine(mig_url)
+            try:
+                cols_0002 = {c["name"] for c in inspect(mig_engine).get_columns("lessons")}
+                self.assertTrue(
+                    new_cols.issubset(cols_0002),
+                    msg=f"Missing 0002 columns: {new_cols - cols_0002}",
+                )
+            finally:
+                mig_engine.dispose()
+
+            # Step 3: Downgrade 0002 -> 0001 -> all 5 columns cleanly dropped
+            with patch.dict(os.environ, {"DATABASE_URL": mig_url}):
+                command.downgrade(alembic_cfg, "0001_initial_vibex_schema")
+
+            mig_engine = create_engine(mig_url)
+            try:
+                cols_down = {c["name"] for c in inspect(mig_engine).get_columns("lessons")}
+                self.assertTrue(new_cols.isdisjoint(cols_down))
+            finally:
+                mig_engine.dispose()
+
+            # Step 4: Re-upgrade 0001 -> 0002 (head) -> all 5 columns restored cleanly
+            with patch.dict(os.environ, {"DATABASE_URL": mig_url}):
+                command.upgrade(alembic_cfg, "head")
+
+            mig_engine = create_engine(mig_url)
+            try:
+                cols_reup = {c["name"] for c in inspect(mig_engine).get_columns("lessons")}
+                self.assertTrue(new_cols.issubset(cols_reup))
+            finally:
+                mig_engine.dispose()
 
 
 if __name__ == "__main__":

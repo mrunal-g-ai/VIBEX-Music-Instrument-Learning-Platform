@@ -127,8 +127,8 @@ export default function App() {
       {/* Global Instrument Transition Overlay */}
       <InstrumentTransitionOverlay />
 
-      {/* Ambient Magical Floating Musical Notes */}
-      <MagicalFloatingNotes count={16} />
+      {/* Ambient Magical Floating Musical Notes (non-map views; map uses PixiJS FX) */}
+      {currentTab !== 'map' && <MagicalFloatingNotes count={16} />}
 
       {/* Top Navbar (HOME | MAP | PRACTICE | SONGS | PROFILE) */}
       <Navbar
@@ -137,15 +137,21 @@ export default function App() {
         streakCount={streakCount}
       />
 
-      {/* Main Responsive Canvas Viewport */}
+      {/* Main Responsive Canvas Viewport (100% Full-Bleed Edge-to-Edge on Map Tab) */}
       <main
         className={
           currentTab === 'map'
-            ? 'flex-1 flex justify-center w-full px-1.5 sm:px-4 md:px-6 pt-1.5 pb-[82px] md:py-3 overflow-x-hidden'
+            ? 'flex-1 flex flex-col w-full max-w-none px-0 py-0 overflow-hidden'
             : 'flex-1 flex justify-center w-full px-4 sm:px-6 py-6 pb-24 md:pb-6 overflow-x-hidden'
         }
       >
-        <div className="w-full max-w-7xl">
+        <div
+          className={
+            currentTab === 'map'
+              ? 'w-full max-w-none flex-1 flex flex-col'
+              : 'w-full max-w-7xl'
+          }
+        >
           {currentTab === 'home' && (
             <HomeView
               onNavigateToLearn={() => handleSelectTab('map')}

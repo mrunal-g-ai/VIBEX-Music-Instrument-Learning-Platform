@@ -16,6 +16,7 @@ from .routers import (
     songs,
 )
 from .services.cache import cache
+from .services.curriculum_catalog import sync_curriculum_to_db
 from .services.seed import seed_catalog
 
 
@@ -38,6 +39,7 @@ def _bootstrap_database() -> None:
     db = SessionLocal()
     try:
         seed_catalog(db)
+        sync_curriculum_to_db(db)
     finally:
         db.close()
 

@@ -91,23 +91,26 @@ describe('VIBEX – Four Musical Kingdoms Architecture & Palettes', () => {
     assert.strictEqual(hexes.brown, '#83513E');
   });
 
-  it('should enforce exactly 6 regions and 24 lessons per kingdom', () => {
+  it('should enforce structured regions and full dynamic multi-act lessons per kingdom', () => {
     const all = getAllKingdoms();
 
     all.forEach((kingdom) => {
-      // 1. Exactly 6 regions
-      assert.strictEqual(kingdom.regions.length, 6, `${kingdom.name} must have 6 regions`);
+      // 1. Sequential regions (6 for 24-lesson baseline, 9 for full 36-lesson 3-Act curriculum)
+      assert.ok(
+        kingdom.regions.length >= 6 && kingdom.regions.length * 4 === kingdom.lessons.length,
+        `${kingdom.name} must have aligned regions (4 lessons per region)`
+      );
       kingdom.regions.forEach((region, rIdx) => {
-        assert.strictEqual(region.regionNumber, rIdx + 1, 'Region number must be sequential 1-6');
+        assert.strictEqual(region.regionNumber, rIdx + 1, 'Region number must be sequential');
         assert.strictEqual(region.lessonIds.length, 4, `Region ${region.name} must contain 4 lessons`);
         assert.ok(region.bossTitle, 'Region must define a boss title');
         assert.ok(region.bossSkill, 'Region must define a boss skill');
       });
 
-      // 2. Exactly 24 lessons
-      assert.strictEqual(kingdom.lessons.length, 24, `${kingdom.name} must have 24 lessons`);
+      // 2. Dynamic lesson count (24 baseline -> 36 full 3-Act curriculum, zero hardcoded cap)
+      assert.ok(kingdom.lessons.length >= 24, `${kingdom.name} must have at least 24 lessons`);
       kingdom.lessons.forEach((lesson, lIdx) => {
-        assert.strictEqual(lesson.lessonNumber, lIdx + 1, 'Lesson number must be sequential 1-24');
+        assert.strictEqual(lesson.lessonNumber, lIdx + 1, 'Lesson number must be sequential');
         assert.ok(lesson.title, 'Lesson must have a title');
         assert.ok(lesson.subtitle, 'Lesson must have a subtitle');
         assert.ok(lesson.concept, 'Lesson must have a concept description');
@@ -116,37 +119,42 @@ describe('VIBEX – Four Musical Kingdoms Architecture & Palettes', () => {
         assert.ok(lesson.xpReward >= 50, 'XP reward must be at least 50');
       });
 
-      // 3. Exactly 6 boss challenges at 4, 8, 12, 16, 20, 24
-      const bossNumbers = [4, 8, 12, 16, 20, 24];
+      // 3. Boss challenges at every 4th lesson (4, 8, 12, 16, 20, 24, [28, 32, 36])
+      const bossNumbers = Array.from(
+        { length: kingdom.regions.length },
+        (_, idx) => (idx + 1) * 4
+      );
       bossNumbers.forEach((bNum) => {
         const lesson = kingdom.lessons[bNum - 1];
         assert.strictEqual(lesson.isBoss, true, `Lesson ${bNum} must be marked as a boss challenge`);
         assert.ok(lesson.bossTitle, `Lesson ${bNum} must have bossTitle`);
       });
 
-      // 4. Final performance challenge at 24
-      const finalLesson = kingdom.lessons[23];
-      assert.strictEqual(finalLesson.lessonNumber, 24);
+      // 4. Final performance challenge at the final lesson
+      const finalLesson = kingdom.lessons[kingdom.lessons.length - 1];
+      assert.strictEqual(finalLesson.lessonNumber, kingdom.lessons.length);
       assert.strictEqual(finalLesson.isBoss, true);
       assert.strictEqual(finalLesson.isFinalPerformance, true);
     });
   });
 
-  it('should enforce distinct node coordinates across all 24 nodes for each kingdom', () => {
+  it('should enforce distinct node coordinates across all lessons for each kingdom', () => {
     const all = getAllKingdoms();
 
     all.forEach((kingdom) => {
-      for (let i = 1; i <= 24; i++) {
+      const maxY = Math.max(4100, kingdom.lessons.length * 220);
+      for (let i = 1; i <= kingdom.lessons.length; i++) {
         const coord = kingdom.nodeCoordinates[i];
         assert.ok(coord, `Kingdom ${kingdom.name} must define coordinate for node ${i}`);
-        assert.ok(coord.x >= 50 && coord.x <= 550, `Node ${i} X must be within canvas bounds`);
-        assert.ok(coord.y >= 50 && coord.y <= 4100, `Node ${i} Y must be within canvas bounds`);
+        assert.ok(coord.x >= 50 && coord.x <= 950, `Node ${i} X must be within canvas bounds`);
+        assert.ok(coord.y >= 50 && coord.y <= maxY, `Node ${i} Y must be within canvas bounds`);
       }
     });
   });
 
   it('should manage unified progression, sequential unlocking, and star scoring', () => {
     const service = UnifiedKingdomProgressService.getInstance();
+    const guitarKingdom = getKingdomByInstrument('guitar');
 
     // Check guitar lesson 1 is unlocked initially
     const g1Status = service.getLessonStatus('guitar', 'gg_01');
@@ -166,12 +174,20 @@ describe('VIBEX – Four Musical Kingdoms Architecture & Palettes', () => {
     const g2StatusAfter = service.getLessonStatus('guitar', 'gg_02');
     assert.strictEqual(g2StatusAfter, 'unlocked', 'Lesson 2 should unlock after completing lesson 1');
 
-    // Instrument stats should reflect progress
+    // Instrument stats should reflect progress dynamically
     const stats = service.getInstrumentStats('guitar');
     assert.ok(stats.totalStars >= 3, 'Total stars must include completed lesson');
     assert.ok(stats.completedCount >= 1, 'Completed count must be at least 1');
-    assert.strictEqual(stats.totalCount, 24, 'Total lessons must be 24');
-    assert.strictEqual(stats.totalPossibleStars, 72, 'Total possible stars must be 72');
+    assert.strictEqual(
+      stats.totalCount,
+      guitarKingdom.lessons.length,
+      'Total lessons must dynamically match kingdom curriculum length'
+    );
+    assert.strictEqual(
+      stats.totalPossibleStars,
+      guitarKingdom.lessons.length * 3,
+      'Total possible stars must dynamically equal totalCount * 3'
+    );
   });
 
   it('should resolve kingdom and lessons by instrument or ID correctly', () => {

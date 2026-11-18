@@ -129,13 +129,14 @@ export class UnifiedKingdomProgressService {
     }
 
     const kingdom = getKingdomByInstrument(instrument);
-    const lesson = kingdom.lessons.find((l) => l.id === lessonId);
-    if (!lesson) return 'locked';
+    const lessonIdx = kingdom.lessons.findIndex((l) => l.id === lessonId);
+    if (lessonIdx < 0) return 'locked';
+    const lesson = kingdom.lessons[lessonIdx];
 
     // First lesson of any instrument is always unlocked
-    let unlocked = lesson.lessonNumber === 1;
+    let unlocked = lesson.lessonNumber === 1 || lessonIdx === 0;
     if (!unlocked) {
-      const prevLesson = kingdom.lessons[lesson.lessonNumber - 2];
+      const prevLesson = kingdom.lessons[lessonIdx - 1];
       unlocked = Boolean(prevLesson && this.state.completedLessons[prevLesson.id]);
     }
 
@@ -209,9 +210,10 @@ export class UnifiedKingdomProgressService {
       }
     });
 
-    const totalCount = kingdom.lessons.length; // 24
-    const totalPossibleStars = totalCount * 3; // 72
-    const progressPercent = Math.round((completedCount / totalCount) * 100);
+    const totalCount = kingdom.lessons.length;
+    const totalPossibleStars = totalCount * 3;
+    const progressPercent =
+      totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
     const currentLesson = this.getActiveLesson(instrument);
     const bossBadges = kingdom.lessons
       .filter((l) => l.isBoss && this.state.completedLessons[l.id])

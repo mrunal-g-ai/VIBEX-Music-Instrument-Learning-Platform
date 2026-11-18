@@ -1,79 +1,71 @@
-from typing import Any, Dict
+from typing import Any, Dict, List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Lesson
 from ..services.cache import cache
+from ..services.curriculum_catalog import (
+    build_validation_summary,
+    normalize_instrument_slug,
+    serialize_lesson,
+    sync_curriculum_to_db,
+)
 
 router = APIRouter(prefix="/api/curriculum", tags=["Curriculum"])
 
-# Authoritative curriculum structure matching frontend worlds
+# Authoritative 3-Act x 12-Lesson (36 per instrument, 144 total) curriculum metadata
 CURRICULA_DATA: Dict[str, Any] = {
     "guitar": {
         "instrument": "guitar",
         "displayName": "Acoustic & Electric Guitar",
+        "worldName": "Guitar Grove",
+        "mentorName": "Vibe",
         "accentColor": "#FF8066",
-        "totalModules": 11,
+        "totalModules": 9,
         "levels": [
             {
                 "levelNumber": 1,
-                "tierName": "Absolute Beginner",
-                "title": "Level 1: Absolute Beginner (Foundations & Open Chords)",
-                "durationSpan": "Weeks 1–4",
+                "actNumber": 1,
+                "tierName": "Act I · Beginner",
+                "difficulty": "beginner",
+                "title": "Act I: Beginner (Anatomy, Spider Walk & Strumming Grooves)",
+                "durationSpan": "Weeks 1–6",
                 "dailyPracticeMinutes": "30–45 min/day",
-                "focusSummary": "Posture, 6-string open tuning, right-hand downstrokes, first chord triad (Em, Am, C), and 4-beat cadence transitions.",
+                "focusSummary": "Guitar anatomy, 4-point balance, standard tuning, zero-buzz fretting, chromatic spider walk, and rhythmic strumming with percussive chops.",
                 "modules": [
-                    {"id": "mod_1", "title": "First Contact", "lessonsCount": 8},
-                    {"id": "mod_2", "title": "Open String Picking & Tuning", "lessonsCount": 4},
-                    {"id": "mod_3", "title": "Finger Independence (Spider Walk)", "lessonsCount": 4},
-                    {"id": "mod_4", "title": "Major & Minor Open Chords", "lessonsCount": 7},
+                    {"id": "guitar_region_1", "title": "Fretted Clearing", "lessonsCount": 4},
+                    {"id": "guitar_region_2", "title": "Spider Pine Woods", "lessonsCount": 4},
+                    {"id": "guitar_region_3", "title": "Strumming Rapids", "lessonsCount": 4},
                 ],
             },
             {
                 "levelNumber": 2,
-                "tierName": "Early Intermediate",
-                "title": "Level 2: Early Intermediate (Barre Chords & Strumming Dynamics)",
+                "actNumber": 2,
+                "tierName": "Act II · Intermediate",
+                "difficulty": "intermediate",
+                "title": "Act II: Intermediate (Open Chords, Fingerstyle & Pentatonic Lead)",
                 "durationSpan": "Months 2–4",
                 "dailyPracticeMinutes": "45 min/day",
-                "focusSummary": "F Major barre chord index clamp, syncopated strumming, 16th-note grooves, and folk progressions.",
+                "focusSummary": "Open chord triads (Em, E, C, G, D, Am, A), 3/4 waltz, P-I-M-A fingerstyle arpeggios, power chords, and Minor Pentatonic Box 1.",
                 "modules": [
-                    {"id": "mod_5", "title": "Barre Chords & Index Clamping", "lessonsCount": 5},
-                    {"id": "mod_6", "title": "Folk & Pop Strumming Patterns", "lessonsCount": 4},
+                    {"id": "guitar_region_4", "title": "Chord Canopy", "lessonsCount": 4},
+                    {"id": "guitar_region_5", "title": "Harmony Highlands", "lessonsCount": 4},
+                    {"id": "guitar_region_6", "title": "Concert Grove Stage", "lessonsCount": 4},
                 ],
             },
             {
                 "levelNumber": 3,
-                "tierName": "Intermediate",
-                "title": "Level 3: Intermediate (Scales & Lead Fundamentals)",
-                "durationSpan": "Months 5–8",
-                "dailyPracticeMinutes": "45–60 min/day",
-                "focusSummary": "Minor Pentatonic Box 1, blues bends, hammer-ons, pull-offs, and melodic phrasing.",
-                "modules": [
-                    {"id": "mod_7", "title": "Minor Pentatonic Scale System", "lessonsCount": 4},
-                    {"id": "mod_8", "title": "Expressive Lead Techniques", "lessonsCount": 5},
-                ],
-            },
-            {
-                "levelNumber": 4,
-                "tierName": "Advanced",
-                "title": "Level 4: Advanced (Modes & Fingerstyle Master)",
-                "durationSpan": "Months 9–14",
+                "actNumber": 3,
+                "tierName": "Act III · Advanced",
+                "difficulty": "advanced",
+                "title": "Act III: Advanced (Barre Chords, Travis Picking, Modes & Concert Mastery)",
+                "durationSpan": "Months 5–10",
                 "dailyPracticeMinutes": "60 min/day",
-                "focusSummary": "Dorian & Mixolydian modes, Travis picking fingerstyle, chord-melody arrangements.",
+                "focusSummary": "Movable E/A barre shapes, alternate picking, legato, Travis picking, fretboard blues connections, bends/vibrato, funk grooves, Dorian/Mixolydian soloing, and chord-melody.",
                 "modules": [
-                    {"id": "mod_9", "title": "Modal Improvisation & Fretboard Navigation", "lessonsCount": 4},
-                    {"id": "mod_10", "title": "Fingerstyle & Classical Polyphony", "lessonsCount": 3},
-                ],
-            },
-            {
-                "levelNumber": 5,
-                "tierName": "Professional",
-                "title": "Level 5: Professional (Virtuoso Repertoire & Performance)",
-                "durationSpan": "Months 15+",
-                "dailyPracticeMinutes": "60–90 min/day",
-                "focusSummary": "Concert soloing, sweep arpeggios, speed mastery, and expressive improvisation.",
-                "modules": [
-                    {"id": "mod_11", "title": "Virtuoso Repertoire & Improvisation", "lessonsCount": 3},
+                    {"id": "guitar_region_7", "title": "Barre Summit", "lessonsCount": 4},
+                    {"id": "guitar_region_8", "title": "Lead Horizon", "lessonsCount": 4},
+                    {"id": "guitar_region_9", "title": "Woodland Amphitheater", "lessonsCount": 4},
                 ],
             },
         ],
@@ -81,69 +73,218 @@ CURRICULA_DATA: Dict[str, Any] = {
     "keyboard": {
         "instrument": "keyboard",
         "displayName": "Grand Piano & Keyboard",
+        "worldName": "Piano Kingdom",
+        "mentorName": "Vibe",
         "accentColor": "#8067FF",
-        "totalModules": 8,
+        "totalModules": 9,
         "levels": [
             {
                 "levelNumber": 1,
-                "tierName": "Absolute Beginner",
-                "title": "Tier 1: Foundations & Two-Hand Orientation",
+                "actNumber": 1,
+                "tierName": "Act I · Beginner",
+                "difficulty": "beginner",
+                "title": "Act I: Beginner (Keyboard Geography, Five-Finger Agility & Grand Staff)",
                 "durationSpan": "Weeks 1–6",
                 "dailyPracticeMinutes": "30 min/day",
-                "focusSummary": "White/black key identification, curved arches, C Major triads, and Hanon agility exercises.",
+                "focusSummary": "88-key landmarks, Middle C, ergonomic posture, 1-5 hand dome, both-hand five-finger patterns, and Grand Staff sight-reading.",
                 "modules": [
-                    {"id": "mod_k1", "title": "Keyboard Geography & Middle C", "lessonsCount": 4},
-                    {"id": "mod_k2", "title": "C Major Triads & Hanon No. 1", "lessonsCount": 4},
+                    {"id": "piano_region_1", "title": "Piano Garden", "lessonsCount": 4},
+                    {"id": "piano_region_2", "title": "Finger Forest", "lessonsCount": 4},
+                    {"id": "piano_region_3", "title": "Melody Mountains", "lessonsCount": 4},
                 ],
-            }
+            },
+            {
+                "levelNumber": 2,
+                "actNumber": 2,
+                "tierName": "Act II · Intermediate",
+                "difficulty": "intermediate",
+                "title": "Act II: Intermediate (Rhythm Precision, Scales, Triads & Two-Hand Recital)",
+                "durationSpan": "Months 2–4",
+                "dailyPracticeMinutes": "45 min/day",
+                "focusSummary": "Meter, note values, rests, metronome precision, C Major scale thumb-under, Hanon independence, Ode to Joy, and bimanual chord accompaniment.",
+                "modules": [
+                    {"id": "piano_region_4", "title": "Rhythm River", "lessonsCount": 4},
+                    {"id": "piano_region_5", "title": "Harmony Meadows", "lessonsCount": 4},
+                    {"id": "piano_region_6", "title": "Grand Piano Castle", "lessonsCount": 4},
+                ],
+            },
+            {
+                "levelNumber": 3,
+                "actNumber": 3,
+                "tierName": "Act III · Advanced",
+                "difficulty": "advanced",
+                "title": "Act III: Advanced (Pedaling, Inversions, Counterpoint & Concert Artistry)",
+                "durationSpan": "Months 5–10",
+                "dailyPracticeMinutes": "60 min/day",
+                "focusSummary": "Syncopated damper pedaling, chord inversions, two-octave arpeggios, Romantic voicing, relative minors, Alberti bass, 3-against-2 polyrhythms, Baroque counterpoint, and jazz/pop improvisation.",
+                "modules": [
+                    {"id": "piano_region_7", "title": "Crystal Pedal Conservatory", "lessonsCount": 4},
+                    {"id": "piano_region_8", "title": "Counterpoint Spire", "lessonsCount": 4},
+                    {"id": "piano_region_9", "title": "Grand Sovereign Hall", "lessonsCount": 4},
+                ],
+            },
         ],
     },
     "violin": {
         "instrument": "violin",
         "displayName": "Classical & Contemporary Violin",
+        "worldName": "Violin Valley",
+        "mentorName": "Echo",
         "accentColor": "#E889A5",
-        "totalModules": 8,
+        "totalModules": 9,
         "levels": [
             {
                 "levelNumber": 1,
-                "tierName": "Absolute Beginner",
-                "title": "Tier 1: Bow Equilibrium & Fretless Intonation",
+                "actNumber": 1,
+                "tierName": "Act I · Beginner",
+                "difficulty": "beginner",
+                "title": "Act I: Beginner (Bow Hold, Sound Highway & First Position Intonation)",
                 "durationSpan": "Weeks 1–8",
                 "dailyPracticeMinutes": "30–45 min/day",
-                "focusSummary": "Bow hold balance, straight stroke planes, open string resonance (G, D, A, E), and high-2 finger patterns.",
+                "focusSummary": "Collarbone balance, flexible bow hold, straight Sound Highway strokes, string crossings, left-hand frame, and first-position sympathetic ring.",
                 "modules": [
-                    {"id": "mod_v1", "title": "Bow Hold & Open Strings (G-D-A-E)", "lessonsCount": 4},
-                    {"id": "mod_v2", "title": "First Position & Twinkle Variations", "lessonsCount": 4},
+                    {"id": "violin_region_1", "title": "Resonant Foothills", "lessonsCount": 4},
+                    {"id": "violin_region_2", "title": "Sound Highway Basin", "lessonsCount": 4},
+                    {"id": "violin_region_3", "title": "Fingerboard Pines", "lessonsCount": 4},
                 ],
-            }
+            },
+            {
+                "levelNumber": 2,
+                "actNumber": 2,
+                "tierName": "Act II · Intermediate",
+                "difficulty": "intermediate",
+                "title": "Act II: Intermediate (D Major Scale, Mixed Bowings, Dynamics & Vibrato)",
+                "durationSpan": "Months 3–6",
+                "dailyPracticeMinutes": "45 min/day",
+                "focusSummary": "One-octave D Major scale and arpeggio, 4th-finger unison, slurs, staccato/martelé, dynamic bow speed control, gentle wrist vibrato, and recital repertoire.",
+                "modules": [
+                    {"id": "violin_region_4", "title": "Cantabile Cascades", "lessonsCount": 4},
+                    {"id": "violin_region_5", "title": "Twilight Hollow", "lessonsCount": 4},
+                    {"id": "violin_region_6", "title": "Symphony Summit", "lessonsCount": 4},
+                ],
+            },
+            {
+                "levelNumber": 3,
+                "actNumber": 3,
+                "tierName": "Act III · Advanced",
+                "difficulty": "advanced",
+                "title": "Act III: Advanced (Third Position, Spiccato, Double Stops & Soloist Mastery)",
+                "durationSpan": "Months 7–14",
+                "dailyPracticeMinutes": "60 min/day",
+                "focusSummary": "Third-position shifting, continuous vibrato, martelé, spiccato bounce, double stops, two-octave shifting scales, concert etudes, bariolage, harmonics, and solo recital.",
+                "modules": [
+                    {"id": "violin_region_7", "title": "Third-Position Ridge", "lessonsCount": 4},
+                    {"id": "violin_region_8", "title": "Conservatory Cliffs", "lessonsCount": 4},
+                    {"id": "violin_region_9", "title": "Alpine Conservatory Hall", "lessonsCount": 4},
+                ],
+            },
         ],
     },
     "bansuri": {
         "instrument": "bansuri",
         "displayName": "Bamboo Bansuri Flute",
+        "worldName": "Bansuri Bay",
+        "mentorName": "Echo",
         "accentColor": "#54D6C3",
-        "totalModules": 8,
+        "totalModules": 9,
         "levels": [
             {
                 "levelNumber": 1,
-                "tierName": "Absolute Beginner",
-                "title": "Tier 1: Embouchure & Swar Sadhana",
+                "actNumber": 1,
+                "tierName": "Act I · Beginner",
+                "difficulty": "beginner",
+                "title": "Act I: Beginner (Embouchure, Flat Pad Sealing & Swar Sadhana)",
                 "durationSpan": "Weeks 1–8",
                 "dailyPracticeMinutes": "30–45 min/day",
-                "focusSummary": "Lip aperture, 45-degree air angle, 6-hole fleshy pad coverage, and pure Sa-Re-Ga-Pa tone.",
+                "focusSummary": "Pranayamic breath, 45-degree lip aperture, flat fleshy finger pads, airtight Madhya Sa, Shuddha Re-Ga-Ma-Pa, and Mandra Saptak.",
                 "modules": [
-                    {"id": "mod_b1", "title": "Lip Aperture & Blowhole Alignment", "lessonsCount": 3},
-                    {"id": "mod_b2", "title": "Swar Sadhana with Tanpura Drone", "lessonsCount": 4},
+                    {"id": "bansuri_region_1", "title": "Bamboo Estuary", "lessonsCount": 4},
+                    {"id": "bansuri_region_2", "title": "Lotus Waters", "lessonsCount": 4},
+                    {"id": "bansuri_region_3", "title": "Swara Sanctuary", "lessonsCount": 4},
                 ],
-            }
+            },
+            {
+                "levelNumber": 2,
+                "actNumber": 2,
+                "tierName": "Act II · Intermediate",
+                "difficulty": "intermediate",
+                "title": "Act II: Intermediate (Bilawal Alankars, Meend Glides & Raga Yaman Bandish)",
+                "durationSpan": "Months 3–6",
+                "dailyPracticeMinutes": "45 min/day",
+                "focusSummary": "Complete Saptak, Saral Alankars, Taar Saptak breath acceleration, half-hole Komal swaras, Tivra Ma, meend glides, kan/murki ornaments, and 16-beat Teental Bandish.",
+                "modules": [
+                    {"id": "bansuri_region_4", "title": "Raga River", "lessonsCount": 4},
+                    {"id": "bansuri_region_5", "title": "Whispering Reeds", "lessonsCount": 4},
+                    {"id": "bansuri_region_6", "title": "Sangeet Pavilion", "lessonsCount": 4},
+                ],
+            },
+            {
+                "levelNumber": 3,
+                "actNumber": 3,
+                "tierName": "Act III · Advanced",
+                "difficulty": "advanced",
+                "title": "Act III: Advanced (Gamak, Alap-Jor-Jhala, Multi-Taal & Concert Raga Recital)",
+                "durationSpan": "Months 7–14",
+                "dailyPracticeMinutes": "60 min/day",
+                "focusSummary": "Multi-swara meend mastery, kan/murki filigree, deep gamak, Taar Saptak purity, microtonal shruti intonation, Alap/Jor/Jhala, Teen Taal Tihai, Rupak/Dadra taans, and Bhupali/Desh recitals.",
+                "modules": [
+                    {"id": "bansuri_region_7", "title": "Meend Lotus Terrace", "lessonsCount": 4},
+                    {"id": "bansuri_region_8", "title": "Raga Horizon Ghat", "lessonsCount": 4},
+                    {"id": "bansuri_region_9", "title": "Moonlight Bay Pavilion", "lessonsCount": 4},
+                ],
+            },
         ],
     },
 }
 
 
+def _load_instrument_lessons(db: Session, inst: str) -> List[Lesson]:
+    db_lessons = (
+        db.query(Lesson)
+        .filter(Lesson.instrument_slug == inst)
+        .order_by(Lesson.lesson_number.asc(), Lesson.id.asc())
+        .all()
+    )
+    if not db_lessons:
+        sync_curriculum_to_db(db)
+        db_lessons = (
+            db.query(Lesson)
+            .filter(Lesson.instrument_slug == inst)
+            .order_by(Lesson.lesson_number.asc(), Lesson.id.asc())
+            .all()
+        )
+    return db_lessons
+
+
+@router.get("/validation-summary")
+def get_curriculum_validation_summary(db: Session = Depends(get_db)):
+    if db.query(Lesson).count() == 0:
+        sync_curriculum_to_db(db)
+    return build_validation_summary(db)
+
+
+@router.get("/{instrument}/lessons")
+def get_curriculum_lessons(instrument: str, db: Session = Depends(get_db)):
+    inst = normalize_instrument_slug(instrument)
+    if inst not in CURRICULA_DATA:
+        raise HTTPException(
+            status_code=404, detail=f"Curriculum lessons not found for instrument '{instrument}'"
+        )
+
+    cache_key = f"curriculum:{inst}:lessons"
+    cached = cache.get_json(cache_key)
+    if cached is not None:
+        return cached
+
+    db_lessons = _load_instrument_lessons(db, inst)
+    payload = [serialize_lesson(lesson) for lesson in db_lessons]
+    cache.set_json(cache_key, payload, ttl_seconds=300)
+    return payload
+
+
 @router.get("/{instrument}")
 def get_curriculum(instrument: str, db: Session = Depends(get_db)):
-    inst = instrument.strip().lower()
+    inst = normalize_instrument_slug(instrument)
     if inst not in CURRICULA_DATA:
         raise HTTPException(
             status_code=404, detail=f"Curriculum not found for instrument '{instrument}'"
@@ -154,29 +295,11 @@ def get_curriculum(instrument: str, db: Session = Depends(get_db)):
     if cached is not None:
         return cached
 
-    db_lessons = (
-        db.query(Lesson)
-        .filter(Lesson.instrument_slug == inst)
-        .order_by(Lesson.module_number.asc(), Lesson.lesson_number.asc())
-        .all()
-    )
+    db_lessons = _load_instrument_lessons(db, inst)
     payload = {
         **CURRICULA_DATA[inst],
-        "lessons": [
-            {
-                "id": lesson.id,
-                "slug": lesson.slug,
-                "module_number": lesson.module_number,
-                "lesson_number": lesson.lesson_number,
-                "title": lesson.title,
-                "description": lesson.description,
-                "video_url": lesson.video_url,
-                "artwork_url": lesson.artwork_url,
-                "duration_minutes": lesson.duration_minutes,
-                "xp_reward": lesson.xp_reward,
-            }
-            for lesson in db_lessons
-        ],
+        "totalLessons": len(db_lessons),
+        "lessons": [serialize_lesson(lesson) for lesson in db_lessons],
     }
     cache.set_json(cache_key, payload, ttl_seconds=300)
     return payload

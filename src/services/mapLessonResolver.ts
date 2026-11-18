@@ -13,6 +13,13 @@ import { getAllLessonsByInstrument } from '../data/practiceMapDatabase';
 import { getPianoKingdomLessonById } from '../data/pianoKingdomCurriculum';
 import { ANIMATED_LESSONS_COLLECTION } from '../data/animatedLessonsCollection';
 import { UnifiedKingdomProgressService } from './unifiedKingdomProgressService';
+import {
+  ContinuousWorldLayout,
+  DEFAULT_CANVAS_WIDTH,
+  DynamicDifficultyLabel,
+  computeDynamicNodeCoord,
+  generateContinuousWorldLayout,
+} from './mapLayoutEngine';
 
 export type MapNodeStatus = 'locked' | 'unlocked' | 'in_progress' | 'completed';
 
@@ -23,6 +30,11 @@ export interface ResolvedMapLessonNode {
   stars: number;
   x: number;
   y: number;
+  xPct: number;
+  yPct: number;
+  actNumber: number;
+  actLabel: string;
+  difficulty: DynamicDifficultyLabel;
   isBoss: boolean;
   /** Real existing curriculum data reference (no duplicated records) */
   pianoLessonRef?: PianoLesson;
@@ -30,58 +42,61 @@ export interface ResolvedMapLessonNode {
   animatedLessonRef?: EducationalAnimatedLesson;
 }
 
+export interface ResolvedContinuousWorldMap {
+  layout: ContinuousWorldLayout;
+  nodes: ResolvedMapLessonNode[];
+}
+
 /**
- * Computes 24 visually balanced stepping-stone coordinates along the winding sunlit
- * pathway (from bottom foreground entrance y=1510 up to summit landmark y=365)
- * inside the 900x1600 illustrated 2.5D worlds.
+ * Dynamically computes stepping-stone coordinates along the continuous Candy Crush
+ * winding S-curve pathway for any curriculum length (zero hardcoded node cap).
  */
 export function computePathwayNodeCoords(
   instrument: InstrumentType,
-  lessonNumber: number
+  lessonNumber: number,
+  totalLessons?: number,
+  canvasWidth: number = DEFAULT_CANVAS_WIDTH
 ): { x: number; y: number } {
-  const t = (lessonNumber - 1) / 23; // 0 = bottom entrance, 1 = summit landmark
-  const y = Math.round(1505 - t * 1145);
+  const resolvedTotal =
+    typeof totalLessons === 'number' && totalLessons > 0
+      ? totalLessons
+      : getKingdomByInstrument(instrument).lessons.length;
 
-  // Instrument-tailored smooth S-curve matching each world's illustrated sunlit pathway
-  let xOffset: number;
-  switch (instrument) {
-    case 'guitar':
-      xOffset = Math.sin(t * Math.PI * 3.1 + 0.4) * 145;
-      break;
-    case 'violin':
-      xOffset = Math.sin(t * Math.PI * 3.0 - 0.35) * 140;
-      break;
-    case 'bansuri':
-      xOffset = Math.sin(t * Math.PI * 2.9 + 0.15) * 135;
-      break;
-    case 'keyboard':
-    default:
-      xOffset = Math.sin(t * Math.PI * 3.2 - 0.2) * 145;
-      break;
-  }
-
-  const x = Math.round(450 + xOffset);
+  const { x, y } = computeDynamicNodeCoord(
+    instrument,
+    lessonNumber,
+    resolvedTotal,
+    canvasWidth
+  );
   return { x, y };
 }
 
 /**
- * Resolves the authoritative 24 curriculum nodes for the active instrument's adventure map,
- * linking every node to real saved progress and existing curriculum/video/animated records.
+ * Resolves the full continuous world layout AND every dynamic curriculum lesson node
+ * for the active instrument, linking each node to persisted progress and pedagogy assets.
  */
-export function resolveMapLessonNodes(
+export function resolveContinuousWorldMap(
   instrument: InstrumentType,
-  progressService: UnifiedKingdomProgressService = UnifiedKingdomProgressService.getInstance()
-): ResolvedMapLessonNode[] {
+  progressService: UnifiedKingdomProgressService = UnifiedKingdomProgressService.getInstance(),
+  canvasWidth: number = DEFAULT_CANVAS_WIDTH
+): ResolvedContinuousWorldMap {
   const kingdom = getKingdomByInstrument(instrument);
+  const sortedLessons = [...kingdom.lessons].sort(
+    (a, b) => a.lessonNumber - b.lessonNumber
+  );
+  const layout = generateContinuousWorldLayout(instrument, sortedLessons, canvasWidth);
+
   const practiceLessons = getAllLessonsByInstrument(instrument);
   const instrumentAnimations = Object.values(ANIMATED_LESSONS_COLLECTION).filter(
     (a) => a.instrument === instrument
   );
 
-  return kingdom.lessons.map((lesson, idx) => {
+  const layoutByLessonId = new Map(layout.nodes.map((n) => [n.lessonId, n]));
+
+  const nodes: ResolvedMapLessonNode[] = sortedLessons.map((lesson, idx) => {
     const status = progressService.getLessonStatus(instrument, lesson.id);
     const stars = progressService.getLessonStars(instrument, lesson.id);
-    const { x, y } = computePathwayNodeCoords(instrument, lesson.lessonNumber);
+    const layoutNode = layoutByLessonId.get(lesson.id) || layout.nodes[idx];
 
     const pianoLessonRef =
       instrument === 'keyboard' ? getPianoKingdomLessonById(lesson.id) : undefined;
@@ -101,12 +116,31 @@ export function resolveMapLessonNodes(
       lessonNumber: lesson.lessonNumber,
       status,
       stars,
-      x,
-      y,
+      x: layoutNode.x,
+      y: layoutNode.y,
+      xPct: layoutNode.xPct,
+      yPct: layoutNode.yPct,
+      actNumber: layoutNode.actNumber,
+      actLabel: layoutNode.actLabel,
+      difficulty: layoutNode.difficulty,
       isBoss: Boolean(lesson.isBoss),
       pianoLessonRef,
       practiceMapLessonRef,
       animatedLessonRef,
     };
   });
+
+  return { layout, nodes };
+}
+
+/**
+ * Resolves all authoritative curriculum nodes for the active instrument's adventure map,
+ * scaling automatically to whatever number of lessons exist in the kingdom (24, 36, 60, 100+).
+ */
+export function resolveMapLessonNodes(
+  instrument: InstrumentType,
+  progressService: UnifiedKingdomProgressService = UnifiedKingdomProgressService.getInstance(),
+  canvasWidth: number = DEFAULT_CANVAS_WIDTH
+): ResolvedMapLessonNode[] {
+  return resolveContinuousWorldMap(instrument, progressService, canvasWidth).nodes;
 }
