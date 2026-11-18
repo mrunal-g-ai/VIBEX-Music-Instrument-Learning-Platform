@@ -18,22 +18,22 @@
     --vibex-deep-text-muted: #625B84;
 
     /* Semantic Defaults */
-    --bg-main: #FFFBF7;
-    --surface-navy: #F6F4FC;
-    --surface-slate: #FFFFFF;
+    --bg-main: #594EAD;
+    --surface-navy: rgba(255,255,255,0.12);
+    --surface-slate: rgba(255,255,255,0.18);
     --brand-violet: #F4607B;
     --highlight-lavender: #594EAD;
     --accent-coral: #F99E85;
     --accent-mint: #78C681;
     --accent-green: #78C681;
     --accent-amber: #F6D781;
-    --text-white: #2D2654;
-    --text-muted: #625B84;
-    --border-slate: rgba(89, 78, 173, 0.16);
+    --text-white: #FFFFFF;
+    --text-muted: rgba(255,255,255,0.7);
+    --border-slate: rgba(255,255,255,0.2);
 
     /* Clay Shadows */
-    --clay-shadow-card: 8px 12px 24px rgba(89, 78, 173, 0.08), -6px -6px 16px rgba(255, 255, 255, 0.96), inset 1px 1px 2px rgba(255, 255, 255, 0.92);
-    --clay-shadow-card-hover: 12px 18px 30px rgba(89, 78, 173, 0.14), -8px -8px 20px rgba(255, 255, 255, 1.0), inset 1px 1px 2px rgba(255, 255, 255, 0.96);
+    --clay-shadow-card: 8px 12px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.3);
+    --clay-shadow-card-hover: 12px 18px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
     --clay-shadow-btn-primary: 0 5px 0 #C83E59, 0 10px 20px rgba(244, 96, 123, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.52);
     --clay-shadow-btn-secondary: 0 4px 0 #42388C, 0 8px 18px rgba(89, 78, 173, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.45);
     --clay-shadow-btn-lagoon: 0 4px 0 #3E7AB3, 0 8px 18px rgba(90, 154, 214, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55);
@@ -45,17 +45,20 @@
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #FFFBF7;
-    color: #2D2654;
+    background: linear-gradient(160deg, #594EAD 0%, #7B5FB8 35%, #A374C6 60%, #C490D1 85%, #E8A8D8 100%);
+    background-attachment: fixed;
+    color: #FFFFFF;
     overflow-x: hidden;
+    min-height: 100vh;
   }
 }
 
 /* Premium Claymorphism Utility Classes */
 .clay-card {
-  background-color: #F6F4FC;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(16px);
   border-radius: 1.5rem;
-  border: 1px solid rgba(89, 78, 173, 0.16);
+  border: 1px solid rgba(255,255,255,0.25);
   box-shadow: var(--clay-shadow-card);
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
 }
@@ -65,10 +68,11 @@
 }
 
 .clay-card-white {
-  background-color: #FFFBF7;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
   border-radius: 1.5rem;
-  border: 1px solid rgba(89, 78, 173, 0.14);
-  box-shadow: 8px 12px 24px rgba(89, 78, 173, 0.06), -6px -6px 18px rgba(255, 255, 255, 1), inset 1px 1px 2px rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: var(--clay-shadow-card);
 }
 
 /* Primary Sculpted Button — Dusty Red (#F4607B) */
@@ -140,22 +144,22 @@
 }
 
 .clay-btn-neutral {
-  background-color: #F6F4FC;
-  color: #2D2654;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
   font-weight: 700;
   border-radius: 1rem;
-  border: 1px solid rgba(89, 78, 173, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   box-shadow: var(--clay-shadow-btn-neutral);
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .clay-btn-neutral:hover {
   transform: translateY(-1px);
-  background-color: #ECE7FA;
+  background-color: rgba(255, 255, 255, 0.24);
 }
 
 .clay-pill {
-  background-color: #F6F4FC;
+  background-color: rgba(255, 255, 255, 0.15);
   border-radius: 9999px;
   box-shadow: var(--clay-shadow-pill);
 }
@@ -334,7 +338,7 @@
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #FFFBF7;
+  background: #594EAD;
 }
 ::-webkit-scrollbar-thumb {
   background: #594EAD;
@@ -346,20 +350,20 @@
 
 /* Unified Brand Harmonization Bridges for Legacy Hexes */
 .text-\[\#F6F4FF\] {
-  color: #2D2654 !important;
+  color: #FFFFFF !important;
 }
 .text-\[\#A9A8BA\] {
-  color: #625B84 !important;
+  color: rgba(255, 255, 255, 0.72) !important;
 }
 .bg-\[\#0D0E17\] {
-  background-color: #FFFBF7 !important;
+  background-color: rgba(89, 78, 173, 0.85) !important;
 }
 .bg-\[\#151725\] {
-  background-color: #F6F4FC !important;
+  background-color: rgba(255, 255, 255, 0.14) !important;
 }
 .bg-\[\#1D2032\] {
-  background-color: #FFFFFF !important;
+  background-color: rgba(255, 255, 255, 0.18) !important;
 }
 .border-\[\#303348\], .border-\[\#25273B\] {
-  border-color: rgba(89, 78, 173, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
 }

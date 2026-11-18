@@ -41,18 +41,18 @@ export const VIBEX_SIX_COLOR_SWATCHES = [
  * Unified Premium Claymorphism Design Tokens & Ambient 3D Shadows
  */
 export const CLAY_SHADOWS = {
-  card: '8px 12px 24px rgba(89, 78, 173, 0.08), -6px -6px 16px rgba(255, 255, 255, 0.96), inset 1px 1px 2px rgba(255, 255, 255, 0.92)',
-  cardHover: '12px 18px 30px rgba(89, 78, 173, 0.14), -8px -8px 20px rgba(255, 255, 255, 1.0), inset 1px 1px 2px rgba(255, 255, 255, 0.96)',
+  card: '8px 12px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.3)',
+  cardHover: '12px 18px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.4)',
   btnPrimary: '0 5px 0 #C83E59, 0 10px 20px rgba(244, 96, 123, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.52)',
   btnPrimaryHover: '0 7px 0 #C83E59, 0 14px 26px rgba(244, 96, 123, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.62)',
   btnPrimaryActive: '0 2px 0 #C83E59, 0 4px 10px rgba(244, 96, 123, 0.24), inset 0 3px 5px rgba(0, 0, 0, 0.18)',
   btnSecondary: '0 4px 0 #42388C, 0 8px 18px rgba(89, 78, 173, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.45)',
   btnLagoon: '0 4px 0 #3E7AB3, 0 8px 18px rgba(90, 154, 214, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55)',
   btnDreamcicle: '0 4px 0 #D6775D, 0 8px 18px rgba(249, 158, 133, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55)',
-  btnNeutral: '4px 6px 14px rgba(89, 78, 173, 0.08), -3px -3px 10px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.88)',
-  inset: 'inset 3px 3px 6px rgba(45, 38, 84, 0.10), inset -2px -2px 5px rgba(255, 255, 255, 0.88)',
-  pill: '3px 4px 10px rgba(89, 78, 173, 0.08), -2px -2px 8px rgba(255, 255, 255, 0.95), inset 1px 1px 1px rgba(255, 255, 255, 0.92)',
-  node: '0 8px 18px rgba(89, 78, 173, 0.18), inset 0 2px 5px rgba(255, 255, 255, 0.82), inset 0 -3px 4px rgba(89, 78, 173, 0.15)',
+  btnNeutral: '4px 6px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
+  inset: 'inset 3px 3px 6px rgba(45, 38, 84, 0.25), inset -2px -2px 5px rgba(255, 255, 255, 0.18)',
+  pill: '3px 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
+  node: '0 8px 18px rgba(0, 0, 0, 0.25), inset 0 2px 5px rgba(255, 255, 255, 0.6), inset 0 -3px 4px rgba(89, 78, 173, 0.25)',
   nodeActive: '0 0 22px rgba(90, 154, 214, 0.55), 0 8px 18px rgba(244, 96, 123, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.92)',
 } as const;
 
@@ -81,21 +81,21 @@ export const VIBEX_UNIFIED_PALETTE: PaletteTokens = {
   plumPurple: VIBEX_OFFICIAL_COLORS.plumPurple,   // #594EAD
 
   // Surfaces & backgrounds
-  bgMain: VIBEX_OFFICIAL_COLORS.warmWhite,        // #FFFBF7
-  bgCard: VIBEX_OFFICIAL_COLORS.softCloud,        // #F6F4FC
-  bgSurface: VIBEX_OFFICIAL_COLORS.pureSurface,   // #FFFFFF
-  bgSurfaceHover: '#EFEBFB',
-  bgSurfaceActive: '#E6E1F8',
+  bgMain: '#594EAD',                              // #594EAD (purple bg)
+  bgCard: 'rgba(255,255,255,0.15)',               // glassmorphic card
+  bgSurface: 'rgba(255,255,255,0.18)',            // slightly more opaque surface
+  bgSurfaceHover: 'rgba(255,255,255,0.22)',
+  bgSurfaceActive: 'rgba(255,255,255,0.28)',
 
   // Typography
-  textPrimary: VIBEX_OFFICIAL_COLORS.deepText,       // #2D2654
-  textSecondary: VIBEX_OFFICIAL_COLORS.deepTextMuted,// #625B84
-  textMuted: '#736D94',
+  textPrimary: '#FFFFFF',
+  textSecondary: 'rgba(255,255,255,0.85)',
+  textMuted: 'rgba(255,255,255,0.7)',
   textInverse: '#FFFFFF',
 
   // Borders & Dividers
-  borderSubtle: 'rgba(89, 78, 173, 0.16)',
-  borderMedium: 'rgba(244, 96, 123, 0.28)',
+  borderSubtle: 'rgba(255,255,255,0.2)',
+  borderMedium: 'rgba(255,255,255,0.28)',
   borderFocus: VIBEX_OFFICIAL_COLORS.dustyRed,
 
   // Feedback
@@ -107,7 +107,7 @@ export const VIBEX_UNIFIED_PALETTE: PaletteTokens = {
   // Visual effects
   glow: 'rgba(244, 96, 123, 0.26)',
   accentGradient: 'linear-gradient(135deg, #F4607B 0%, #F99E85 35%, #5A9AD6 70%, #594EAD 100%)',
-  cardGradient: 'linear-gradient(145deg, #FFFBF7 0%, #F6F4FC 100%)',
+  cardGradient: 'linear-gradient(145deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.10) 100%)',
 };
 
 /**
@@ -128,8 +128,8 @@ const VIBEX_CLAY_BUTTONS = {
  * Common Clay Cards Theme
  */
 const VIBEX_CLAY_CARDS = {
-  bg: VIBEX_OFFICIAL_COLORS.softCloud,
-  border: 'rgba(89, 78, 173, 0.16)',
+  bg: 'rgba(255,255,255,0.15)',
+  border: 'rgba(255,255,255,0.25)',
   hoverBorder: VIBEX_OFFICIAL_COLORS.dustyRed,
   shadow: CLAY_SHADOWS.card,
 };
@@ -138,10 +138,10 @@ const VIBEX_CLAY_CARDS = {
  * Common Clay Navigation Theme
  */
 const VIBEX_CLAY_NAVIGATION = {
-  bg: 'rgba(255, 251, 247, 0.94)',
-  border: 'rgba(89, 78, 173, 0.16)',
+  bg: 'rgba(89,78,173,0.85)',
+  border: 'rgba(255,255,255,0.2)',
   activeColor: VIBEX_OFFICIAL_COLORS.dustyRed,
-  inactiveColor: VIBEX_OFFICIAL_COLORS.deepTextMuted,
+  inactiveColor: 'rgba(255,255,255,0.6)',
 };
 
 /**

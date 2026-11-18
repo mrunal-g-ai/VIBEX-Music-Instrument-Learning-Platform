@@ -4,8 +4,7 @@
  */
 
 import React from 'react';
-import { Home, Zap, User, MapPin } from 'lucide-react';
-import { useInstrument } from '../../contexts/InstrumentContext';
+import { Home, Map, Music, ListMusic, User } from 'lucide-react';
 
 interface BottomNavProps {
   currentTab: string;
@@ -13,22 +12,22 @@ interface BottomNavProps {
 }
 
 export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab }) => {
-  const { theme } = useInstrument();
-
   const items = [
     { id: 'home', label: 'Home', icon: Home },
-    { id: 'map', label: 'Map', icon: MapPin },
-    { id: 'practice', label: 'Practice', icon: Zap },
+    { id: 'map', label: 'Map', icon: Map },
+    { id: 'practice', label: 'Practice', icon: Music },
+    { id: 'songs', label: 'Songs', icon: ListMusic },
     { id: 'profile', label: 'Profile', icon: User },
   ];
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 backdrop-blur-md border-t py-2 px-3 flex items-center justify-around transition-colors duration-300"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 py-2 px-1 flex items-center justify-around transition-colors duration-300"
       style={{
-        backgroundColor: theme.navigation.bg,
-        borderColor: theme.navigation.border,
-        boxShadow: '0 -4px 16px rgba(113, 40, 109, 0.06)',
+        background: 'rgba(89,78,173,0.85)',
+        backdropFilter: 'blur(20px)',
+        borderTop: '1px solid rgba(255,255,255,0.2)',
+        boxShadow: '0 -4px 20px rgba(0,0,0,0.2)',
       }}
     >
       {items.map((item) => {
@@ -38,28 +37,26 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
           <button
             key={item.id}
             onClick={() => onSelectTab(item.id)}
-            className="flex flex-col items-center gap-1 py-1 px-2.5 rounded-2xl transition-all"
+            className="flex flex-col items-center gap-0.5 py-1 px-2 rounded-2xl transition-all"
             style={{
-              color: isActive ? theme.palette.primary : theme.palette.textMuted,
+              color: isActive ? '#FFFFFF' : 'rgba(255,255,255,0.55)',
             }}
           >
             <div
-              className={`p-1.5 rounded-full transition-all ${
-                isActive ? 'scale-110 shadow-sm clay-pill' : ''
-              }`}
+              className="p-1.5 rounded-full transition-all"
               style={{
-                backgroundColor: isActive ? theme.palette.primary : 'transparent',
-                color: isActive ? theme.palette.textInverse : undefined,
+                backgroundColor: isActive ? 'rgba(244,96,123,0.85)' : 'transparent',
+                boxShadow: isActive ? '0 2px 10px rgba(244,96,123,0.5)' : 'none',
+                transform: isActive ? 'scale(1.1)' : 'scale(1)',
               }}
             >
               <Icon className="w-4 h-4" />
             </div>
             <span
-              className={`text-[10px] font-bold tracking-tight whitespace-nowrap ${
-                isActive ? 'font-black' : ''
-              }`}
+              className="text-[9px] font-bold tracking-tight whitespace-nowrap"
+              style={{ opacity: isActive ? 1 : 0.7 }}
             >
-              {item.label}
+              {item.label.toUpperCase()}
             </span>
           </button>
         );

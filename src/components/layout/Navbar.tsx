@@ -42,6 +42,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'home', label: 'Home' },
     { id: 'map', label: 'Map' },
     { id: 'practice', label: 'Practice' },
+    { id: 'songs', label: 'Songs' },
     { id: 'profile', label: 'Profile' },
   ];
 
@@ -74,9 +75,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setIsSwitcherOpen(!isSwitcherOpen)}
             className="clay-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono font-bold transition-all hover:scale-105"
             style={{
-              color: theme.palette.primary,
-              borderColor: theme.palette.borderMedium,
-              backgroundColor: theme.palette.bgCard,
+              color: '#FFFFFF',
+              borderColor: 'rgba(255, 255, 255, 0.28)',
+              backgroundColor: 'rgba(255, 255, 255, 0.16)',
             }}
             title="Switch learning instrument"
           >
@@ -94,8 +95,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div
               className="clay-card absolute top-full left-0 mt-2 w-64 rounded-3xl p-3 shadow-2xl z-50 border animate-in fade-in zoom-in-95 duration-150"
               style={{
-                backgroundColor: theme.palette.bgCard,
-                borderColor: theme.palette.borderMedium,
+                backgroundColor: 'rgba(89, 78, 173, 0.96)',
+                backdropFilter: 'blur(20px)',
+                borderColor: 'rgba(255, 255, 255, 0.25)',
               }}
             >
               <div className="flex items-center justify-between px-3 py-1 mb-2">
@@ -111,7 +113,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setIsModalOpen(true);
                   }}
                   className="text-[10px] font-mono font-bold hover:underline"
-                  style={{ color: theme.palette.primary }}
+                  style={{ color: '#F6D781' }}
                 >
                   View All
                 </button>
@@ -132,10 +134,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className={`flex items-center justify-between p-2.5 rounded-2xl border transition-all text-left ${
                         isSelected
                           ? 'shadow-sm font-bold'
-                          : 'hover:bg-white/60'
+                          : 'hover:bg-white/15'
                       }`}
                       style={{
-                        backgroundColor: isSelected ? p.bgSurface : 'transparent',
+                        backgroundColor: isSelected ? 'rgba(244, 96, 123, 0.25)' : 'transparent',
                         borderColor: isSelected ? p.primary : 'transparent',
                       }}
                     >
@@ -144,13 +146,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <div>
                           <span
                             className="font-bold text-xs block"
-                            style={{ color: p.textPrimary }}
+                            style={{ color: '#FFFFFF' }}
                           >
                             {instTheme.name}
                           </span>
                           <span
                             className="text-[10px] font-mono font-semibold"
-                            style={{ color: p.primary }}
+                            style={{ color: '#F6D781' }}
                           >
                             {instTheme.kingdomName}
                           </span>
@@ -179,7 +181,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={`relative px-4 py-2 rounded-full text-xs font-bold transition-all ${
                   isActive
                     ? 'shadow-md scale-105'
-                    : 'hover:bg-[#F6F4FC]'
+                    : 'hover:bg-white/15'
                 }`}
                 style={{
                   backgroundColor: isActive ? theme.palette.primary : 'transparent',

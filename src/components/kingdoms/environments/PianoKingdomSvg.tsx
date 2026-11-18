@@ -29,72 +29,79 @@ export const PianoKingdomSvg: React.FC<PianoKingdomSvgProps> = ({
       style={{ maxWidth: '600px' }}
     >
       <defs>
-        {/* Gradients using Piano Kingdom Official Palette */}
-        {/* Blue/Turquoise Stream: #6792E0 */}
+        {/* Magical Pastel Pink/Purple Sky Gradient */}
+        <linearGradient id="pk_skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#E8B4E8" />
+          <stop offset="35%" stopColor="#C490D1" />
+          <stop offset="75%" stopColor="#7B5FB8" />
+          <stop offset="100%" stopColor="#594EAD" />
+        </linearGradient>
+
+        {/* Blue Lagoon Stream: #5A9AD6 */}
         <linearGradient id="pk_streamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#6792E0" />
-          <stop offset="50%" stopColor="#4377d6" />
-          <stop offset="100%" stopColor="#2856ad" />
+          <stop offset="0%" stopColor="#8BC2F2" />
+          <stop offset="50%" stopColor="#5A9AD6" />
+          <stop offset="100%" stopColor="#3E7AB3" />
         </linearGradient>
 
-        {/* Green Hills: #7EA758 */}
+        {/* Spring Green Hills: #78C681 */}
         <linearGradient id="pk_greenHill" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#96be6e" />
-          <stop offset="50%" stopColor="#7EA758" />
-          <stop offset="100%" stopColor="#5d823b" />
+          <stop offset="0%" stopColor="#94D89B" />
+          <stop offset="55%" stopColor="#78C681" />
+          <stop offset="100%" stopColor="#549E5D" />
         </linearGradient>
 
-        {/* Gold Star: #F9C30C */}
+        {/* Dandelion Gold Star / Completed Node: #FFC653 -> #F6D781 */}
         <linearGradient id="pk_goldStar" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ffea75" />
-          <stop offset="40%" stopColor="#F9C30C" />
-          <stop offset="100%" stopColor="#d49b00" />
+          <stop offset="0%" stopColor="#FFC653" />
+          <stop offset="100%" stopColor="#F6D781" />
         </linearGradient>
 
-        {/* Coral/Pink Floral Gradient: #F68586 to #DE85B9 */}
+        {/* Dusty Red -> Dreamcicle Available Node: #F4607B -> #F99E85 */}
         <linearGradient id="pk_coralPink" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#F68586" />
+          <stop offset="0%" stopColor="#F4607B" />
+          <stop offset="100%" stopColor="#F99E85" />
+        </linearGradient>
+
+        {/* Plum Purple Shadow / Wall: #594EAD */}
+        <linearGradient id="pk_purpleWall" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#7B5FB8" />
+          <stop offset="100%" stopColor="#594EAD" />
+        </linearGradient>
+
+        {/* Pastel Pink Castle Wall */}
+        <linearGradient id="pk_stoneTop" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#FFD4E8" />
+          <stop offset="60%" stopColor="#F8A8C8" />
           <stop offset="100%" stopColor="#DE85B9" />
         </linearGradient>
 
-        {/* Purple Shadow / Wall: #886196 */}
-        <linearGradient id="pk_purpleWall" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#9d74ad" />
-          <stop offset="100%" stopColor="#886196" />
-        </linearGradient>
-
-        {/* 3D Piano Key Stone Top */}
-        <linearGradient id="pk_stoneTop" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="60%" stopColor="#f8fafc" />
-          <stop offset="100%" stopColor="#e2e8f0" />
-        </linearGradient>
-
-        {/* Radial Active Glow: #F9C30C */}
+        {/* Radial Active Glow: #F4607B */}
         <radialGradient id="pk_activeAura" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(249, 195, 12, 0.7)" />
-          <stop offset="70%" stopColor="rgba(249, 195, 12, 0.25)" />
-          <stop offset="100%" stopColor="rgba(249, 195, 12, 0)" />
+          <stop offset="0%" stopColor="rgba(244, 96, 123, 0.72)" />
+          <stop offset="65%" stopColor="rgba(249, 158, 133, 0.3)" />
+          <stop offset="100%" stopColor="rgba(244, 96, 123, 0)" />
         </radialGradient>
 
         {/* Filters */}
         <filter id="pk_dropShadow" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#3f5c29" floodOpacity="0.45" />
+          <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#2D2654" floodOpacity="0.4" />
         </filter>
         <filter id="pk_starGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#F9C30C" floodOpacity="0.8" />
+          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#FFC653" floodOpacity="0.85" />
         </filter>
       </defs>
 
-      {/* 1. TERRAIN BASE & GREEN HILLS (#7EA758) */}
-      <rect x="0" y="0" width="600" height="4200" fill="#5d823b" />
+      {/* 1. MAGICAL PURPLE/PINK SKY BACKDROP & ROLLING GREEN HILLS */}
+      <rect x="0" y="0" width="600" height="4200" fill="url(#pk_skyGrad)" />
 
-      {/* Layered Rolling Green Hills */}
-      <path d="M0,4200 C160,4080 260,4140 380,4200 L0,4200 Z" fill="url(#pk_greenHill)" />
-      <path d="M0,3800 C200,3730 300,3920 420,3740 C500,3630 360,3480 210,3510 C80,3520 0,3610 0,3800 Z" fill="#7EA758" />
-      <path d="M600,4200 C510,3980 440,3870 540,3720 C600,3660 600,4200 600,4200 Z" fill="url(#pk_greenHill)" />
-      <path d="M0,3000 C150,2920 280,3050 420,2960 C520,2880 600,2950 600,3050 L600,3400 L0,3400 Z" fill="#7EA758" opacity="0.6" />
-      <path d="M0,1800 C180,1720 320,1860 480,1750 C550,1700 600,1750 600,1820 L600,2200 L0,2200 Z" fill="url(#pk_greenHill)" opacity="0.8" />
+      {/* Layered Rolling Spring Green Hills */}
+      <path d="M0,4200 C160,4080 260,4140 380,4200 L0,4200 Z" fill="url(#pk_greenHill)" opacity="0.85" />
+      <path d="M0,3800 C200,3730 300,3920 420,3740 C500,3630 360,3480 210,3510 C80,3520 0,3610 0,3800 Z" fill="url(#pk_greenHill)" opacity="0.72" />
+      <path d="M600,4200 C510,3980 440,3870 540,3720 C600,3660 600,4200 600,4200 Z" fill="url(#pk_greenHill)" opacity="0.82" />
+      <path d="M0,3000 C150,2920 280,3050 420,2960 C520,2880 600,2950 600,3050 L600,3400 L0,3400 Z" fill="url(#pk_greenHill)" opacity="0.6" />
+      <path d="M0,1800 C180,1720 320,1860 480,1750 C550,1700 600,1750 600,1820 L600,2200 L0,2200 Z" fill="url(#pk_greenHill)" opacity="0.65" />
+      <path d="M0,620 C160,540 340,660 520,560 C560,535 600,555 600,590 L600,1120 L0,1120 Z" fill="url(#pk_greenHill)" opacity="0.58" />
 
       {/* 2. THE WINDING BLUE STREAM (#6792E0) */}
       <path
@@ -245,19 +252,22 @@ export const PianoKingdomSvg: React.FC<PianoKingdomSvgProps> = ({
         <text x="95" y="90" fill="#F9C30C" fontSize="38" fontWeight="bold" filter="url(#pk_starGlow)">𝄞</text>
       </g>
 
-      {/* G. Grand Piano Castle at Summit (Y ~ 180) */}
+      {/* G. Pink Cherry Blossom Castle at Summit (Y ~ 180) */}
       <g id="pk_castle" transform="translate(200, 100)">
-        <circle cx="100" cy="30" r="100" fill="url(#pk_activeAura)" />
-        <polygon points="100,-40 40,40 160,40" fill="#F9C30C" />
-        <circle cx="100" cy="-45" r="8" fill="url(#pk_goldStar)" filter="url(#pk_starGlow)" />
-        <rect x="50" y="40" width="100" height="60" fill="#886196" stroke="#ffffff" strokeWidth="2" />
-        {/* Grand Piano Wings */}
-        <path d="M10,60 Q40,10 70,40 L50,70 Z" fill="#6792E0" />
-        <path d="M190,60 Q160,10 130,40 L150,70 Z" fill="#6792E0" />
+        <circle cx="100" cy="30" r="118" fill="url(#pk_activeAura)" opacity="0.55" />
+        {/* Side Towers */}
+        <rect x="20" y="38" width="32" height="72" rx="4" fill="url(#pk_stoneTop)" />
+        <polygon points="15,40 36,-4 57,40" fill="#F4607B" />
+        <rect x="148" y="38" width="32" height="72" rx="4" fill="url(#pk_stoneTop)" />
+        <polygon points="143,40 164,-4 185,40" fill="#F4607B" />
+        {/* Main Central Keep */}
+        <rect x="52" y="20" width="96" height="90" rx="6" fill="url(#pk_stoneTop)" stroke="#FFFFFF" strokeWidth="2" />
+        <polygon points="44,22 100,-52 156,22" fill="#F4607B" />
+        <circle cx="100" cy="-56" r="8" fill="url(#pk_goldStar)" filter="url(#pk_starGlow)" />
         {/* Golden Grand Gate */}
-        <path d="M85,70 C85,60 115,60 115,70 L115,100 L85,100 Z" fill="#F9C30C" />
-        <text x="30" y="-10" fill="#F9C30C" fontSize="22" filter="url(#pk_starGlow)">✨</text>
-        <text x="160" y="-15" fill="#F9C30C" fontSize="24" filter="url(#pk_starGlow)">✨</text>
+        <path d="M84,74 C84,60 116,60 116,74 L116,110 L84,110 Z" fill="url(#pk_goldStar)" />
+        <text x="26" y="-12" fill="#F6D781" fontSize="22" filter="url(#pk_starGlow)">✨</text>
+        <text x="160" y="-16" fill="#F6D781" fontSize="24" filter="url(#pk_starGlow)">✨</text>
       </g>
 
       {/* 4. DOTTED GOLDEN JOURNEY TRAIL */}
@@ -277,14 +287,14 @@ export const PianoKingdomSvg: React.FC<PianoKingdomSvgProps> = ({
           C 300,440 400,420 420,370 C 430,290 320,270 300,210
         "
         fill="none"
-        stroke="#F9C30C"
-        strokeWidth="5"
-        strokeDasharray="8 12"
+        stroke="url(#pk_goldStar)"
+        strokeWidth="8"
+        strokeDasharray="10 12"
         strokeLinecap="round"
-        opacity="0.85"
+        opacity="0.9"
       />
 
-      {/* 5. THE 24 STEPPING STONES (PIANO KEY PLATFORMS) */}
+      {/* 5. THE 24 CIRCULAR 3D LESSON NODES */}
       {lessons.map((lesson) => {
         const num = lesson.lessonNumber;
         const coord = nodeCoordinates[num];
@@ -294,11 +304,11 @@ export const PianoKingdomSvg: React.FC<PianoKingdomSvgProps> = ({
         const stars = progressService.getLessonStars(lesson.id);
         const isCompleted = status === 'completed';
         const isCurrent = num === activeLessonNum;
+        const isAvailable = status === 'unlocked' || status === 'in_progress';
         const isLocked = status === 'locked';
         const isBoss = lesson.isBoss;
 
-        const rx = isBoss ? 52 : 44;
-        const ry = isBoss ? 26 : 22;
+        const radius = isBoss ? 40 : 36;
 
         return (
           <g
@@ -307,101 +317,72 @@ export const PianoKingdomSvg: React.FC<PianoKingdomSvgProps> = ({
             className="cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95"
             onClick={() => onSelectLesson(lesson)}
           >
-            {/* Water Ripple if node is near/in water */}
-            {coord.isSpecial && (
-              <ellipse
-                cx={coord.x}
-                cy={coord.y + 12}
-                rx={rx + 16}
-                ry={ry + 10}
-                fill="none"
-                stroke="rgba(255,255,255,0.7)"
-                strokeWidth="2.5"
-                strokeDasharray="6 8"
-              />
-            )}
-
-            {/* Pulsing Aura if active */}
-            {isCurrent && (
-              <ellipse
+            {/* Pulsing Aura if active/available */}
+            {(isCurrent || isAvailable) && (
+              <circle
                 cx={coord.x}
                 cy={coord.y}
-                rx={rx + 22}
-                ry={ry + 15}
+                r={radius + 14}
                 fill="url(#pk_activeAura)"
                 className="animate-pulse"
               />
             )}
 
-            {/* Drop Shadow */}
-            <ellipse
+            {/* 3D Drop Shadow */}
+            <circle
               cx={coord.x}
-              cy={coord.y + 12}
-              rx={rx}
-              ry={ry}
-              fill="#3f5c29"
-              opacity={isLocked ? 0.3 : 0.55}
+              cy={coord.y + 6}
+              r={radius}
+              fill="#2D2654"
+              opacity={isLocked ? 0.28 : 0.4}
             />
 
-            {/* 3D Beveled Stone Extrusion */}
-            <path
-              d={`
-                M ${coord.x - rx},${coord.y}
-                C ${coord.x - rx},${coord.y + ry} ${coord.x + rx},${coord.y + ry} ${coord.x + rx},${coord.y}
-                L ${coord.x + rx},${coord.y + 10}
-                C ${coord.x + rx},${coord.y + ry + 10} ${coord.x - rx},${coord.y + ry + 10} ${coord.x - rx},${coord.y + 10}
-                Z
-              `}
-              fill={isLocked ? '#94a3b8' : isBoss ? '#d49b00' : '#cbd5e1'}
-            />
-
-            {/* Top Piano Key Stone Face */}
-            <ellipse
+            {/* Main Circular 3D Node */}
+            <circle
               cx={coord.x}
               cy={coord.y}
-              rx={rx}
-              ry={ry}
-              fill={isLocked ? '#e2e8f0' : isBoss ? '#fef3c7' : 'url(#pk_stoneTop)'}
-              stroke={isCurrent ? '#F9C30C' : isBoss ? '#d49b00' : '#cbd5e1'}
-              strokeWidth={isCurrent ? 4 : isBoss ? 3.5 : 2}
-              filter="url(#pk_dropShadow)"
+              r={radius}
+              fill={
+                isCompleted
+                  ? 'url(#pk_goldStar)'
+                  : isAvailable
+                  ? 'url(#pk_coralPink)'
+                  : 'rgba(255,255,255,0.2)'
+              }
+              stroke={isLocked ? 'rgba(255,255,255,0.35)' : '#FFFFFF'}
+              strokeWidth={3.5}
+              filter={isLocked ? undefined : 'url(#pk_dropShadow)'}
             />
 
-            {/* Piano Key Notches (Stylized Black Key inlays on top of stone) */}
-            {!isLocked && (
-              <g opacity="0.6">
-                <rect x={coord.x - 22} y={coord.y - ry + 4} width="5" height="10" rx="1.5" fill="#886196" />
-                <rect x={coord.x - 12} y={coord.y - ry + 4} width="5" height="10" rx="1.5" fill="#886196" />
-                <rect x={coord.x + 8} y={coord.y - ry + 4} width="5" height="10" rx="1.5" fill="#886196" />
-                <rect x={coord.x + 18} y={coord.y - ry + 4} width="5" height="10" rx="1.5" fill="#886196" />
+            {/* Number Text or Lock Icon */}
+            {!isLocked ? (
+              <text
+                x={coord.x}
+                y={coord.y + 8}
+                textAnchor="middle"
+                fill={isCompleted ? '#593700' : '#FFFFFF'}
+                fontWeight="900"
+                fontSize={isBoss ? 25 : 22}
+                fontFamily="system-ui, sans-serif"
+              >
+                {num}
+              </text>
+            ) : (
+              <g transform={`translate(${coord.x - 9}, ${coord.y - 10})`}>
+                <rect x="2" y="8" width="14" height="11" rx="2.5" fill="rgba(255,255,255,0.75)" />
+                <path
+                  d="M5,8 L5,5 C5,2.2 13,2.2 13,5 L13,8"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.75)"
+                  strokeWidth="2.5"
+                />
               </g>
             )}
-
-            {/* Number Text */}
-            <text
-              x={coord.x}
-              y={coord.y + (isBoss ? 8 : 7)}
-              textAnchor="middle"
-              fill={isLocked ? '#64748b' : isBoss ? '#b45309' : '#b45309'}
-              fontWeight="900"
-              fontSize={isBoss ? 26 : 22}
-              fontFamily="system-ui, sans-serif"
-            >
-              {num}
-            </text>
 
             {/* Boss Crown Badge */}
             {isBoss && (
-              <g transform={`translate(${coord.x - 14}, ${coord.y - 38})`}>
+              <g transform={`translate(${coord.x - 13}, ${coord.y - 46})`}>
                 <text fontSize="22" filter="url(#pk_starGlow)">👑</text>
-              </g>
-            )}
-
-            {/* Lock Icon */}
-            {isLocked && !isBoss && (
-              <g transform={`translate(${coord.x - 9}, ${coord.y - 32})`}>
-                <rect x="2" y="7" width="14" height="11" rx="2" fill="#F9C30C" />
-                <path d="M5,7 L5,4 C5,1.8 13,1.8 13,4 L13,7" fill="none" stroke="#d49b00" strokeWidth="2.5" />
               </g>
             )}
 

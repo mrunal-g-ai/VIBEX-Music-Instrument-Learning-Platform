@@ -3,37 +3,25 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { GuitarProgressService } from '../services/guitarProgressService';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useInstrument } from '../contexts/InstrumentContext';
-import { InstrumentEmptyState } from '../components/layout/InstrumentEmptyState';
-import { PracticeSkillItem, PracticeExerciseItem } from '../types/guitarLessons';
-import { SpeedLabView } from '../components/practice/SpeedLabView';
+import { InstrumentType } from '../types/vibex';
+import { VibexAudioEngine } from '../services/audioEngine';
 import { MetronomeTool } from '../components/practice/MetronomeTool';
 import { TunerTool } from '../components/practice/TunerTool';
-import { InteractivePracticeSession } from '../components/practice/InteractivePracticeSession';
-import { MultiInstrumentPracticeStudio } from '../components/practice/MultiInstrumentPracticeStudio';
-import { PianoPracticeStudio } from '../components/piano/PianoPracticeStudio';
-import { PianoLearnView } from '../components/piano/PianoLearnView';
-import { PianoKingdomMap } from '../components/piano/PianoKingdomMap';
-import { PianoProgressService } from '../services/pianoProgressService';
-import { getPianoKingdomLessonById } from '../data/pianoKingdomCurriculum';
-import { PianoLesson } from '../types/pianoKingdom';
 import {
-  Clock,
-  BookOpen,
-  Zap,
-  Mic,
-  Music,
   Play,
-  CheckCircle2,
+  Pause,
+  Rewind,
+  FastForward,
+  Repeat,
+  ChevronDown,
   ChevronRight,
-  ArrowRight,
+  Music,
+  Mic,
   Sparkles,
-  Lock,
-  Layers,
-  Award,
-  Sliders,
+  Volume2,
+  BookOpen,
 } from 'lucide-react';
 
 interface PracticeViewProps {
@@ -41,967 +29,781 @@ interface PracticeViewProps {
   onNavigateToSongs: () => void;
 }
 
-type PracticeTab = 'quick' | 'skills' | 'speed_lab';
+type PracticeMode = 'play_learn' | 'free_play';
+type ExerciseKey = 'note_practice' | 'scales_practice';
+
+interface PianoKeyDef {
+  name: string;
+  freq: number;
+  isBlack: boolean;
+  whiteIndex: number;
+}
+
+interface FallingTile {
+  id: number;
+  keyIndex: number;
+  noteName: string;
+  freq: number;
+  y: number;
+  height: number;
+  color: string;
+  triggered: boolean;
+}
+
+const WHITE_KEYS: PianoKeyDef[] = [
+  { name: 'C4', freq: 261.63, isBlack: false, whiteIndex: 0 },
+  { name: 'D4', freq: 293.66, isBlack: false, whiteIndex: 1 },
+  { name: 'E4', freq: 329.63, isBlack: false, whiteIndex: 2 },
+  { name: 'F4', freq: 349.23, isBlack: false, whiteIndex: 3 },
+  { name: 'G4', freq: 392.0, isBlack: false, whiteIndex: 4 },
+  { name: 'A4', freq: 440.0, isBlack: false, whiteIndex: 5 },
+  { name: 'B4', freq: 493.88, isBlack: false, whiteIndex: 6 },
+  { name: 'C5', freq: 523.25, isBlack: false, whiteIndex: 7 },
+  { name: 'D5', freq: 587.33, isBlack: false, whiteIndex: 8 },
+  { name: 'E5', freq: 659.25, isBlack: false, whiteIndex: 9 },
+  { name: 'F5', freq: 698.46, isBlack: false, whiteIndex: 10 },
+  { name: 'G5', freq: 783.99, isBlack: false, whiteIndex: 11 },
+  { name: 'A5', freq: 880.0, isBlack: false, whiteIndex: 12 },
+  { name: 'B5', freq: 987.77, isBlack: false, whiteIndex: 13 },
+];
+
+const BLACK_KEYS: Array<{ name: string; freq: number; leftPercent: number }> = [
+  { name: 'C#4', freq: 277.18, leftPercent: 5.0 },
+  { name: 'D#4', freq: 311.13, leftPercent: 12.1 },
+  { name: 'F#4', freq: 369.99, leftPercent: 26.4 },
+  { name: 'G#4', freq: 415.3, leftPercent: 33.5 },
+  { name: 'A#4', freq: 466.16, leftPercent: 40.7 },
+  { name: 'C#5', freq: 554.37, leftPercent: 55.0 },
+  { name: 'D#5', freq: 622.25, leftPercent: 62.1 },
+  { name: 'F#5', freq: 739.99, leftPercent: 76.4 },
+  { name: 'G#5', freq: 830.61, leftPercent: 83.5 },
+  { name: 'A#5', freq: 932.33, leftPercent: 90.7 },
+];
+
+const EXERCISE_SEQUENCES: Record<ExerciseKey, number[]> = {
+  // Melodic pattern: C4-E4-G4-C5-G4-E4-F4-D4
+  note_practice: [0, 2, 4, 7, 4, 2, 3, 1, 0, 4, 5, 4, 2, 0],
+  // Full C Major scale up & down
+  scales_practice: [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0],
+};
+
+const INSTRUMENT_TABS: Array<{
+  id: InstrumentType;
+  label: string;
+  emoji: string;
+  subtitle: string;
+}> = [
+  { id: 'keyboard', label: 'Piano', emoji: '🎹', subtitle: 'Grand Keyboard & Falling Tiles' },
+  { id: 'guitar', label: 'Guitar', emoji: '🎸', subtitle: 'Acoustic Chords & Fretboard Timing' },
+  { id: 'violin', label: 'Violin', emoji: '🎻', subtitle: 'Bow Control & Intonation Lab' },
+  { id: 'bansuri', label: 'Bansuri', emoji: '🪈', subtitle: 'Swara Breath & Sargam Flow' },
+];
+
+const TEMPO_OPTIONS = [60, 75, 85, 100, 115, 130, 145];
+
+const GLASS_CARD_STYLE: React.CSSProperties = {
+  background: 'rgba(255, 255, 255, 0.15)',
+  backdropFilter: 'blur(16px)',
+  WebkitBackdropFilter: 'blur(16px)',
+  borderRadius: '24px',
+  border: '1px solid rgba(255, 255, 255, 0.25)',
+  boxShadow: '0 10px 30px rgba(34, 24, 86, 0.22)',
+};
 
 export const PracticeView: React.FC<PracticeViewProps> = ({
   onNavigateToLearn,
   onNavigateToSongs,
 }) => {
-  const [activeTab, setActiveTab] = useState<PracticeTab>('quick');
+  const { activeInstrument, setActiveInstrument } = useInstrument();
 
-  // Quick Practice Duration Selector (5, 15, 30, 45, 60 min)
-  const [quickDuration, setQuickDuration] = useState<5 | 15 | 30 | 45 | 60>(15);
-
-  // Active Interactive Practice Session Modal
-  const [activePracticeSession, setActivePracticeSession] = useState<{
-    title: string;
-    duration: number;
-    exercises: PracticeExerciseItem[];
-    initialExerciseIndex?: number;
-    initialRoundCount?: number;
-  } | null>(null);
-
-  // Utility Drawer / Modal State (Tuner & Metronome)
+  const [practiceMode, setPracticeMode] = useState<PracticeMode>('play_learn');
+  const [selectedExercise, setSelectedExercise] = useState<ExerciseKey>('note_practice');
+  const [tempo, setTempo] = useState<number>(100);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isLooping, setIsLooping] = useState<boolean>(true);
+  const [isMetronomeOn, setIsMetronomeOn] = useState<boolean>(false);
+  const [activeNoteName, setActiveNoteName] = useState<string | null>(null);
   const [activeUtility, setActiveUtility] = useState<'none' | 'tuner' | 'metronome'>('none');
+  const [notesHitCount, setNotesHitCount] = useState<number>(0);
 
-  const { activeInstrument } = useInstrument();
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const tilesRef = useRef<FallingTile[]>([]);
+  const nextTileIdRef = useRef<number>(1);
+  const stepIndexRef = useRef<number>(0);
+  const lastSpawnTimeRef = useRef<number>(0);
+  const lastFrameTimeRef = useRef<number>(0);
 
-  const [keyboardPracticeTab, setKeyboardPracticeTab] = useState<'piano_studio' | 'multi_lab' | 'map'>('piano_studio');
-  const [selectedPianoLesson, setSelectedPianoLesson] = useState<PianoLesson | null>(null);
-  const [activePianoLearnMode, setActivePianoLearnMode] = useState<PianoLesson | null>(null);
+  const audioEngine = VibexAudioEngine.getInstance();
+  const currentTabMeta =
+    INSTRUMENT_TABS.find((t) => t.id === activeInstrument) || INSTRUMENT_TABS[0];
 
-  if (activeInstrument === 'keyboard') {
-    const currentProgress = PianoProgressService.getInstance().getUserProgress();
-    const activeLesson =
-      selectedPianoLesson ||
-      getPianoKingdomLessonById(currentProgress.currentLessonId) ||
-      getPianoKingdomLessonById('pk_01')!;
-
-    if (activePianoLearnMode) {
-      return (
-        <PianoLearnView
-          lesson={activePianoLearnMode}
-          onStartPractice={(l) => {
-            setActivePianoLearnMode(null);
-            setSelectedPianoLesson(l);
-            setKeyboardPracticeTab('piano_studio');
-          }}
-          onBackToMap={() => {
-            setActivePianoLearnMode(null);
-            setKeyboardPracticeTab('map');
-          }}
-        />
-      );
-    }
-
-    return (
-      <div className="w-full flex flex-col gap-6 text-[#F6F4FF]">
-        {/* Top Studio Switcher */}
-        <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-[#25273B]">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#8067FF]" />
-            <span className="text-xs font-mono text-[#8067FF] font-bold uppercase tracking-wider">
-              Piano Practice Studio & Audio Lab
-            </span>
-          </div>
-
-          <div className="flex items-center bg-[#07080E] p-1 rounded-xl border border-[#25273B]">
-            <button
-              onClick={() => setKeyboardPracticeTab('piano_studio')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                keyboardPracticeTab === 'piano_studio'
-                  ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/30'
-                  : 'text-[#A9A8BA] hover:text-white'
-              }`}
-            >
-              <Zap className="w-3.5 h-3.5" />
-              <span>Piano Kingdom Studio (Lesson {activeLesson.lessonNumber})</span>
-            </button>
-            <button
-              onClick={() => setKeyboardPracticeTab('map')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                keyboardPracticeTab === 'map'
-                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
-                  : 'text-[#A9A8BA] hover:text-white'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Kingdom Map</span>
-            </button>
-            <button
-              onClick={() => setKeyboardPracticeTab('multi_lab')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                keyboardPracticeTab === 'multi_lab'
-                  ? 'bg-[#8067FF] text-white shadow-md shadow-[#8067FF]/30'
-                  : 'text-[#A9A8BA] hover:text-white'
-              }`}
-            >
-              <Sliders className="w-3.5 h-3.5" />
-              <span>Multi-Instrument Lab</span>
-            </button>
-          </div>
-        </div>
-
-        {keyboardPracticeTab === 'piano_studio' ? (
-          <PianoPracticeStudio
-            lesson={activeLesson}
-            onBackToMap={() => setKeyboardPracticeTab('map')}
-            onOpenLearn={(l) => setActivePianoLearnMode(l)}
-            onSelectNextLesson={(next) => setSelectedPianoLesson(next)}
-          />
-        ) : keyboardPracticeTab === 'map' ? (
-          <PianoKingdomMap
-            onSelectLearn={(l) => setActivePianoLearnMode(l)}
-            onSelectPractice={(l) => {
-              setSelectedPianoLesson(l);
-              setKeyboardPracticeTab('piano_studio');
-            }}
-          />
-        ) : (
-          <MultiInstrumentPracticeStudio
-            activeInstrument="keyboard"
-            onNavigateToLearn={onNavigateToLearn}
-            onNavigateToSongs={onNavigateToSongs}
-          />
-        )}
-      </div>
-    );
-  }
-
-  if (activeInstrument !== 'guitar') {
-    return (
-      <MultiInstrumentPracticeStudio
-        activeInstrument={activeInstrument}
-        onNavigateToLearn={onNavigateToLearn}
-        onNavigateToSongs={onNavigateToSongs}
-      />
-    );
-  }
-
-  const progressService = GuitarProgressService.getInstance();
-  const practiceSkills = progressService.getPracticeSkills();
-
-  // Helper: Status badge styling for My Skills
-  const getStatusBadge = (status: PracticeSkillItem['status']) => {
-    switch (status) {
-      case 'MASTERED':
-        return { label: 'Mastered', color: '#45D483', bg: 'rgba(69, 212, 131, 0.15)' };
-      case 'IMPROVING':
-        return { label: 'Improving', color: '#FF8066', bg: 'rgba(255, 128, 102, 0.15)' };
-      case 'PRACTICING':
-        return { label: 'Practicing', color: '#54D6C3', bg: 'rgba(84, 214, 195, 0.15)' };
-      case 'LEARNED':
-        return { label: 'Learned', color: '#8067FF', bg: 'rgba(128, 103, 255, 0.15)' };
-      case 'NOT_LEARNED':
-      default:
-        return { label: 'Not Learned', color: '#A9A8BA', bg: 'rgba(169, 168, 186, 0.15)' };
-    }
-  };
-
-  // Generate dynamic Quick Practice routine based on actual user state
-  const generateDynamicRoutine = (duration: number): {
-    title: string;
-    focus: string;
-    goal: string;
-    phases: { name: string; minutes: number; action: string }[];
-    exercises: PracticeExerciseItem[];
-  } => {
-    const hasC = practiceSkills.find((s) => s.id === 'c_major_chord')?.status !== 'NOT_LEARNED';
-    const hasSpider = practiceSkills.find((s) => s.id === 'spider_walk')?.status !== 'NOT_LEARNED';
-    const hasFirstFretted = practiceSkills.find((s) => s.id === 'first_fretted_notes')?.status !== 'NOT_LEARNED';
-    const hasFingerPlacement = practiceSkills.find((s) => s.id === 'finger_placement')?.status !== 'NOT_LEARNED';
-    const hasPickControl = practiceSkills.find((s) => s.id === 'pick_control')?.status !== 'NOT_LEARNED';
-    const hasSwitching = practiceSkills.find((s) => s.id === 'c_g_switching')?.status !== 'NOT_LEARNED';
-    const hasFolkStrumming = practiceSkills.find((s) => s.id === 'folk_strumming')?.status !== 'NOT_LEARNED';
-
-    const exercises: PracticeExerciseItem[] = [];
-    const phases: { name: string; minutes: number; action: string }[] = [];
-
-    // Phase 1: Technique / Warmup
-    if (hasSpider) {
-      exercises.push({
-        id: 'spider_walk',
-        title: 'Spider Walk',
-        category: 'Technique',
-        why: 'Builds finger independence so each fretting finger moves without stiffness or tension.',
-        what: 'Play frets 1, 2, 3, 4 sequentially on each string from 6th (Low E) down to 1st (High E).',
-        how: 'Finger 1 on fret 1, Finger 2 on fret 2, Finger 3 on fret 3, Finger 4 on fret 4. Keep knuckles arched.',
-        visualMode: 'TECHNIQUE',
-        targetTempo: 50,
-        durationMinutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
-        skillId: 'spider_walk',
-      });
-      phases.push({
-        name: 'Spider Walk',
-        minutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
-        action: 'Chromatic finger independence across strings 6 to 1',
-      });
-    } else if (hasFirstFretted) {
-      exercises.push({
-        id: 'first_fretted_notes',
-        title: 'First Fretted Notes',
-        category: 'Technique',
-        why: 'Introduces individual fretted note accuracy and tone clarity across strings.',
-        what: 'Target specific string, fret, and finger positions without buzzing.',
-        how: 'Place fingertip right behind the metal fret wire. Press firmly and pluck cleanly.',
-        visualMode: 'TECHNIQUE',
-        targetTempo: 50,
-        durationMinutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
-        skillId: 'first_fretted_notes',
-      });
-      phases.push({
-        name: 'First Fretted Notes',
-        minutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
-        action: 'Clean fretted notes across string targets',
-      });
-    } else if (hasFingerPlacement) {
-      exercises.push({
-        id: 'finger_placement',
-        title: 'Finger Placement',
-        category: 'Technique',
-        why: 'Develops clean, buzz-free fretting with curved knuckles, perpendicular fingertips, and centered thumb.',
-        what: 'Position specified fingers on target strings and frets with optimal hand ergonomics.',
-        how: 'Press right behind the fretwire, never on top. Arch knuckles high and relax your wrist.',
-        visualMode: 'TECHNIQUE',
-        targetTempo: 50,
-        durationMinutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
-        skillId: 'finger_placement',
-      });
-      phases.push({
-        name: 'Finger Placement',
-        minutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
-        action: 'Hand positioning and arched knuckle drills',
-      });
-    } else if (hasPickControl) {
-      exercises.push({
-        id: 'pick_control',
-        title: 'Pick Control',
-        category: 'Technique',
-        why: 'Develops steady, relaxed pick attack across downstrokes, upstrokes, and continuous alternating motion.',
-        what: 'Follow the animated direction: Downstroke → Upstroke → Down-Up → Continuous picking.',
-        how: 'Hold pick firmly but relaxed between thumb and index finger. Move from wrist joint.',
-        visualMode: 'TECHNIQUE',
-        targetTempo: 60,
-        durationMinutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
-        skillId: 'pick_control',
-      });
-      phases.push({
-        name: 'Pick Control',
-        minutes: duration >= 30 ? 6 : duration >= 15 ? 4 : 2,
-        action: 'Downstroke, upstroke, and down-up pick attack drills',
-      });
-    } else {
-      exercises.push({
-        id: 'open_strings_picking',
-        title: 'Open String Picking',
-        category: 'Technique',
-        why: 'Builds muscle memory for your picking hand without needing to stare down at the strings.',
-        what: 'Pluck strings 6, 5, 4, 3, 2, 1 cleanly with steady downstrokes, then reverse.',
-        how: 'Rest your right forearm comfortably and pluck each string cleanly with your pick or thumb.',
-        visualMode: 'TECHNIQUE',
-        targetTempo: 60,
-        durationMinutes: duration >= 15 ? 3 : 2,
-        skillId: 'open_strings_picking',
-      });
-      phases.push({
-        name: 'Open String Picking',
-        minutes: duration >= 15 ? 3 : 2,
-        action: 'Clean plucking across all 6 strings',
-      });
-    }
-
-    // Phase 2: Chord Formation or Clarity
-    if (hasC) {
-      exercises.push({
-        id: 'c_major_chord',
-        title: 'C Major Chord & Clarity',
-        category: 'Chords',
-        why: 'The cornerstone major chord. Requires arched knuckles to prevent muting open strings.',
-        what: 'Form C Major (X 3 2 0 1 0), test each string individually, and strum cleanly.',
-        how: 'Finger 1 on Str 2 F1, Finger 2 on Str 4 F2, Finger 3 on Str 5 F3. Mute string 6.',
-        visualMode: 'CHORD_DIAGRAM',
-        targetTempo: 60,
-        durationMinutes: duration >= 30 ? 8 : duration >= 15 ? 4 : 3,
-        skillId: 'c_major_chord',
-      });
-      phases.push({
-        name: 'C Major Formation & Clarity',
-        minutes: duration >= 30 ? 8 : duration >= 15 ? 4 : 3,
-        action: 'Form shape X 3 2 0 1 0 and test individual string resonance',
-      });
-    }
-
-    // Phase 3: Chord Switching (for 15+ min)
-    if (duration >= 15) {
-      if (hasSwitching) {
-        exercises.push({
-          id: 'c_g_switching',
-          title: 'C → G Chord Switching',
-          category: 'Chord Changes',
-          why: 'Switching smoothly between chords on the beat is the key to playing acoustic songs.',
-          what: 'Switch from C Major to G Major every 4 beats with the metronome at 50 BPM.',
-          how: 'Keep your motion compact. Do not lift fingers far off the fretboard.',
-          visualMode: 'CHORD_DIAGRAM',
-          targetTempo: 50,
-          durationMinutes: duration >= 30 ? 8 : 4,
-          skillId: 'c_g_switching',
-        });
-        phases.push({
-          name: 'C → G Chord Switching',
-          minutes: duration >= 30 ? 8 : 4,
-          action: 'Transition drill with steady pulse',
-        });
-      } else {
-        exercises.push({
-          id: 'open_strings_picking',
-          title: 'String Targeting & Coordination',
-          category: 'Technique',
-          why: 'Master precision picking across string pairs.',
-          what: 'Alternate pluck between 6th and 1st string.',
-          how: 'Keep hand relaxed and anchored over the guitar bridge contour.',
-          visualMode: 'TECHNIQUE',
-          durationMinutes: 4,
-          skillId: 'open_strings_picking',
-        });
-        phases.push({
-          name: 'String Targeting & Coordination',
-          minutes: 4,
-          action: 'Alternate picking across string pairs',
-        });
-      }
-    }
-
-    // Phase 4: Strumming Rhythm (for 15+ min)
-    if (duration >= 15) {
-      exercises.push({
-        id: 'folk_strumming',
-        title: 'Folk Strumming Pattern (D - D - U - U - D)',
-        category: 'Rhythm',
-        why: 'The essential acoustic strumming rhythm used in hundreds of folk and rock anthems.',
-        what: 'Swing your right hand in a continuous pendulum. Strike strings on 1, 2, & of 2, & of 3, 4.',
-        how: 'Down on 1, Down on 2, Up on &, Up on &, Down on 4.',
-        visualMode: 'RHYTHM_GRID',
-        targetTempo: 65,
-        durationMinutes: duration >= 30 ? 8 : 3,
-        skillId: 'folk_strumming',
-      });
-      phases.push({
-        name: 'Folk Strumming Rhythm',
-        minutes: duration >= 30 ? 8 : 3,
-        action: 'D - D - U - U - D pendulum pulse',
-      });
-    }
-
-    // Determine focus and goal text
-    let focus = 'Technique • Finger Independence';
-    let goal = 'Clean finger placement and relaxed hand ergonomics';
-
-    if (hasC && hasSwitching) {
-      focus = 'Technique • Chords • Rhythm';
-      goal = 'Improve C → G switching at 50 BPM with clean ringing strings';
-    } else if (hasC) {
-      focus = 'Chords • Clarity • Technique';
-      goal = 'Master clean 5-string resonance on C Major';
-    }
-
-    return {
-      title: `${duration} MIN TODAY'S PRACTICE`,
-      focus,
-      goal,
-      phases,
-      exercises,
+  // Clean up metronome on unmount
+  useEffect(() => {
+    return () => {
+      audioEngine.stopMetronome();
     };
-  };
+  }, [audioEngine]);
 
-  const dynamicRoutine = generateDynamicRoutine(quickDuration);
-
-  // Launch a practice session for a single specific skill
-  const handleLaunchSingleSkill = (skill: PracticeSkillItem) => {
-    let ex: PracticeExerciseItem;
-
-    if (skill.id === 'open_strings_picking') {
-      ex = {
-        id: 'open_strings_picking',
-        title: 'Open String Picking',
-        category: 'Technique',
-        why: 'Builds muscle memory for your picking hand without needing to stare down at the strings.',
-        what: 'Pluck strings 6 down to 1 (Low E → A → D → G → B → High E) and reverse cleanly with steady strokes.',
-        how: 'Rest your right forearm comfortably and pluck each string cleanly with your pick.',
-        visualMode: 'TECHNIQUE',
-        targetTempo: 60,
-        durationMinutes: 5,
-        skillId: 'open_strings_picking',
-      };
-    } else if (skill.id === 'pick_control') {
-      ex = {
-        id: 'pick_control',
-        title: 'Pick Control',
-        category: 'Technique',
-        why: 'Develops controlled pick attack: Downstroke → Upstroke → Down-Up → Continuous picking.',
-        what: 'Follow the animated direction: Downstroke (↓), Upstroke (↑), Down-Up (↓↑).',
-        how: 'Hold pick firmly but relaxed between thumb and index finger. Move from wrist joint.',
-        visualMode: 'TECHNIQUE',
-        targetTempo: 60,
-        durationMinutes: 5,
-        skillId: 'pick_control',
-      };
-    } else if (skill.id === 'first_fretted_notes') {
-      ex = {
-        id: 'first_fretted_notes',
-        title: 'First Fretted Notes',
-        category: 'Technique',
-        why: 'Introduces individual fretted note accuracy and tone clarity across strings without buzzing.',
-        what: 'Play target fretted notes: String, Fret, and Finger (e.g. String 6 Fret 1 Finger 1).',
-        how: 'Place fingertip right behind the metal fret wire. Press firmly and pluck cleanly.',
-        visualMode: 'TECHNIQUE',
-        targetTempo: 50,
-        durationMinutes: 5,
-        skillId: 'first_fretted_notes',
-      };
-    } else if (skill.id === 'finger_placement') {
-      ex = {
-        id: 'finger_placement',
-        title: 'Finger Placement',
-        category: 'Technique',
-        why: 'Develops proper fingertip placement, knuckle curvature, and thumb support behind the neck.',
-        what: 'Target frets with arched fingers 1, 2, 3, 4 while keeping knuckles curved and wrist relaxed.',
-        how: 'Press with fingertips right behind fretwire. Keep thumb centered behind neck.',
-        visualMode: 'TECHNIQUE',
-        targetTempo: 50,
-        durationMinutes: 5,
-        skillId: 'finger_placement',
-      };
-    } else if (skill.id === 'spider_walk') {
-      ex = {
-        id: 'spider_walk',
-        title: 'Spider Walk',
-        category: 'Technique',
-        why: 'Builds chromatic finger independence and agility across all 6 strings.',
-        what: 'Play 1 → 2 → 3 → 4 on strings 6 down to 1, then reverse 4 → 3 → 2 → 1.',
-        how: 'Finger 1 on fret 1, Finger 2 on fret 2, Finger 3 on fret 3, Finger 4 on fret 4. Keep knuckles arched.',
-        visualMode: 'TECHNIQUE',
-        targetTempo: skill.bestBpm || 50,
-        durationMinutes: 5,
-        skillId: 'spider_walk',
-      };
-    } else if (skill.id === 'basic_strumming') {
-      ex = {
-        id: 'basic_strumming',
-        title: 'Basic Downstrokes & Upstrokes',
-        category: 'Rhythm',
-        why: 'Establishes continuous loose wrist pendulum movement.',
-        what: 'Maintain steady 4/4 downstrokes and upstrokes with loose wrist.',
-        how: 'Swing from the wrist joint, not stiff from the elbow.',
-        visualMode: 'RHYTHM_GRID',
-        targetTempo: 60,
-        durationMinutes: 5,
-        skillId: 'basic_strumming',
-      };
-    } else if (skill.id === 'folk_strumming') {
-      ex = {
-        id: 'folk_strumming',
-        title: 'Folk Strumming Pattern (D - D - U - U - D)',
-        category: 'Rhythm',
-        why: 'The essential acoustic strumming rhythm used in hundreds of folk and rock anthems.',
-        what: 'Swing your right hand in a continuous pendulum. Strike strings on 1, 2, & of 2, & of 3, 4.',
-        how: 'Down on 1, Down on 2, Up on &, Up on &, Down on 4.',
-        visualMode: 'RHYTHM_GRID',
-        targetTempo: 65,
-        durationMinutes: 5,
-        skillId: 'folk_strumming',
-      };
-    } else if (skill.id === 'c_g_switching' || skill.id === 'g_d_switching') {
-      ex = {
-        id: skill.id,
-        title: skill.skillName,
-        category: 'Chord Changes',
-        why: 'Eliminates pauses between chord shapes for fluid musical performance.',
-        what: 'Switch smoothly on the beat with the metronome without stopping.',
-        how: 'Keep movement compact and use finger pivots where possible.',
-        visualMode: 'CHORD_DIAGRAM',
-        targetTempo: skill.bestBpm || 50,
-        durationMinutes: 5,
-        skillId: skill.id,
-      };
-    } else if (skill.category === 'Chords') {
-      ex = {
-        id: skill.id,
-        title: `${skill.skillName} Practice`,
-        category: 'Chords',
-        why: 'Ensures every note in the chord rings cleanly without buzzing or accidental muting.',
-        what: 'Place fingers, test each string individually, and strum with steady tone.',
-        how: 'Press firmly right behind fretwires. Keep knuckles curved like holding a tennis ball.',
-        visualMode: 'CHORD_DIAGRAM',
-        durationMinutes: 5,
-        skillId: skill.id,
-      };
+  // Keep metronome BPM synced when active
+  useEffect(() => {
+    if (isMetronomeOn) {
+      audioEngine.startMetronome(tempo, 'quarter', 'woodblock');
     } else {
-      ex = {
-        id: skill.id,
-        title: skill.skillName,
-        category: skill.category,
-        why: skill.description,
-        what: 'Practice with steady tempo and clean technique.',
-        how: 'Listen carefully to each note and follow the metronome pulse.',
-        visualMode: 'TECHNIQUE',
-        targetTempo: skill.bestBpm || 60,
-        durationMinutes: 5,
-        skillId: skill.id,
-      };
+      audioEngine.stopMetronome();
     }
+  }, [isMetronomeOn, tempo, audioEngine]);
 
-    setActivePracticeSession({
-      title: `${skill.skillName} Practice Session`,
-      duration: 5,
-      exercises: [ex],
+  // Trigger note audio + keyboard highlight
+  const triggerKeyNote = useCallback(
+    (name: string, freq: number) => {
+      audioEngine.playInstrumentNote(activeInstrument, freq, 520, 0.75);
+      setActiveNoteName(name);
+      setNotesHitCount((c) => c + 1);
+      window.setTimeout(() => {
+        setActiveNoteName((prev) => (prev === name ? null : prev));
+      }, 240);
+    },
+    [activeInstrument, audioEngine]
+  );
+
+  // Seed initial preview tiles so the waterfall looks vibrant immediately
+  useEffect(() => {
+    const seq = EXERCISE_SEQUENCES[selectedExercise];
+    const initial: FallingTile[] = [0, 1, 2, 3].map((i) => {
+      const kIdx = seq[i % seq.length];
+      const key = WHITE_KEYS[kIdx];
+      return {
+        id: nextTileIdRef.current++,
+        keyIndex: kIdx,
+        noteName: key.name,
+        freq: key.freq,
+        y: 20 + i * 44,
+        height: 36,
+        color: i % 2 === 0 ? '#F4607B' : '#F6D781',
+        triggered: false,
+      };
     });
+    tilesRef.current = initial;
+    stepIndexRef.current = 4;
+  }, [selectedExercise]);
+
+  // Falling tiles canvas animation loop
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+
+    const drawRoundRect = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      r: number
+    ) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    };
+
+    const renderFrame = (timestamp: number) => {
+      if (!lastFrameTimeRef.current) lastFrameTimeRef.current = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastFrameTimeRef.current) / 1000);
+      lastFrameTimeRef.current = timestamp;
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const keyCount = WHITE_KEYS.length;
+      const colW = W / keyCount;
+
+      // Dark translucent lane backdrop
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, 'rgba(30, 22, 68, 0.92)');
+      bgGrad.addColorStop(1, 'rgba(20, 15, 48, 0.98)');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle vertical lane dividers
+      for (let i = 0; i < keyCount; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.015)';
+        ctx.fillRect(i * colW, 0, colW - 1, H);
+      }
+
+      // Glowing hit-line near the bottom
+      const hitLineY = H - 10;
+      const lineGrad = ctx.createLinearGradient(0, hitLineY, W, hitLineY);
+      lineGrad.addColorStop(0, 'rgba(244, 96, 123, 0.35)');
+      lineGrad.addColorStop(0.5, 'rgba(246, 215, 129, 0.85)');
+      lineGrad.addColorStop(1, 'rgba(90, 154, 214, 0.35)');
+      ctx.fillStyle = lineGrad;
+      ctx.fillRect(0, hitLineY, W, 3);
+
+      // Spawn tiles when playing
+      const beatMs = (60 / tempo) * 1000;
+      const speedPxPerSec = isPlaying ? (tempo / 100) * 115 : 0;
+
+      if (isPlaying && timestamp - lastSpawnTimeRef.current >= beatMs * 0.78) {
+        const seq = EXERCISE_SEQUENCES[selectedExercise];
+        const idx = stepIndexRef.current;
+
+        if (idx < seq.length || isLooping) {
+          const keyIndex = seq[idx % seq.length];
+          const key = WHITE_KEYS[keyIndex];
+          const palette = ['#F4607B', '#F6D781', '#F99E85', '#5A9AD6'];
+          const color = palette[idx % palette.length];
+
+          tilesRef.current.push({
+            id: nextTileIdRef.current++,
+            keyIndex,
+            noteName: key.name,
+            freq: key.freq,
+            y: -48,
+            height: 44,
+            color,
+            triggered: false,
+          });
+          stepIndexRef.current = idx + 1;
+          lastSpawnTimeRef.current = timestamp;
+        }
+      }
+
+      // Update & draw falling tiles
+      const remaining: FallingTile[] = [];
+      for (const tile of tilesRef.current) {
+        if (isPlaying) {
+          tile.y += speedPxPerSec * dt;
+        }
+
+        // Trigger sound & key glow as tile reaches bottom hit-line
+        if (isPlaying && !tile.triggered && tile.y + tile.height >= hitLineY) {
+          tile.triggered = true;
+          if (practiceMode === 'play_learn') {
+            triggerKeyNote(tile.noteName, tile.freq);
+          } else {
+            setActiveNoteName(tile.noteName);
+          }
+        }
+
+        if (tile.y < H + 20) {
+          remaining.push(tile);
+
+          const tx = tile.keyIndex * colW + 4;
+          const tw = colW - 8;
+          const tileGrad = ctx.createLinearGradient(tx, tile.y, tx, tile.y + tile.height);
+          tileGrad.addColorStop(0, tile.color);
+          tileGrad.addColorStop(1, `${tile.color}B8`);
+
+          ctx.save();
+          ctx.shadowColor = tile.color;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = tileGrad;
+          drawRoundRect(tx, tile.y, tw, tile.height, 8);
+          ctx.fill();
+          ctx.restore();
+
+          // Glossy highlight strip on tile
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+          drawRoundRect(tx + 3, tile.y + 3, tw - 6, 5, 3);
+          ctx.fill();
+
+          // Note label inside tile
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(tile.noteName, tx + tw / 2, tile.y + tile.height / 2 + 4);
+        }
+      }
+
+      tilesRef.current = remaining;
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    rafId = requestAnimationFrame(renderFrame);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlaying, tempo, isLooping, selectedExercise, practiceMode, triggerKeyNote]);
+
+  const handleRestartSequence = () => {
+    stepIndexRef.current = 0;
+    tilesRef.current = [];
+    lastSpawnTimeRef.current = 0;
+    setNotesHitCount(0);
   };
+
+  const handleSkipNextExercise = () => {
+    setSelectedExercise((prev) =>
+      prev === 'note_practice' ? 'scales_practice' : 'note_practice'
+    );
+  };
+
+  const exercises: Array<{
+    key: ExerciseKey;
+    title: string;
+    subtitle: string;
+    badge: string;
+    accent: string;
+    emoji: string;
+  }> = [
+    {
+      key: 'note_practice',
+      title: 'Note Practice',
+      subtitle: 'Melodic accuracy & note timing',
+      badge: '14 Notes',
+      accent: '#F4607B',
+      emoji: '🎵',
+    },
+    {
+      key: 'scales_practice',
+      title: 'Scales Practice',
+      subtitle: 'Ascending & descending fluidity',
+      badge: 'C Major',
+      accent: '#F6D781',
+      emoji: '🎼',
+    },
+  ];
 
   return (
-    <div className="w-full flex flex-col gap-6 pb-20 text-[#F6F4FF]">
-      {/* 1. STUDIO HEADER WITH UTILITY ACTIONS (Section 3 & 4) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#303348] pb-5">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FF8066]" />
-            <span className="text-xs font-mono font-bold text-[#FF8066] uppercase tracking-wider">
-              PRACTICE STUDIO
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F6F4FF] tracking-tight mt-1">
-            Guitar Practice Studio
-          </h1>
-          <p className="text-xs text-[#A9A8BA] mt-0.5">
-            Practice what you've learned. Build technique. Improve timing. Get better.
-          </p>
+    <div className="w-full max-w-4xl mx-auto flex flex-col gap-5 pb-28 text-white animate-in fade-in duration-300">
+      {/* 1. Instrument Filter Pill Tabs */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {INSTRUMENT_TABS.map((tab) => {
+            const isActive = activeInstrument === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveInstrument(tab.id)}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold transition-all shrink-0 cursor-pointer"
+                style={
+                  isActive
+                    ? {
+                        background: '#F4607B',
+                        color: '#FFFFFF',
+                        boxShadow: '0 6px 18px rgba(244, 96, 123, 0.45)',
+                      }
+                    : {
+                        background: 'rgba(255, 255, 255, 0.16)',
+                        color: 'rgba(255, 255, 255, 0.88)',
+                        border: '1px solid rgba(255, 255, 255, 0.22)',
+                      }
+                }
+              >
+                <span>{tab.label}</span>
+                <span>{tab.emoji}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Small Utility Actions (Section 3) */}
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <button
-            onClick={() => setActiveUtility(activeUtility === 'tuner' ? 'none' : 'tuner')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-1.5 transition-all border ${
-              activeUtility === 'tuner'
-                ? 'bg-[#54D6C3] text-[#0D0E17] border-[#54D6C3] shadow-md shadow-[#54D6C3]/20'
-                : 'bg-[#151725] border-[#303348] text-[#54D6C3] hover:border-[#54D6C3]'
-            }`}
-          >
-            <Mic className="w-3.5 h-3.5" />
-            <span>Tuner</span>
-          </button>
-
-          <button
-            onClick={() => setActiveUtility(activeUtility === 'metronome' ? 'none' : 'metronome')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-1.5 transition-all border ${
-              activeUtility === 'metronome'
-                ? 'bg-[#8067FF] text-white border-[#8067FF] shadow-md shadow-[#8067FF]/20'
-                : 'bg-[#151725] border-[#303348] text-[#8067FF] hover:border-[#8067FF]'
-            }`}
-          >
-            <Music className="w-3.5 h-3.5" />
-            <span>Metronome</span>
-          </button>
-        </div>
+        {/* Quick Tuner Utility Toggle */}
+        <button
+          onClick={() => setActiveUtility(activeUtility === 'tuner' ? 'none' : 'tuner')}
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer"
+          style={{
+            background: activeUtility === 'tuner' ? '#5A9AD6' : 'rgba(255, 255, 255, 0.16)',
+            color: '#FFFFFF',
+            border: '1px solid rgba(255, 255, 255, 0.24)',
+          }}
+        >
+          <Mic className="w-3.5 h-3.5" />
+          <span>Tuner</span>
+        </button>
       </div>
 
-      {/* UTILITY MODAL / DRAWER (Tuner or Metronome) */}
+      {/* Optional Tuner / Advanced Metronome Drawers */}
       {activeUtility === 'tuner' && (
         <div className="animate-in fade-in duration-150">
           <TunerTool onClose={() => setActiveUtility('none')} />
         </div>
       )}
-
       {activeUtility === 'metronome' && (
         <div className="animate-in fade-in duration-150">
           <MetronomeTool onClose={() => setActiveUtility('none')} />
         </div>
       )}
 
-      {/* SECTION 20: CONTINUE PRACTICE (RESUME LAST PRACTICE) */}
-      {(() => {
-        const activePracticeState = progressService.getActivePracticeState();
-        if (!activePracticeState) return null;
+      {/* 2. Section Title + Two Mode Pill Buttons */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+            {currentTabMeta.label} Practice
+          </h1>
+          <p className="text-xs sm:text-sm text-white/75 mt-0.5">
+            {currentTabMeta.subtitle}
+          </p>
+        </div>
 
-        return (
-          <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-[#1D2032] via-[#151725] to-[#1D2032] border border-[#FF8066]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl animate-in fade-in">
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#FF8066] animate-pulse" />
-                <span className="text-[10px] font-mono uppercase font-bold text-[#FF8066] tracking-wider">
-                  CONTINUE PRACTICE
-                </span>
-              </div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-[#F6F4FF]">
-                {activePracticeState.title}
-              </h3>
-              <div className="flex items-center gap-3 text-xs text-[#A9A8BA] font-mono">
-                <span>{activePracticeState.duration} min routine</span>
-                <span>•</span>
-                <span>
-                  Activity {(activePracticeState.currentExerciseIndex || 0) + 1} of{' '}
-                  {activePracticeState.exercises?.length || 1}
-                </span>
-                {activePracticeState.currentRound > 0 && (
-                  <>
-                    <span>•</span>
-                    <span className="text-[#54D6C3]">
-                      Round {activePracticeState.currentRound}
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => setPracticeMode('play_learn')}
+            className="px-5 py-2.5 rounded-full text-sm font-bold transition-all cursor-pointer"
+            style={
+              practiceMode === 'play_learn'
+                ? {
+                    background: '#F4607B',
+                    color: '#FFFFFF',
+                    boxShadow: '0 6px 18px rgba(244, 96, 123, 0.42)',
+                  }
+                : {
+                    background: 'rgba(255, 255, 255, 0.2)',
+                    color: 'rgba(255, 255, 255, 0.9)',
+                    border: '1px solid rgba(255, 255, 255, 0.25)',
+                  }
+            }
+          >
+            Play &amp; Learn
+          </button>
+          <button
+            onClick={() => setPracticeMode('free_play')}
+            className="px-5 py-2.5 rounded-full text-sm font-bold transition-all cursor-pointer"
+            style={
+              practiceMode === 'free_play'
+                ? {
+                    background: '#F4607B',
+                    color: '#FFFFFF',
+                    boxShadow: '0 6px 18px rgba(244, 96, 123, 0.42)',
+                  }
+                : {
+                    background: 'rgba(255, 255, 255, 0.2)',
+                    color: 'rgba(255, 255, 255, 0.9)',
+                    border: '1px solid rgba(255, 255, 255, 0.25)',
+                  }
+            }
+          >
+            Free Play
+          </button>
+        </div>
+      </div>
 
-            <button
-              onClick={() => {
-                setActivePracticeSession({
-                  title: activePracticeState.title,
-                  duration: activePracticeState.duration,
-                  exercises: activePracticeState.exercises,
-                  initialExerciseIndex: activePracticeState.currentExerciseIndex,
-                  initialRoundCount: activePracticeState.currentRound,
-                });
-              }}
-              className="px-6 py-3.5 rounded-xl bg-[#FF8066] hover:bg-[#ff6e50] text-[#0D0E17] font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#FF8066]/20 transition-all hover:scale-105 shrink-0"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              <span>Continue Practice →</span>
-            </button>
-          </div>
-        );
-      })()}
-
-      {/* SECTION 20: AVAILABLE PRACTICE (SKILLS UNLOCKED FROM LEARN) */}
-      <div className="flex flex-col gap-2.5">
-        <div className="flex items-center justify-between">
+      {/* 3. Falling Piano Tiles + Interactive Keyboard Card */}
+      <div style={GLASS_CARD_STYLE} className="p-4 sm:p-5 flex flex-col gap-3 overflow-hidden">
+        <div className="flex items-center justify-between text-xs font-bold">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono font-bold text-[#54D6C3] uppercase tracking-wider">
-              AVAILABLE PRACTICE
-            </span>
-            <span className="text-[10px] font-mono text-[#A9A8BA]">
-              ({practiceSkills.filter((s) => s.status !== 'NOT_LEARNED').length} of {practiceSkills.length} unlocked from Learn)
+            <span
+              className="w-2.5 h-2.5 rounded-full"
+              style={{
+                backgroundColor: isPlaying ? '#78C681' : '#F6D781',
+                boxShadow: isPlaying ? '0 0 10px #78C681' : '0 0 8px #F6D781',
+              }}
+            />
+            <span className="text-white/90">
+              {selectedExercise === 'note_practice' ? 'Note Practice Stream' : 'C Major Scale Stream'}
             </span>
           </div>
-          {practiceSkills.filter((s) => s.status !== 'NOT_LEARNED').length === 0 && (
-            <button
-              onClick={onNavigateToLearn}
-              className="text-[11px] font-mono text-[#8067FF] hover:text-[#A99BFF] flex items-center gap-1"
-            >
-              <span>Unlock in Learn →</span>
-            </button>
-          )}
-        </div>
-
-        {practiceSkills.filter((s) => s.status !== 'NOT_LEARNED').length > 0 ? (
-          <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
-            {practiceSkills
-              .filter((s) => s.status !== 'NOT_LEARNED')
-              .map((skill) => (
-                <button
-                  key={skill.id}
-                  onClick={() => handleLaunchSingleSkill(skill)}
-                  className="px-4 py-2.5 rounded-xl bg-[#151725] border border-[#303348] hover:border-[#8067FF] text-left shrink-0 transition-all group flex items-center gap-3 shadow-md"
-                >
-                  <div className="flex flex-col">
-                    <span className="text-[9px] font-mono text-[#A9A8BA] uppercase">
-                      {skill.category}
-                    </span>
-                    <span className="text-xs font-bold text-[#F6F4FF] group-hover:text-[#FF8066] transition-colors whitespace-nowrap">
-                      {skill.skillName}
-                    </span>
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#A9A8BA] group-hover:text-[#FF8066] group-hover:translate-x-0.5 transition-all" />
-                </button>
-              ))}
-          </div>
-        ) : (
-          <div className="p-4 rounded-2xl bg-[#151725] border border-[#303348] text-xs text-[#A9A8BA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <span>
-              Complete foundational lessons in Learn to unlock practice exercises here.
-            </span>
-            <button
-              onClick={onNavigateToLearn}
-              className="px-4 py-2 rounded-xl bg-[#8067FF] hover:bg-[#6952E6] text-white font-bold text-xs self-start sm:self-auto transition-colors"
-            >
-              Start in Learn
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* 2. PRIMARY NAVIGATION (Section 4: Quick Practice, My Skills, Speed Lab) */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-        <button
-          onClick={() => setActiveTab('quick')}
-          className={`px-5 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap flex items-center gap-2 ${
-            activeTab === 'quick'
-              ? 'bg-[#FF8066] text-[#0D0E17] shadow-lg shadow-[#FF8066]/20'
-              : 'bg-[#151725] border border-[#303348] text-[#A9A8BA] hover:text-[#F6F4FF]'
-          }`}
-        >
-          <Clock className="w-4 h-4" />
-          <span>Quick Practice</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('skills')}
-          className={`px-5 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap flex items-center gap-2 ${
-            activeTab === 'skills'
-              ? 'bg-[#8067FF] text-white shadow-lg shadow-[#8067FF]/20'
-              : 'bg-[#151725] border border-[#303348] text-[#A9A8BA] hover:text-[#F6F4FF]'
-          }`}
-        >
-          <BookOpen className="w-4 h-4" />
-          <span>My Skills</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('speed_lab')}
-          className={`px-5 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap flex items-center gap-2 ${
-            activeTab === 'speed_lab'
-              ? 'bg-[#FF8066] text-[#0D0E17] shadow-lg shadow-[#FF8066]/20'
-              : 'bg-[#151725] border border-[#303348] text-[#A9A8BA] hover:text-[#F6F4FF]'
-          }`}
-        >
-          <Zap className="w-4 h-4" />
-          <span>Speed Lab</span>
-        </button>
-      </div>
-
-      {/* ======================================================== */}
-      {/* TAB 1: QUICK PRACTICE (Section 8, 9, 10, 11)             */}
-      {/* ======================================================== */}
-      {activeTab === 'quick' && (
-        <div className="flex flex-col gap-6 animate-in fade-in duration-150">
-          {/* Duration Selector Bar */}
-          <div className="p-6 rounded-3xl bg-[#151725] border border-[#303348] flex flex-col gap-5 shadow-xl">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#303348] pb-4">
-              <div>
-                <h3 className="text-base font-bold text-[#F6F4FF]">Choose Available Practice Time</h3>
-                <p className="text-xs text-[#A9A8BA]">
-                  VIBEX dynamically generates your tailored routine based on completed skills and goals
-                </p>
-              </div>
-
-              {/* Minute Options Chips */}
-              <div className="flex items-center gap-2">
-                {([5, 15, 30, 45, 60] as const).map((mins) => (
-                  <button
-                    key={mins}
-                    onClick={() => setQuickDuration(mins)}
-                    className={`px-3.5 py-1.5 rounded-xl font-mono text-xs font-bold transition-all ${
-                      quickDuration === mins
-                        ? 'bg-[#FF8066] text-[#0D0E17] shadow-md'
-                        : 'bg-[#0D0E17] border border-[#303348] text-[#A9A8BA] hover:text-[#F6F4FF]'
-                    }`}
-                  >
-                    {mins}m
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* PRE-SESSION BRIEFING START SCREEN (Section 11) */}
-            <div className="p-5 rounded-2xl bg-[#0D0E17] border border-[#FF8066]/40 flex flex-col gap-4 shadow-lg">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#303348] pb-3">
-                <div>
-                  <span className="text-[10px] font-mono uppercase font-bold text-[#FF8066]">
-                    TODAY'S PRACTICE
-                  </span>
-                  <h3 className="text-lg font-black text-[#F6F4FF] mt-0.5">
-                    {dynamicRoutine.title}
-                  </h3>
-                </div>
-                <div className="text-xs font-mono text-[#54D6C3] font-bold">
-                  Total Duration: {quickDuration} Minutes
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-[#151725] border border-[#303348]">
-                  <span className="text-[#A9A8BA] block text-[10px] font-mono uppercase mb-0.5">
-                    Today's Focus:
-                  </span>
-                  <span className="font-bold text-[#F6F4FF]">{dynamicRoutine.focus}</span>
-                </div>
-
-                <div className="p-3 rounded-xl bg-[#151725] border border-[#303348]">
-                  <span className="text-[#A9A8BA] block text-[10px] font-mono uppercase mb-0.5">
-                    Target Goal:
-                  </span>
-                  <span className="font-bold text-[#54D6C3]">{dynamicRoutine.goal}</span>
-                </div>
-              </div>
-
-              {/* Multi-phase Activity Breakdown */}
-              <div className="flex flex-col gap-2 pt-1">
-                <span className="text-[10px] font-mono uppercase text-[#A9A8BA] font-bold">
-                  Scheduled Activities:
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-                  {dynamicRoutine.phases.map((phase, i) => (
-                    <div
-                      key={i}
-                      className="p-3 rounded-xl bg-[#151725] border border-[#303348] flex flex-col justify-between gap-1 text-xs"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono text-[#FF8066] font-bold">
-                          {i + 1}. {phase.name}
-                        </span>
-                        <span className="text-[10px] font-mono text-[#54D6C3]">
-                          {phase.minutes}m
-                        </span>
-                      </div>
-                      <p className="text-[10px] text-[#A9A8BA] line-clamp-2">{phase.action}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Start Practice Primary Button (Section 11) */}
-              <button
-                onClick={() =>
-                  setActivePracticeSession({
-                    title: dynamicRoutine.title,
-                    duration: quickDuration,
-                    exercises: dynamicRoutine.exercises,
-                  })
-                }
-                className="w-full mt-2 py-3.5 rounded-xl bg-[#FF8066] hover:bg-[#ff6e50] text-[#0D0E17] font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#FF8066]/20 transition-all hover:scale-[1.01]"
+          <div className="flex items-center gap-3 text-white/80">
+            {activeNoteName && (
+              <span
+                className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-white"
+                style={{ background: '#F4607B' }}
               >
-                <Play className="w-4 h-4 fill-current" />
-                <span>Start Practice ({quickDuration} min)</span>
-              </button>
-            </div>
+                {activeNoteName}
+              </span>
+            )}
+            <span className="font-mono text-[11px] text-white/75">
+              {notesHitCount} notes played
+            </span>
           </div>
         </div>
-      )}
 
-      {/* ======================================================== */}
-      {/* TAB 2: MY SKILLS (Section 5, 6, 7)                      */}
-      {/* ======================================================== */}
-      {activeTab === 'skills' && (
-        <div className="flex flex-col gap-6 animate-in fade-in duration-150">
-          <div className="p-6 rounded-3xl bg-[#151725] border border-[#303348] flex flex-col gap-5 shadow-xl">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#303348] pb-4">
-              <div>
-                <h3 className="text-base font-bold text-[#F6F4FF]">My Skills</h3>
-                <p className="text-xs text-[#A9A8BA]">
-                  Practiceable skills unlocked through your learning progress in the curriculum
-                </p>
-              </div>
-              <div className="text-xs font-mono text-[#54D6C3] font-bold">
-                {practiceSkills.filter((s) => s.status !== 'NOT_LEARNED').length} of {practiceSkills.length} Learned
-              </div>
-            </div>
+        {/* Falling Tiles Canvas */}
+        <div className="w-full rounded-2xl overflow-hidden border border-white/15">
+          <canvas
+            ref={canvasRef}
+            width={640}
+            height={176}
+            className="w-full h-44 block"
+          />
 
-            {/* Skills Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {practiceSkills.map((skill) => {
-                const badge = getStatusBadge(skill.status);
-                const isUnlocked = skill.status !== 'NOT_LEARNED';
-
+          {/* Interactive Dark Piano Keybed below falling tiles */}
+          <div className="relative w-full h-28 bg-[#120E28] px-1.5 pb-1.5 pt-1 select-none overflow-x-auto">
+            <div className="relative w-full min-w-[440px] h-full flex gap-[2px]">
+              {WHITE_KEYS.map((key) => {
+                const isActive = activeNoteName === key.name;
                 return (
-                  <div
-                    key={skill.id}
-                    className={`p-5 rounded-2xl border flex flex-col justify-between gap-4 transition-all shadow-md ${
-                      isUnlocked
-                        ? 'bg-[#0D0E17] border-[#303348] hover:border-[#8067FF]'
-                        : 'bg-[#0D0E17]/60 border-[#303348]/40 opacity-70'
-                    }`}
+                  <button
+                    key={key.name}
+                    type="button"
+                    onClick={() => triggerKeyNote(key.name, key.freq)}
+                    className="relative flex-1 h-full rounded-b-lg flex flex-col justify-end items-center pb-1.5 transition-all duration-75 cursor-pointer"
+                    style={{
+                      background: isActive
+                        ? 'linear-gradient(180deg, #F4607B 0%, #F99E85 100%)'
+                        : 'linear-gradient(180deg, #FFFFFF 0%, #EAE6F8 100%)',
+                      color: isActive ? '#FFFFFF' : '#3C3268',
+                      boxShadow: isActive
+                        ? '0 0 16px rgba(244, 96, 123, 0.75)'
+                        : 'inset 0 -3px 0 rgba(89, 78, 173, 0.2)',
+                    }}
                   >
-                    <div>
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#1D2032] text-[#A9A8BA]">
-                          {skill.category}
-                        </span>
-                        <span
-                          className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
-                          style={{ color: badge.color, backgroundColor: badge.bg }}
-                        >
-                          {badge.label}
-                        </span>
-                      </div>
+                    <span className="text-[10px] font-extrabold leading-none">
+                      {key.name}
+                    </span>
+                  </button>
+                );
+              })}
 
-                      <h4 className="text-base font-bold text-[#F6F4FF]">{skill.skillName}</h4>
-                      <p className="text-xs text-[#A9A8BA] mt-1 leading-relaxed">
-                        {skill.description}
-                      </p>
-                    </div>
-
-                    {/* Metrics Section: Real data or Honest Conceptual display (Section 7) */}
-                    <div className="border-t border-[#303348] pt-3 flex items-center justify-between text-xs">
-                      {isUnlocked ? (
-                        <>
-                          <div className="font-mono text-[#A9A8BA] text-[11px]">
-                            {skill.isSpeedBased && skill.bestBpm ? (
-                              <span>Best: {skill.bestBpm} BPM</span>
-                            ) : (
-                              <span>Clarity Verified</span>
-                            )}
-                            {skill.practiceCount > 0 && (
-                              <span className="ml-2 text-[#54D6C3]">({skill.practiceCount}x)</span>
-                            )}
-                          </div>
-
-                          <button
-                            onClick={() => handleLaunchSingleSkill(skill)}
-                            className="px-3.5 py-1.5 rounded-lg bg-[#8067FF] hover:bg-[#6952E6] text-white font-bold text-xs flex items-center gap-1 transition-all"
-                          >
-                            <span>Practice</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <span className="text-[11px] text-[#A9A8BA] flex items-center gap-1">
-                            <Lock className="w-3 h-3 text-[#A9A8BA]" />
-                            <span>Locked in Learn</span>
-                          </span>
-
-                          <button
-                            onClick={onNavigateToLearn}
-                            className="px-3 py-1.5 rounded-lg bg-[#1D2032] hover:bg-[#303348] text-[#F6F4FF] text-xs font-semibold flex items-center gap-1 transition-colors"
-                          >
-                            <span>Open Learn</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
+              {/* Black Keys Overlay */}
+              {BLACK_KEYS.map((bk) => {
+                const isActive = activeNoteName === bk.name;
+                return (
+                  <button
+                    key={bk.name}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      triggerKeyNote(bk.name, bk.freq);
+                    }}
+                    className="absolute top-0 h-[58%] w-[4.4%] rounded-b-md z-10 transition-all duration-75 cursor-pointer"
+                    style={{
+                      left: `${bk.leftPercent}%`,
+                      background: isActive
+                        ? 'linear-gradient(180deg, #F6D781 0%, #F4607B 100%)'
+                        : 'linear-gradient(180deg, #27204A 0%, #110C24 100%)',
+                      border: '1px solid rgba(255,255,255,0.14)',
+                      boxShadow: isActive
+                        ? '0 0 12px rgba(246, 215, 129, 0.8)'
+                        : '0 4px 8px rgba(0,0,0,0.45)',
+                    }}
+                    title={bk.name}
+                  />
                 );
               })}
             </div>
           </div>
         </div>
-      )}
+      </div>
 
-      {/* ======================================================== */}
-      {/* TAB 3: SPEED LAB (Section 21, 22, 23)                    */}
-      {/* ======================================================== */}
-      {activeTab === 'speed_lab' && (
-        <div className="animate-in fade-in duration-150">
-          <SpeedLabView onBack={() => setActiveTab('skills')} />
+      {/* 4. Controls Row: Metronome | Tempo Dropdown | Loop */}
+      <div
+        style={GLASS_CARD_STYLE}
+        className="px-4 py-3.5 flex items-center justify-between gap-3 flex-wrap"
+      >
+        {/* Metronome Button */}
+        <button
+          type="button"
+          onClick={() => setIsMetronomeOn((prev) => !prev)}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold transition-all cursor-pointer"
+          style={
+            isMetronomeOn
+              ? {
+                  background: '#78C681',
+                  color: '#1A1338',
+                  boxShadow: '0 4px 14px rgba(120, 198, 129, 0.45)',
+                }
+              : {
+                  background: 'rgba(255, 255, 255, 0.2)',
+                  color: '#FFFFFF',
+                }
+          }
+        >
+          <Music className="w-4 h-4" />
+          <span>Metronome</span>
+        </button>
+
+        {/* Tempo: 100 BPM Dropdown */}
+        <div className="relative flex items-center">
+          <label htmlFor="practice-tempo-select" className="sr-only">
+            Tempo BPM
+          </label>
+          <select
+            id="practice-tempo-select"
+            value={tempo}
+            onChange={(e) => setTempo(Number(e.target.value))}
+            className="appearance-none pl-4 pr-9 py-2.5 rounded-full text-sm font-bold text-white cursor-pointer focus:outline-none"
+            style={{
+              background: 'rgba(255, 255, 255, 0.2)',
+              border: '1px solid rgba(255, 255, 255, 0.25)',
+            }}
+          >
+            {TEMPO_OPTIONS.map((bpm) => (
+              <option key={bpm} value={bpm} className="bg-[#594EAD] text-white">
+                Tempo: {bpm} BPM
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-4 h-4 text-white/90 pointer-events-none absolute right-3" />
         </div>
-      )}
 
-      {/* ======================================================== */}
-      {/* INTERACTIVE PRACTICE ENGINE RUNNER (Section 12 - 20)      */}
-      {/* ======================================================== */}
-      {activePracticeSession && (
-        <InteractivePracticeSession
-          routineTitle={activePracticeSession.title}
-          totalDurationMinutes={activePracticeSession.duration}
-          exercises={activePracticeSession.exercises}
-          initialExerciseIndex={activePracticeSession.initialExerciseIndex}
-          initialRoundCount={activePracticeSession.initialRoundCount}
-          onClose={() => setActivePracticeSession(null)}
-          onFinishSession={(minutes) => {
-            setActivePracticeSession(null);
+        {/* Loop Button (Circular Arrows) */}
+        <button
+          type="button"
+          onClick={() => setIsLooping((prev) => !prev)}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold transition-all cursor-pointer"
+          style={
+            isLooping
+              ? {
+                  background: '#F4607B',
+                  color: '#FFFFFF',
+                  boxShadow: '0 4px 14px rgba(244, 96, 123, 0.42)',
+                }
+              : {
+                  background: 'rgba(255, 255, 255, 0.2)',
+                  color: '#FFFFFF',
+                }
+          }
+          title="Toggle Loop"
+        >
+          <Repeat className="w-4 h-4" />
+          <span>Loop</span>
+        </button>
+      </div>
+
+      {/* 5. Play / Pause Controls: ◀◀ | ▶ | ▶▶ */}
+      <div className="flex items-center justify-center gap-6 py-1">
+        <button
+          type="button"
+          onClick={handleRestartSequence}
+          aria-label="Restart sequence"
+          className="w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
+          style={{
+            background: 'rgba(255, 255, 255, 0.2)',
+            border: '1px solid rgba(255, 255, 255, 0.28)',
           }}
-        />
-      )}
+        >
+          <Rewind className="w-5 h-5 text-white fill-white" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsPlaying((prev) => !prev)}
+          aria-label={isPlaying ? 'Pause practice' : 'Play practice'}
+          className="w-16 h-16 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          style={{
+            background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+            boxShadow: '0 10px 26px rgba(244, 96, 123, 0.55)',
+            border: '2px solid rgba(255, 255, 255, 0.35)',
+          }}
+        >
+          {isPlaying ? (
+            <Pause className="w-7 h-7 text-white fill-white" />
+          ) : (
+            <Play className="w-7 h-7 text-white fill-white ml-1" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={handleSkipNextExercise}
+          aria-label="Next exercise"
+          className="w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
+          style={{
+            background: 'rgba(255, 255, 255, 0.2)',
+            border: '1px solid rgba(255, 255, 255, 0.28)',
+          }}
+        >
+          <FastForward className="w-5 h-5 text-white fill-white" />
+        </button>
+      </div>
+
+      {/* 6. Practice Exercises Section */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-extrabold text-white tracking-tight">
+            Practice Exercises
+          </h2>
+          <div className="flex items-center gap-3 text-xs font-bold">
+            <button
+              type="button"
+              onClick={onNavigateToLearn}
+              className="text-white/80 hover:text-white flex items-center gap-1 cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Map Lessons</span>
+            </button>
+            <button
+              type="button"
+              onClick={onNavigateToSongs}
+              className="text-[#F6D781] hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              <span>Songs</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {exercises.map((ex) => {
+            const isSelected = selectedExercise === ex.key;
+            return (
+              <button
+                key={ex.key}
+                type="button"
+                onClick={() => {
+                  setSelectedExercise(ex.key);
+                  setIsPlaying(true);
+                }}
+                style={{
+                  ...GLASS_CARD_STYLE,
+                  border: isSelected
+                    ? `2px solid ${ex.accent}`
+                    : '1px solid rgba(255, 255, 255, 0.25)',
+                }}
+                className="p-4 sm:p-5 text-left flex items-center gap-4 transition-all hover:scale-[1.015] cursor-pointer"
+              >
+                <div
+                  className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+                  style={{
+                    background: `${ex.accent}33`,
+                    border: `1px solid ${ex.accent}88`,
+                  }}
+                >
+                  {ex.emoji}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-extrabold text-base text-white truncate">
+                      {ex.title}
+                    </h3>
+                    <span
+                      className="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.2)',
+                        color: ex.accent,
+                      }}
+                    >
+                      {ex.badge}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white/75 mt-0.5 truncate">
+                    {ex.subtitle}
+                  </p>
+                </div>
+                <ChevronRight className="w-5 h-5 text-white/70 shrink-0" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 7. Start Practice Large Coral-Pink Button at Bottom */}
+      <button
+        type="button"
+        onClick={() => {
+          if (!isPlaying) {
+            setIsPlaying(true);
+          } else {
+            setIsPlaying(false);
+          }
+        }}
+        className="w-full py-4 rounded-3xl font-black text-lg text-white flex items-center justify-center gap-2.5 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+        style={{
+          background: 'linear-gradient(135deg, #F4607B 0%, #E84B7A 100%)',
+          boxShadow: '0 10px 28px rgba(244, 96, 123, 0.5)',
+          border: '1px solid rgba(255, 255, 255, 0.3)',
+        }}
+      >
+        <Sparkles className="w-5 h-5" />
+        <span>{isPlaying ? 'Pause Practice' : 'Start Practice'}</span>
+      </button>
     </div>
   );
 };

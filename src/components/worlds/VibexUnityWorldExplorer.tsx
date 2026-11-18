@@ -1,50 +1,37 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
+ *
+ * VibexUnityWorldExplorer — Redesigned Fantasy Adventure Map Screen
+ * Official 6-Colour Palette:
+ * Dusty Red #F4607B | Dreamcicle #F99E85 | Dandelion #F6D781
+ * Spring Green #78C681 | Blue Lagoon #5A9AD6 | Plum Purple #594EAD
  */
 
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { InstrumentType } from '../../types/vibex';
 import { useInstrument } from '../../contexts/InstrumentContext';
-import { VibexMentorAvatar } from '../common/VibexMentorAvatar';
-import { InstrumentSwitcherModal } from '../theme/InstrumentSwitcherModal';
 import { UnifiedKingdomProgressService } from '../../services/unifiedKingdomProgressService';
 import {
   resolveMapLessonNodes,
   ResolvedMapLessonNode,
 } from '../../services/mapLessonResolver';
-import {
-  VibexUnityWorldBridge,
-  WorldCameraState,
-  WORLD_CAMERA_BOUNDS,
-  getEmptyWorldByInstrument,
-  LandmarkEffectType,
-  WorldRuntimeMode,
-  UnityInstanceLike,
-} from '../../services/unityWorldBridge';
-import { EmptyPianoKingdomWorld } from './environments/EmptyPianoKingdomWorld';
-import { EmptyGuitarGroveWorld } from './environments/EmptyGuitarGroveWorld';
-import { EmptyViolinValleyWorld } from './environments/EmptyViolinValleyWorld';
-import { EmptyBansuriBayWorld } from './environments/EmptyBansuriBayWorld';
-import { MapLessonNodesOverlay } from './MapLessonNodesOverlay';
 import { MapLessonExperienceView } from './MapLessonExperienceView';
+import { VibexMentorAvatar } from '../common/VibexMentorAvatar';
 import {
-  ZoomIn,
-  ZoomOut,
-  RotateCcw,
-  Repeat,
-  Sparkles,
-  PauseCircle,
-  PlayCircle,
-  Hand,
-  Star,
-  Lock,
-  Play,
+  ArrowLeft,
   BookOpen,
+  CheckCircle2,
+  ChevronDown,
   Clock,
+  Compass,
+  Lock,
+  Map as MapIcon,
+  Play,
+  Sparkles,
+  Star,
   X,
   Zap,
-  CheckCircle2,
 } from 'lucide-react';
 
 interface VibexUnityWorldExplorerProps {
@@ -52,47 +39,696 @@ interface VibexUnityWorldExplorerProps {
   onNavigateToPractice?: () => void;
 }
 
-const UNITY_BUILD_BASE = '/unity-worlds/Build';
+interface WorldMeta {
+  id: InstrumentType;
+  label: string;
+  worldName: string;
+  mentorName: string;
+  icon: string;
+  tagline: string;
+}
 
-/**
- * Primary Structured Learning Map Destination.
- * Combines the four 6-colour illustrated musical worlds (Piano Kingdom, Guitar Grove,
- * Violin Valley, Bansuri Bay) with authoritative real curriculum lesson nodes,
- * saved progress states, Unity WebGL bridge, and in-map lesson playback.
- */
+const WORLDS: WorldMeta[] = [
+  {
+    id: 'keyboard',
+    label: 'Piano',
+    worldName: 'Piano Kingdom',
+    mentorName: 'Vibe',
+    icon: '🎹',
+    tagline: 'Cherry Blossom Castle & Ivory Path',
+  },
+  {
+    id: 'guitar',
+    label: 'Guitar',
+    worldName: 'Guitar Grove',
+    mentorName: 'Vibe',
+    icon: '🎸',
+    tagline: 'Emerald Forest & Resonant Brook',
+  },
+  {
+    id: 'violin',
+    label: 'Violin',
+    worldName: 'Violin Valley',
+    mentorName: 'Echo',
+    icon: '🎻',
+    tagline: 'Twilight Peaks & Melodic Falls',
+  },
+  {
+    id: 'bansuri',
+    label: 'Bansuri',
+    worldName: 'Bansuri Bay',
+    mentorName: 'Echo',
+    icon: '🪈',
+    tagline: 'Lotus Lagoon & Bamboo Breezes',
+  },
+];
+
+const WORLD_MAP: Record<InstrumentType, WorldMeta> = WORLDS.reduce(
+  (acc, item) => {
+    acc[item.id] = item;
+    return acc;
+  },
+  {} as Record<InstrumentType, WorldMeta>
+);
+
+const MAP_CANVAS_HEIGHT = 3480;
+const MAP_PATH_VIEWBOX_W = 1000;
+
+interface PositionedMapNode {
+  node: ResolvedMapLessonNode;
+  xPercent: number; // 22..78
+  yPx: number;      // 500..3320 (node 1 at bottom -> node 24 at summit)
+}
+
+function computeResponsiveNodePositions(
+  nodes: ResolvedMapLessonNode[]
+): PositionedMapNode[] {
+  const sorted = [...nodes].sort((a, b) => a.lessonNumber - b.lessonNumber);
+  const count = Math.max(sorted.length - 1, 1);
+
+  return sorted.map((node, index) => {
+    const t = index / count; // 0 = Lesson 1 (bottom), 1 = Lesson 24 (top near castle)
+    const normalizedOffset = (node.x - 450) / 145; // roughly -1..+1 from resolver S-curve
+    const xPercent = Math.max(22, Math.min(78, 50 + normalizedOffset * 26));
+    const yPx = Math.round(3320 - t * 2810);
+    return { node, xPercent, yPx };
+  });
+}
+
+function buildSmoothSvgPath(points: { x: number; y: number }[]): string {
+  if (points.length === 0) return '';
+  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1];
+    const curr = points[i];
+    const midY = (prev.y + curr.y) / 2;
+    d += ` C ${prev.x} ${midY}, ${curr.x} ${midY}, ${curr.x} ${curr.y}`;
+  }
+  return d;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Illustrated Fantasy Background Scenes (harmonized with official 6-colour palette)
+ * ────────────────────────────────────────────────────────────────────────── */
+
+const CherryBlossomTree: React.FC<{
+  x: number;
+  y: number;
+  scale?: number;
+  tint?: 'pink' | 'coral' | 'lavender';
+}> = ({ x, y, scale = 1, tint = 'pink' }) => {
+  const palette =
+    tint === 'coral'
+      ? { main: '#F99E85', dark: '#F4607B', light: '#FFD4C6' }
+      : tint === 'lavender'
+      ? { main: '#E8B4E8', dark: '#C490D1', light: '#FBE4FB' }
+      : { main: '#F69AB6', dark: '#F4607B', light: '#FFD6E6' };
+
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      {/* Soft shadow on grass */}
+      <ellipse cx="0" cy="48" rx="44" ry="12" fill="#2D2654" opacity="0.22" />
+      {/* Curved trunk & branches */}
+      <path
+        d="M-7,46 Q-4,15 -2,-8 L6,-8 Q8,15 11,46 Z"
+        fill="#6D4C6E"
+      />
+      <path d="M-2,6 L-24,-12" stroke="#6D4C6E" strokeWidth="6" strokeLinecap="round" />
+      <path d="M5,4 L26,-10" stroke="#6D4C6E" strokeWidth="5" strokeLinecap="round" />
+      {/* Cherry blossom canopy (layered fluffy circles) */}
+      <circle cx="-26" cy="-22" r="28" fill={palette.dark} opacity="0.88" />
+      <circle cx="28" cy="-18" r="26" fill={palette.dark} opacity="0.85" />
+      <circle cx="0" cy="-38" r="36" fill={palette.main} opacity="0.95" />
+      <circle cx="-18" cy="-34" r="22" fill={palette.light} opacity="0.82" />
+      <circle cx="18" cy="-32" r="20" fill={palette.light} opacity="0.78" />
+      {/* Blossom highlight dots */}
+      <circle cx="-12" cy="-46" r="5" fill="#FFFFFF" opacity="0.7" />
+      <circle cx="12" cy="-44" r="4" fill="#FFFFFF" opacity="0.65" />
+      <circle cx="-30" cy="-16" r="4" fill="#FFFFFF" opacity="0.6" />
+      <circle cx="26" cy="-14" r="4.5" fill="#FFFFFF" opacity="0.6" />
+      <circle cx="2" cy="-24" r="5" fill="#F6D781" opacity="0.45" />
+    </g>
+  );
+};
+
+const MeadowFlowerCluster: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+  <g transform={`translate(${x}, ${y})`}>
+    <circle cx="0" cy="0" r="6" fill="#F4607B" opacity="0.9" />
+    <circle cx="0" cy="0" r="2.2" fill="#F6D781" />
+    <circle cx="15" cy="7" r="5" fill="#F6D781" opacity="0.9" />
+    <circle cx="15" cy="7" r="2" fill="#FFFFFF" />
+    <circle cx="-12" cy="9" r="5.5" fill="#F99E85" opacity="0.9" />
+    <circle cx="-12" cy="9" r="2" fill="#FFFFFF" />
+    <circle cx="6" cy="-11" r="4.5" fill="#FFFFFF" opacity="0.85" />
+  </g>
+);
+
+const PianoKingdomScene: React.FC = () => (
+  <svg
+    viewBox={`0 0 ${MAP_PATH_VIEWBOX_W} ${MAP_CANVAS_HEIGHT}`}
+    className="absolute inset-0 w-full h-full pointer-events-none"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <defs>
+      {/* Pastel pink/purple magical sky gradient */}
+      <linearGradient id="pkSkyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#E8B4E8" />
+        <stop offset="28%" stopColor="#C490D1" />
+        <stop offset="68%" stopColor="#7B5FB8" />
+        <stop offset="100%" stopColor="#594EAD" />
+      </linearGradient>
+
+      {/* Rolling green hills gradient */}
+      <linearGradient id="pkHillLight" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#94D89B" />
+        <stop offset="100%" stopColor="#78C681" />
+      </linearGradient>
+      <linearGradient id="pkHillDeep" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#78C681" />
+        <stop offset="100%" stopColor="#4F9A5C" />
+      </linearGradient>
+
+      {/* Pink cherry-blossom castle gradient */}
+      <linearGradient id="pkCastleWall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#FFD1E6" />
+        <stop offset="55%" stopColor="#F8A4C4" />
+        <stop offset="100%" stopColor="#D97BB0" />
+      </linearGradient>
+      <linearGradient id="pkCastleRoof" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#F4607B" />
+        <stop offset="100%" stopColor="#B84B82" />
+      </linearGradient>
+
+      {/* Waterfall & Lagoon stream gradient */}
+      <linearGradient id="pkWaterfallGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#9ED2FF" />
+        <stop offset="45%" stopColor="#5A9AD6" />
+        <stop offset="100%" stopColor="#4A7EC7" />
+      </linearGradient>
+
+      {/* Castle Halo */}
+      <radialGradient id="pkCastleAura" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#FFF0F7" stopOpacity="0.65" />
+        <stop offset="60%" stopColor="#F99E85" stopOpacity="0.22" />
+        <stop offset="100%" stopColor="#E8B4E8" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+
+    {/* 1. Sky backdrop */}
+    <rect x="0" y="0" width="1000" height={MAP_CANVAS_HEIGHT} fill="url(#pkSkyGrad)" />
+
+    {/* 2. Dreamy clouds & twilight stars in upper sky */}
+    <g opacity="0.55">
+      <ellipse cx="160" cy="140" rx="115" ry="34" fill="#FFFFFF" />
+      <ellipse cx="215" cy="126" rx="75" ry="26" fill="#FFFFFF" />
+      <ellipse cx="835" cy="180" rx="125" ry="36" fill="#FFFFFF" />
+      <ellipse cx="770" cy="165" rx="75" ry="24" fill="#FFFFFF" />
+      <ellipse cx="500" cy="95" rx="150" ry="32" fill="#FFE6F4" opacity="0.6" />
+    </g>
+    {[
+      [110, 75, 4], [260, 58, 3.5], [380, 90, 3], [650, 66, 4],
+      [790, 96, 3.5], [910, 68, 4], [140, 270, 3], [880, 290, 3.5],
+    ].map(([cx, cy, r], i) => (
+      <circle key={`star-${i}`} cx={cx} cy={cy} r={r} fill="#F6D781" opacity="0.8" />
+    ))}
+
+    {/* 3. Distant lavender mountain silhouettes */}
+    <path
+      d="M0,520 Q170,320 350,470 Q510,290 690,465 Q850,330 1000,485 L1000,720 L0,720 Z"
+      fill="#9F78C8"
+      opacity="0.45"
+    />
+
+    {/* 4. Pink Cherry Blossom Castle at Summit */}
+    <g transform="translate(500, 240)">
+      <circle cx="0" cy="20" r="220" fill="url(#pkCastleAura)" />
+
+      {/* Outer left & right tall spires */}
+      <rect x="-155" y="10" width="54" height="170" rx="6" fill="url(#pkCastleWall)" />
+      <polygon points="-163,12 -128,-74 -93,12" fill="url(#pkCastleRoof)" />
+      <line x1="-128" y1="-74" x2="-128" y2="-104" stroke="#F6D781" strokeWidth="4" />
+      <polygon points="-128,-104 -102,-94 -128,-84" fill="#F6D781" />
+
+      <rect x="101" y="10" width="54" height="170" rx="6" fill="url(#pkCastleWall)" />
+      <polygon points="93,12 128,-74 163,12" fill="url(#pkCastleRoof)" />
+      <line x1="128" y1="-74" x2="128" y2="-104" stroke="#F6D781" strokeWidth="4" />
+      <polygon points="128,-104 154,-94 128,-84" fill="#F6D781" />
+
+      {/* Mid-inner turrets */}
+      <rect x="-98" y="-12" width="60" height="192" rx="6" fill="#FBB3D1" />
+      <polygon points="-106,-10 -68,-96 -30,-10" fill="url(#pkCastleRoof)" />
+      <rect x="38" y="-12" width="60" height="192" rx="6" fill="#FBB3D1" />
+      <polygon points="30,-10 68,-96 106,-10" fill="url(#pkCastleRoof)" />
+
+      {/* Central Grand Spire */}
+      <rect x="-46" y="-52" width="92" height="232" rx="8" fill="url(#pkCastleWall)" />
+      <polygon points="-58,-50 0,-158 58,-50" fill="url(#pkCastleRoof)" />
+      <line x1="0" y1="-158" x2="0" y2="-194" stroke="#F6D781" strokeWidth="4.5" />
+      <polygon points="0,-194 34,-182 0,-170" fill="#F6D781" />
+
+      {/* Main Castle Curtain Wall */}
+      <rect x="-135" y="70" width="270" height="120" rx="10" fill="#FFD3E7" />
+
+      {/* Piano-Key Balcony Frieze */}
+      <g transform="translate(-84, 78)">
+        <rect x="0" y="0" width="168" height="24" rx="4" fill="#FFFFFF" opacity="0.95" />
+        {[14, 34, 74, 94, 114, 150].map((kx, idx) => (
+          <rect key={idx} x={kx} y="0" width="11" height="15" rx="2" fill="#594EAD" />
+        ))}
+      </g>
+
+      {/* Glowing Arched Castle Windows & Gate */}
+      <path d="M-28,190 L-28,136 A28,28 0 0,1 28,136 L28,190 Z" fill="#594EAD" />
+      <path d="M-20,190 L-20,142 A20,20 0 0,1 20,142 L20,190 Z" fill="#F6D781" opacity="0.92" />
+      <ellipse cx="0" cy="-6" rx="14" ry="20" fill="#F6D781" opacity="0.9" />
+      <ellipse cx="-68" cy="30" rx="10" ry="15" fill="#F6D781" opacity="0.85" />
+      <ellipse cx="68" cy="30" rx="10" ry="15" fill="#F6D781" opacity="0.85" />
+      <ellipse cx="-128" cy="52" rx="9" ry="13" fill="#F6D781" opacity="0.8" />
+      <ellipse cx="128" cy="52" rx="9" ry="13" fill="#F6D781" opacity="0.8" />
+    </g>
+
+    {/* 5. Layered Rolling Green Hills descending the entire valley */}
+    <path
+      d="M0,455 Q230,385 500,445 Q770,505 1000,425 L1000,980 L0,980 Z"
+      fill="url(#pkHillLight)"
+      opacity="0.88"
+    />
+    <path
+      d="M0,690 Q280,610 540,685 Q820,760 1000,660 L1000,1520 L0,1520 Z"
+      fill="url(#pkHillDeep)"
+      opacity="0.72"
+    />
+    <path
+      d="M0,1260 Q240,1170 500,1245 Q760,1320 1000,1215 L1000,2080 L0,2080 Z"
+      fill="url(#pkHillLight)"
+      opacity="0.62"
+    />
+    <path
+      d="M0,1850 Q260,1760 520,1840 Q800,1920 1000,1810 L1000,2680 L0,2680 Z"
+      fill="url(#pkHillDeep)"
+      opacity="0.65"
+    />
+    <path
+      d="M0,2450 Q220,2365 500,2440 Q780,2515 1000,2410 L1000,3480 L0,3480 Z"
+      fill="url(#pkHillLight)"
+      opacity="0.58"
+    />
+    <path
+      d="M0,3020 Q280,2940 540,3020 Q800,3100 1000,2990 L1000,3480 L0,3480 Z"
+      fill="url(#pkHillDeep)"
+      opacity="0.65"
+    />
+
+    {/* 6. Waterfall & Sparkling Blue Lagoon Stream (Right Cascade + Lower Brook) */}
+    <g>
+      {/* Upper Waterfall Cliff Drop */}
+      <path
+        d="M840,460 C855,540 830,660 850,765 L925,765 C910,655 930,545 910,460 Z"
+        fill="url(#pkWaterfallGrad)"
+        opacity="0.85"
+      />
+      {/* Wavy white waterfall lines */}
+      <path
+        d="M862,472 Q870,540 860,610 T868,750"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="5"
+        strokeDasharray="16 14"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+      <path
+        d="M892,482 Q884,555 896,625 T890,750"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="4"
+        strokeDasharray="12 16"
+        strokeLinecap="round"
+        opacity="0.6"
+      />
+      {/* Splash pool */}
+      <ellipse cx="885" cy="775" rx="74" ry="22" fill="#9ED2FF" opacity="0.65" />
+      <ellipse cx="885" cy="775" rx="46" ry="12" fill="#FFFFFF" opacity="0.45" />
+
+      {/* Mid-map Left Waterfall & Stream */}
+      <path
+        d="M65,1680 C85,1790 60,1920 82,2040 L148,2040 C130,1920 155,1790 132,1680 Z"
+        fill="url(#pkWaterfallGrad)"
+        opacity="0.78"
+      />
+      <path
+        d="M90,1695 Q98,1780 88,1870 T96,2025"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="4.5"
+        strokeDasharray="14 14"
+        strokeLinecap="round"
+        opacity="0.65"
+      />
+      <ellipse cx="115" cy="2048" rx="68" ry="20" fill="#9ED2FF" opacity="0.6" />
+
+      {/* Lower-Right Lagoon Stream */}
+      <path
+        d="M860,2640 C810,2760 890,2900 845,3050 C815,3160 880,3310 925,3480 L1000,3480 L1000,2640 Z"
+        fill="url(#pkWaterfallGrad)"
+        opacity="0.52"
+      />
+      <path
+        d="M895,2680 C860,2790 920,2920 885,3050 C860,3160 915,3300 945,3460"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="4"
+        strokeDasharray="14 18"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+    </g>
+
+    {/* 7. Cherry Blossom Trees framing the winding adventure path */}
+    <CherryBlossomTree x={125} y={620} scale={1.25} tint="pink" />
+    <CherryBlossomTree x={885} y={960} scale={1.15} tint="coral" />
+    <CherryBlossomTree x={110} y={1180} scale={1.1} tint="lavender" />
+    <CherryBlossomTree x={895} y={1480} scale={1.25} tint="pink" />
+    <CherryBlossomTree x={120} y={2220} scale={1.2} tint="coral" />
+    <CherryBlossomTree x={880} y={2480} scale={1.18} tint="pink" />
+    <CherryBlossomTree x={115} y={2880} scale={1.28} tint="lavender" />
+    <CherryBlossomTree x={875} y={3260} scale={1.2} tint="pink" />
+    <CherryBlossomTree x={145} y={3360} scale={1.05} tint="coral" />
+
+    {/* 8. Meadow Flowers & Drifting Musical Notes */}
+    <MeadowFlowerCluster x={180} y={840} />
+    <MeadowFlowerCluster x={820} y={1220} />
+    <MeadowFlowerCluster x={170} y={1540} />
+    <MeadowFlowerCluster x={810} y={1890} />
+    <MeadowFlowerCluster x={190} y={2580} />
+    <MeadowFlowerCluster x={810} y={2930} />
+    <MeadowFlowerCluster x={230} y={3220} />
+    <MeadowFlowerCluster x={760} y={3360} />
+
+    {/* Floating magical notes */}
+    {[
+      [210, 320, '♪', '#F6D781'],
+      [795, 340, '♫', '#FFD1E6'],
+      [140, 960, '♩', '#FFFFFF'],
+      [855, 1740, '♪', '#F6D781'],
+      [155, 2410, '♫', '#FFD1E6'],
+      [840, 3110, '♪', '#F6D781'],
+    ].map(([nx, ny, glyph, color], idx) => (
+      <text
+        key={`note-${idx}`}
+        x={nx as number}
+        y={ny as number}
+        fontSize="36"
+        fill={color as string}
+        opacity="0.48"
+        fontFamily="serif"
+      >
+        {glyph as string}
+      </text>
+    ))}
+  </svg>
+);
+
+const AlternateKingdomScene: React.FC<{ instrument: Exclude<InstrumentType, 'keyboard'> }> = ({
+  instrument,
+}) => {
+  const palette =
+    instrument === 'guitar'
+      ? {
+          skyTop: '#C5B3E6',
+          skyMid: '#7B69B8',
+          skyBot: '#594EAD',
+          hill1: '#78C681',
+          hill2: '#4F9E61',
+          landmarkWall: '#F99E85',
+          landmarkRoof: '#F4607B',
+          water: '#5A9AD6',
+          treeTint: 'coral' as const,
+        }
+      : instrument === 'violin'
+      ? {
+          skyTop: '#F0B6DA',
+          skyMid: '#9B72C4',
+          skyBot: '#594EAD',
+          hill1: '#86B89A',
+          hill2: '#5B8E76',
+          landmarkWall: '#F6D781',
+          landmarkRoof: '#F4607B',
+          water: '#5A9AD6',
+          treeTint: 'lavender' as const,
+        }
+      : {
+          skyTop: '#B9D6F2',
+          skyMid: '#7B74C4',
+          skyBot: '#594EAD',
+          hill1: '#78C681',
+          hill2: '#5A9AD6',
+          landmarkWall: '#FFD4C6',
+          landmarkRoof: '#F99E85',
+          water: '#5A9AD6',
+          treeTint: 'pink' as const,
+        };
+
+  return (
+    <svg
+      viewBox={`0 0 ${MAP_PATH_VIEWBOX_W} ${MAP_CANVAS_HEIGHT}`}
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`sky-${instrument}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={palette.skyTop} />
+          <stop offset="48%" stopColor={palette.skyMid} />
+          <stop offset="100%" stopColor={palette.skyBot} />
+        </linearGradient>
+      </defs>
+
+      <rect x="0" y="0" width="1000" height={MAP_CANVAS_HEIGHT} fill={`url(#sky-${instrument})`} />
+
+      {/* Dreamy clouds */}
+      <g opacity="0.45">
+        <ellipse cx="180" cy="145" rx="115" ry="32" fill="#FFFFFF" />
+        <ellipse cx="820" cy="175" rx="125" ry="34" fill="#FFFFFF" />
+      </g>
+
+      {/* Summit Landmark Pavilion */}
+      <g transform="translate(500, 255)">
+        <circle cx="0" cy="15" r="195" fill="#F6D781" opacity="0.18" />
+        <rect x="-105" y="10" width="210" height="145" rx="12" fill={palette.landmarkWall} />
+        <polygon points="-130,14 0,-112 130,14" fill={palette.landmarkRoof} />
+        <line x1="0" y1="-112" x2="0" y2="-150" stroke="#F6D781" strokeWidth="4.5" />
+        <polygon points="0,-150 32,-138 0,-126" fill="#F6D781" />
+        <path d="M-30,155 L-30,96 A30,30 0 0,1 30,96 L30,155 Z" fill="#594EAD" />
+        <path d="M-21,155 L-21,102 A21,21 0 0,1 21,102 L21,155 Z" fill="#F6D781" opacity="0.92" />
+      </g>
+
+      {/* Rolling hills */}
+      <path d="M0,470 Q260,390 500,455 Q760,520 1000,430 L1000,1180 L0,1180 Z" fill={palette.hill1} opacity="0.82" />
+      <path d="M0,980 Q280,900 540,980 Q820,1060 1000,950 L1000,2050 L0,2050 Z" fill={palette.hill2} opacity="0.65" />
+      <path d="M0,1850 Q240,1760 500,1840 Q780,1920 1000,1810 L1000,2850 L0,2850 Z" fill={palette.hill1} opacity="0.6" />
+      <path d="M0,2680 Q260,2600 520,2680 Q800,2760 1000,2640 L1000,3480 L0,3480 Z" fill={palette.hill2} opacity="0.68" />
+
+      {/* Sparkling stream / waterfall */}
+      <path
+        d="M845,490 C860,600 835,710 860,820 L925,820 C910,705 935,595 910,490 Z"
+        fill={palette.water}
+        opacity="0.78"
+      />
+      <ellipse cx="890" cy="828" rx="68" ry="20" fill="#9ED2FF" opacity="0.55" />
+
+      {/* Trees & flowers */}
+      <CherryBlossomTree x={120} y={640} scale={1.2} tint={palette.treeTint} />
+      <CherryBlossomTree x={885} y={1140} scale={1.15} tint="pink" />
+      <CherryBlossomTree x={115} y={1620} scale={1.2} tint={palette.treeTint} />
+      <CherryBlossomTree x={880} y={2220} scale={1.18} tint="coral" />
+      <CherryBlossomTree x={125} y={2840} scale={1.22} tint="lavender" />
+      <CherryBlossomTree x={875} y={3260} scale={1.15} tint={palette.treeTint} />
+
+      <MeadowFlowerCluster x={190} y={960} />
+      <MeadowFlowerCluster x={810} y={1540} />
+      <MeadowFlowerCluster x={185} y={2320} />
+      <MeadowFlowerCluster x={805} y={2940} />
+    </svg>
+  );
+};
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * 3D Circular Lesson Node (72px diameter)
+ * ────────────────────────────────────────────────────────────────────────── */
+
+interface MapLessonNodeButtonProps {
+  node: ResolvedMapLessonNode;
+  isCurrentActive: boolean;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+const MapLessonNodeButton: React.FC<MapLessonNodeButtonProps> = ({
+  node,
+  isCurrentActive,
+  isSelected,
+  onSelect,
+}) => {
+  const isCompleted = node.status === 'completed';
+  const isAvailable = node.status === 'unlocked' || node.status === 'in_progress';
+  const isLocked = node.status === 'locked';
+
+  const circleStyle: React.CSSProperties = isCompleted
+    ? {
+        width: '72px',
+        height: '72px',
+        background: 'linear-gradient(135deg, #FFC653, #F6D781)',
+        boxShadow: isSelected
+          ? '0 0 0 5px rgba(255,255,255,0.55), 0 4px 18px rgba(255,198,83,0.65)'
+          : '0 4px 16px rgba(255,198,83,0.5), 0 5px 0 rgba(196,142,28,0.45), inset 0 2px 4px rgba(255,255,255,0.65)',
+        border: '3px solid #FFF',
+      }
+    : isAvailable
+    ? {
+        width: '72px',
+        height: '72px',
+        background: 'linear-gradient(135deg, #F4607B, #F99E85)',
+        boxShadow: isSelected
+          ? '0 0 0 5px rgba(255,255,255,0.55), 0 4px 24px rgba(244,96,123,0.75)'
+          : '0 4px 20px rgba(244,96,123,0.6), 0 5px 0 rgba(186,52,78,0.45), inset 0 2px 4px rgba(255,255,255,0.55)',
+        border: '3px solid #FFF',
+      }
+    : {
+        width: '72px',
+        height: '72px',
+        background: 'rgba(255,255,255,0.15)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
+        border: '3px solid rgba(255,255,255,0.3)',
+        boxShadow: '0 4px 12px rgba(45,38,84,0.28)',
+      };
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className="group relative flex flex-col items-center focus:outline-none cursor-pointer"
+      aria-label={`Lesson ${node.lessonNumber}: ${node.lesson.title} (${node.status})`}
+    >
+      {/* Above-node indicator: 3 gold stars (completed) OR PLAY pill (current active) OR Boss crown */}
+      <div className="h-6 flex items-center justify-center mb-1">
+        {isCompleted ? (
+          <div className="flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#2D2654]/45 backdrop-blur-sm border border-white/20">
+            {[1, 2, 3].map((s) => (
+              <Star
+                key={s}
+                className={`w-3.5 h-3.5 ${
+                  s <= node.stars
+                    ? 'fill-[#FFC653] text-[#FFC653] drop-shadow-[0_0_4px_rgba(255,198,83,0.8)]'
+                    : 'text-white/30'
+                }`}
+              />
+            ))}
+          </div>
+        ) : isCurrentActive ? (
+          <span
+            className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white shadow-md animate-bounce"
+            style={{
+              background: 'linear-gradient(135deg, #F4607B, #F99E85)',
+              border: '1.5px solid rgba(255,255,255,0.75)',
+            }}
+          >
+            Play
+          </span>
+        ) : node.isBoss ? (
+          <span className="text-base drop-shadow-md" aria-hidden="true">
+            👑
+          </span>
+        ) : null}
+      </div>
+
+      {/* 72px 3D Circular Node */}
+      <div
+        className={`relative rounded-full flex items-center justify-center transition-transform duration-200 ${
+          isAvailable ? 'vibex-map-node-pulse' : ''
+        } ${isSelected ? 'scale-110' : 'group-hover:scale-105 group-active:scale-95'}`}
+        style={circleStyle}
+      >
+        {/* Expanding pulse ring on available/current nodes */}
+        {isAvailable && (
+          <span
+            className="pointer-events-none absolute -inset-2 rounded-full border-2 border-[#F99E85]/70 animate-ping"
+            style={{ animationDuration: '2.2s' }}
+          />
+        )}
+
+        {/* Inner specular sheen */}
+        {!isLocked && (
+          <span
+            className="pointer-events-none absolute top-1.5 left-3 right-3 h-3 rounded-full"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0) 100%)',
+            }}
+          />
+        )}
+
+        {isLocked ? (
+          <Lock className="w-6 h-6 text-white/70" />
+        ) : (
+          <span
+            className={`text-2xl font-black tracking-tight leading-none drop-shadow-sm ${
+              isCompleted ? 'text-[#593700]' : 'text-white'
+            }`}
+          >
+            {node.lessonNumber}
+          </span>
+        )}
+      </div>
+
+      {/* Compact lesson title chip beneath node */}
+      <span
+        className={`mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold max-w-[116px] truncate transition-colors ${
+          isLocked
+            ? 'bg-[#2D2654]/35 text-white/55 border border-white/10'
+            : 'bg-[#2D2654]/55 text-white border border-white/25 shadow-sm backdrop-blur-sm'
+        }`}
+      >
+        {isLocked ? `Lesson ${node.lessonNumber}` : node.lesson.title}
+      </span>
+    </button>
+  );
+};
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Main Component: VibexUnityWorldExplorer
+ * ────────────────────────────────────────────────────────────────────────── */
+
 export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = ({
   activeInstrument,
   onNavigateToPractice,
 }) => {
-  const { theme } = useInstrument();
-  const bridge = useRef(VibexUnityWorldBridge.getInstance());
+  const { setActiveInstrument } = useInstrument();
   const progressService = useRef(UnifiedKingdomProgressService.getInstance());
-  const viewportRef = useRef<HTMLDivElement | null>(null);
-  const unityCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const unityInstanceRef = useRef<UnityInstanceLike | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const worldSpec = getEmptyWorldByInstrument(activeInstrument);
-
-  const [runtimeMode, setRuntimeMode] = useState<WorldRuntimeMode>('interactive_25d_engine');
-  const [unityLoadProgress, setUnityLoadProgress] = useState<number>(0);
-  const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [progressTick, setProgressTick] = useState(0);
-
-  // Selected preview node vs open full-screen lesson inside Map
+  const [isWorldMenuOpen, setIsWorldMenuOpen] = useState(false);
   const [previewNode, setPreviewNode] = useState<ResolvedMapLessonNode | null>(null);
   const [activeLessonNode, setActiveLessonNode] = useState<ResolvedMapLessonNode | null>(null);
+  const [statusToast, setStatusToast] = useState<string | null>(null);
+  const toastTimeoutRef = useRef<number | null>(null);
 
-  const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    }
-    return false;
-  });
+  const activeWorld = WORLD_MAP[activeInstrument] || WORLD_MAP.keyboard;
 
-  // Authoritative 24 real curriculum nodes for the active instrument
+  // Real 24-node curriculum & completion state from UnifiedKingdomProgressService
   const lessonNodes = useMemo(
     () => resolveMapLessonNodes(activeInstrument, progressService.current),
     [activeInstrument, progressTick]
+  );
+
+  const positionedNodes = useMemo(
+    () => computeResponsiveNodePositions(lessonNodes),
+    [lessonNodes]
   );
 
   const instrumentStats = useMemo(
@@ -100,319 +736,96 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     [activeInstrument, progressTick]
   );
 
-  // Computes tight visual pan bounds so the illustrated 900x1600 world ALWAYS fills the viewport edge-to-edge
-  const clampCameraToRenderedWorld = useCallback(
-    (next: WorldCameraState): WorldCameraState => {
-      const viewportW = viewportRef.current?.clientWidth || 420;
-      const viewportH = viewportRef.current?.clientHeight || 420;
-      const baseWidth = Math.min(viewportW, 680);
-      const baseHeight = (baseWidth * worldSpec.worldHeight) / worldSpec.worldWidth;
-
-      const zoom = Math.max(
-        WORLD_CAMERA_BOUNDS.MIN_ZOOM,
-        Math.min(WORLD_CAMERA_BOUNDS.MAX_ZOOM, next.zoom)
-      );
-      const scaledW = baseWidth * zoom;
-      const scaledH = baseHeight * zoom;
-
-      const maxX = Math.max(0, (scaledW - viewportW) * 0.5);
-      const minY = Math.min(0, viewportH - scaledH);
-
-      return {
-        x: Math.max(-maxX, Math.min(maxX, next.x)),
-        y: Math.max(minY, Math.min(0, next.y)),
-        zoom,
-      };
-    },
-    [worldSpec.worldHeight, worldSpec.worldWidth]
+  const currentActiveLessonNum = useMemo(
+    () => progressService.current.getCurrentLessonNumber(activeInstrument),
+    [activeInstrument, progressTick]
   );
 
-  // Initial camera focuses smoothly near the active lesson while staying tightly inside world bounds
-  const computeInitialCamera = useCallback((): WorldCameraState => {
-    const activeLessonNum = progressService.current.getCurrentLessonNumber(activeInstrument);
-    const activeNode =
-      lessonNodes.find((n) => n.lessonNumber === activeLessonNum) || lessonNodes[0];
-    const viewportH = viewportRef.current?.clientHeight || 420;
-    const viewportW = viewportRef.current?.clientWidth || 420;
-    const scaleFactor = Math.min(viewportW, 680) / worldSpec.worldWidth;
-    const renderedNodeY = activeNode ? activeNode.y * scaleFactor : 750;
-    const desiredY = Math.round(viewportH * 0.55 - renderedNodeY);
-    return clampCameraToRenderedWorld({
-      x: 0,
-      y: desiredY,
-      zoom: WORLD_CAMERA_BOUNDS.DEFAULT_ZOOM,
+  // Build SVG path data for the full golden winding path & completed progress trail
+  const { fullPathD, completedPathD } = useMemo(() => {
+    const allPts = positionedNodes.map((p) => ({
+      x: Math.round(p.xPercent * 10),
+      y: p.yPx,
+    }));
+
+    let highestUnlockedIdx = 0;
+    positionedNodes.forEach((p, idx) => {
+      if (p.node.status !== 'locked') {
+        highestUnlockedIdx = idx;
+      }
     });
-  }, [activeInstrument, clampCameraToRenderedWorld, lessonNodes, worldSpec.worldWidth]);
 
-  const [camera, setCamera] = useState<WorldCameraState>({
-    x: 0,
-    y: -180,
-    zoom: WORLD_CAMERA_BOUNDS.DEFAULT_ZOOM,
-  });
-
-  // Drag / Pinch gesture refs
-  const isPointerDragging = useRef(false);
-  const lastPointer = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const pinchDistance = useRef<number | null>(null);
-
-  // Decorative landmark animation reaction state
-  const [activeEffectLandmarkId, setActiveEffectLandmarkId] = useState<string | null>(null);
-  const [statusToast, setStatusToast] = useState<string | null>(null);
-  const effectTimeoutRef = useRef<number | null>(null);
+    return {
+      fullPathD: buildSmoothSvgPath(allPts),
+      completedPathD: buildSmoothSvgPath(allPts.slice(0, highestUnlockedIdx + 1)),
+    };
+  }, [positionedNodes]);
 
   const showToast = useCallback((message: string) => {
     setStatusToast(message);
-    if (effectTimeoutRef.current) {
-      window.clearTimeout(effectTimeoutRef.current);
+    if (toastTimeoutRef.current) {
+      window.clearTimeout(toastTimeoutRef.current);
     }
-    effectTimeoutRef.current = window.setTimeout(() => {
-      setActiveEffectLandmarkId(null);
+    toastTimeoutRef.current = window.setTimeout(() => {
       setStatusToast(null);
     }, 2600);
   }, []);
 
-  // Detect Unity WebGL build availability once on mount
+  const scrollToActiveLesson = useCallback(
+    (behavior: ScrollBehavior = 'smooth') => {
+      const container = scrollContainerRef.current;
+      if (!container) return;
+      const target =
+        positionedNodes.find((p) => p.node.lessonNumber === currentActiveLessonNum) ||
+        positionedNodes[0];
+      if (!target) return;
+      const desiredTop = Math.max(0, target.yPx - container.clientHeight * 0.55);
+      container.scrollTo({ top: desiredTop, behavior });
+    },
+    [positionedNodes, currentActiveLessonNum]
+  );
+
+  // Center map on the learner's active node on mount & when switching instruments
   useEffect(() => {
-    let active = true;
-    void bridge.current.detectBestRuntime().then((mode) => {
-      if (active) setRuntimeMode(mode);
-    });
+    setPreviewNode(null);
+    setActiveLessonNode(null);
+    setIsWorldMenuOpen(false);
+    const timer = window.setTimeout(() => {
+      scrollToActiveLesson('smooth');
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [activeInstrument, scrollToActiveLesson]);
+
+  useEffect(() => {
     return () => {
-      active = false;
+      if (toastTimeoutRef.current) {
+        window.clearTimeout(toastTimeoutRef.current);
+      }
     };
   }, []);
 
-  // Sync authoritative lesson-node metadata to Unity WebGL whenever world or progress updates
-  useEffect(() => {
-    bridge.current.syncLessonNodes(
-      lessonNodes.map((n) => ({
-        id: n.lesson.id,
-        lessonNumber: n.lessonNumber,
-        title: n.lesson.title,
-        status: n.status,
-        stars: n.stars,
-        isBoss: n.isBoss,
-        x: n.x,
-        y: n.y,
-      }))
-    );
-  }, [lessonNodes]);
-
-  // Mount & cleanly dispose actual Unity WebGL instance when exported binary is available
-  useEffect(() => {
-    if (runtimeMode !== 'unity_webgl' || !unityCanvasRef.current) return;
-
-    let cancelled = false;
-    const scriptId = 'vibex-unity-webgl-loader-script';
-
-    const bootUnity = async () => {
-      try {
-        if (!window.createUnityInstance) {
-          await new Promise<void>((resolve, reject) => {
-            const existing = document.getElementById(scriptId) as HTMLScriptElement | null;
-            if (existing) {
-              resolve();
-              return;
-            }
-            const script = document.createElement('script');
-            script.id = scriptId;
-            script.src = `${UNITY_BUILD_BASE}/vibex-worlds.loader.js`;
-            script.async = true;
-            script.onload = () => resolve();
-            script.onerror = () => reject(new Error('Unity loader failed to load'));
-            document.body.appendChild(script);
-          });
-        }
-
-        if (cancelled || !window.createUnityInstance || !unityCanvasRef.current) return;
-
-        window.vibexUnityCallbacks = {
-          onLandmarkInteracted: (landmarkId: string, effectType: string) => {
-            const matched = worldSpec.landmarks.find((l) => l.id === landmarkId);
-            setActiveEffectLandmarkId(landmarkId);
-            showToast(matched ? matched.name : landmarkId);
-            bridge.current.playDecorativeLandmarkSound(effectType as LandmarkEffectType);
-          },
-          onCameraChanged: (nextCam: WorldCameraState) => setCamera(nextCam),
-          onLessonNodeSelected: (lessonId: string) => {
-            const matched = lessonNodes.find((n) => n.lesson.id === lessonId);
-            if (matched) setPreviewNode(matched);
-          },
-        };
-
-        const instance = await window.createUnityInstance(
-          unityCanvasRef.current,
-          {
-            dataUrl: `${UNITY_BUILD_BASE}/vibex-worlds.data`,
-            frameworkUrl: `${UNITY_BUILD_BASE}/vibex-worlds.framework.js`,
-            codeUrl: `${UNITY_BUILD_BASE}/vibex-worlds.wasm`,
-            companyName: 'VIBEX',
-            productName: 'vibex-worlds',
-            productVersion: '2.0',
-          },
-          (progress: number) => {
-            if (!cancelled) setUnityLoadProgress(Math.round(progress * 100));
-          }
-        );
-
-        if (cancelled) {
-          if (instance.Quit) await instance.Quit();
-          return;
-        }
-
-        unityInstanceRef.current = instance;
-        bridge.current.attachUnityInstance(instance);
-        bridge.current.loadWorld(activeInstrument);
-        bridge.current.sendReducedMotion(reducedMotion);
-      } catch {
-        if (!cancelled) setRuntimeMode('interactive_25d_engine');
-      }
-    };
-
-    void bootUnity();
-
-    return () => {
-      cancelled = true;
-      const inst = unityInstanceRef.current;
-      unityInstanceRef.current = null;
-      bridge.current.attachUnityInstance(null);
-      if (inst && typeof inst.Quit === 'function') {
-        void inst.Quit();
-      }
-    };
-  }, [runtimeMode]);
-
-  // Single-world residency: load ONLY active instrument world & center on active lesson node
-  useEffect(() => {
-    bridge.current.loadWorld(activeInstrument);
-    setActiveEffectLandmarkId(null);
-    setPreviewNode(null);
-    setActiveLessonNode(null);
-    setCamera(computeInitialCamera());
-
-    return () => {
-      if (effectTimeoutRef.current) window.clearTimeout(effectTimeoutRef.current);
-      bridge.current.unloadActiveWorld();
-    };
-  }, [activeInstrument]);
-
-  useEffect(() => {
-    bridge.current.sendReducedMotion(reducedMotion);
-  }, [reducedMotion]);
-
-  // Re-clamp camera cleanly on viewport resize (desktop <-> tablet <-> mobile)
-  useEffect(() => {
-    const onResize = () => setCamera((prev) => clampCameraToRenderedWorld(prev));
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [clampCameraToRenderedWorld]);
-
-  const updateCameraSafe = useCallback(
-    (updater: (prev: WorldCameraState) => WorldCameraState) => {
-      setCamera((prev) => clampCameraToRenderedWorld(updater(prev)));
-    },
-    [clampCameraToRenderedWorld]
-  );
-
-  // Camera Controls
-  const handleZoomIn = () => {
-    bridge.current.sendCameraCommand('ZoomIn');
-    updateCameraSafe((c) => ({ ...c, zoom: c.zoom + 0.25 }));
-  };
-
-  const handleZoomOut = () => {
-    bridge.current.sendCameraCommand('ZoomOut');
-    updateCameraSafe((c) => ({ ...c, zoom: c.zoom - 0.25 }));
-  };
-
-  const handleResetCamera = () => {
-    bridge.current.sendCameraCommand('ResetCamera');
-    setCamera(computeInitialCamera());
-  };
-
-  // Mouse Pan & Wheel Zoom
-  const handleMouseDown = (e: React.MouseEvent) => {
-    isPointerDragging.current = true;
-    lastPointer.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isPointerDragging.current) return;
-    const dx = e.clientX - lastPointer.current.x;
-    const dy = e.clientY - lastPointer.current.y;
-    lastPointer.current = { x: e.clientX, y: e.clientY };
-    updateCameraSafe((c) => ({ ...c, x: c.x + dx, y: c.y + dy }));
-  };
-
-  const handleMouseUp = () => {
-    isPointerDragging.current = false;
-  };
-
-  const handleWheel = (e: React.WheelEvent) => {
-    const delta = e.deltaY < 0 ? 0.14 : -0.14;
-    updateCameraSafe((c) => ({ ...c, zoom: c.zoom + delta }));
-  };
-
-  // Touch Pan & Pinch Zoom
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length === 1) {
-      isPointerDragging.current = true;
-      lastPointer.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      pinchDistance.current = null;
-    } else if (e.touches.length === 2) {
-      isPointerDragging.current = false;
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      pinchDistance.current = Math.hypot(dx, dy);
+  const handleSelectInstrument = (nextInstrument: InstrumentType) => {
+    setIsWorldMenuOpen(false);
+    if (nextInstrument !== activeInstrument) {
+      setActiveInstrument(nextInstrument);
     }
   };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (e.touches.length === 1 && isPointerDragging.current) {
-      const dx = e.touches[0].clientX - lastPointer.current.x;
-      const dy = e.touches[0].clientY - lastPointer.current.y;
-      lastPointer.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      updateCameraSafe((c) => ({ ...c, x: c.x + dx, y: c.y + dy }));
-    } else if (e.touches.length === 2 && pinchDistance.current !== null) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      const nextDist = Math.hypot(dx, dy);
-      const scaleDelta = (nextDist - pinchDistance.current) * 0.004;
-      pinchDistance.current = nextDist;
-      updateCameraSafe((c) => ({ ...c, zoom: c.zoom + scaleDelta }));
+  const handleNodeTap = (node: ResolvedMapLessonNode) => {
+    if (node.status === 'locked') {
+      showToast(`Complete Lesson ${node.lessonNumber - 1} to unlock Lesson ${node.lessonNumber}`);
     }
+    setPreviewNode(node);
   };
 
-  const handleTouchEnd = () => {
-    isPointerDragging.current = false;
-    pinchDistance.current = null;
-  };
-
-  // Decorative Landmark Resonance Handler
-  const handleTapLandmark = useCallback(
-    (landmarkId: string, name: string, effectType: LandmarkEffectType) => {
-      setActiveEffectLandmarkId(landmarkId);
-      showToast(name);
-      bridge.current.playDecorativeLandmarkSound(effectType);
-    },
-    [showToast]
-  );
-
-  // Start / Resume / Revisit an unlocked lesson directly inside Map
   const handleOpenLesson = (node: ResolvedMapLessonNode) => {
     if (node.status === 'locked') return;
     progressService.current.markLessonStarted(activeInstrument, node.lesson.id);
-    bridge.current.updateNodeProgress(
-      node.lesson.id,
-      node.status === 'completed' ? 'completed' : 'in_progress',
-      node.stars
-    );
     setProgressTick((t) => t + 1);
     setPreviewNode(null);
     setActiveLessonNode(node);
   };
 
-  // Save real completion + stars, unlock next node, and return cleanly to the Map
   const handleCompleteLesson = (lessonId: string, accuracyScore: number) => {
     const result = progressService.current.recordLessonCompletion(
       activeInstrument,
@@ -420,7 +833,6 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       accuracyScore,
       activeLessonNode?.lesson.xpReward || 50
     );
-    bridge.current.updateNodeProgress(lessonId, 'completed', result.stars);
     setActiveLessonNode(null);
     setProgressTick((t) => t + 1);
     showToast(
@@ -430,7 +842,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     );
   };
 
-  // If learner opened a lesson from a map node, render the full-screen Map Lesson Experience
+  // Full-screen Map Lesson Experience when learner starts an available/completed lesson
   if (activeLessonNode) {
     return (
       <MapLessonExperienceView
@@ -448,405 +860,493 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     );
   }
 
-  // Render ONLY the active instrument's adventure map + its authoritative 24 curriculum nodes
-  const renderActiveAdventureWorld = () => {
-    const worldProps = {
-      activeEffectLandmarkId,
-      reducedMotion,
-      onTapLandmark: handleTapLandmark,
-    };
-
-    const nodesLayer = (
-      <MapLessonNodesOverlay
-        nodes={lessonNodes}
-        selectedLessonId={previewNode?.lesson.id || null}
-        reducedMotion={reducedMotion}
-        onSelectNode={(node) => setPreviewNode(node)}
-      />
-    );
-
-    switch (activeInstrument) {
-      case 'guitar':
-        return (
-          <EmptyGuitarGroveWorld key="guitar_grove" {...worldProps}>
-            {nodesLayer}
-          </EmptyGuitarGroveWorld>
-        );
-      case 'violin':
-        return (
-          <EmptyViolinValleyWorld key="violin_valley" {...worldProps}>
-            {nodesLayer}
-          </EmptyViolinValleyWorld>
-        );
-      case 'bansuri':
-        return (
-          <EmptyBansuriBayWorld key="bansuri_bay" {...worldProps}>
-            {nodesLayer}
-          </EmptyBansuriBayWorld>
-        );
-      case 'keyboard':
-      default:
-        return (
-          <EmptyPianoKingdomWorld key="piano_kingdom" {...worldProps}>
-            {nodesLayer}
-          </EmptyPianoKingdomWorld>
-        );
-    }
-  };
-
-  const isUnityActive = runtimeMode === 'unity_webgl';
-
   return (
     <section
-      className="relative w-full max-w-4xl mx-auto flex flex-col gap-3 pb-24 safe-area-bottom select-none animate-in fade-in duration-300"
-      aria-label={`${worldSpec.displayName} Learning Adventure Map`}
+      className="relative w-full max-w-3xl mx-auto flex flex-col gap-3 pb-24 safe-area-bottom select-none animate-in fade-in duration-300"
+      aria-label={`${activeWorld.worldName} Learning Adventure Map`}
     >
-      {/* Top World Bar: Active World, Mentor, Real Saved Progress & Active Renderer Transparency */}
+      {/* Local pulse-glow keyframes for available lesson nodes */}
+      <style>{`
+        @keyframes vibexMapNodePulse {
+          0%, 100% {
+            box-shadow: 0 4px 20px rgba(244,96,123,0.6), 0 5px 0 rgba(186,52,78,0.45), inset 0 2px 4px rgba(255,255,255,0.55);
+          }
+          50% {
+            box-shadow: 0 0 28px rgba(249,158,133,0.92), 0 4px 24px rgba(244,96,123,0.85), 0 5px 0 rgba(186,52,78,0.45), inset 0 2px 4px rgba(255,255,255,0.75);
+          }
+        }
+        .vibex-map-node-pulse {
+          animation: vibexMapNodePulse 2.2s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .vibex-map-node-pulse {
+            animation: none;
+          }
+        }
+      `}</style>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          HEADER — Frosted Glass World Selector Pill + Instrument Tabs
+         ═══════════════════════════════════════════════════════════════ */}
       <div
-        className="clay-card px-4 py-3 rounded-3xl border flex items-center justify-between gap-3"
+        className="relative z-30 rounded-3xl px-3.5 py-3 flex flex-col gap-2.5"
         style={{
-          backgroundColor: theme.palette.bgCard,
-          borderColor: theme.palette.borderSubtle,
+          background: 'rgba(255, 255, 255, 0.16)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          border: '1px solid rgba(255, 255, 255, 0.28)',
+          boxShadow: '0 8px 28px rgba(45, 38, 84, 0.26)',
         }}
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <span
-            className="clay-pill text-2xl p-2 rounded-2xl border shrink-0"
-            style={{
-              backgroundColor: theme.palette.bgSurface,
-              borderColor: theme.palette.borderSubtle,
-            }}
-          >
-            {theme.icon}
-          </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1
-                className="text-base sm:text-lg font-black tracking-tight truncate"
-                style={{ color: theme.palette.textPrimary }}
-              >
-                {worldSpec.displayName}
-              </h1>
-              {/* Explicit Active Renderer Identifier */}
-              <span
-                className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider flex items-center gap-1"
-                style={{
-                  backgroundColor: isUnityActive
-                    ? 'rgba(120, 198, 129, 0.2)'
-                    : 'rgba(90, 154, 214, 0.16)',
-                  color: isUnityActive ? '#3D8C47' : '#3E7AB3',
-                }}
-                data-active-renderer={runtimeMode}
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: isUnityActive ? '#78C681' : '#5A9AD6' }}
-                />
-                <span>{isUnityActive ? 'Unity WebGL' : 'React 2.5D Fallback'}</span>
-              </span>
-            </div>
-
-            {/* Real Saved Progress Summary */}
-            <div className="flex items-center gap-2.5 mt-0.5 text-[11px] font-mono font-bold">
-              <span style={{ color: '#78C681' }}>
-                {instrumentStats.completedCount}/{instrumentStats.totalCount} Lessons
-              </span>
-              <span style={{ color: theme.palette.textMuted }}>·</span>
-              <span className="flex items-center gap-1" style={{ color: '#594EAD' }}>
-                <Star className="w-3 h-3 fill-current text-[#F6D781]" />
-                {instrumentStats.totalStars}/{instrumentStats.totalPossibleStars}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Mentor Chip + World Switcher */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div
-            className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full border clay-pill"
-            style={{
-              backgroundColor: theme.palette.bgSurface,
-              borderColor: theme.palette.borderSubtle,
-            }}
-          >
-            <VibexMentorAvatar size="xs" expression="happy" />
-            <span
-              className="text-[11px] font-black pr-1"
-              style={{ color: theme.palette.textPrimary }}
+        {/* Top Row: Back/Center Arrow + World Dropdown Pill + Progress Summary */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => scrollToActiveLesson('smooth')}
+              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white transition-transform hover:scale-105 active:scale-95"
+              style={{
+                background: 'rgba(255, 255, 255, 0.18)',
+                border: '1px solid rgba(255, 255, 255, 0.28)',
+              }}
+              aria-label="Center on current lesson"
+              title="Jump to active lesson"
             >
-              {worldSpec.mentorName}
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsWorldMenuOpen((prev) => !prev)}
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-white transition-all hover:bg-white/25 min-w-0"
+              style={{
+                background: 'rgba(89, 78, 173, 0.45)',
+                border: '1px solid rgba(255, 255, 255, 0.28)',
+              }}
+              aria-expanded={isWorldMenuOpen}
+              aria-haspopup="listbox"
+            >
+              <MapIcon className="w-4 h-4 text-[#F6D781] shrink-0" />
+              <span className="text-sm sm:text-base font-black tracking-tight truncate">
+                {activeWorld.worldName}
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 text-white/80 shrink-0 transition-transform duration-200 ${
+                  isWorldMenuOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+          </div>
+
+          {/* Honest Progress Counter Pill */}
+          <div
+            className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono font-bold text-white shrink-0"
+            style={{
+              background: 'rgba(45, 38, 84, 0.36)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+            }}
+          >
+            <span className="text-[#78C681]">
+              {instrumentStats.completedCount}/{instrumentStats.totalCount}
+            </span>
+            <span className="text-white/35">·</span>
+            <span className="flex items-center gap-1 text-[#F6D781]">
+              <Star className="w-3.5 h-3.5 fill-[#F6D781] text-[#F6D781]" />
+              {instrumentStats.totalStars}
             </span>
           </div>
-
-          <button
-            onClick={() => setIsSwitcherOpen(true)}
-            className="clay-btn-secondary px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5"
-            title="Switch Instrument Map"
-          >
-            <Repeat className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Switch World</span>
-          </button>
         </div>
-      </div>
 
-      {/* Interactive Adventure Map Viewport */}
-      <div
-        ref={viewportRef}
-        className="clay-card relative w-full rounded-3xl overflow-hidden border"
-        style={{
-          height: 'clamp(340px, calc(100dvh - 290px), 700px)',
-          borderColor: theme.palette.borderMedium,
-          backgroundColor: theme.palette.bgMain,
-          touchAction: 'none',
-          cursor: isPointerDragging.current ? 'grabbing' : 'grab',
-        }}
-        onMouseDown={isUnityActive ? undefined : handleMouseDown}
-        onMouseMove={isUnityActive ? undefined : handleMouseMove}
-        onMouseUp={isUnityActive ? undefined : handleMouseUp}
-        onMouseLeave={isUnityActive ? undefined : handleMouseUp}
-        onWheel={isUnityActive ? undefined : handleWheel}
-        onTouchStart={isUnityActive ? undefined : handleTouchStart}
-        onTouchMove={isUnityActive ? undefined : handleTouchMove}
-        onTouchEnd={isUnityActive ? undefined : handleTouchEnd}
-      >
-        {isUnityActive ? (
-          <div className="relative w-full h-full">
-            <canvas
-              ref={unityCanvasRef}
-              id="vibex-unity-webgl-canvas"
-              className="w-full h-full block"
-            />
-            {unityLoadProgress < 100 && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#FFFBF7]/90 gap-2">
-                <span className="text-xs font-mono font-bold text-[#594EAD]">
-                  Loading Unity WebGL World ({unityLoadProgress}%)
-                </span>
-              </div>
-            )}
-          </div>
-        ) : (
+        {/* World Selector Dropdown Menu */}
+        {isWorldMenuOpen && (
           <div
-            className="w-full h-full flex items-start justify-center overflow-hidden"
-            style={{
-              transform: `translate3d(${camera.x}px, ${camera.y}px, 0) scale(${camera.zoom})`,
-              transformOrigin: 'center top',
-              transition:
-                isPointerDragging.current || reducedMotion
-                  ? 'none'
-                  : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
-            }}
+            role="listbox"
+            aria-label="Select Musical Kingdom"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 animate-in fade-in slide-in-from-top-1 duration-150"
           >
-            <div className="w-full max-w-[680px]">{renderActiveAdventureWorld()}</div>
+            {WORLDS.map((world) => {
+              const stats = progressService.current.getInstrumentStats(world.id);
+              const selected = world.id === activeInstrument;
+              return (
+                <button
+                  key={world.id}
+                  type="button"
+                  onClick={() => handleSelectInstrument(world.id)}
+                  className="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl text-left transition-all hover:scale-[1.01]"
+                  style={{
+                    background: selected
+                      ? 'linear-gradient(135deg, rgba(244,96,123,0.92), rgba(249,158,133,0.92))'
+                      : 'rgba(45, 38, 84, 0.45)',
+                    border: selected
+                      ? '1px solid rgba(255,255,255,0.55)'
+                      : '1px solid rgba(255,255,255,0.18)',
+                  }}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-xl shrink-0">{world.icon}</span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-black text-white truncate">
+                        {world.worldName}
+                      </div>
+                      <div className="text-[10px] text-white/75 truncate">
+                        {world.tagline}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-mono font-bold text-[#F6D781] shrink-0">
+                    {stats.completedCount}/{stats.totalCount}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
 
-        {/* Toast Notification (Landmark Chime / Lesson Completion Unlock) */}
+        {/* Instrument Filter Tabs */}
+        <div className="grid grid-cols-4 gap-2" role="tablist" aria-label="Instrument Kingdoms">
+          {WORLDS.map((world) => {
+            const isActive = world.id === activeInstrument;
+            return (
+              <button
+                key={world.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleSelectInstrument(world.id)}
+                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-2xl text-xs font-extrabold transition-all duration-200 ${
+                  isActive
+                    ? 'text-white scale-[1.02]'
+                    : 'text-white/80 hover:text-white hover:bg-white/15'
+                }`}
+                style={
+                  isActive
+                    ? {
+                        background: 'linear-gradient(135deg, #F4607B, #F99E85)',
+                        boxShadow: '0 4px 14px rgba(244, 96, 123, 0.45)',
+                        border: '1px solid rgba(255, 255, 255, 0.45)',
+                      }
+                    : {
+                        background: 'rgba(255, 255, 255, 0.12)',
+                        border: '1px solid rgba(255, 255, 255, 0.16)',
+                      }
+                }
+              >
+                <span className="text-base leading-none" aria-hidden="true">
+                  {world.icon}
+                </span>
+                <span className="truncate">{world.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          SCROLLABLE FANTASY ADVENTURE MAP VIEWPORT
+         ═══════════════════════════════════════════════════════════════ */}
+      <div
+        className="relative w-full rounded-3xl overflow-hidden"
+        style={{
+          height: 'clamp(440px, calc(100dvh - 265px), 740px)',
+          border: '1.5px solid rgba(255, 255, 255, 0.26)',
+          boxShadow: '0 14px 40px rgba(45, 38, 84, 0.42)',
+        }}
+      >
+        <div
+          ref={scrollContainerRef}
+          className="relative w-full h-full overflow-y-auto overflow-x-hidden scroll-smooth"
+          aria-label="Scrollable Adventure Map Path"
+        >
+          {/* Fixed-height world canvas so all 24 circular 72px nodes have generous vertical spacing */}
+          <div
+            className="relative w-full"
+            style={{ height: `${MAP_CANVAS_HEIGHT}px` }}
+          >
+            {/* 1. Illustrated Landscape SVG Background */}
+            {activeInstrument === 'keyboard' ? (
+              <PianoKingdomScene />
+            ) : (
+              <AlternateKingdomScene instrument={activeInstrument} />
+            )}
+
+            {/* 2. Winding Golden Stepping-Stone Path SVG (exact node center alignment) */}
+            <svg
+              viewBox={`0 0 ${MAP_PATH_VIEWBOX_W} ${MAP_CANVAS_HEIGHT}`}
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full pointer-events-none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="vibexGoldenPath" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stopColor="#FFC653" />
+                  <stop offset="50%" stopColor="#F6D781" />
+                  <stop offset="100%" stopColor="#F99E85" />
+                </linearGradient>
+              </defs>
+
+              {/* Soft outer path border / stepping stone road base */}
+              <path
+                d={fullPathD}
+                fill="none"
+                stroke="rgba(45, 38, 84, 0.28)"
+                strokeWidth="26"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+
+              {/* Main winding golden dashed stepping-stone trail */}
+              <path
+                d={fullPathD}
+                fill="none"
+                stroke="url(#vibexGoldenPath)"
+                strokeWidth="14"
+                strokeDasharray="18 14"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+                opacity="0.88"
+              />
+
+              {/* Bright solid golden glow up to the current unlocked frontier */}
+              {completedPathD && (
+                <path
+                  d={completedPathD}
+                  fill="none"
+                  stroke="#FFC653"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                  opacity="0.95"
+                />
+              )}
+
+              {/* Subtle white shimmer dashes along path center */}
+              <path
+                d={fullPathD}
+                fill="none"
+                stroke="rgba(255, 255, 255, 0.55)"
+                strokeWidth="3"
+                strokeDasharray="6 20"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+
+            {/* 3. Summit Kingdom Banner near Castle Gates */}
+            <div
+              className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full text-xs font-black tracking-wide text-white shadow-lg whitespace-nowrap"
+              style={{
+                top: '410px',
+                background: 'rgba(89, 78, 173, 0.72)',
+                backdropFilter: 'blur(12px)',
+                border: '1px solid rgba(255, 255, 255, 0.35)',
+              }}
+            >
+              ✨ {activeWorld.worldName} Castle Summit ✨
+            </div>
+
+            {/* 4. 24 Circular 3D Lesson Nodes positioned along S-path */}
+            {positionedNodes.map(({ node, xPercent, yPx }) => (
+              <div
+                key={node.lesson.id}
+                className="absolute z-10"
+                style={{
+                  left: `${xPercent}%`,
+                  top: `${yPx}px`,
+                  transform: 'translate(-50%, -50%)',
+                }}
+              >
+                <MapLessonNodeButton
+                  node={node}
+                  isCurrentActive={node.lessonNumber === currentActiveLessonNum}
+                  isSelected={previewNode?.lesson.id === node.lesson.id}
+                  onSelect={() => handleNodeTap(node)}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Floating Status Toast inside Map */}
         {statusToast && (
           <div
-            className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full border backdrop-blur-md flex items-center gap-2 shadow-lg animate-in fade-in zoom-in-95 duration-200"
+            className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full flex items-center gap-2 shadow-xl animate-in fade-in zoom-in-95 duration-200"
             style={{
-              backgroundColor: 'rgba(255, 251, 247, 0.94)',
-              borderColor: 'rgba(244, 96, 123, 0.35)',
-              color: theme.palette.textPrimary,
+              background: 'rgba(89, 78, 173, 0.92)',
+              backdropFilter: 'blur(14px)',
+              border: '1px solid rgba(255, 255, 255, 0.35)',
+              color: '#FFFFFF',
             }}
           >
-            <Sparkles className="w-4 h-4 text-[#F4607B]" />
+            <Sparkles className="w-4 h-4 text-[#F6D781] shrink-0" />
             <span className="text-xs font-black whitespace-nowrap">{statusToast}</span>
           </div>
         )}
 
-        {/* Subtle Bottom-Left Interaction Hint */}
+        {/* Bottom-Left Scroll Hint */}
         <div
-          className="pointer-events-none absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full border backdrop-blur-md flex items-center gap-1.5 text-[11px] font-bold max-w-[72%]"
+          className="pointer-events-none absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full text-[11px] font-bold text-white/90 flex items-center gap-1.5"
           style={{
-            backgroundColor: 'rgba(255, 251, 247, 0.9)',
-            borderColor: theme.palette.borderSubtle,
-            color: theme.palette.textSecondary,
+            background: 'rgba(45, 38, 84, 0.55)',
+            backdropFilter: 'blur(12px)',
+            border: '1px solid rgba(255, 255, 255, 0.2)',
           }}
         >
-          <Hand className="w-3.5 h-3.5 text-[#5A9AD6] shrink-0" />
-          <span className="truncate">Tap a lesson node · Drag & zoom map</span>
+          <Sparkles className="w-3.5 h-3.5 text-[#F6D781] shrink-0" />
+          <span>Lesson {currentActiveLessonNum} active · Scroll to explore</span>
         </div>
 
-        {/* Floating Claymorphic Camera & Motion Controls (Bottom-Right) */}
-        <div className="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5">
-          <button
-            onClick={handleZoomIn}
-            className="clay-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
-            style={{
-              backgroundColor: 'rgba(255, 251, 247, 0.94)',
-              borderColor: theme.palette.borderSubtle,
-              color: theme.palette.textPrimary,
-            }}
-            aria-label="Zoom in"
-            title="Zoom in"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={handleZoomOut}
-            className="clay-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
-            style={{
-              backgroundColor: 'rgba(255, 251, 247, 0.94)',
-              borderColor: theme.palette.borderSubtle,
-              color: theme.palette.textPrimary,
-            }}
-            aria-label="Zoom out"
-            title="Zoom out"
-          >
-            <ZoomOut className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={handleResetCamera}
-            className="clay-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
-            style={{
-              backgroundColor: 'rgba(255, 251, 247, 0.94)',
-              borderColor: theme.palette.borderSubtle,
-              color: '#F4607B',
-            }}
-            aria-label="Center on active lesson"
-            title="Center on active lesson"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={() => setReducedMotion((prev) => !prev)}
-            className="clay-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
-            style={{
-              backgroundColor: reducedMotion
-                ? '#594EAD'
-                : 'rgba(255, 251, 247, 0.94)',
-              borderColor: theme.palette.borderSubtle,
-              color: reducedMotion ? '#FFFFFF' : '#5A9AD6',
-            }}
-            aria-label={reducedMotion ? 'Enable animations' : 'Reduce motion'}
-            title={reducedMotion ? 'Enable environmental motion' : 'Reduce motion'}
-          >
-            {reducedMotion ? (
-              <PlayCircle className="w-4 h-4" />
-            ) : (
-              <PauseCircle className="w-4 h-4" />
-            )}
-          </button>
-        </div>
+        {/* Bottom-Right Jump-to-Current Floating Action Button */}
+        <button
+          type="button"
+          onClick={() => scrollToActiveLesson('smooth')}
+          className="absolute bottom-3 right-3 z-20 px-3 py-2 rounded-full text-xs font-black text-white flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95"
+          style={{
+            background: 'linear-gradient(135deg, #F4607B, #F99E85)',
+            boxShadow: '0 4px 16px rgba(244, 96, 123, 0.5)',
+            border: '1.5px solid rgba(255, 255, 255, 0.55)',
+          }}
+          title="Center on current lesson"
+        >
+          <Compass className="w-4 h-4" />
+          <span className="hidden sm:inline">Current</span>
+        </button>
       </div>
 
-      {/* Claymorphic Lesson Preview Modal (Appears when tapping any curriculum node) */}
+      {/* ═══════════════════════════════════════════════════════════════
+          FROSTED GLASS LESSON PREVIEW MODAL
+         ═══════════════════════════════════════════════════════════════ */}
       {previewNode && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D2654]/45 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200"
+          style={{
+            background: 'rgba(45, 38, 84, 0.62)',
+            backdropFilter: 'blur(8px)',
+          }}
           onClick={() => setPreviewNode(null)}
         >
           <div
-            className="clay-card relative w-full max-w-md rounded-3xl border p-6 flex flex-col gap-4 shadow-2xl animate-in zoom-in-95 duration-200"
+            className="relative w-full max-w-md rounded-3xl p-6 flex flex-col gap-4 shadow-2xl animate-in zoom-in-95 duration-200"
             style={{
-              backgroundColor: theme.palette.bgMain,
-              borderColor: theme.palette.borderMedium,
+              background: 'linear-gradient(160deg, rgba(105,86,192,0.96), rgba(75,58,150,0.96))',
+              backdropFilter: 'blur(24px)',
+              border: '1.5px solid rgba(255, 255, 255, 0.28)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              type="button"
               onClick={() => setPreviewNode(null)}
-              className="clay-pill absolute top-4 right-4 p-2 rounded-full border"
+              className="absolute top-4 right-4 p-2 rounded-full text-white transition-transform hover:scale-105"
               style={{
-                backgroundColor: theme.palette.bgCard,
-                borderColor: theme.palette.borderSubtle,
-                color: theme.palette.textPrimary,
+                background: 'rgba(255, 255, 255, 0.16)',
+                border: '1px solid rgba(255, 255, 255, 0.24)',
               }}
               aria-label="Close lesson preview"
             >
               <X className="w-4 h-4" />
             </button>
 
-            {/* Node Header */}
-            <div className="flex items-center gap-3.5 pr-8">
+            {/* Header */}
+            <div className="flex items-center gap-3.5 pr-9">
               <div
-                className="clay-node w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-black shrink-0"
-                style={{
-                  backgroundColor:
-                    previewNode.status === 'locked'
-                      ? '#DFDBEE'
-                      : previewNode.status === 'completed'
-                      ? '#78C681'
-                      : previewNode.status === 'in_progress'
-                      ? '#F99E85'
-                      : previewNode.isBoss
-                      ? '#594EAD'
-                      : '#F4607B',
-                  color: previewNode.status === 'locked' ? '#625B84' : '#FFFFFF',
-                }}
+                className="w-14 h-14 rounded-full flex items-center justify-center text-xl font-black shrink-0"
+                style={
+                  previewNode.status === 'locked'
+                    ? {
+                        background: 'rgba(255,255,255,0.15)',
+                        border: '3px solid rgba(255,255,255,0.3)',
+                        color: 'rgba(255,255,255,0.75)',
+                      }
+                    : previewNode.status === 'completed'
+                    ? {
+                        background: 'linear-gradient(135deg, #FFC653, #F6D781)',
+                        border: '3px solid #FFF',
+                        color: '#593700',
+                      }
+                    : {
+                        background: 'linear-gradient(135deg, #F4607B, #F99E85)',
+                        border: '3px solid #FFF',
+                        color: '#FFFFFF',
+                      }
+                }
               >
                 {previewNode.status === 'locked' ? (
-                  <Lock className="w-5 h-5" />
+                  <Lock className="w-6 h-6" />
                 ) : (
                   previewNode.lessonNumber
                 )}
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#F6F4FC] text-[#594EAD]">
-                    Lesson {previewNode.lessonNumber} · {worldSpec.displayName}
+                  <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-white/15 text-white">
+                    Lesson {previewNode.lessonNumber} · {activeWorld.worldName}
                   </span>
                   {previewNode.status === 'completed' && (
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#78C681]/25 text-[#2D2654] flex items-center gap-1">
+                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#78C681]/25 text-[#C6F6CA] flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3 text-[#78C681]" />
                       Completed
                     </span>
                   )}
                   {previewNode.status === 'in_progress' && (
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#F99E85]/30 text-[#2D2654]">
+                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#F99E85]/30 text-white">
                       In Progress
                     </span>
                   )}
                   {previewNode.isBoss && (
-                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#594EAD] text-white">
+                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#F6D781]/25 text-[#F6D781]">
                       ★ Milestone
                     </span>
                   )}
                 </div>
-                <h2
-                  className="text-lg font-black mt-1 leading-snug"
-                  style={{ color: theme.palette.textPrimary }}
-                >
+                <h2 className="text-lg font-black text-white mt-1 leading-snug">
                   {previewNode.lesson.title}
                 </h2>
               </div>
             </div>
 
-            <p className="text-xs font-medium leading-relaxed" style={{ color: theme.palette.textMuted }}>
+            <p className="text-xs font-medium leading-relaxed text-white/80">
               {previewNode.lesson.subtitle}
             </p>
 
             {/* Metadata Pills */}
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div
-                className="clay-pill p-2.5 rounded-2xl border flex flex-col items-center gap-1"
-                style={{ backgroundColor: theme.palette.bgCard, borderColor: theme.palette.borderSubtle }}
+                className="p-2.5 rounded-2xl flex flex-col items-center gap-1"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.12)',
+                  border: '1px solid rgba(255, 255, 255, 0.18)',
+                }}
               >
                 <Clock className="w-4 h-4 text-[#5A9AD6]" />
-                <span className="font-mono text-[11px] font-bold" style={{ color: theme.palette.textPrimary }}>
+                <span className="font-mono text-[11px] font-bold text-white">
                   {previewNode.lesson.durationMinutes} min
                 </span>
               </div>
               <div
-                className="clay-pill p-2.5 rounded-2xl border flex flex-col items-center gap-1"
-                style={{ backgroundColor: theme.palette.bgCard, borderColor: theme.palette.borderSubtle }}
+                className="p-2.5 rounded-2xl flex flex-col items-center gap-1"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.12)',
+                  border: '1px solid rgba(255, 255, 255, 0.18)',
+                }}
               >
                 <Sparkles className="w-4 h-4 text-[#78C681]" />
-                <span className="font-mono text-[11px] font-bold" style={{ color: theme.palette.textPrimary }}>
+                <span className="font-mono text-[11px] font-bold text-white">
                   +{previewNode.lesson.xpReward} XP
                 </span>
               </div>
               <div
-                className="clay-pill p-2.5 rounded-2xl border flex flex-col items-center gap-1"
-                style={{ backgroundColor: theme.palette.bgCard, borderColor: theme.palette.borderSubtle }}
+                className="p-2.5 rounded-2xl flex flex-col items-center gap-1"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.12)',
+                  border: '1px solid rgba(255, 255, 255, 0.18)',
+                }}
               >
-                <Star className="w-4 h-4 fill-current text-[#F6D781]" />
-                <span className="font-mono text-[11px] font-bold" style={{ color: theme.palette.textPrimary }}>
+                <Star className="w-4 h-4 fill-[#F6D781] text-[#F6D781]" />
+                <span className="font-mono text-[11px] font-bold text-white">
                   {previewNode.stars}/3 Stars
                 </span>
               </div>
@@ -854,29 +1354,35 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 
             {/* Mentor Tip */}
             <div
-              className="clay-inset p-3.5 rounded-2xl flex items-start gap-3"
-              style={{ backgroundColor: theme.palette.bgCard }}
+              className="p-3.5 rounded-2xl flex items-start gap-3"
+              style={{
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+              }}
             >
               <VibexMentorAvatar size="sm" expression="encouraging" />
               <div className="text-xs leading-relaxed">
-                <span className="font-black block" style={{ color: theme.palette.textPrimary }}>
-                  {worldSpec.mentorName} ({theme.name} Mentor)
+                <span className="font-black block text-white">
+                  {activeWorld.mentorName} ({activeWorld.label} Mentor)
                 </span>
-                <span style={{ color: theme.palette.textSecondary }}>
+                <span className="text-white/75">
                   {previewNode.lesson.mentorDialogue ||
                     `Focus on ${previewNode.lesson.concept} at a relaxed tempo.`}
                 </span>
               </div>
             </div>
 
-            {/* Action Area: Strictly Locked vs Start / Resume / Revisit */}
+            {/* Locked Notice vs Start / Resume / Revisit */}
             {previewNode.status === 'locked' ? (
               <div
-                className="clay-inset p-3.5 rounded-2xl flex items-center gap-2.5 text-xs font-bold"
-                style={{ backgroundColor: '#EFEBFB', color: '#594EAD' }}
+                className="p-3.5 rounded-2xl flex items-center gap-2.5 text-xs font-bold text-white/85"
+                style={{
+                  background: 'rgba(45, 38, 84, 0.45)',
+                  border: '1px solid rgba(255, 255, 255, 0.18)',
+                }}
                 data-locked-notice="true"
               >
-                <Lock className="w-4 h-4 shrink-0 text-[#594EAD]" />
+                <Lock className="w-4 h-4 shrink-0 text-[#F6D781]" />
                 <span>
                   Complete Lesson {previewNode.lessonNumber - 1} first to unlock this lesson.
                 </span>
@@ -884,8 +1390,14 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
             ) : (
               <div className="flex items-center gap-2.5 pt-1">
                 <button
+                  type="button"
                   onClick={() => handleOpenLesson(previewNode)}
-                  className="clay-btn-primary flex-1 py-3.5 px-4 rounded-2xl font-black text-xs flex items-center justify-center gap-2"
+                  className="flex-1 py-3.5 px-4 rounded-2xl font-black text-xs text-white flex items-center justify-center gap-2 transition-transform hover:scale-[1.02] active:scale-95"
+                  style={{
+                    background: 'linear-gradient(135deg, #F4607B, #F99E85)',
+                    boxShadow: '0 6px 20px rgba(244, 96, 123, 0.48)',
+                    border: '1px solid rgba(255, 255, 255, 0.35)',
+                  }}
                 >
                   {previewNode.status === 'completed' ? (
                     <>
@@ -907,11 +1419,16 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 
                 {onNavigateToPractice && (
                   <button
+                    type="button"
                     onClick={() => {
                       setPreviewNode(null);
                       onNavigateToPractice();
                     }}
-                    className="clay-btn-secondary py-3.5 px-4 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5"
+                    className="py-3.5 px-4 rounded-2xl font-bold text-xs text-white flex items-center justify-center gap-1.5 transition-transform hover:scale-[1.02] active:scale-95"
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.16)',
+                      border: '1px solid rgba(255, 255, 255, 0.25)',
+                    }}
                     title="Practice independently in Practice Studio"
                   >
                     <Zap className="w-4 h-4 text-[#F6D781]" />
@@ -923,12 +1440,6 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           </div>
         </div>
       )}
-
-      {/* Global Instrument World Switcher Modal */}
-      <InstrumentSwitcherModal
-        isOpen={isSwitcherOpen}
-        onClose={() => setIsSwitcherOpen(false)}
-      />
     </section>
   );
 };

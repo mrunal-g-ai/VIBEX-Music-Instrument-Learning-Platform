@@ -46,7 +46,7 @@ export default function App() {
     <div
       className="min-h-screen flex flex-col antialiased transition-colors duration-300"
       style={{
-        backgroundColor: theme.palette.bgMain,
+        backgroundColor: 'transparent',
         color: theme.palette.textPrimary,
       }}
     >
@@ -56,15 +56,15 @@ export default function App() {
       {/* Ambient Magical Floating Musical Notes */}
       <MagicalFloatingNotes count={16} />
 
-      {/* Top Navbar (HOME | MAP | PRACTICE | PROFILE) */}
+      {/* Top Navbar (HOME | MAP | PRACTICE | SONGS | PROFILE) */}
       <Navbar
-        currentTab={currentTab === 'songs' ? 'practice' : currentTab}
+        currentTab={currentTab}
         onSelectTab={handleSelectTab}
         streakCount={streakCount}
       />
 
       {/* Main Responsive Canvas Viewport */}
-      <main className="flex-1 flex justify-center w-full px-4 sm:px-6 py-6 overflow-x-hidden">
+      <main className="flex-1 flex justify-center w-full px-4 sm:px-6 py-6 pb-24 md:pb-6 overflow-x-hidden">
         <div className="w-full max-w-7xl">
           {currentTab === 'home' && (
             <HomeView
@@ -131,10 +131,10 @@ export default function App() {
         />
       ) : null}
 
-      {/* Mobile Bottom Navigation (HOME | MAP | PRACTICE | PROFILE) */}
+      {/* Mobile Bottom Navigation (HOME | MAP | PRACTICE | SONGS | PROFILE) */}
       <div className="block md:hidden">
         <BottomNav
-          currentTab={currentTab === 'songs' ? 'practice' : currentTab}
+          currentTab={currentTab}
           onSelectTab={handleSelectTab}
         />
       </div>

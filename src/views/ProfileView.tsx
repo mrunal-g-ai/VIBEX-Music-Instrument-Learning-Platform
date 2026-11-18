@@ -4,357 +4,504 @@
  */
 
 import React, { useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
 import { useInstrument } from '../contexts/InstrumentContext';
-import { CURRICULA } from '../data/curriculumData';
-import { getAllInstrumentThemes, VIBEX_SIX_COLOR_SWATCHES } from '../theme/instrumentThemes';
-import { VibexMentorAvatar } from '../components/common/VibexMentorAvatar';
 import { UnifiedKingdomProgressService } from '../services/unifiedKingdomProgressService';
-import { getKingdomByInstrument } from '../data/kingdoms/kingdomRegistry';
+import { getAllInstrumentThemes, VIBEX_SIX_COLOR_SWATCHES } from '../theme/instrumentThemes';
+import { CURRICULA } from '../data/curriculumData';
+import { InstrumentType } from '../types/vibex';
 import {
+  Settings,
+  Star,
+  ChevronRight,
   Award,
+  TrendingUp,
+  Info,
   Flame,
+  BookOpen,
+  Music,
+  LogOut,
   CheckCircle2,
-  Zap,
   Shield,
   X,
-  Star,
-  Sparkles,
-  Repeat,
 } from 'lucide-react';
 
 interface ProfileViewProps {
   streakCount: number;
 }
 
+type ActivePanel = 'none' | 'progress' | 'achievements' | 'settings' | 'about';
+
+const GLASS_CARD_STYLE: React.CSSProperties = {
+  background: 'rgba(255, 255, 255, 0.15)',
+  backdropFilter: 'blur(16px)',
+  WebkitBackdropFilter: 'blur(16px)',
+  borderRadius: '24px',
+  border: '1px solid rgba(255, 255, 255, 0.25)',
+  boxShadow: '0 10px 28px rgba(34, 24, 86, 0.2)',
+};
+
+const INSTRUMENT_PROGRESS_META: Array<{
+  id: InstrumentType;
+  label: string;
+  emoji: string;
+  barColor: string;
+}> = [
+  { id: 'keyboard', label: 'Piano', emoji: '🎹', barColor: '#F4607B' },
+  { id: 'guitar', label: 'Guitar', emoji: '🎸', barColor: '#F99E85' },
+  { id: 'violin', label: 'Violin', emoji: '🎻', barColor: '#5A9AD6' },
+  { id: 'bansuri', label: 'Bansuri', emoji: '🪈', barColor: '#78C681' },
+];
+
 export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
+  const { onboardingData, logout } = useAuth();
   const { activeInstrument, setActiveInstrument, theme } = useInstrument();
-  const allThemes = getAllInstrumentThemes();
-  const [isChangingInstrument, setIsChangingInstrument] = useState(false);
+  const [activePanel, setActivePanel] = useState<ActivePanel>('none');
 
-  const kingdom = getKingdomByInstrument(activeInstrument);
+  // Honest real progress directly from UnifiedKingdomProgressService
   const progressService = UnifiedKingdomProgressService.getInstance();
-  const stats = progressService.getInstrumentStats(activeInstrument);
-  const currentLessonNum = progressService.getCurrentLessonNumber(activeInstrument);
-  const currentLesson =
-    kingdom.lessons.find((l) => l.lessonNumber === currentLessonNum) || kingdom.lessons[0];
+  const pianoStats = progressService.getInstrumentStats('keyboard');
+  const guitarStats = progressService.getInstrumentStats('guitar');
+  const violinStats = progressService.getInstrumentStats('violin');
+  const bansuriStats = progressService.getInstrumentStats('bansuri');
 
-  const curriculum = CURRICULA[activeInstrument] || CURRICULA.keyboard;
-  const p = theme.palette;
+  const statsByInstrument: Record<InstrumentType, ReturnType<typeof progressService.getInstrumentStats>> = {
+    keyboard: pianoStats,
+    guitar: guitarStats,
+    violin: violinStats,
+    bansuri: bansuriStats,
+  };
+
+  const totalLessonsCompleted =
+    pianoStats.completedCount +
+    guitarStats.completedCount +
+    violinStats.completedCount +
+    bansuriStats.completedCount;
+
+  const totalStarsEarned =
+    pianoStats.totalStars +
+    guitarStats.totalStars +
+    violinStats.totalStars +
+    bansuriStats.totalStars;
+
+  const instrumentsExplored = (['keyboard', 'guitar', 'violin', 'bansuri'] as InstrumentType[]).filter(
+    (inst) => statsByInstrument[inst].completedCount > 0 || inst === activeInstrument
+  ).length;
+
+  const totalXp = pianoStats.totalXp;
+  const xpPerLevel = 500;
+  const currentLevel = Math.floor(totalXp / xpPerLevel) + 1;
+  const currentLevelXp = totalXp % xpPerLevel;
+  const xpPercent = Math.min(100, Math.round((currentLevelXp / xpPerLevel) * 100));
+
+  const allBossBadges = [
+    ...pianoStats.bossBadges,
+    ...guitarStats.bossBadges,
+    ...violinStats.bossBadges,
+    ...bansuriStats.bossBadges,
+  ];
+
+  const allThemes = getAllInstrumentThemes();
+  const activeCurriculum = CURRICULA[activeInstrument] || CURRICULA.keyboard;
+  const displayName = onboardingData?.name?.trim() || 'Music Explorer';
+  const subtitle = onboardingData?.experienceLevel
+    ? `${onboardingData.experienceLevel} · Music Explorer`
+    : 'Music Explorer';
+
+  const statBoxes = [
+    {
+      label: 'Lessons Completed',
+      value: totalLessonsCompleted,
+      icon: <BookOpen className="w-4 h-4 text-[#F4607B]" />,
+    },
+    {
+      label: 'Stars Earned',
+      value: totalStarsEarned,
+      icon: <Star className="w-4 h-4 text-[#F6D781] fill-[#F6D781]" />,
+    },
+    {
+      label: 'Day Streak',
+      value: streakCount,
+      icon: <Flame className="w-4 h-4 text-[#F99E85] fill-[#F99E85]" />,
+    },
+    {
+      label: 'Instruments Explored',
+      value: instrumentsExplored,
+      icon: <Music className="w-4 h-4 text-[#78C681]" />,
+    },
+  ];
+
+  const menuItems: Array<{
+    key: ActivePanel;
+    label: string;
+    detail: string;
+    icon: React.ReactNode;
+  }> = [
+    {
+      key: 'progress',
+      label: 'My Progress',
+      detail: `${totalLessonsCompleted} lessons completed across 4 kingdoms`,
+      icon: <TrendingUp className="w-5 h-5 text-[#78C681]" />,
+    },
+    {
+      key: 'achievements',
+      label: 'Achievements',
+      detail: `${allBossBadges.length} boss badges earned`,
+      icon: <Award className="w-5 h-5 text-[#F6D781]" />,
+    },
+    {
+      key: 'settings',
+      label: 'Settings',
+      detail: `Active: ${theme.name} (${theme.kingdomName})`,
+      icon: <Settings className="w-5 h-5 text-[#5A9AD6]" />,
+    },
+    {
+      key: 'about',
+      label: 'About VIBEX',
+      detail: 'AI Music Instrument Learning Platform',
+      icon: <Info className="w-5 h-5 text-[#F99E85]" />,
+    },
+  ];
 
   return (
-    <div
-      className="w-full max-w-5xl mx-auto flex flex-col gap-8 pb-24 animate-in fade-in duration-300"
-      style={{ color: p.textPrimary }}
-    >
-      {/* 1. Instrument Switcher Card */}
+    <div className="w-full max-w-3xl mx-auto flex flex-col gap-5 pb-28 text-white animate-in fade-in duration-300">
+      {/* 1. Purple Glass Header Card with Avatar, Level Badge, XP Bar & Settings Gear */}
       <div
-        className="clay-card p-6 rounded-3xl border transition-all"
         style={{
-          backgroundColor: p.bgCard,
-          borderColor: p.borderMedium,
+          ...GLASS_CARD_STYLE,
+          background:
+            'linear-gradient(145deg, rgba(89, 78, 173, 0.72) 0%, rgba(140, 102, 198, 0.52) 100%)',
         }}
+        className="relative p-6 flex flex-col items-center text-center gap-3.5"
       >
-        {!isChangingInstrument ? (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <span
-                className="clay-pill text-4xl p-3 rounded-2xl border"
+        {/* Top-Right Gear Icon */}
+        <button
+          type="button"
+          onClick={() =>
+            setActivePanel((prev) => (prev === 'settings' ? 'none' : 'settings'))
+          }
+          aria-label="Open Settings"
+          className="absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
+          style={{
+            background: 'rgba(255, 255, 255, 0.18)',
+            border: '1px solid rgba(255, 255, 255, 0.28)',
+          }}
+        >
+          <Settings className="w-5 h-5 text-white" />
+        </button>
+
+        {/* Circular Avatar with Gradient Ring */}
+        <div
+          className="p-1 rounded-full shadow-lg"
+          style={{
+            background:
+              'linear-gradient(135deg, #F4607B 0%, #F6D781 50%, #5A9AD6 100%)',
+          }}
+        >
+          <div
+            className="w-20 h-20 rounded-full flex items-center justify-center text-4xl"
+            style={{ background: '#42358A' }}
+          >
+            <span>{theme.icon}</span>
+          </div>
+        </div>
+
+        {/* Username & Subtitle */}
+        <div>
+          <h1 className="text-2xl font-black tracking-tight text-white">
+            {displayName}
+          </h1>
+          <p className="text-xs font-semibold text-white/75 mt-0.5">{subtitle}</p>
+        </div>
+
+        {/* Yellow Level Badge Pill */}
+        <div
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black shadow-md"
+          style={{
+            background: '#F6D781',
+            color: '#46378C',
+          }}
+        >
+          <span>⭐</span>
+          <span>Level {currentLevel}</span>
+        </div>
+
+        {/* XP Progress Bar */}
+        <div className="w-full max-w-md flex flex-col gap-1.5 mt-1">
+          <div className="flex items-center justify-between text-xs font-bold text-white/85">
+            <span>Experience</span>
+            <span>
+              {currentLevelXp.toLocaleString()} / {xpPerLevel.toLocaleString()} XP
+            </span>
+          </div>
+          <div className="w-full h-3 rounded-full bg-white/20 overflow-hidden p-0.5">
+            <div
+              className="h-full rounded-full transition-all duration-500"
+              style={{
+                width: `${Math.max(xpPercent, totalXp > 0 ? 6 : 0)}%`,
+                background: 'linear-gradient(90deg, #F4607B 0%, #F6D781 100%)',
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Stats Row (4 Boxes) */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {statBoxes.map((box) => (
+          <div
+            key={box.label}
+            style={GLASS_CARD_STYLE}
+            className="p-4 flex flex-col items-center text-center gap-1.5"
+          >
+            <div
+              className="w-8 h-8 rounded-full flex items-center justify-center"
+              style={{ background: 'rgba(255, 255, 255, 0.16)' }}
+            >
+              {box.icon}
+            </div>
+            <span className="text-2xl font-black text-white leading-none">
+              {box.value}
+            </span>
+            <span className="text-[11px] font-semibold text-white/75 leading-tight">
+              {box.label}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* 3. My Progress Section (4 Instrument Bars with Icons) */}
+      <div style={GLASS_CARD_STYLE} className="p-5 flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-extrabold text-white">My Progress</h2>
+          <span className="text-xs font-semibold text-white/70">
+            Tap an instrument to switch
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-3.5">
+          {INSTRUMENT_PROGRESS_META.map((item) => {
+            const instStats = statsByInstrument[item.id];
+            const isSelected = activeInstrument === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveInstrument(item.id)}
+                className="w-full text-left flex flex-col gap-1.5 p-2.5 rounded-2xl transition-all hover:bg-white/10 cursor-pointer"
                 style={{
-                  backgroundColor: p.bgSurface,
-                  borderColor: p.borderSubtle,
+                  background: isSelected ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
                 }}
               >
-                {theme.icon}
-              </span>
-              <div>
-                <span
-                  className="text-[10px] font-mono font-bold uppercase tracking-wider block mb-0.5"
-                  style={{ color: p.primary }}
-                >
-                  Active Learning Journey
-                </span>
-                <h2 className="text-2xl font-black" style={{ color: p.textPrimary }}>
-                  {theme.name} • {theme.kingdomName}
-                </h2>
-                <p className="text-xs mt-0.5 font-medium" style={{ color: p.textMuted }}>
-                  Mentor:{' '}
-                  <span className="font-bold" style={{ color: p.secondary }}>
-                    {theme.mentorName}
-                  </span>{' '}
-                  · {theme.tagline}
-                </p>
-              </div>
-            </div>
+                <div className="flex items-center justify-between text-sm font-bold">
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg">{item.emoji}</span>
+                    <span className="text-white">{item.label}</span>
+                    {isSelected && (
+                      <span
+                        className="px-2 py-0.5 rounded-full text-[10px] font-extrabold"
+                        style={{ background: '#F4607B', color: '#FFFFFF' }}
+                      >
+                        Active
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-mono text-xs font-extrabold text-white">
+                    {instStats.progressPercent}%
+                  </span>
+                </div>
+                <div className="w-full h-2.5 rounded-full bg-white/20 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{
+                      width: `${instStats.progressPercent}%`,
+                      background: item.barColor,
+                    }}
+                  />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
+      {/* 4. Menu Items (Rounded Glassmorphic Cards) */}
+      <div className="flex flex-col gap-2.5">
+        {menuItems.map((item) => {
+          const isOpen = activePanel === item.key;
+          return (
             <button
-              onClick={() => setIsChangingInstrument(true)}
-              className="clay-btn-secondary px-5 py-3 rounded-2xl font-bold text-xs flex items-center gap-2 transition-transform"
+              key={item.key}
+              type="button"
+              onClick={() => setActivePanel(isOpen ? 'none' : item.key)}
+              style={{
+                ...GLASS_CARD_STYLE,
+                border: isOpen
+                  ? '1.5px solid #F4607B'
+                  : '1px solid rgba(255, 255, 255, 0.25)',
+              }}
+              className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left transition-all hover:scale-[1.01] cursor-pointer"
             >
-              <Repeat className="w-3.5 h-3.5" />
-              <span>Change Instrument</span>
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div
+                  className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+                  style={{ background: 'rgba(255, 255, 255, 0.16)' }}
+                >
+                  {item.icon}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-extrabold text-white">{item.label}</p>
+                  <p className="text-xs text-white/70 truncate">{item.detail}</p>
+                </div>
+              </div>
+              <ChevronRight
+                className={`w-5 h-5 text-white/75 shrink-0 transition-transform ${
+                  isOpen ? 'rotate-90 text-[#F4607B]' : ''
+                }`}
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 5. Expandable Detail Panel for Menu Items */}
+      {activePanel !== 'none' && (
+        <div
+          style={GLASS_CARD_STYLE}
+          className="p-5 flex flex-col gap-4 animate-in fade-in duration-200"
+        >
+          <div className="flex items-center justify-between border-b border-white/20 pb-3">
+            <h3 className="text-base font-extrabold text-white capitalize">
+              {activePanel === 'about' ? 'About VIBEX' : activePanel}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setActivePanel('none')}
+              className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
+              aria-label="Close panel"
+            >
+              <X className="w-4 h-4 text-white" />
             </button>
           </div>
-        ) : (
-          <div className="animate-in fade-in slide-in-from-top-4 duration-300 flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-black" style={{ color: p.textPrimary }}>
-                  Choose Your Learning Instrument
-                </h3>
-                <p className="text-xs font-medium" style={{ color: p.textMuted }}>
-                  Select an instrument to load its dedicated musical world, curriculum, and mentor.
-                </p>
+
+          {activePanel === 'progress' && (
+            <div className="flex flex-col gap-3">
+              <p className="text-xs font-bold text-white/80 uppercase tracking-wider">
+                {theme.name} Core Disciplines
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {activeCurriculum.focusAreas?.map((area, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-2.5 p-3 rounded-2xl text-xs font-semibold"
+                    style={{ background: 'rgba(255, 255, 255, 0.12)' }}
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-[#78C681] shrink-0 mt-0.5" />
+                    <span>{area}</span>
+                  </div>
+                ))}
               </div>
+            </div>
+          )}
+
+          {activePanel === 'achievements' && (
+            <div className="flex flex-col gap-3">
+              {allBossBadges.length === 0 ? (
+                <p className="text-xs text-white/80">
+                  Complete kingdom boss lessons on the Adventure Map to unlock your first VIBEX achievement badges!
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {allBossBadges.map((badge) => (
+                    <div
+                      key={badge.id}
+                      className="flex items-center gap-3 p-3 rounded-2xl"
+                      style={{ background: 'rgba(255, 255, 255, 0.14)' }}
+                    >
+                      <Shield className="w-5 h-5 text-[#F6D781] shrink-0" />
+                      <span className="text-xs font-bold text-white">{badge.title}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activePanel === 'settings' && (
+            <div className="flex flex-col gap-4">
+              <div>
+                <p className="text-xs font-bold text-white/80 mb-2">
+                  Switch Active Instrument Kingdom
+                </p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {allThemes.map((t) => {
+                    const isSelected = t.id === activeInstrument;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setActiveInstrument(t.id)}
+                        className="p-3 rounded-2xl text-left flex items-center gap-2.5 transition-all cursor-pointer"
+                        style={{
+                          background: isSelected
+                            ? 'rgba(244, 96, 123, 0.35)'
+                            : 'rgba(255, 255, 255, 0.12)',
+                          border: isSelected
+                            ? '1.5px solid #F4607B'
+                            : '1px solid rgba(255, 255, 255, 0.2)',
+                        }}
+                      >
+                        <span className="text-2xl">{t.icon}</span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold text-white truncate">
+                            {t.name}
+                          </p>
+                          <p className="text-[10px] text-white/75 truncate">
+                            {t.kingdomName}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <button
-                onClick={() => setIsChangingInstrument(false)}
-                className="clay-pill p-2 rounded-full transition-transform hover:scale-105"
-                style={{ backgroundColor: p.bgSurface, color: p.textPrimary }}
+                type="button"
+                onClick={logout}
+                className="self-start px-4 py-2.5 rounded-full text-xs font-bold flex items-center gap-2 transition-all hover:opacity-90 cursor-pointer"
+                style={{
+                  background: 'rgba(244, 96, 123, 0.28)',
+                  border: '1px solid rgba(244, 96, 123, 0.65)',
+                  color: '#FFFFFF',
+                }}
               >
-                <X className="w-5 h-5" />
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out &amp; Reset Onboarding</span>
               </button>
             </div>
+          )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {allThemes.map((instTheme) => {
-                const isSelected = instTheme.id === activeInstrument;
-                const ip = instTheme.palette;
-
-                return (
-                  <button
-                    key={instTheme.id}
-                    onClick={() => {
-                      setActiveInstrument(instTheme.id);
-                      setIsChangingInstrument(false);
-                    }}
-                    className={`clay-card p-4 rounded-2xl border text-left flex flex-col gap-2.5 transition-all hover:scale-[1.02] ${
-                      isSelected ? 'ring-2 ring-[#F4607B]' : ''
-                    }`}
-                    style={{
-                      backgroundColor: isSelected ? ip.bgSurface : ip.bgCard,
-                      borderColor: isSelected ? ip.primary : ip.borderSubtle,
-                    }}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-3xl">{instTheme.icon}</span>
-                        <div>
-                          <h4 className="font-black text-sm" style={{ color: ip.textPrimary }}>
-                            {instTheme.name}
-                          </h4>
-                          <span
-                            className="text-[11px] font-mono font-bold block"
-                            style={{ color: ip.primary }}
-                          >
-                            {instTheme.kingdomName}
-                          </span>
-                        </div>
-                      </div>
-                      {isSelected && (
-                        <span
-                          className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold"
-                          style={{
-                            backgroundColor: ip.primary,
-                            color: ip.textInverse,
-                          }}
-                        >
-                          ACTIVE
-                        </span>
-                      )}
-                    </div>
-
-                    <div
-                      className="flex items-center justify-between text-xs pt-2 border-t"
-                      style={{ borderColor: ip.borderSubtle }}
-                    >
-                      <span className="font-semibold" style={{ color: ip.textMuted }}>
-                        Mentor: {instTheme.mentorName}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {VIBEX_SIX_COLOR_SWATCHES.map((swatch) => (
-                          <span
-                            key={swatch.name}
-                            className="w-2.5 h-2.5 rounded-full"
-                            style={{ backgroundColor: swatch.hex }}
-                            title={swatch.name}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 2. Instrument Profile Header & Current Stage */}
-      <div
-        className="clay-card p-6 sm:p-7 rounded-3xl border flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6"
-        style={{
-          backgroundColor: p.bgCard,
-          borderColor: p.borderSubtle,
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <VibexMentorAvatar size="lg" expression="happy" showBadge />
-          <div>
-            <div className="flex items-center gap-2">
-              <span
-                className="text-xs font-mono font-bold uppercase"
-                style={{ color: p.primary }}
-              >
-                {theme.name} Learner
-              </span>
-              <span style={{ color: p.textMuted }}>·</span>
-              <span className="text-xs font-mono font-bold" style={{ color: p.secondary }}>
-                {theme.kingdomName}
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black mt-0.5" style={{ color: p.textPrimary }}>
-              Active Milestone: Lesson {currentLesson.lessonNumber}
-            </h1>
-            <p className="text-xs mt-0.5 max-w-md font-medium" style={{ color: p.textMuted }}>
-              Current Milestone: {currentLesson.title} ({currentLesson.subtitle})
-            </p>
-          </div>
-        </div>
-
-        {/* Real Stats Pills */}
-        <div className="flex items-center gap-2.5 flex-wrap justify-center sm:justify-end font-mono">
-          <div
-            className="clay-pill p-3 rounded-2xl border text-center min-w-[84px]"
-            style={{
-              backgroundColor: p.bgSurface,
-              borderColor: 'rgba(249, 158, 133, 0.45)',
-            }}
-          >
-            <span className="text-[10px] block uppercase font-bold" style={{ color: p.textMuted }}>
-              Streak
-            </span>
-            <span className="text-sm font-black text-[#F99E85] flex items-center justify-center gap-1">
-              <Flame className="w-3.5 h-3.5 fill-current text-[#F99E85]" /> {streakCount}d
-            </span>
-          </div>
-
-          <div
-            className="clay-pill p-3 rounded-2xl border text-center min-w-[84px]"
-            style={{
-              backgroundColor: p.bgSurface,
-              borderColor: 'rgba(246, 215, 129, 0.55)',
-            }}
-          >
-            <span className="text-[10px] block uppercase font-bold" style={{ color: p.textMuted }}>
-              Stars
-            </span>
-            <span className="text-sm font-black text-[#594EAD] flex items-center justify-center gap-1">
-              <Star className="w-3.5 h-3.5 fill-current text-[#F6D781]" /> {stats.totalStars}/72
-            </span>
-          </div>
-
-          <div
-            className="clay-pill p-3 rounded-2xl border text-center min-w-[84px]"
-            style={{
-              backgroundColor: p.bgSurface,
-              borderColor: 'rgba(120, 198, 129, 0.45)',
-            }}
-          >
-            <span className="text-[10px] block uppercase font-bold" style={{ color: p.textMuted }}>
-              XP
-            </span>
-            <span className="text-sm font-black text-[#78C681] flex items-center justify-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-[#78C681]" /> {stats.totalXp}
-            </span>
-          </div>
-
-          <div
-            className="clay-pill p-3 rounded-2xl border text-center min-w-[84px]"
-            style={{
-              backgroundColor: p.bgSurface,
-              borderColor: 'rgba(90, 154, 214, 0.45)',
-            }}
-          >
-            <span className="text-[10px] block uppercase font-bold" style={{ color: p.textMuted }}>
-              Badges
-            </span>
-            <span className="text-sm font-black text-[#5A9AD6] flex items-center justify-center gap-1">
-              <Shield className="w-3.5 h-3.5" /> {stats.bossBadges.length}/6
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Core Disciplines */}
-      <div
-        className="clay-card p-6 rounded-3xl border"
-        style={{
-          backgroundColor: p.bgCard,
-          borderColor: p.borderSubtle,
-        }}
-      >
-        <h3
-          className="text-sm font-black uppercase tracking-wider mb-4 flex items-center gap-2"
-          style={{ color: p.textPrimary }}
-        >
-          <Zap className="w-4 h-4" style={{ color: p.primary }} />
-          <span>{theme.name} Core Disciplines</span>
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {curriculum.focusAreas?.map((area, idx) => (
-            <div
-              key={idx}
-              className="clay-inset flex items-start gap-3 p-3.5 rounded-2xl text-xs font-semibold"
-              style={{
-                backgroundColor: p.bgSurface,
-                color: p.textPrimary,
-              }}
-            >
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" style={{ color: p.success }} />
-              <span>{area}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 4. Repertoire Milestones */}
-      <div
-        className="clay-card p-6 rounded-3xl border"
-        style={{
-          backgroundColor: p.bgCard,
-          borderColor: p.borderSubtle,
-        }}
-      >
-        <h3
-          className="text-sm font-black uppercase tracking-wider mb-4 flex items-center gap-2"
-          style={{ color: p.textPrimary }}
-        >
-          <Award className="w-4 h-4" style={{ color: p.primary }} />
-          <span>{theme.name} Repertoire Milestones</span>
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {curriculum.levels[0]?.repertoireMilestones?.map((piece, idx) => (
-            <div
-              key={idx}
-              className="clay-inset flex items-center justify-between p-3.5 rounded-2xl text-xs"
-              style={{
-                backgroundColor: p.bgSurface,
-              }}
-            >
-              <div>
-                <h4 className="font-black" style={{ color: p.textPrimary }}>
-                  {piece.title}
-                </h4>
-                <span className="text-[10px] font-medium" style={{ color: p.textMuted }}>
-                  {piece.artistOrComposer} • {piece.type}
-                </span>
+          {activePanel === 'about' && (
+            <div className="flex flex-col gap-3 text-xs text-white/85 leading-relaxed">
+              <p>
+                <strong>VIBEX</strong> is an AI-powered music instrument learning platform for Piano, Guitar, Violin, and Bansuri — combining interactive visualizers, real-time audio synthesis, and adventure-based mastery.
+              </p>
+              <div className="flex items-center gap-2 pt-1">
+                <span className="text-[11px] font-bold text-white/70">VIBEX Palette:</span>
+                {VIBEX_SIX_COLOR_SWATCHES.map((swatch) => (
+                  <span
+                    key={swatch.name}
+                    className="w-4 h-4 rounded-full border border-white/40"
+                    style={{ backgroundColor: swatch.hex }}
+                    title={swatch.name}
+                  />
+                ))}
               </div>
-              <span className="text-[10px] font-mono font-bold" style={{ color: p.primary }}>
-                {piece.tempoBpm} BPM
-              </span>
             </div>
-          ))}
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 };
