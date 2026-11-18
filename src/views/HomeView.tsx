@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bell,
   Trophy,
@@ -152,6 +152,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [activeQuickModal, setActiveQuickModal] = useState<
     null | 'progress' | 'achievements'
   >(null);
+  const [progressTick, setProgressTick] = useState(0);
+
+  useEffect(() => {
+    const onProgressUpdate = () => setProgressTick((t) => t + 1);
+    window.addEventListener('vibex:progress-updated', onProgressUpdate);
+    window.addEventListener('storage', onProgressUpdate);
+    return () => {
+      window.removeEventListener('vibex:progress-updated', onProgressUpdate);
+      window.removeEventListener('storage', onProgressUpdate);
+    };
+  }, []);
 
   const progressService = UnifiedKingdomProgressService.getInstance();
 
@@ -226,7 +237,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       milestoneAchievements,
       unlockedCount,
     };
-  }, [progressService, activeInstrument]);
+  }, [progressService, activeInstrument, progressTick]);
 
   const activeStats = kingdomData.byInstrument[activeInstrument];
   const activeKingdom = getKingdomByInstrument(activeInstrument);
@@ -238,8 +249,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   const userName = onboardingData?.name?.trim().split(' ')[0] || 'Learner';
   const userInitial = userName[0]?.toUpperCase() || 'L';
-  const displayStreak =
-    activeStats.streakDays > 0 ? activeStats.streakDays : streakCount;
+  const displayStreak = Math.max(0, streakCount);
 
   const notifications = [
     {
@@ -406,17 +416,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
         {/* Mobile Greeting Row flanked by Official Vibe (Left) & Echo (Right) */}
         <div className="relative pt-2 pb-4 flex items-center justify-between gap-2">
-          {/* Official Vibe Sprite (Left) */}
+          {/* Official Vibe Medallion (Left) */}
           <div className="flex flex-col items-center shrink-0">
             <div
-              className="p-1.5 rounded-[26px] bg-white/90 border-2 border-white shadow-[0_10px_24px_rgba(45,30,98,0.28)]"
+              className="rounded-full overflow-hidden border-[3px] border-white bg-[#FFF9FD] shadow-[0_10px_24px_rgba(45,30,98,0.28)]"
               title="Vibe — Piano & Guitar AI Mentor"
             >
               <OfficialMentorSprite
                 mentor="vibe"
                 variant="chibi"
                 expression="encouraging"
-                size={76}
+                size={72}
+                shape="circle"
               />
             </div>
             <span className="mt-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white bg-white/20 backdrop-blur-md border border-white/30">
@@ -445,17 +456,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </div>
 
-          {/* Official Echo Sprite (Right) */}
+          {/* Official Echo Medallion (Right) */}
           <div className="flex flex-col items-center shrink-0">
             <div
-              className="p-1.5 rounded-[26px] bg-white/90 border-2 border-white shadow-[0_10px_24px_rgba(45,30,98,0.28)]"
+              className="rounded-full overflow-hidden border-[3px] border-white bg-[#FFF9FD] shadow-[0_10px_24px_rgba(45,30,98,0.28)]"
               title="Echo — Violin & Bansuri AI Mentor"
             >
               <OfficialMentorSprite
                 mentor="echo"
                 variant="chibi"
                 expression="encouraging"
-                size={76}
+                size={72}
+                shape="circle"
               />
             </div>
             <span className="mt-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white bg-white/20 backdrop-blur-md border border-white/30">
@@ -539,16 +551,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
 
         <div className="relative z-10 grid grid-cols-[180px_1fr_180px] items-center gap-6">
-          {/* Left Mentor: Official Vibe Full-Body Sprite */}
+          {/* Left Mentor: Official Vibe Portrait Medallion */}
           <div className="flex flex-col items-center">
-            <div className="p-2 rounded-[28px] bg-white/92 border-2 border-white shadow-[0_14px_30px_rgba(45,30,98,0.28)]">
-              <OfficialMentorSprite
-                mentor="vibe"
-                variant="front"
-                size={196}
+            <div className="relative">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-2 rounded-full opacity-55 blur-md"
+                style={{
+                  background:
+                    'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                }}
               />
+              <div className="relative w-40 h-40 rounded-full overflow-hidden border-4 border-white bg-[#FFF9FD] shadow-[0_14px_30px_rgba(45,30,98,0.34)] flex items-center justify-center">
+                <OfficialMentorSprite
+                  mentor="vibe"
+                  variant="portrait"
+                  size={160}
+                  shape="circle"
+                />
+              </div>
             </div>
-            <span className="mt-2 px-3 py-0.5 rounded-full text-xs font-extrabold text-white bg-[#F4607B]/85 border border-white/40 shadow-sm">
+            <span className="mt-3 px-3 py-0.5 rounded-full text-xs font-extrabold text-white bg-[#F4607B]/85 border border-white/40 shadow-sm">
               Vibe · Piano & Guitar
             </span>
           </div>
@@ -641,16 +664,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </div>
 
-          {/* Right Mentor: Official Echo Full-Body Sprite */}
+          {/* Right Mentor: Official Echo Portrait Medallion */}
           <div className="flex flex-col items-center">
-            <div className="p-2 rounded-[28px] bg-white/92 border-2 border-white shadow-[0_14px_30px_rgba(45,30,98,0.28)]">
-              <OfficialMentorSprite
-                mentor="echo"
-                variant="front"
-                size={196}
+            <div className="relative">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-2 rounded-full opacity-55 blur-md"
+                style={{
+                  background:
+                    'linear-gradient(135deg, #5A9AD6 0%, #594EAD 100%)',
+                }}
               />
+              <div className="relative w-40 h-40 rounded-full overflow-hidden border-4 border-white bg-[#FFF9FD] shadow-[0_14px_30px_rgba(45,30,98,0.34)] flex items-center justify-center">
+                <OfficialMentorSprite
+                  mentor="echo"
+                  variant="portrait"
+                  size={160}
+                  shape="circle"
+                />
+              </div>
             </div>
-            <span className="mt-2 px-3 py-0.5 rounded-full text-xs font-extrabold text-white bg-[#594EAD]/90 border border-white/40 shadow-sm">
+            <span className="mt-3 px-3 py-0.5 rounded-full text-xs font-extrabold text-white bg-[#594EAD]/90 border border-white/40 shadow-sm">
               Echo · Violin & Bansuri
             </span>
           </div>
@@ -689,11 +723,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </span>
             </div>
             {/* Mini Mentor Portrait Badge */}
-            <div className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full overflow-hidden bg-white border-2 border-white shadow-md flex items-center justify-center">
+            <div className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full overflow-hidden bg-[#FFF9FD] border-2 border-white shadow-md flex items-center justify-center">
               <OfficialMentorSprite
                 mentor={activeMentor}
                 variant="portrait"
-                size={26}
+                size={28}
+                shape="circle"
               />
             </div>
           </div>

@@ -775,7 +775,7 @@ export const SongsView: React.FC = () => {
       {/* 3. Filter Rows: Instrument | Difficulty | Category */}
       <div className="flex flex-col gap-2.5">
         {/* Instrument Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pb-0.5">
           {instrumentPills.map((pill) => {
             const isActive = selectedInstrument === pill.id;
             return (
@@ -783,7 +783,7 @@ export const SongsView: React.FC = () => {
                 key={pill.id}
                 type="button"
                 onClick={() => setSelectedInstrument(pill.id)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all shrink-0 cursor-pointer"
+                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all shrink-0 cursor-pointer"
                 style={
                   isActive
                     ? {

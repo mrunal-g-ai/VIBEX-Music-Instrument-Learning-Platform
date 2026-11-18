@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { BottomNav } from './components/layout/BottomNav';
 import { HomeView } from './views/HomeView';
@@ -14,20 +14,94 @@ import { OnboardingView } from './views/OnboardingView';
 import { FullScreenLessonView } from './components/lessons/FullScreenLessonView';
 import { Lesson1_1Player } from './components/lessons/Lesson1_1Player';
 import { GuitarLesson } from './types/guitarLessons';
+import { InstrumentType } from './types/vibex';
 import { useAuth } from './contexts/AuthContext';
 import { useInstrument } from './contexts/InstrumentContext';
 import { VibexUnityWorldExplorer } from './components/worlds/VibexUnityWorldExplorer';
 import { InstrumentTransitionOverlay } from './components/theme/InstrumentTransitionOverlay';
 import { MagicalFloatingNotes } from './components/common/MagicalFloatingNotes';
+import { UnifiedKingdomProgressService } from './services/unifiedKingdomProgressService';
+import { getKingdomByInstrument } from './data/kingdoms/kingdomRegistry';
+
+const ALL_INSTRUMENTS: InstrumentType[] = [
+  'keyboard',
+  'guitar',
+  'violin',
+  'bansuri',
+];
+
+/**
+ * Derives an honest musical streak from real completed lessons and active dates
+ * stored in UnifiedKingdomProgressService. Returns 0 for a fresh user with no
+ * completed lessons, or 1+ consecutive active days once lessons are completed.
+ */
+function computeHonestStreak(): number {
+  const progressService = UnifiedKingdomProgressService.getInstance();
+  const activeDates = new Set<string>();
+  let totalCompleted = 0;
+
+  for (const inst of ALL_INSTRUMENTS) {
+    const kingdom = getKingdomByInstrument(inst);
+    for (const lesson of kingdom.lessons) {
+      const entry = progressService.getLessonProgress(lesson.id);
+      if (entry) {
+        totalCompleted += 1;
+        if (entry.completedAt) {
+          const dayKey = entry.completedAt.slice(0, 10);
+          if (dayKey) activeDates.add(dayKey);
+        }
+      }
+    }
+  }
+
+  if (totalCompleted === 0) {
+    return 0;
+  }
+
+  if (activeDates.size === 0) {
+    return 1;
+  }
+
+  const sortedDays = Array.from(activeDates).sort();
+  let streak = 1;
+  for (let i = sortedDays.length - 1; i > 0; i--) {
+    const currMs = new Date(`${sortedDays[i]}T00:00:00Z`).getTime();
+    const prevMs = new Date(`${sortedDays[i - 1]}T00:00:00Z`).getTime();
+    const diffDays = Math.round((currMs - prevMs) / 86_400_000);
+    if (diffDays === 1) {
+      streak += 1;
+    } else if (diffDays > 1) {
+      break;
+    }
+  }
+
+  return streak;
+}
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<string>('home');
-  const [streakCount] = useState<number>(7);
+  const [streakCount, setStreakCount] = useState<number>(() =>
+    computeHonestStreak()
+  );
   const [activeFullScreenLesson, setActiveFullScreenLesson] = useState<GuitarLesson | null>(null);
   const [activeLessonInitialStep, setActiveLessonInitialStep] = useState<number>(0);
 
   const { isAuthenticated } = useAuth();
   const { activeInstrument, theme } = useInstrument();
+
+  const refreshStreak = useCallback(() => {
+    setStreakCount(computeHonestStreak());
+  }, []);
+
+  useEffect(() => {
+    refreshStreak();
+    window.addEventListener('vibex:progress-updated', refreshStreak);
+    window.addEventListener('storage', refreshStreak);
+    return () => {
+      window.removeEventListener('vibex:progress-updated', refreshStreak);
+      window.removeEventListener('storage', refreshStreak);
+    };
+  }, [refreshStreak, currentTab, isAuthenticated]);
 
   // Backward compatibility: redirect any obsolete 'learn' route directly to the Adventure Map
   const handleSelectTab = useCallback((tab: string) => {
@@ -106,6 +180,7 @@ export default function App() {
           onClose={() => setActiveFullScreenLesson(null)}
           onComplete={() => {
             setActiveFullScreenLesson(null);
+            refreshStreak();
           }}
           onNavigateToPractice={() => {
             setActiveFullScreenLesson(null);
@@ -119,6 +194,7 @@ export default function App() {
           onClose={() => setActiveFullScreenLesson(null)}
           onLessonCompleted={() => {
             setActiveFullScreenLesson(null);
+            refreshStreak();
           }}
           onNavigateToPractice={() => {
             setActiveFullScreenLesson(null);

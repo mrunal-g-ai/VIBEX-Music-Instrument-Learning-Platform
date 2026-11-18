@@ -14,6 +14,7 @@ export interface OfficialMentorSpriteProps {
   variant?: OfficialMentorVariant;
   expression?: string;
   size?: number;
+  shape?: 'rounded' | 'circle';
   className?: string;
   alt?: string;
 }
@@ -112,69 +113,74 @@ export function getOfficialMentorAssetPath(
 }
 
 /**
- * Per-asset framing adjustments so character-sheet margin text never shows,
- * keeping each official PNG crisp and centered.
+ * Per-asset framing adjustments so character-sheet margin text ("Encouraging",
+ * "Explaining", "Front View", etc.) and adjacent sprites never show, while
+ * keeping each official Vibe/Echo face & upper body cleanly centered.
  */
 function getSpriteCropStyle(
   mentor: OfficialMentorId,
   variant: OfficialMentorVariant
 ): React.CSSProperties {
   if (variant === 'chibi') {
+    // object-cover + object-top already clips the bottom label band;
+    // scale-[1.14..1.18] further ensures zero sheet labels or edge slivers show.
     if (mentor === 'vibe') {
       return {
-        transform: 'scale(1.32) translate(-8%, 7%)',
-        transformOrigin: 'center center',
+        transform: 'scale(1.18) translateX(-7%)',
+        transformOrigin: 'top center',
       };
     }
     return {
-      transform: 'scale(1.24) translate(-1%, 8%)',
-      transformOrigin: 'center center',
+      transform: 'scale(1.14)',
+      transformOrigin: 'top center',
     };
   }
 
   if (variant === 'expr') {
     if (mentor === 'vibe') {
       return {
-        transform: 'scale(1.24) translate(-4%, 6%)',
-        transformOrigin: 'center center',
+        transform: 'scale(1.22) translateX(-5%)',
+        transformOrigin: 'top center',
       };
     }
     return {
-      transform: 'scale(1.24) translate(-4%, -7%)',
-      transformOrigin: 'center center',
+      transform: 'scale(1.24) translate(-4%, -13%)',
+      transformOrigin: 'top center',
     };
   }
 
   if (variant === 'portrait') {
     if (mentor === 'echo') {
       return {
-        transform: 'scale(1.14) translate(0%, -4%)',
-        transformOrigin: 'center top',
+        transform: 'scale(1.14) translateY(-6%)',
+        transformOrigin: 'top center',
       };
     }
     return {
       transform: 'scale(1.04)',
-      transformOrigin: 'center top',
+      transformOrigin: 'top center',
     };
   }
 
   if (variant === 'front' || variant === '34') {
     if (mentor === 'echo') {
       return {
-        clipPath: 'inset(7% 0% 8% 0% round 14px)',
-        transform: 'scale(1.15)',
-        transformOrigin: 'center center',
+        clipPath: 'inset(6.5% 0% 9% 0% round 12px)',
+        transform: 'scale(1.12) translateY(-5%)',
+        transformOrigin: 'top center',
       };
     }
     if (variant === '34') {
       return {
-        clipPath: 'inset(0% 0% 0% 5% round 14px)',
-        transform: 'scale(1.04)',
-        transformOrigin: 'center center',
+        clipPath: 'inset(0% 0% 0% 6% round 12px)',
+        transform: 'scale(1.05)',
+        transformOrigin: 'top center',
       };
     }
     return {
-      clipPath: 'inset(0% 0% 0% 0% round 14px)',
+      clipPath: 'inset(0% 0% 0% 13% round 12px)',
+      transform: 'scale(1.08) translateX(-4%)',
+      transformOrigin: 'top center',
     };
   }
 
@@ -186,6 +192,7 @@ export const OfficialMentorSprite: React.FC<OfficialMentorSpriteProps> = ({
   variant = 'portrait',
   expression,
   size = 96,
+  shape = 'rounded',
   className = '',
   alt,
 }) => {
@@ -204,13 +211,24 @@ export const OfficialMentorSprite: React.FC<OfficialMentorSpriteProps> = ({
   const activeSrc = fallbackLevel === 0 ? primarySrc : portraitFallbackSrc;
 
   const isTallVariant = variant === 'front' || variant === '34';
-  const containerWidth = isTallVariant ? Math.round(size * 0.62) : size;
+  const containerWidth = isTallVariant ? Math.round(size * 0.48) : size;
   const containerHeight = size;
 
   const cropStyle =
     fallbackLevel === 0
       ? getSpriteCropStyle(mentor, variant)
       : getSpriteCropStyle(mentor, 'portrait');
+
+  const frameRoundingClass =
+    shape === 'circle'
+      ? 'rounded-full'
+      : isTallVariant
+      ? 'rounded-2xl'
+      : 'rounded-[24%]';
+
+  const imgFitClass = isTallVariant
+    ? 'w-full h-full object-contain object-top pointer-events-none'
+    : 'w-full h-full object-cover object-top pointer-events-none';
 
   const handleError = () => {
     if (fallbackLevel === 0 && primarySrc !== portraitFallbackSrc) {
@@ -230,7 +248,7 @@ export const OfficialMentorSprite: React.FC<OfficialMentorSpriteProps> = ({
       <div
         role="img"
         aria-label={resolvedAlt}
-        className={`inline-flex items-center justify-center rounded-2xl font-black text-white select-none shrink-0 shadow-[0_8px_20px_rgba(45,30,98,0.28)] ${className}`}
+        className={`inline-flex items-center justify-center font-black text-white select-none shrink-0 shadow-[0_8px_20px_rgba(45,30,98,0.28)] ${frameRoundingClass} ${className}`}
         style={{
           width: containerWidth,
           height: containerHeight,
@@ -246,12 +264,12 @@ export const OfficialMentorSprite: React.FC<OfficialMentorSpriteProps> = ({
   return (
     <div
       className={`relative inline-flex items-center justify-center overflow-hidden shrink-0 select-none ${
-        isTallVariant ? 'rounded-2xl' : 'rounded-[24%]'
-      } ${className}`}
+        isTallVariant ? 'bg-[#F8F6FF]' : 'bg-[#FFF9FD]'
+      } ${frameRoundingClass} ${className}`}
       style={{
         width: containerWidth,
         height: containerHeight,
-        filter: 'drop-shadow(0 8px 18px rgba(38, 24, 86, 0.28))',
+        filter: 'drop-shadow(0 8px 18px rgba(38, 24, 86, 0.24))',
       }}
     >
       <img
@@ -259,7 +277,7 @@ export const OfficialMentorSprite: React.FC<OfficialMentorSpriteProps> = ({
         alt={resolvedAlt}
         draggable={false}
         onError={handleError}
-        className="w-full h-full object-contain pointer-events-none"
+        className={imgFitClass}
         style={cropStyle}
       />
     </div>
