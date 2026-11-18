@@ -1,0 +1,44 @@
+name: VIBEX Unity C# Tests & WebGL Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'unity-vibex-worlds/**'
+
+jobs:
+  unity-playmode-tests:
+    name: Unity 2022.3.42f1 PlayMode Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.42f1
+          projectPath: unity-vibex-worlds
+          testMode: PlayMode
+
+  unity-webgl-build:
+    name: Build Unity WebGL Worlds -> public/unity-worlds
+    needs: unity-playmode-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.42f1
+          projectPath: unity-vibex-worlds
+          targetPlatform: WebGL
+          buildMethod: Vibex.Worlds.Editor.VibexBuildPipeline.BuildWebGL
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vibex-unity-webgl-build
+          path: public/unity-worlds

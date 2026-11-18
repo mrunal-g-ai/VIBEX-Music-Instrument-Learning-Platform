@@ -108,7 +108,10 @@ describe('VIBEX — Four Empty Interactive Musical Worlds & Unity C# Architectur
       'README.md',
       'Packages/manifest.json',
       'ProjectSettings/ProjectVersion.txt',
+      'ProjectSettings/EditorBuildSettings.asset',
+      'ProjectSettings/TagManager.asset',
       'Assets/Plugins/WebGL/VibexBridge.jslib',
+      'Assets/Scripts/Vibex.Worlds.Runtime.asmdef',
       'Assets/Scripts/Core/VibexPalette.cs',
       'Assets/Scripts/Core/WorldDefinition.cs',
       'Assets/Scripts/Core/WorldCameraMath.cs',
@@ -116,10 +119,15 @@ describe('VIBEX — Four Empty Interactive Musical Worlds & Unity C# Architectur
       'Assets/Scripts/Camera/AdventureCameraController.cs',
       'Assets/Scripts/Environment/AmbientEnvironmentAnimator.cs',
       'Assets/Scripts/Interaction/LandmarkInteractionController.cs',
+      'Assets/Scripts/Worlds/ProceduralSpriteFactory.cs',
       'Assets/Scripts/Worlds/MusicalWorldBuilders.cs',
       'Assets/Scripts/Bridge/VibexWebGLBridge.cs',
       'Assets/Scripts/Bridge/VibexAndroidBridge.cs',
+      'Assets/Scripts/Editor/Vibex.Worlds.Editor.asmdef',
+      'Assets/Scripts/Editor/VibexSceneSetup.cs',
       'Assets/Scripts/Editor/VibexBuildPipeline.cs',
+      'Assets/Tests/PlayMode/Vibex.Worlds.PlayModeTests.asmdef',
+      'Assets/Tests/PlayMode/VibexWorldsPlayModeTests.cs',
     ];
 
     for (const rel of requiredFiles) {

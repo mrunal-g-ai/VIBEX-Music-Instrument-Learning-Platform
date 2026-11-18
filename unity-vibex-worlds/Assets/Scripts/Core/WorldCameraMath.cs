@@ -63,7 +63,7 @@ namespace Vibex.Worlds.Core
             float viewportWidth,
             float viewportHeight)
         {
-            var next = new CameraState(current.X + deltaX, current.Y + deltaY, current.Zoom);
+            CameraState next = new CameraState(current.X + deltaX, current.Y + deltaY, current.Zoom);
             return ClampToWorldBounds(next, worldWidth, worldHeight, viewportWidth, viewportHeight);
         }
 
@@ -75,7 +75,7 @@ namespace Vibex.Worlds.Core
             float viewportWidth,
             float viewportHeight)
         {
-            var next = new CameraState(current.X, current.Y, current.Zoom + zoomDelta);
+            CameraState next = new CameraState(current.X, current.Y, current.Zoom + zoomDelta);
             return ClampToWorldBounds(next, worldWidth, worldHeight, viewportWidth, viewportHeight);
         }
 
@@ -96,13 +96,13 @@ namespace Vibex.Worlds.Core
     /// </summary>
     public sealed class SingleWorldLifecycleTracker
     {
-        public MusicalWorldSpec? ActiveWorld { get; private set; }
+        public MusicalWorldSpec ActiveWorld { get; private set; }
         public int UnloadCount { get; private set; }
         public int LoadCount { get; private set; }
 
         public MusicalWorldSpec SwitchTo(string instrumentKey)
         {
-            var next = VibexWorldCatalog.GetByInstrumentKey(instrumentKey);
+            MusicalWorldSpec next = VibexWorldCatalog.GetByInstrumentKey(instrumentKey);
             if (ActiveWorld != null && ActiveWorld.WorldId == next.WorldId)
             {
                 return ActiveWorld;

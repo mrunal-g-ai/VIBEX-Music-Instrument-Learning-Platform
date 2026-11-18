@@ -16,6 +16,7 @@ import {
   getEmptyWorldByInstrument,
   LandmarkEffectType,
   WorldRuntimeMode,
+  UnityInstanceLike,
 } from '../../services/unityWorldBridge';
 import { EmptyPianoKingdomWorld } from './environments/EmptyPianoKingdomWorld';
 import { EmptyGuitarGroveWorld } from './environments/EmptyGuitarGroveWorld';
@@ -36,11 +37,14 @@ interface VibexUnityWorldExplorerProps {
   activeInstrument: InstrumentType;
 }
 
+const UNITY_BUILD_BASE = '/unity-worlds/Build';
+
 /**
  * Dedicated Empty Magical Adventure World Module.
- * Integrates Unity C# WebGL build when present in /unity-worlds/Build/
- * and provides a synchronized interactive 2.5D illustrated runtime with identical
- * camera controls, environmental animations, and purely decorative landmark interactions.
+ * Automatically mounts the compiled Unity WebGL engine when exported to
+ * /unity-worlds/Build/vibex-worlds.loader.js, and gracefully falls back to the
+ * interactive React 2.5D SVG/CSS renderer when Unity WebGL is not yet built or
+ * unavailable. Always clearly identifies which renderer is active.
  *
  * STRICTLY EMPTY: Zero lesson numbers, zero nodes, zero stars, zero XP, zero educational cards.
  */
@@ -51,10 +55,12 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const bridge = useRef(VibexUnityWorldBridge.getInstance());
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const unityCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const unityInstanceRef = useRef<UnityInstanceLike | null>(null);
 
   const worldSpec = getEmptyWorldByInstrument(activeInstrument);
 
   const [runtimeMode, setRuntimeMode] = useState<WorldRuntimeMode>('interactive_25d_engine');
+  const [unityLoadProgress, setUnityLoadProgress] = useState<number>(0);
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
     if (typeof window !== 'undefined' && window.matchMedia) {
@@ -80,6 +86,104 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const [decorativeToast, setDecorativeToast] = useState<string | null>(null);
   const effectTimeoutRef = useRef<number | null>(null);
 
+  // Detect Unity WebGL build availability once on mount
+  useEffect(() => {
+    let active = true;
+    void bridge.current.detectBestRuntime().then((mode) => {
+      if (active) setRuntimeMode(mode);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Mount & cleanly dispose actual Unity WebGL instance when available
+  useEffect(() => {
+    if (runtimeMode !== 'unity_webgl' || !unityCanvasRef.current) return;
+
+    let cancelled = false;
+    const scriptId = 'vibex-unity-webgl-loader-script';
+
+    const bootUnity = async () => {
+      try {
+        if (!window.createUnityInstance) {
+          await new Promise<void>((resolve, reject) => {
+            const existing = document.getElementById(scriptId) as HTMLScriptElement | null;
+            if (existing) {
+              resolve();
+              return;
+            }
+            const script = document.createElement('script');
+            script.id = scriptId;
+            script.src = `${UNITY_BUILD_BASE}/vibex-worlds.loader.js`;
+            script.async = true;
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error('Unity loader failed to load'));
+            document.body.appendChild(script);
+          });
+        }
+
+        if (cancelled || !window.createUnityInstance || !unityCanvasRef.current) {
+          return;
+        }
+
+        window.vibexUnityCallbacks = {
+          onLandmarkInteracted: (landmarkId: string, effectType: string) => {
+            const matched = worldSpec.landmarks.find((l) => l.id === landmarkId);
+            setActiveEffectLandmarkId(landmarkId);
+            setDecorativeToast(matched ? matched.name : landmarkId);
+            bridge.current.playDecorativeLandmarkSound(effectType as LandmarkEffectType);
+          },
+          onCameraChanged: (nextCam: WorldCameraState) => {
+            setCamera(nextCam);
+          },
+        };
+
+        const instance = await window.createUnityInstance(
+          unityCanvasRef.current,
+          {
+            dataUrl: `${UNITY_BUILD_BASE}/vibex-worlds.data`,
+            frameworkUrl: `${UNITY_BUILD_BASE}/vibex-worlds.framework.js`,
+            codeUrl: `${UNITY_BUILD_BASE}/vibex-worlds.wasm`,
+            companyName: 'VIBEX',
+            productName: 'vibex-worlds',
+            productVersion: '2.0',
+          },
+          (progress: number) => {
+            if (!cancelled) setUnityLoadProgress(Math.round(progress * 100));
+          }
+        );
+
+        if (cancelled) {
+          if (instance.Quit) await instance.Quit();
+          return;
+        }
+
+        unityInstanceRef.current = instance;
+        bridge.current.attachUnityInstance(instance);
+        bridge.current.loadWorld(activeInstrument);
+        bridge.current.sendReducedMotion(reducedMotion);
+      } catch {
+        // Graceful fallback to interactive 2.5D renderer if WebGL initialization fails
+        if (!cancelled) {
+          setRuntimeMode('interactive_25d_engine');
+        }
+      }
+    };
+
+    void bootUnity();
+
+    return () => {
+      cancelled = true;
+      const inst = unityInstanceRef.current;
+      unityInstanceRef.current = null;
+      bridge.current.attachUnityInstance(null);
+      if (inst && typeof inst.Quit === 'function') {
+        void inst.Quit();
+      }
+    };
+  }, [runtimeMode]);
+
   // Enforce single-world residency: load ONLY active instrument world, unload previous on change/unmount
   useEffect(() => {
     bridge.current.loadWorld(activeInstrument);
@@ -87,13 +191,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     setDecorativeToast(null);
     setCamera({ x: 0, y: 0, zoom: WORLD_CAMERA_BOUNDS.DEFAULT_ZOOM });
 
-    let mounted = true;
-    void bridge.current.detectBestRuntime().then((mode) => {
-      if (mounted) setRuntimeMode(mode);
-    });
-
     return () => {
-      mounted = false;
       if (effectTimeoutRef.current) {
         window.clearTimeout(effectTimeoutRef.current);
       }
@@ -243,6 +341,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     }
   };
 
+  const isUnityActive = runtimeMode === 'unity_webgl';
+
   return (
     <section
       className="relative w-full max-w-4xl mx-auto flex flex-col gap-3 pb-24 safe-area-bottom select-none animate-in fade-in duration-300"
@@ -274,14 +374,27 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               >
                 {worldSpec.displayName}
               </h1>
+              {/* Explicit Active Renderer Identifier (Never mislabels React fallback as Unity) */}
               <span
-                className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider"
+                className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5"
                 style={{
-                  backgroundColor: 'rgba(90, 154, 214, 0.16)',
-                  color: '#5A9AD6',
+                  backgroundColor: isUnityActive
+                    ? 'rgba(120, 198, 129, 0.2)'
+                    : 'rgba(90, 154, 214, 0.16)',
+                  color: isUnityActive ? '#3D8C47' : '#3E7AB3',
                 }}
+                title={
+                  isUnityActive
+                    ? 'Compiled Unity WebGL renderer active'
+                    : 'Running interactive React 2.5D fallback renderer (export Unity WebGL to public/unity-worlds/Build/ to activate Unity WebGL)'
+                }
+                data-active-renderer={runtimeMode}
               >
-                Interactive World
+                <span
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{ backgroundColor: isUnityActive ? '#78C681' : '#5A9AD6' }}
+                />
+                <span>{isUnityActive ? 'Unity WebGL' : 'React 2.5D Fallback'}</span>
               </span>
             </div>
             <p
@@ -327,27 +440,36 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         ref={viewportRef}
         className="clay-card relative w-full rounded-3xl overflow-hidden border"
         style={{
-          height: 'clamp(380px, calc(100dvh - 240px), 720px)',
+          height: 'clamp(340px, calc(100dvh - 290px), 700px)',
           borderColor: theme.palette.borderMedium,
           backgroundColor: theme.palette.bgMain,
           touchAction: 'none',
           cursor: isPointerDragging.current ? 'grabbing' : 'grab',
         }}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
-        onWheel={handleWheel}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
+        onMouseDown={isUnityActive ? undefined : handleMouseDown}
+        onMouseMove={isUnityActive ? undefined : handleMouseMove}
+        onMouseUp={isUnityActive ? undefined : handleMouseUp}
+        onMouseLeave={isUnityActive ? undefined : handleMouseUp}
+        onWheel={isUnityActive ? undefined : handleWheel}
+        onTouchStart={isUnityActive ? undefined : handleTouchStart}
+        onTouchMove={isUnityActive ? undefined : handleTouchMove}
+        onTouchEnd={isUnityActive ? undefined : handleTouchEnd}
       >
-        {runtimeMode === 'unity_webgl' ? (
-          <canvas
-            ref={unityCanvasRef}
-            id="vibex-unity-webgl-canvas"
-            className="w-full h-full block"
-          />
+        {isUnityActive ? (
+          <div className="relative w-full h-full">
+            <canvas
+              ref={unityCanvasRef}
+              id="vibex-unity-webgl-canvas"
+              className="w-full h-full block"
+            />
+            {unityLoadProgress < 100 && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#FFFBF7]/90 gap-2">
+                <span className="text-xs font-mono font-bold text-[#594EAD]">
+                  Loading Unity WebGL World ({unityLoadProgress}%)
+                </span>
+              </div>
+            )}
+          </div>
         ) : (
           <div
             className="w-full h-full flex items-start justify-center overflow-hidden"
@@ -381,22 +503,22 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 
         {/* Subtle Bottom-Left Interaction Hint */}
         <div
-          className="pointer-events-none absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full border backdrop-blur-md flex items-center gap-1.5 text-[11px] font-bold"
+          className="pointer-events-none absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full border backdrop-blur-md flex items-center gap-1.5 text-[11px] font-bold max-w-[70%]"
           style={{
-            backgroundColor: 'rgba(255, 251, 247, 0.86)',
+            backgroundColor: 'rgba(255, 251, 247, 0.88)',
             borderColor: theme.palette.borderSubtle,
             color: theme.palette.textSecondary,
           }}
         >
-          <Hand className="w-3.5 h-3.5 text-[#5A9AD6]" />
-          <span>Drag to pan · Pinch/scroll to zoom · Tap landmarks</span>
+          <Hand className="w-3.5 h-3.5 text-[#5A9AD6] shrink-0" />
+          <span className="truncate">Drag · Zoom · Tap landmarks</span>
         </div>
 
         {/* Floating Claymorphic Camera & Motion Controls (Bottom-Right) */}
-        <div className="absolute bottom-3 right-3 z-20 flex flex-col gap-2">
+        <div className="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5">
           <button
             onClick={handleZoomIn}
-            className="clay-pill w-10 h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+            className="clay-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
             style={{
               backgroundColor: 'rgba(255, 251, 247, 0.94)',
               borderColor: theme.palette.borderSubtle,
@@ -410,7 +532,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 
           <button
             onClick={handleZoomOut}
-            className="clay-pill w-10 h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+            className="clay-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
             style={{
               backgroundColor: 'rgba(255, 251, 247, 0.94)',
               borderColor: theme.palette.borderSubtle,
@@ -424,7 +546,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 
           <button
             onClick={handleResetCamera}
-            className="clay-pill w-10 h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+            className="clay-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
             style={{
               backgroundColor: 'rgba(255, 251, 247, 0.94)',
               borderColor: theme.palette.borderSubtle,
@@ -438,7 +560,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 
           <button
             onClick={() => setReducedMotion((prev) => !prev)}
-            className="clay-pill w-10 h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+            className="clay-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
             style={{
               backgroundColor: reducedMotion
                 ? '#594EAD'

@@ -3,6 +3,32 @@ using System.Collections.Generic;
 
 namespace Vibex.Worlds.Core
 {
+    public struct RgbColor
+    {
+        public byte R;
+        public byte G;
+        public byte B;
+
+        public RgbColor(byte r, byte g, byte b)
+        {
+            R = r;
+            G = g;
+            B = b;
+        }
+    }
+
+    public sealed class PaletteSwatch
+    {
+        public string Name { get; private set; }
+        public string Hex { get; private set; }
+
+        public PaletteSwatch(string name, string hex)
+        {
+            Name = name;
+            Hex = hex;
+        }
+    }
+
     /// <summary>
     /// Official VIBEX Six-Colour Brand Palette.
     /// Single unified colour identity shared across Piano Kingdom, Guitar Grove,
@@ -22,37 +48,37 @@ namespace Vibex.Worlds.Core
         public const string SoftCloudHex = "#F6F4FC";
         public const string DeepTextHex = "#2D2654";
 
-        public static readonly IReadOnlyList<(string Name, string Hex)> OfficialSixColours =
-            new List<(string, string)>
+        public static readonly IReadOnlyList<PaletteSwatch> OfficialSixColours =
+            new List<PaletteSwatch>
             {
-                ("Dusty Red", DustyRedHex),
-                ("Dreamcicle", DreamcicleHex),
-                ("Dandelion", DandelionHex),
-                ("Spring Green", SpringGreenHex),
-                ("Blue Lagoon", BlueLagoonHex),
-                ("Plum Purple", PlumPurpleHex),
-            };
+                new PaletteSwatch("Dusty Red", DustyRedHex),
+                new PaletteSwatch("Dreamcicle", DreamcicleHex),
+                new PaletteSwatch("Dandelion", DandelionHex),
+                new PaletteSwatch("Spring Green", SpringGreenHex),
+                new PaletteSwatch("Blue Lagoon", BlueLagoonHex),
+                new PaletteSwatch("Plum Purple", PlumPurpleHex),
+            }.AsReadOnly();
 
-        public static (byte R, byte G, byte B) ParseRgb(string hex)
+        public static RgbColor ParseRgb(string hex)
         {
             if (string.IsNullOrWhiteSpace(hex))
-                throw new ArgumentException("Hex colour cannot be empty.", nameof(hex));
+                throw new ArgumentException("Hex colour cannot be empty.", "hex");
 
             string clean = hex.Trim().TrimStart('#');
             if (clean.Length != 6)
-                throw new FormatException($"Expected 6-character hex colour, received '{hex}'.");
+                throw new FormatException("Expected 6-character hex colour, received '" + hex + "'.");
 
             byte r = Convert.ToByte(clean.Substring(0, 2), 16);
             byte g = Convert.ToByte(clean.Substring(2, 2), 16);
             byte b = Convert.ToByte(clean.Substring(4, 2), 16);
-            return (r, g, b);
+            return new RgbColor(r, g, b);
         }
 
 #if UNITY_5_3_OR_NEWER
         public static UnityEngine.Color ToUnityColor(string hex, float alpha = 1f)
         {
-            var (r, g, b) = ParseRgb(hex);
-            return new UnityEngine.Color(r / 255f, g / 255f, b / 255f, alpha);
+            RgbColor rgb = ParseRgb(hex);
+            return new UnityEngine.Color(rgb.R / 255f, rgb.G / 255f, rgb.B / 255f, alpha);
         }
 #endif
     }

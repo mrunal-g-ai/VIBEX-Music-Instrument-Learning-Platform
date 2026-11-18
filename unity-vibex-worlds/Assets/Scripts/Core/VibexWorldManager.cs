@@ -19,12 +19,38 @@ namespace Vibex.Worlds.Core
 
         [Header("Bridge")]
         [SerializeField] private VibexWebGLBridge webGlBridge;
+        [SerializeField] private VibexAndroidBridge androidBridge;
+
+        [Header("Startup")]
+        [SerializeField] private string initialInstrumentKey = "keyboard";
+        [SerializeField] private bool loadInitialWorldOnStart = true;
 
         private readonly SingleWorldLifecycleTracker _lifecycle = new SingleWorldLifecycleTracker();
         private GameObject _activeWorldInstance;
         private AsyncOperationHandle<GameObject>? _activeHandle;
 
-        public MusicalWorldSpec CurrentWorld => _lifecycle.ActiveWorld;
+        public MusicalWorldSpec CurrentWorld { get { return _lifecycle.ActiveWorld; } }
+
+        public void SetWorldRootForTesting(Transform root)
+        {
+            worldRoot = root;
+            loadInitialWorldOnStart = false;
+        }
+
+        private void Start()
+        {
+            if (worldRoot == null)
+            {
+                var rootGo = new GameObject("WorldRoot");
+                rootGo.transform.SetParent(transform, false);
+                worldRoot = rootGo.transform;
+            }
+
+            if (loadInitialWorldOnStart)
+            {
+                LoadWorldByInstrument(initialInstrumentKey);
+            }
+        }
 
         public void LoadWorldByInstrument(string instrumentKey)
         {
@@ -33,7 +59,7 @@ namespace Vibex.Worlds.Core
 
         private IEnumerator SwitchWorldRoutine(string instrumentKey)
         {
-            var targetSpec = VibexWorldCatalog.GetByInstrumentKey(instrumentKey);
+            MusicalWorldSpec targetSpec = VibexWorldCatalog.GetByInstrumentKey(instrumentKey);
             if (_lifecycle.ActiveWorld != null && _lifecycle.ActiveWorld.WorldId == targetSpec.WorldId)
             {
                 yield break;
@@ -45,27 +71,43 @@ namespace Vibex.Worlds.Core
             // 2. Track lifecycle transition
             _lifecycle.SwitchTo(instrumentKey);
 
-            // 3. Load via Addressables if prefab exists; fallback to procedural 2.5D builder
-            var locHandle = Addressables.LoadResourceLocationsAsync(targetSpec.AddressablePrefabKey);
-            yield return locHandle;
+            // 3. Attempt Addressables prefab load; gracefully fall back to procedural 2.5D URP renderer
+            bool loadedFromAddressables = false;
+            AsyncOperationHandle<System.Collections.Generic.IList<UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation>> locHandle = default;
+            bool locStarted = false;
 
-            if (locHandle.Status == AsyncOperationStatus.Succeeded && locHandle.Result.Count > 0)
+            try
             {
-                var instantiateHandle = Addressables.InstantiateAsync(targetSpec.AddressablePrefabKey, worldRoot);
-                _activeHandle = instantiateHandle;
-                yield return instantiateHandle;
-
-                if (instantiateHandle.Status == AsyncOperationStatus.Succeeded)
-                {
-                    _activeWorldInstance = instantiateHandle.Result;
-                }
+                locHandle = Addressables.LoadResourceLocationsAsync(targetSpec.AddressablePrefabKey);
+                locStarted = true;
             }
-            else
+            catch
+            {
+                locStarted = false;
+            }
+
+            if (locStarted)
+            {
+                yield return locHandle;
+                if (locHandle.Status == AsyncOperationStatus.Succeeded && locHandle.Result != null && locHandle.Result.Count > 0)
+                {
+                    var instantiateHandle = Addressables.InstantiateAsync(targetSpec.AddressablePrefabKey, worldRoot);
+                    _activeHandle = instantiateHandle;
+                    yield return instantiateHandle;
+
+                    if (instantiateHandle.Status == AsyncOperationStatus.Succeeded)
+                    {
+                        _activeWorldInstance = instantiateHandle.Result;
+                        loadedFromAddressables = true;
+                    }
+                }
+                Addressables.Release(locHandle);
+            }
+
+            if (!loadedFromAddressables)
             {
                 _activeWorldInstance = BuildProceduralWorld(targetSpec);
             }
-
-            Addressables.Release(locHandle);
 
             // 4. Release unused textures & audio from previous world
             yield return Resources.UnloadUnusedAssets();
@@ -75,11 +117,15 @@ namespace Vibex.Worlds.Core
             {
                 webGlBridge.NotifyWorldLoaded(targetSpec.WorldId, instrumentKey);
             }
+            if (androidBridge != null)
+            {
+                androidBridge.NotifyAndroidWorldLoaded(targetSpec.WorldId, instrumentKey);
+            }
         }
 
         private GameObject BuildProceduralWorld(MusicalWorldSpec spec)
         {
-            var container = new GameObject($"World_{spec.WorldId}");
+            var container = new GameObject("World_" + spec.WorldId);
             if (worldRoot != null)
             {
                 container.transform.SetParent(worldRoot, false);

@@ -9,3 +9,9 @@ coverage/
 *.db
 __pycache__/
 *.pyc
+unity-vibex-worlds/Library/
+unity-vibex-worlds/Temp/
+unity-vibex-worlds/Obj/
+unity-vibex-worlds/Logs/
+unity-vibex-worlds/Tests/bin/
+unity-vibex-worlds/Tests/obj/
