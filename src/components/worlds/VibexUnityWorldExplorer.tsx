@@ -265,9 +265,10 @@ const PaintedBiomeStack: React.FC<{
             className="pointer-events-none absolute inset-x-0 overflow-hidden select-none"
             style={{
               top: `${band.topPct}%`,
-              ...(band.position === 'bottom'
-                ? { bottom: 0 }
-                : { height: `${band.heightPct}%` }),
+              height:
+                band.position === 'bottom'
+                  ? `${Math.max(1, 100 - band.topPct).toFixed(4)}%`
+                  : `${band.heightPct}%`,
               zIndex: band.zIndex,
               maskImage: band.maskImage,
               WebkitMaskImage: band.maskImage,
