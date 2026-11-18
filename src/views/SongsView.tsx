@@ -8,6 +8,7 @@ import { GUITAR_SONG_LIBRARY } from '../data/guitarStructuredCurriculum';
 import { INSTRUMENT_SONGS } from '../components/songs/MultiInstrumentSongStudio';
 import { InstrumentType } from '../types/vibex';
 import { vibexApiClient, SongCatalogDto } from '../services/vibexApiClient';
+import { recordSongPlayed } from '../services/recentlyPlayedService';
 import {
   Search,
   Heart,
@@ -616,9 +617,24 @@ export const SongsView: React.FC = () => {
   }, []);
 
   const handleSelectSong = (song: UnifiedSongEntry) => {
+    const canPlay = Boolean(song.audioUrl || song.melodyNotes.length > 0);
     if (currentSong?.id === song.id) {
-      if (song.audioUrl || song.melodyNotes.length > 0) {
-        setIsPlaying((prev) => !prev);
+      if (canPlay) {
+        setIsPlaying((prev) => {
+          const next = !prev;
+          if (next) {
+            recordSongPlayed({
+              id: song.id,
+              title: song.title,
+              artist: song.artist,
+              instrument: song.instrument,
+              difficulty: song.difficultyLabel,
+              artworkGradient: song.gradient,
+              artworkEmoji: song.emoji,
+            });
+          }
+          return next;
+        });
       }
       return;
     }
@@ -628,7 +644,19 @@ export const SongsView: React.FC = () => {
     setCurrentSec(0);
     setTotalSec(song.audioUrl ? song.durationSeconds : Math.max(1, song.melodyNotes.length * 0.5));
     setCurrentSong(song);
-    setIsPlaying(Boolean(song.audioUrl || song.melodyNotes.length > 0));
+    setIsPlaying(canPlay);
+
+    if (canPlay) {
+      recordSongPlayed({
+        id: song.id,
+        title: song.title,
+        artist: song.artist,
+        instrument: song.instrument,
+        difficulty: song.difficultyLabel,
+        artworkGradient: song.gradient,
+        artworkEmoji: song.emoji,
+      });
+    }
   };
 
   const handleSeek = (newSeconds: number) => {

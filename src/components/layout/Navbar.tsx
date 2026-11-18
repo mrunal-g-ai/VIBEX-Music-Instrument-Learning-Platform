@@ -9,11 +9,10 @@ import {
   ChevronDown,
   Check,
   Home,
-  Map,
+  BookOpen,
   Music,
-  ListMusic,
+  Disc3,
   User,
-  Music2,
 } from 'lucide-react';
 import { useInstrument } from '../../contexts/InstrumentContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -22,6 +21,7 @@ import {
   OfficialMentorSprite,
   getMentorForInstrument,
 } from '../common/OfficialMentorSprite';
+import { BrandLogo } from '../common/BrandLogo';
 import { InstrumentSwitcherModal } from '../theme/InstrumentSwitcherModal';
 
 interface NavbarProps {
@@ -32,9 +32,9 @@ interface NavbarProps {
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: Home },
-  { id: 'map', label: 'Map', icon: Map },
+  { id: 'map', label: 'Map', icon: BookOpen },
   { id: 'practice', label: 'Practice', icon: Music },
-  { id: 'songs', label: 'Songs', icon: ListMusic },
+  { id: 'songs', label: 'Songs', icon: Disc3 },
   { id: 'profile', label: 'Profile', icon: User },
 ] as const;
 
@@ -54,7 +54,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const userName = onboardingData?.name?.trim() || 'Learner';
   const userInitial = userName[0]?.toUpperCase() || 'L';
 
-  // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -70,38 +69,25 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header
-      className={`${
-        currentTab === 'home' ? 'hidden md:block' : 'block'
-      } sticky top-0 z-40 w-full backdrop-blur-xl border-b transition-colors duration-300`}
+      className="xl:hidden sticky top-0 z-30 w-full backdrop-blur-xl border-b transition-colors duration-300"
       style={{
         background:
-          'linear-gradient(90deg, rgba(72, 60, 148, 0.90) 0%, rgba(89, 78, 173, 0.88) 52%, rgba(114, 88, 186, 0.88) 100%)',
+          'linear-gradient(90deg, rgba(72, 60, 148, 0.92) 0%, rgba(89, 78, 173, 0.90) 52%, rgba(114, 88, 186, 0.90) 100%)',
         borderColor: 'rgba(255, 255, 255, 0.22)',
         boxShadow:
           '0 10px 28px rgba(42, 30, 96, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.14)',
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        {/* Left: VIBEX Brand Logo + Active Instrument Chip */}
+        {/* Left: Locked VIBEX BrandLogo + Active Instrument Chip */}
         <div className="relative flex items-center gap-2.5 sm:gap-3" ref={dropdownRef}>
           <button
             type="button"
             onClick={() => onSelectTab('home')}
-            className="flex items-center gap-2 text-xl font-black tracking-tight text-white transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+            className="flex items-center transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+            aria-label="VIBEX Home"
           >
-            <span
-              className="w-8 h-8 rounded-xl flex items-center justify-center shadow-md shrink-0"
-              style={{
-                background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-                boxShadow:
-                  '0 4px 12px rgba(244, 96, 123, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.5)',
-              }}
-            >
-              <Music2 className="w-4 h-4 text-white" strokeWidth={2.6} />
-            </span>
-            <span className="tracking-tight text-white drop-shadow-sm">
-              VIBEX
-            </span>
+            <BrandLogo layout="horizontal" size="sm" tone="light" />
           </button>
 
           {/* Active Instrument Chip */}
@@ -205,14 +191,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
 
-        {/* Center: 5-Tab Pill Dock (Tablet & Desktop) */}
+        {/* Center: Hidden on mobile & tablet (bottom dock handles nav); kept consistent if reused */}
         <nav
-          aria-label="Primary desktop navigation"
-          className="hidden md:flex items-center gap-1 px-1.5 py-1 rounded-full border"
+          aria-label="Primary top navigation"
+          className="hidden items-center gap-1 px-1.5 py-1 rounded-full border"
           style={{
             background: 'rgba(255, 255, 255, 0.12)',
             borderColor: 'rgba(255, 255, 255, 0.22)',
-            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)',
           }}
         >
           {NAV_ITEMS.map((item) => {
@@ -224,21 +209,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => onSelectTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex items-center gap-1.5 px-3.5 lg:px-4 py-1.5 rounded-full text-xs font-extrabold transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'text-white scale-[1.03]'
-                    : 'text-white/85 hover:text-white hover:bg-white/14'
+                className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all duration-200 cursor-pointer ${
+                  isActive ? 'text-white' : 'text-white/85 hover:text-white'
                 }`}
-                style={
-                  isActive
-                    ? {
-                        background:
-                          'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-                        boxShadow:
-                          '0 6px 16px rgba(244, 96, 123, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.48)',
-                      }
-                    : undefined
-                }
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={2.4} />
                 <span>{item.label}</span>
@@ -249,9 +222,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right: Active Mentor Chip, Streak Badge & Profile Quick Button */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* Active Mentor Chip (Desktop) */}
           <div
-            className="hidden lg:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border"
+            className="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border"
             style={{
               background: 'rgba(255, 255, 255, 0.14)',
               borderColor: 'rgba(255, 255, 255, 0.26)',
@@ -274,7 +246,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Streak Badge */}
           <div
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-extrabold text-white"
             style={{
@@ -289,7 +260,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>{streakCount}d</span>
           </div>
 
-          {/* Profile Quick Button */}
           <button
             type="button"
             onClick={() => onSelectTab('profile')}

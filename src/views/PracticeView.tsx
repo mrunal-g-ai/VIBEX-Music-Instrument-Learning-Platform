@@ -8,6 +8,7 @@ import { useInstrument } from '../contexts/InstrumentContext';
 import { InstrumentType } from '../types/vibex';
 import { VibexAudioEngine } from '../services/audioEngine';
 import { vibexApiClient } from '../services/vibexApiClient';
+import { recordPracticeMinutes } from '../services/recentlyPlayedService';
 import {
   Play,
   Pause,
@@ -1189,6 +1190,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     const notesInSession = Math.max(0, notesHitCount - sessionNotesStart);
     setSessionActive(false);
     setIsPlaying(false);
+
+    // Persist genuine timed practice minutes for Home ProgressSummary
+    const recordedMinutes = Math.max(1, Math.round(elapsed / 60));
+    recordPracticeMinutes(recordedMinutes);
 
     const exerciseLabel =
       selectedExercise === 'scales_practice'

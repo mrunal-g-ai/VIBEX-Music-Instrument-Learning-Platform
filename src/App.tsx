@@ -5,7 +5,7 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
 import { Navbar } from './components/layout/Navbar';
-import { BottomNav } from './components/layout/BottomNav';
+import { ResponsiveNavigation } from './components/layout/ResponsiveNavigation';
 import { HomeView } from './views/HomeView';
 import { PracticeView } from './views/PracticeView';
 import { SongsView } from './views/SongsView';
@@ -116,9 +116,12 @@ export default function App() {
     return <OnboardingView />;
   }
 
+  const showMobileTopNavbar =
+    currentTab !== 'home' && currentTab !== 'map';
+
   return (
     <div
-      className="min-h-screen flex flex-col antialiased transition-colors duration-300"
+      className="min-h-screen antialiased transition-colors duration-300"
       style={{
         backgroundColor: 'transparent',
         color: theme.palette.textPrimary,
@@ -128,62 +131,73 @@ export default function App() {
       <InstrumentTransitionOverlay />
 
       {/* Ambient Magical Floating Musical Notes (non-map views; map uses PixiJS FX) */}
-      {currentTab !== 'map' && <MagicalFloatingNotes count={16} />}
+      {currentTab !== 'map' && <MagicalFloatingNotes count={14} />}
 
-      {/* Top Navbar (HOME | MAP | PRACTICE | SONGS | PROFILE) */}
-      <Navbar
+      {/* Unified Responsive Navigation Shell (Plum Purple Sidebar on xl+, Plum Bottom Dock on < xl) */}
+      <ResponsiveNavigation
         currentTab={currentTab}
         onSelectTab={handleSelectTab}
-        streakCount={streakCount}
-      />
-
-      {/* Main Responsive Canvas Viewport (100% Full-Bleed Edge-to-Edge on Map Tab) */}
-      <main
-        className={
-          currentTab === 'map'
-            ? 'flex-1 flex flex-col w-full max-w-none px-0 py-0 overflow-hidden'
-            : 'flex-1 flex justify-center w-full px-4 sm:px-6 py-6 pb-24 md:pb-6 overflow-x-hidden'
-        }
       >
-        <div
+        {/* Compact < xl top bar ONLY for non-Home, non-Map tabs (Sidebar replaces top bar on xl+) */}
+        {showMobileTopNavbar && (
+          <Navbar
+            currentTab={currentTab}
+            onSelectTab={handleSelectTab}
+            streakCount={streakCount}
+          />
+        )}
+
+        {/* Main Responsive Canvas Viewport (100% Full-Bleed Edge-to-Edge on Map Tab) */}
+        <main
           className={
             currentTab === 'map'
-              ? 'w-full max-w-none flex-1 flex flex-col'
-              : 'w-full max-w-7xl'
+              ? 'flex-1 flex flex-col w-full max-w-none px-0 py-0 overflow-hidden'
+              : currentTab === 'home'
+              ? 'flex-1 flex justify-center w-full px-4 sm:px-6 xl:px-8 pt-4 sm:pt-6 xl:pt-7 pb-28 xl:pb-10 overflow-x-hidden'
+              : 'flex-1 flex justify-center w-full px-4 sm:px-6 xl:px-8 py-6 pb-28 xl:pb-10 overflow-x-hidden'
           }
         >
-          {currentTab === 'home' && (
-            <HomeView
-              onNavigateToLearn={() => handleSelectTab('map')}
-              onNavigateToPractice={() => handleSelectTab('practice')}
-              onNavigateToSongs={() => handleSelectTab('songs')}
-              onStartLesson={(lesson, initialStepIndex = 0) => {
-                setActiveLessonInitialStep(initialStepIndex);
-                setActiveFullScreenLesson(lesson);
-              }}
-              streakCount={streakCount}
-            />
-          )}
+          <div
+            className={
+              currentTab === 'map'
+                ? 'w-full max-w-none flex-1 flex flex-col'
+                : 'w-full max-w-7xl'
+            }
+          >
+            {currentTab === 'home' && (
+              <HomeView
+                onNavigateToLearn={() => handleSelectTab('map')}
+                onNavigateToPractice={() => handleSelectTab('practice')}
+                onNavigateToSongs={() => handleSelectTab('songs')}
+                onNavigateToProfile={() => handleSelectTab('profile')}
+                onStartLesson={(lesson, initialStepIndex = 0) => {
+                  setActiveLessonInitialStep(initialStepIndex);
+                  setActiveFullScreenLesson(lesson);
+                }}
+                streakCount={streakCount}
+              />
+            )}
 
-          {currentTab === 'map' && (
-            <VibexUnityWorldExplorer
-              activeInstrument={activeInstrument}
-              onNavigateToPractice={() => handleSelectTab('practice')}
-            />
-          )}
+            {currentTab === 'map' && (
+              <VibexUnityWorldExplorer
+                activeInstrument={activeInstrument}
+                onNavigateToPractice={() => handleSelectTab('practice')}
+              />
+            )}
 
-          {currentTab === 'practice' && (
-            <PracticeView
-              onNavigateToLearn={() => handleSelectTab('map')}
-              onNavigateToSongs={() => handleSelectTab('songs')}
-            />
-          )}
+            {currentTab === 'practice' && (
+              <PracticeView
+                onNavigateToLearn={() => handleSelectTab('map')}
+                onNavigateToSongs={() => handleSelectTab('songs')}
+              />
+            )}
 
-          {currentTab === 'songs' && <SongsView />}
+            {currentTab === 'songs' && <SongsView />}
 
-          {currentTab === 'profile' && <ProfileView streakCount={streakCount} />}
-        </div>
-      </main>
+            {currentTab === 'profile' && <ProfileView streakCount={streakCount} />}
+          </div>
+        </main>
+      </ResponsiveNavigation>
 
       {/* Preserved Full-Screen Interactive Lesson Players */}
       {activeFullScreenLesson && activeFullScreenLesson.id === 'lesson_1_1' ? (
@@ -218,14 +232,6 @@ export default function App() {
           }}
         />
       ) : null}
-
-      {/* Mobile Bottom Navigation (HOME | MAP | PRACTICE | SONGS | PROFILE) */}
-      <div className="block md:hidden">
-        <BottomNav
-          currentTab={currentTab}
-          onSelectTab={handleSelectTab}
-        />
-      </div>
     </div>
   );
 }
