@@ -265,7 +265,9 @@ const PaintedBiomeStack: React.FC<{
             className="pointer-events-none absolute inset-x-0 overflow-hidden select-none"
             style={{
               top: `${band.topPct}%`,
-              height: `${band.heightPct}%`,
+              ...(band.position === 'bottom'
+                ? { bottom: 0 }
+                : { height: `${band.heightPct}%` }),
               zIndex: band.zIndex,
               maskImage: band.maskImage,
               WebkitMaskImage: band.maskImage,
@@ -1125,7 +1127,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   return (
     <section
       ref={outerFrameRef}
-      className="relative w-full h-[calc(100dvh-64px)] overflow-hidden select-none animate-in fade-in duration-300"
+      className="relative w-full h-[100dvh] overflow-hidden select-none animate-in fade-in duration-300"
       aria-label={`${activeWorld.worldName} Full-Screen Continuous Adventure Map`}
       data-adventure-map-mode="full-screen-continuous"
       data-adventure-viewport={pixiWorldKey}
@@ -1582,11 +1584,11 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               />
             ))}
 
-            {/* Inviting Act I Starting Village Banner cleanly centered below Lesson 1 & clear of mobile BottomNav */}
+            {/* Inviting Act I Starting Village Banner cleanly centered below Lesson 1 & clear of mobile/tablet BottomNav */}
             <div
               className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-[12] flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-2xl sm:rounded-full shadow-lg w-max max-w-[260px] sm:max-w-md text-center"
               style={{
-                bottom: `${Math.round((isMobileViewport ? 96 : 86) * zoom)}px`,
+                bottom: `${Math.round(96 * zoom)}px`,
                 background: 'rgba(45, 34, 96, 0.88)',
                 border: '1.5px solid rgba(246, 215, 129, 0.72)',
                 color: '#FFFFFF',
@@ -1646,11 +1648,11 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       {/* ═══════════════════════════════════════════════════════════════
           FLOATING CAMERA & NAVIGATION CONTROLS (BOTTOM-RIGHT)
           Current Lesson Compass Pill + Smooth Zoom Controls (0.85x–1.4x)
-          Compact on mobile (bottom-20 sm:bottom-5 right-3) with zero overlap!
+          Clears floating bottom nav dock on mobile/portrait tablet with zero overlap!
          ═══════════════════════════════════════════════════════════════ */}
       <div
         data-map-hud="true"
-        className="pointer-events-auto absolute bottom-20 sm:bottom-5 right-3 sm:right-5 z-30 flex flex-col items-end gap-1.5 sm:gap-2.5"
+        className="pointer-events-auto absolute bottom-24 lg:bottom-5 right-3 sm:right-5 z-30 flex flex-col items-end gap-1.5 sm:gap-2.5"
       >
         {/* Floating "Current Lesson" Compass Pill */}
         <button

@@ -122,7 +122,11 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen antialiased transition-colors duration-300"
+      className={
+        currentTab === 'map'
+          ? 'h-[100dvh] overflow-hidden antialiased transition-colors duration-300'
+          : 'min-h-[100dvh] antialiased transition-colors duration-300'
+      }
       style={{
         backgroundColor: 'transparent',
         color: theme.palette.textPrimary,
@@ -134,7 +138,7 @@ export default function App() {
       {/* Ambient Magical Floating Musical Notes (non-map, non-home views; Home & Map render their own sky FX) */}
       {currentTab !== 'map' && currentTab !== 'home' && <MagicalFloatingNotes count={14} />}
 
-      {/* Unified Responsive Navigation Shell (Plum Purple 6-item Sidebar on xl+, 5-item Bottom Dock on < xl) */}
+      {/* Unified Responsive Navigation Shell (Plum Purple 5-item Sidebar on xl+, 5-item Bottom Dock on < xl) */}
       <ResponsiveNavigation
         currentTab={currentTab}
         onSelectTab={handleSelectTab}
@@ -152,7 +156,7 @@ export default function App() {
         <main
           className={
             currentTab === 'map'
-              ? 'flex-1 flex flex-col w-full max-w-none px-0 py-0 overflow-hidden'
+              ? 'flex-1 min-h-0 h-[100dvh] flex flex-col w-full max-w-none px-0 py-0 overflow-hidden'
               : currentTab === 'home'
               ? 'flex-1 flex flex-col w-full max-w-none px-0 py-0 overflow-x-hidden'
               : 'flex-1 flex justify-center w-full px-4 sm:px-6 xl:px-8 py-6 pb-28 xl:pb-10 overflow-x-hidden'
@@ -160,7 +164,9 @@ export default function App() {
         >
           <div
             className={
-              currentTab === 'map' || currentTab === 'home'
+              currentTab === 'map'
+                ? 'w-full max-w-none flex-1 min-h-0 h-full flex flex-col'
+                : currentTab === 'home'
                 ? 'w-full max-w-none flex-1 flex flex-col'
                 : 'w-full max-w-7xl'
             }

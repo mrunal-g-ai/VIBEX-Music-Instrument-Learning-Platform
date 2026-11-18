@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Home, BookOpen, Music, Disc3, Trophy, User } from 'lucide-react';
+import { Home, MapPinned, Music, Disc3, User } from 'lucide-react';
 import { VIBEXLogo } from '../common/VIBEXLogo';
 
 export type NavTabId =
@@ -26,22 +26,21 @@ export interface NavItemConfig {
  */
 export const NAV_ITEMS: readonly NavItemConfig[] = [
   { id: 'home', label: 'Home', icon: Home },
-  { id: 'map', label: 'Map', icon: BookOpen },
+  { id: 'map', label: 'Map', icon: MapPinned },
   { id: 'practice', label: 'Practice', icon: Music },
   { id: 'songs', label: 'Songs', icon: Disc3 },
   { id: 'profile', label: 'Profile', icon: User },
 ] as const;
 
 /**
- * Laptop & Desktop (>= xl) 6-item vertical sidebar navigation list,
- * adding Achievements (Trophy) directly above Profile.
+ * Laptop & Desktop (>= xl) 5-item vertical sidebar navigation list:
+ * Home, Map, Practice, Songs, Profile.
  */
 export const DESKTOP_SIDEBAR_NAV_ITEMS: readonly NavItemConfig[] = [
   { id: 'home', label: 'Home', icon: Home },
-  { id: 'map', label: 'Map', icon: BookOpen },
+  { id: 'map', label: 'Map', icon: MapPinned },
   { id: 'practice', label: 'Practice', icon: Music },
   { id: 'songs', label: 'Songs', icon: Disc3 },
-  { id: 'achievements', label: 'Achievements', icon: Trophy },
   { id: 'profile', label: 'Profile', icon: User },
 ] as const;
 
@@ -121,7 +120,7 @@ const SidebarWavyHills: React.FC = () => (
 
 /**
  * Desktop & Laptop Persistent Left Vertical Sidebar (>= xl / >= 1280px).
- * Renders locked VIBEXLogo, exact 6 nav items (including Achievements), and 6-colour wavy hills.
+ * Renders locked VIBEXLogo, exact 5 nav items (Home, Map, Practice, Songs, Profile), and 6-colour wavy hills.
  */
 export const DesktopSidebar: React.FC<{
   currentTab: string;
@@ -131,21 +130,23 @@ export const DesktopSidebar: React.FC<{
     aria-label="Primary sidebar navigation"
     className="hidden xl:flex w-[232px] shrink-0 bg-gradient-to-b from-[#4B4199] via-[#594EAD] to-[#463B8F] min-h-screen h-screen sticky top-0 flex-col justify-between border-r border-white/15 shadow-[8px_0_32px_rgba(32,22,82,0.28)] z-40 overflow-hidden"
   >
-    {/* Top Brand + 6 Nav Items */}
+    {/* Top Brand + 5 Nav Items */}
     <div className="flex flex-col px-4 pt-6">
       <button
         type="button"
         onClick={() => onSelectTab('home')}
-        className="flex items-center justify-center pb-5 mb-4 border-b border-white/15 transition-transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+        className="flex items-center justify-center pb-5 mb-5 border-b border-white/15 transition-transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
         aria-label="Go to VIBEX Home"
       >
         <VIBEXLogo layout="stacked" size="md" showSubtitle tone="light" />
       </button>
 
-      <nav aria-label="Sidebar sections" className="flex flex-col gap-1.5">
+      <nav aria-label="Sidebar sections" className="flex flex-col gap-2">
         {DESKTOP_SIDEBAR_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = currentTab === item.id;
+          const isActive =
+            currentTab === item.id ||
+            (currentTab === 'achievements' && item.id === 'profile');
 
           return (
             <button
@@ -153,7 +154,7 @@ export const DesktopSidebar: React.FC<{
               type="button"
               onClick={() => onSelectTab(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`w-full flex items-center gap-3.5 px-4 py-2.5 rounded-[17px] text-[15px] transition-all duration-200 cursor-pointer ${
+              className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-[17px] text-[15px] transition-all duration-200 cursor-pointer ${
                 isActive
                   ? 'text-white font-extrabold shadow-[0_6px_18px_rgba(244,96,123,0.42)] scale-[1.01]'
                   : 'text-white/82 font-bold hover:text-white hover:bg-white/10 active:scale-[0.99]'
@@ -254,7 +255,7 @@ export const MobileTabletBottomDock: React.FC<{
 /**
  * Unified Responsive Navigation Shell:
  * - Mobile & Tablet (< xl): Plum Purple rounded 5-item Bottom Navigation Bar
- * - Laptop & Desktop (>= xl): Persistent Plum Purple 6-item Left Vertical Sidebar
+ * - Laptop & Desktop (>= xl): Persistent Plum Purple 5-item Left Vertical Sidebar
  */
 export const ResponsiveNavigation: React.FC<ResponsiveNavigationProps> = ({
   currentTab,
@@ -262,9 +263,9 @@ export const ResponsiveNavigation: React.FC<ResponsiveNavigationProps> = ({
   children,
 }) => {
   return (
-    <div className="min-h-screen w-full xl:flex">
+    <div className="min-h-[100dvh] w-full xl:flex">
       <DesktopSidebar currentTab={currentTab} onSelectTab={onSelectTab} />
-      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+      <div className="flex-1 min-w-0 flex flex-col min-h-[100dvh]">
         {children}
       </div>
       <MobileTabletBottomDock currentTab={currentTab} onSelectTab={onSelectTab} />

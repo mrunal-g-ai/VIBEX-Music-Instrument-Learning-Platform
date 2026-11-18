@@ -9,7 +9,7 @@ import {
   ChevronDown,
   Check,
   Home,
-  BookOpen,
+  MapPinned,
   Music,
   Disc3,
   User,
@@ -32,7 +32,7 @@ interface NavbarProps {
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: Home },
-  { id: 'map', label: 'Map', icon: BookOpen },
+  { id: 'map', label: 'Map', icon: MapPinned },
   { id: 'practice', label: 'Practice', icon: Music },
   { id: 'songs', label: 'Songs', icon: Disc3 },
   { id: 'profile', label: 'Profile', icon: User },
