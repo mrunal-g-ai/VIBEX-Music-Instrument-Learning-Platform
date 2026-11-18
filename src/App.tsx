@@ -138,7 +138,13 @@ export default function App() {
       />
 
       {/* Main Responsive Canvas Viewport */}
-      <main className="flex-1 flex justify-center w-full px-4 sm:px-6 py-6 pb-24 md:pb-6 overflow-x-hidden">
+      <main
+        className={
+          currentTab === 'map'
+            ? 'flex-1 flex justify-center w-full px-1.5 sm:px-4 md:px-6 pt-1.5 pb-[82px] md:py-3 overflow-x-hidden'
+            : 'flex-1 flex justify-center w-full px-4 sm:px-6 py-6 pb-24 md:pb-6 overflow-x-hidden'
+        }
+      >
         <div className="w-full max-w-7xl">
           {currentTab === 'home' && (
             <HomeView

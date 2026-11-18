@@ -2,7 +2,13 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * VibexUnityWorldExplorer — PixiJS Interactive 4-World Adventure Map Explorer
+ * VibexUnityWorldExplorer — Commercial 3D-Illustrated 4-World Adventure Map
+ * Features 4 bespoke 9:16 painted fantasy worlds, raised 3D sculpted stone/clay
+ * lesson platforms aligned to painted cobblestone pathways, real touch-drag /
+ * pinch-zoom / mouse-drag / wheel camera engine with exact boundary clamping,
+ * 3-Act Realm switcher (24 real curriculum lessons), PixiJS atmospheric FX,
+ * and claymorphic Lesson Preview sheet wired to MapLessonExperienceView.
+ *
  * Official 6-Colour VIBEX Palette:
  * Dusty Red #F4607B | Dreamcicle #F99E85 | Dandelion #F6D781
  * Spring Green #78C681 | Blue Lagoon #5A9AD6 | Plum Purple #594EAD
@@ -17,11 +23,11 @@ import {
   ResolvedMapLessonNode,
 } from '../../services/mapLessonResolver';
 import { MapLessonExperienceView } from './MapLessonExperienceView';
-import { PixiAdventureCanvas, instrumentToWorldKey } from './PixiAdventureCanvas';
-import { PianoKingdomBackdropSvg } from '../kingdoms/environments/PianoKingdomSvg';
-import { GuitarGroveBackdropSvg } from '../kingdoms/environments/GuitarGroveSvg';
-import { ViolinValleyBackdropSvg } from '../kingdoms/environments/ViolinValleySvg';
-import { BansuriBayBackdropSvg } from '../kingdoms/environments/BansuriBaySvg';
+import {
+  AdventureWorldKey,
+  PixiAdventureCanvas,
+  instrumentToWorldKey,
+} from './PixiAdventureCanvas';
 import {
   OfficialMentorId,
   OfficialMentorSprite,
@@ -30,12 +36,13 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
-  ChevronDown,
   Clock,
   Compass,
+  Crown,
   Lock,
-  Map as MapIcon,
+  Minus,
   Play,
+  Plus,
   Sparkles,
   Star,
   Target,
@@ -50,70 +57,80 @@ interface VibexUnityWorldExplorerProps {
 
 interface WorldMeta {
   id: InstrumentType;
+  worldKey: AdventureWorldKey;
   label: string;
   worldName: string;
   summitTitle: string;
+  mapImage: string;
+  mentorId: OfficialMentorId;
   mentorName: 'Vibe' | 'Echo';
-  mentorChibiSprite: string;
-  mentorExprSprite: string;
   mentorCheer: string;
   icon: string;
   tagline: string;
   ribbonGradient: string;
+  actNames: [string, string, string];
 }
 
 const WORLDS: WorldMeta[] = [
   {
     id: 'keyboard',
+    worldKey: 'piano',
     label: 'Piano',
     worldName: 'Piano Kingdom',
-    summitTitle: 'Piano Castle Summit',
+    summitTitle: 'Piano Castle Gate',
+    mapImage: '/assets/maps/piano-kingdom-world.jpg',
+    mentorId: 'vibe',
     mentorName: 'Vibe',
-    mentorChibiSprite: '/assets/characters/vibe-chibi-encouraging.png',
-    mentorExprSprite: '/assets/characters/vibe-expr-happy.png',
-    mentorCheer: "Let's play! ♫",
+    mentorCheer: "Let's play!",
     icon: '🎹',
     tagline: 'Piano Castle, Keyboard Bridge & Cherry Blossoms',
     ribbonGradient: 'linear-gradient(135deg, #F4607B 0%, #594EAD 100%)',
+    actNames: ['Meadow Keys', 'Keyboard Bridge', 'Castle Summit'],
   },
   {
     id: 'guitar',
+    worldKey: 'guitar',
     label: 'Guitar',
     worldName: 'Guitar Grove',
-    summitTitle: 'Acoustic Amphitheatre Summit',
+    summitTitle: 'Treehouse Palace',
+    mapImage: '/assets/maps/guitar-grove-world.jpg',
+    mentorId: 'vibe',
     mentorName: 'Vibe',
-    mentorChibiSprite: '/assets/characters/vibe-chibi-encouraging.png',
-    mentorExprSprite: '/assets/characters/vibe-expr-happy.png',
-    mentorCheer: 'Strum along! 🎸',
+    mentorCheer: 'Your turn!',
     icon: '🎸',
-    tagline: 'Sunlit Woodland, Fretboard Paths & Treehouses',
+    tagline: 'Sunlit Woodland, Fretboard Bridges & Treehouses',
     ribbonGradient: 'linear-gradient(135deg, #78C681 0%, #5A9AD6 100%)',
+    actNames: ['Woodland Trail', 'String Bridges', 'Treehouse Crown'],
   },
   {
     id: 'violin',
+    worldKey: 'violin',
     label: 'Violin',
     worldName: 'Violin Valley',
-    summitTitle: 'Violin Scroll Pavilion Summit',
+    summitTitle: 'Conservatory Steps',
+    mapImage: '/assets/maps/violin-valley-world.jpg',
+    mentorId: 'echo',
     mentorName: 'Echo',
-    mentorChibiSprite: '/assets/characters/echo-chibi-explaining.png',
-    mentorExprSprite: '/assets/characters/echo-expr-confident.png',
-    mentorCheer: 'Let it sing! 🎻',
+    mentorCheer: "Let's play!",
     icon: '🎻',
-    tagline: 'Plum Peaks, Bow Bridges & Reflective River',
+    tagline: 'Alpine Peaks, Bow Bridges & Conservatory Cliffs',
     ribbonGradient: 'linear-gradient(135deg, #594EAD 0%, #5A9AD6 100%)',
+    actNames: ['Flowerbed Path', 'Bow Bridges', 'Alpine Summit'],
   },
   {
     id: 'bansuri',
+    worldKey: 'bansuri',
     label: 'Bansuri',
     worldName: 'Bansuri Bay',
-    summitTitle: 'Riverside Pagoda Summit',
+    summitTitle: 'Pagoda Stairway',
+    mapImage: '/assets/maps/bansuri-bay-world.jpg',
+    mentorId: 'echo',
     mentorName: 'Echo',
-    mentorChibiSprite: '/assets/characters/echo-chibi-explaining.png',
-    mentorExprSprite: '/assets/characters/echo-expr-confident.png',
-    mentorCheer: 'Breathe & flow! 🎋',
+    mentorCheer: 'Your turn!',
     icon: '🪈',
-    tagline: 'Bamboo Forest, Lotus Ponds & Arched Bridges',
+    tagline: 'Bamboo Groves, Lotus Ponds & Riverside Pagoda',
     ribbonGradient: 'linear-gradient(135deg, #5A9AD6 0%, #78C681 100%)',
+    actNames: ['Lotus Shore', 'Bamboo Crossing', 'Pagoda Ascent'],
   },
 ];
 
@@ -125,34 +142,120 @@ const WORLD_MAP: Record<InstrumentType, WorldMeta> = WORLDS.reduce(
   {} as Record<InstrumentType, WorldMeta>
 );
 
-const MAP_CANVAS_HEIGHT = 3480;
-const MAP_PATH_VIEWBOX_W = 1000;
+/**
+ * Exact traced cobblestone pathway coordinates for all 4 bespoke 9:16 painted worlds
+ * (index 0 = bottom start -> index 7 = castle/summit approach).
+ */
+const WORLD_PATH_COORDS: Record<AdventureWorldKey, Array<{ x: number; y: number }>> = {
+  piano: [
+    { x: 41, y: 92 }, // 1: bottom stone curve
+    { x: 66, y: 84 }, // 2: lower stone bridge curve
+    { x: 77, y: 74 }, // 3: lower-right bend near cottage
+    { x: 55, y: 66 }, // 4: curved piano keyboard bridge
+    { x: 29, y: 59 }, // 5: mid-left bend below pink gazebo
+    { x: 58, y: 51 }, // 6: mid-right sweeping cobblestone turn
+    { x: 44, y: 41 }, // 7: upper-left cliff bend
+    { x: 59, y: 33 }, // 8: Piano Castle grand gate summit
+  ],
+  guitar: [
+    { x: 37, y: 92 }, // 1: bottom wooden bridge
+    { x: 67, y: 85 }, // 2: lower sandstone curve
+    { x: 73, y: 75 }, // 3: lower-right woodland bend
+    { x: 50, y: 67 }, // 4: lower arched guitar-string bridge
+    { x: 29, y: 58 }, // 5: mid-left cobblestone turn
+    { x: 50, y: 49 }, // 6: upper arched guitar-string bridge
+    { x: 52, y: 41 }, // 7: carved steps transition
+    { x: 41, y: 33 }, // 8: Guitar Treehouse Palace entrance
+  ],
+  violin: [
+    { x: 44, y: 92 }, // 1: bottom golden stone path
+    { x: 29, y: 82 }, // 2: lower-left orchestral flowerbeds
+    { x: 49, y: 70 }, // 3: lower arched bow bridge
+    { x: 73, y: 63 }, // 4: mid-right alpine meadow curve
+    { x: 76, y: 54 }, // 5: upper-right stone turn
+    { x: 52, y: 49 }, // 6: upper arched bow bridge
+    { x: 26, y: 48 }, // 7: upper-left riverside bend
+    { x: 44, y: 38 }, // 8: Violin Conservatory cliff steps
+  ],
+  bansuri: [
+    { x: 41, y: 92 }, // 1: bottom stone path
+    { x: 51, y: 83 }, // 2: lower-center lotus bend
+    { x: 62, y: 74 }, // 3: lower-right pond curve
+    { x: 44, y: 65 }, // 4: bamboo grove crossing
+    { x: 37, y: 56 }, // 5: mid-left emerald island curve
+    { x: 55, y: 48 }, // 6: teahouse pavilion turn
+    { x: 44, y: 41 }, // 7: upper-left pagoda approach
+    { x: 55, y: 34 }, // 8: Bansuri Pagoda grand stairway
+  ],
+};
 
-interface PositionedMapNode {
-  node: ResolvedMapLessonNode;
-  xPercent: number; // 24..76 (safe margin on 390px mobile)
-  yPx: number;      // 510..3320 (Lesson 1 at bottom -> Lesson 24 at summit)
+const REALM_ACTS = [
+  { index: 0, roman: 'Act I', rangeLabel: '1–8', start: 0, end: 8 },
+  { index: 1, roman: 'Act II', rangeLabel: '9–16', start: 8, end: 16 },
+  { index: 2, roman: 'Act III', rangeLabel: '17–24', start: 16, end: 24 },
+] as const;
+
+/** Native aspect ratio of the 4 painted 768x1376 (9:16) world illustrations */
+const WORLD_ASPECT = 768 / 1376;
+const MIN_SCALE = 1.0;
+const MAX_SCALE = 2.2;
+
+interface CameraState {
+  scale: number;
+  tx: number;
+  ty: number;
 }
 
-function computeResponsiveNodePositions(
-  nodes: ResolvedMapLessonNode[]
-): PositionedMapNode[] {
-  const sorted = [...nodes].sort((a, b) => a.lessonNumber - b.lessonNumber);
-  const count = Math.max(sorted.length - 1, 1);
-
-  return sorted.map((node, index) => {
-    const t = index / count; // 0 = Lesson 1 (bottom), 1 = Lesson 24 (summit)
-    const normalizedOffset = (node.x - 450) / 145; // roughly -1..+1 from resolver S-curve
-    const xPercent = Math.max(24, Math.min(76, 50 + normalizedOffset * 24));
-    const yPx = Math.round(3320 - t * 2810);
-    return { node, xPercent, yPx };
-  });
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
 }
 
-function buildSmoothSvgPath(points: { x: number; y: number }[]): string {
-  if (points.length === 0) return '';
-  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+function getStageBaseSize(vpW: number, vpH: number): { baseW: number; baseH: number } {
+  const safeW = Math.max(240, vpW);
+  const safeH = Math.max(360, vpH);
+  const baseW = Math.max(safeW, safeH * WORLD_ASPECT);
+  const baseH = baseW / WORLD_ASPECT;
+  return { baseW, baseH };
+}
 
+function clampCamera(
+  cam: CameraState,
+  vpW: number,
+  vpH: number,
+  baseW: number,
+  baseH: number
+): CameraState {
+  const scale = clamp(cam.scale, MIN_SCALE, MAX_SCALE);
+  const scaledW = baseW * scale;
+  const scaledH = baseH * scale;
+  const minTx = Math.min(0, vpW - scaledW);
+  const minTy = Math.min(0, vpH - scaledH);
+  return {
+    scale,
+    tx: clamp(cam.tx, minTx, 0),
+    ty: clamp(cam.ty, minTy, 0),
+  };
+}
+
+function zoomAroundFocalPoint(
+  cam: CameraState,
+  nextScaleRaw: number,
+  focalX: number,
+  focalY: number,
+  vpW: number,
+  vpH: number,
+  baseW: number,
+  baseH: number
+): CameraState {
+  const nextScale = clamp(nextScaleRaw, MIN_SCALE, MAX_SCALE);
+  const ratio = nextScale / cam.scale;
+  const rawTx = focalX - (focalX - cam.tx) * ratio;
+  const rawTy = focalY - (focalY - cam.ty) * ratio;
+  return clampCamera({ scale: nextScale, tx: rawTx, ty: rawTy }, vpW, vpH, baseW, baseH);
+}
+
+function buildSubtleTrailPath(points: Array<{ x: number; y: number }>): string {
+  if (points.length < 2) return '';
   let d = `M ${points[0].x} ${points[0].y}`;
   for (let i = 1; i < points.length; i++) {
     const prev = points[i - 1];
@@ -164,67 +267,35 @@ function buildSmoothSvgPath(points: { x: number; y: number }[]): string {
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
- * 3D Circular Lesson Node supporting ALL 4 Official States:
- * locked | available (unlocked) | in_progress | completed
+ * Raised 3D Sculpted Stone/Clay Lesson Platform
+ * Physically seated onto the painted cobblestone road with ground contact
+ * shadow, 3D extruded cylinder rim, dome specular shine, arched star crown,
+ * and Vibe/Echo portrait medallion for the active lesson.
  * ────────────────────────────────────────────────────────────────────────── */
 
-interface MapLessonNodeButtonProps {
+interface SculptedLessonPlatformProps {
   node: ResolvedMapLessonNode;
+  world: WorldMeta;
+  coordX: number;
   isCurrentActive: boolean;
   isSelected: boolean;
+  isShaking: boolean;
   onSelect: () => void;
 }
 
-const MapLessonNodeButton: React.FC<MapLessonNodeButtonProps> = ({
+const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = ({
   node,
+  world,
+  coordX,
   isCurrentActive,
   isSelected,
+  isShaking,
   onSelect,
 }) => {
   const isCompleted = node.status === 'completed';
   const isInProgress = node.status === 'in_progress';
   const isAvailable = node.status === 'unlocked';
   const isLocked = node.status === 'locked';
-
-  const circleStyle: React.CSSProperties = isCompleted
-    ? {
-        width: '70px',
-        height: '70px',
-        background: 'linear-gradient(135deg, #F6D781 0%, #FFE8A3 48%, #F99E85 100%)',
-        boxShadow: isSelected
-          ? '0 0 0 5px rgba(255,255,255,0.65), 0 6px 22px rgba(246,215,129,0.75)'
-          : '0 4px 18px rgba(246,215,129,0.58), 0 5px 0 rgba(178,128,44,0.48), inset 0 2px 5px rgba(255,255,255,0.75)',
-        border: '3.5px solid #FFFFFF',
-      }
-    : isInProgress
-    ? {
-        width: '72px',
-        height: '72px',
-        background: 'linear-gradient(135deg, #5A9AD6 0%, #594EAD 100%)',
-        boxShadow: isSelected
-          ? '0 0 0 6px rgba(90,154,214,0.75), 0 6px 26px rgba(90,154,214,0.85)'
-          : '0 0 0 4px rgba(90,154,214,0.65), 0 4px 22px rgba(90,154,214,0.72), 0 5px 0 rgba(45,38,84,0.5), inset 0 2px 5px rgba(255,255,255,0.6)',
-        border: '3.5px solid #FFFFFF',
-      }
-    : isAvailable
-    ? {
-        width: '70px',
-        height: '70px',
-        background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-        boxShadow: isSelected
-          ? '0 0 0 5px rgba(255,255,255,0.62), 0 6px 26px rgba(244,96,123,0.82)'
-          : '0 4px 20px rgba(244,96,123,0.62), 0 5px 0 rgba(168,48,74,0.48), inset 0 2px 5px rgba(255,255,255,0.6)',
-        border: '3.5px solid #FFFFFF',
-      }
-    : {
-        width: '66px',
-        height: '66px',
-        background: 'rgba(89, 78, 173, 0.52)',
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
-        border: '3px solid rgba(255, 255, 255, 0.32)',
-        boxShadow: '0 4px 14px rgba(45, 38, 84, 0.35), inset 0 1px 3px rgba(255,255,255,0.22)',
-      };
 
   const stateLabel = isCompleted
     ? 'completed'
@@ -234,611 +305,225 @@ const MapLessonNodeButton: React.FC<MapLessonNodeButtonProps> = ({
     ? 'available'
     : 'locked';
 
+  const isHero = isCurrentActive && !isLocked;
+
+  // 3D extruded pedestal top-face & bottom-lip styling matching the official VIBEX 6-colour palette
+  const discStyle: React.CSSProperties = isCompleted
+    ? {
+        background: 'linear-gradient(160deg, #FFF2BC 0%, #F6D781 42%, #F99E85 100%)',
+        borderTop: '2.5px solid #FFFDF2',
+        borderLeft: '2.5px solid #FBE3A1',
+        borderRight: '2.5px solid #F9AE8B',
+        borderBottom: '7px solid #B86B2B',
+        boxShadow: isSelected
+          ? '0 0 0 4px rgba(255,255,255,0.75), 0 8px 20px rgba(184,107,43,0.58), inset 0 2px 4px rgba(255,255,255,0.8)'
+          : '0 6px 14px rgba(45,26,88,0.42), 0 0 14px rgba(246,215,129,0.5), inset 0 2px 4px rgba(255,255,255,0.75)',
+      }
+    : isInProgress
+    ? {
+        background: 'linear-gradient(155deg, #86C8FF 0%, #5A9AD6 48%, #594EAD 100%)',
+        borderTop: '2.5px solid #FFFFFF',
+        borderLeft: '2.5px solid #C5E4FF',
+        borderRight: '2.5px solid #8D84DA',
+        borderBottom: '8px solid #365E99',
+        boxShadow: isSelected
+          ? '0 0 0 4px rgba(90,154,214,0.85), 0 8px 24px rgba(54,94,153,0.68), inset 0 2px 5px rgba(255,255,255,0.75)'
+          : '0 6px 18px rgba(42,30,96,0.5), 0 0 18px rgba(90,154,214,0.65), inset 0 2px 5px rgba(255,255,255,0.72)',
+      }
+    : isAvailable
+    ? {
+        background: 'linear-gradient(155deg, #FF839B 0%, #F4607B 48%, #F99E85 100%)',
+        borderTop: '3px solid #FFFFFF',
+        borderLeft: '2.5px solid #FFD3DC',
+        borderRight: '2.5px solid #FFBDA8',
+        borderBottom: '8px solid #B8294A',
+        boxShadow: isSelected
+          ? '0 0 0 4px rgba(255,255,255,0.8), 0 8px 24px rgba(244,96,123,0.78), inset 0 2px 5px rgba(255,255,255,0.75)'
+          : '0 7px 18px rgba(45,22,78,0.48), 0 0 22px rgba(244,96,123,0.68), inset 0 2px 5px rgba(255,255,255,0.72)',
+      }
+    : {
+        // Sculpted smooth lavender-stone 3D platform matching reference locked stone medallions
+        background: 'linear-gradient(160deg, #C6BAEF 0%, #A99BD6 42%, #7C6DB8 100%)',
+        borderTop: '2.5px solid rgba(235, 228, 255, 0.85)',
+        borderLeft: '2px solid rgba(212, 200, 248, 0.65)',
+        borderRight: '2px solid rgba(132, 118, 196, 0.72)',
+        borderBottom: '7px solid #4E4287',
+        boxShadow:
+          '0 5px 12px rgba(36,24,78,0.45), inset 0 2px 4px rgba(255,255,255,0.48)',
+      };
+
+  const placeMentorOnLeft = coordX > 54;
+
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      data-node-status={stateLabel}
-      data-lesson-number={node.lessonNumber}
-      className="group relative flex flex-col items-center focus:outline-none cursor-pointer"
-      aria-label={`Lesson ${node.lessonNumber}: ${node.lesson.title} (${stateLabel})`}
-    >
-      {/* Above-node indicator: 3 stars (completed) | Resume pill (in_progress) | Play pill (active) | Boss crown */}
-      <div className="h-6 flex items-center justify-center mb-1">
-        {isCompleted ? (
-          <div className="flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#2D2654]/60 backdrop-blur-sm border border-[#F6D781]/50 shadow-sm">
-            {[1, 2, 3].map((s) => (
-              <Star
-                key={s}
-                className={`w-3.5 h-3.5 ${
-                  s <= node.stars
-                    ? 'fill-[#F6D781] text-[#F6D781] drop-shadow-[0_0_4px_rgba(246,215,129,0.85)]'
-                    : 'text-white/30'
-                }`}
-              />
-            ))}
+    <div className="relative flex flex-col items-center">
+      {/* Official Circular Vibe / Echo Portrait Medallion beside the Active Node */}
+      {isHero && (
+        <div
+          className={`pointer-events-none absolute top-1/2 -translate-y-[58%] flex flex-col items-center z-20 ${
+            placeMentorOnLeft ? 'right-[60px] sm:right-[66px]' : 'left-[60px] sm:left-[66px]'
+          }`}
+          data-map-mentor={world.mentorId}
+        >
+          <span
+            className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black whitespace-nowrap shadow-md mb-1 leading-tight"
+            style={{
+              background: '#FFFBF7',
+              color: '#2D2654',
+              border: '1.5px solid #F6D781',
+              boxShadow: '0 4px 10px rgba(36, 24, 78, 0.3)',
+            }}
+          >
+            {world.mentorCheer}
+          </span>
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border-[2.5px] border-white shadow-[0_6px_16px_rgba(36,24,78,0.45)] bg-[#FFF9FD] flex items-center justify-center vibex-mentor-float">
+            <OfficialMentorSprite
+              mentor={world.mentorId}
+              variant="portrait"
+              size={48}
+              shape="circle"
+              alt={`${world.mentorName} — ${world.worldName} Mentor`}
+            />
           </div>
-        ) : isInProgress ? (
-          <span
-            className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white shadow-md animate-bounce"
-            style={{
-              background: 'linear-gradient(135deg, #5A9AD6, #594EAD)',
-              border: '1.5px solid rgba(255,255,255,0.85)',
-            }}
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect();
+        }}
+        data-node-status={stateLabel}
+        data-lesson-number={node.lessonNumber}
+        aria-label={`Lesson ${node.lessonNumber}: ${node.lesson.title} (${stateLabel})`}
+        className={`group relative flex flex-col items-center focus:outline-none cursor-pointer touch-manipulation ${
+          isShaking ? 'vibex-node-shake' : ''
+        }`}
+      >
+        {/* Arched 3-Star Crown above Completed Platforms OR Boss Crown */}
+        {isCompleted ? (
+          <div
+            className="pointer-events-none absolute -top-[18px] left-1/2 -translate-x-1/2 flex items-end justify-center gap-0.5 z-20"
+            aria-label={`${node.stars} of 3 stars earned`}
           >
-            Active
-          </span>
-        ) : isCurrentActive && isAvailable ? (
+            {[1, 2, 3].map((s) => {
+              const earned = s <= node.stars;
+              const archClass =
+                s === 1
+                  ? '-rotate-[18deg] translate-y-[2px]'
+                  : s === 2
+                  ? '-translate-y-[3px] scale-110'
+                  : 'rotate-[18deg] translate-y-[2px]';
+              return (
+                <Star
+                  key={s}
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform ${archClass} ${
+                    earned
+                      ? 'fill-[#F6D781] text-[#D9822B] drop-shadow-[0_2px_4px_rgba(45,28,88,0.55)]'
+                      : 'fill-[#2D2654]/45 text-white/55'
+                  }`}
+                  strokeWidth={2}
+                />
+              );
+            })}
+          </div>
+        ) : node.isBoss && !isHero ? (
           <span
-            className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white shadow-md animate-bounce"
-            style={{
-              background: 'linear-gradient(135deg, #F4607B, #F99E85)',
-              border: '1.5px solid rgba(255,255,255,0.85)',
-            }}
+            className="pointer-events-none absolute -top-[17px] left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_2px_4px_rgba(36,24,78,0.55)]"
+            aria-hidden="true"
           >
-            Play
-          </span>
-        ) : node.isBoss ? (
-          <span className="text-base drop-shadow-md" aria-hidden="true">
-            👑
+            <Crown className="w-4 h-4 fill-[#F6D781] text-[#B86B2B]" />
           </span>
         ) : null}
-      </div>
 
-      {/* 3D Circular Medallion */}
-      <div
-        className={`relative rounded-full flex items-center justify-center transition-transform duration-200 ${
-          isInProgress
-            ? 'vibex-map-node-inprogress'
-            : isAvailable
-            ? 'vibex-map-node-pulse'
-            : ''
-        } ${isSelected ? 'scale-110' : 'group-hover:scale-105 group-active:scale-95'}`}
-        style={circleStyle}
-      >
-        {/* Expanding pulse ring on available & in_progress nodes */}
+        {/* Perspective Elliptical Ground Contact Shadow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-[5px] w-[54px] h-[16px] rounded-full blur-[4px]"
+          style={{ background: 'rgba(36, 24, 78, 0.45)' }}
+        />
+
+        {/* Soft Breathing Golden-Pink / Blue Lagoon Road Beacon Ring */}
         {isAvailable && (
           <span
-            className="pointer-events-none absolute -inset-2 rounded-full border-2 border-[#F99E85]/80 animate-ping"
-            style={{ animationDuration: '2.3s' }}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[42%] w-[70px] h-[54px] rounded-full border-[2.5px] border-[#F6D781]/90 vibex-beacon-ring"
           />
         )}
         {isInProgress && (
           <span
-            className="pointer-events-none absolute -inset-2.5 rounded-full border-[3px] border-[#5A9AD6] animate-ping"
-            style={{ animationDuration: '1.9s' }}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[42%] w-[72px] h-[56px] rounded-full border-[2.5px] border-[#7EE8FA]/90 vibex-beacon-ring"
           />
         )}
 
-        {/* Inner specular sheen */}
-        {!isLocked && (
+        {/* 3D Sculpted Cylinder Platform Pedestal */}
+        <div
+          className={`relative rounded-[50%] flex items-center justify-center transition-transform duration-200 ${
+            isHero
+              ? 'w-[56px] h-[48px] sm:w-[60px] sm:h-[52px]'
+              : 'w-[50px] h-[43px] sm:w-[54px] sm:h-[46px]'
+          } ${
+            isSelected
+              ? 'scale-110 -translate-y-0.5'
+              : 'group-hover:scale-108 group-hover:-translate-y-0.5 group-active:scale-95 group-active:translate-y-0.5'
+          }`}
+          style={discStyle}
+        >
+          {/* Curved Glossy Specular Dome Highlight Arc */}
           <span
-            className="pointer-events-none absolute top-1.5 left-3 right-3 h-3 rounded-full"
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[2px] left-[8px] right-[8px] h-[11px] rounded-full"
             style={{
-              background:
-                'linear-gradient(180deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0) 100%)',
+              background: isLocked
+                ? 'linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 100%)'
+                : 'linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0) 100%)',
             }}
           />
-        )}
 
-        {isLocked ? (
-          <Lock className="w-6 h-6 text-white/75" />
-        ) : (
-          <span
-            className={`text-2xl font-black tracking-tight leading-none drop-shadow-sm ${
-              isCompleted ? 'text-[#2D2654]' : 'text-white'
-            }`}
-          >
-            {node.lessonNumber}
-          </span>
-        )}
-      </div>
-
-      {/* Compact lesson title chip beneath node */}
-      <span
-        className={`mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold max-w-[114px] truncate transition-colors ${
-          isLocked
-            ? 'bg-[#2D2654]/45 text-white/65 border border-white/15'
-            : isInProgress
-            ? 'bg-[#5A9AD6]/90 text-white border border-white/50 shadow-sm'
-            : 'bg-[#2D2654]/65 text-white border border-white/30 shadow-sm backdrop-blur-sm'
-        }`}
-      >
-        {isLocked ? `Lesson ${node.lessonNumber}` : node.lesson.title}
-      </span>
-    </button>
-  );
-};
-
-/* ──────────────────────────────────────────────────────────────────────────
- * Official Mentor Sprite Companion on the Map (Crisp Circular Medallion)
- * ────────────────────────────────────────────────────────────────────────── */
-
-const MapMentorCompanion: React.FC<{
-  world: WorldMeta;
-  placeOnLeft: boolean;
-}> = ({ world, placeOnLeft }) => {
-  const mentorId: OfficialMentorId =
-    world.mentorName.toLowerCase() === 'echo' ? 'echo' : 'vibe';
-
-  return (
-    <div
-      className={`pointer-events-none absolute top-1/2 -translate-y-1/2 flex flex-col items-center z-20 ${
-        placeOnLeft ? 'right-[78px] sm:right-[88px]' : 'left-[78px] sm:left-[88px]'
-      }`}
-      data-map-mentor={mentorId}
-    >
-      <div
-        className="px-2.5 py-1 rounded-2xl text-[10px] font-black whitespace-nowrap shadow-md mb-1.5"
-        style={{
-          background: '#FFFBF7',
-          color: '#2D2654',
-          border: '1.5px solid #F6D781',
-        }}
-      >
-        {world.mentorCheer}
-      </div>
-      <div className="w-14 h-14 rounded-full overflow-hidden border-[3px] border-white shadow-lg bg-[#FFF9FD] flex items-center justify-center vibex-mentor-float">
-        <OfficialMentorSprite
-          mentor={mentorId}
-          variant="portrait"
-          size={56}
-          shape="circle"
-          alt={`${world.mentorName} — ${world.worldName} Mentor`}
-        />
-      </div>
-    </div>
-  );
-};
-
-/* ──────────────────────────────────────────────────────────────────────────
- * Illustrated World Skyline Header Banner (Pinned at Top of Map Viewport)
- * Ensures Castle / Treehouse / Pavilion / Pagoda landmarks are IMMEDIATELY
- * visible above the winding golden S-path & Lesson Nodes 1, 2, 3 on first paint.
- * ────────────────────────────────────────────────────────────────────────── */
-
-const WorldSkylineHeaderBanner: React.FC<{
-  instrument: InstrumentType;
-  world: WorldMeta;
-  onJumpToSummit: () => void;
-}> = ({ instrument, world, onJumpToSummit }) => {
-  const bottomFadeColor =
-    instrument === 'guitar'
-      ? 'rgba(63, 130, 76, 0.92)'
-      : instrument === 'violin'
-      ? 'rgba(59, 53, 122, 0.92)'
-      : instrument === 'bansuri'
-      ? 'rgba(72, 132, 191, 0.92)'
-      : 'rgba(89, 78, 173, 0.92)';
-
-  return (
-    <div
-      className="relative w-full h-[126px] sm:h-[138px] shrink-0 overflow-hidden z-[18]"
-      data-world-skyline={instrument}
-      aria-label={`${world.worldName} Landmark Skyline`}
-    >
-      {instrument === 'keyboard' && (
-        <svg
-          viewBox="0 0 800 175"
-          preserveAspectRatio="xMidYMid slice"
-          className="w-full h-full block"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="sky_pk_bg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F99E85" />
-              <stop offset="32%" stopColor="#F4607B" />
-              <stop offset="76%" stopColor="#7C6EC4" />
-              <stop offset="100%" stopColor="#594EAD" />
-            </linearGradient>
-            <linearGradient id="sky_pk_wall" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FFF7FA" />
-              <stop offset="55%" stopColor="#FBC3D2" />
-              <stop offset="100%" stopColor="#F4607B" />
-            </linearGradient>
-            <linearGradient id="sky_pk_roof" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F4607B" />
-              <stop offset="100%" stopColor="#594EAD" />
-            </linearGradient>
-            <linearGradient id="sky_pk_water" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#B8E0FF" />
-              <stop offset="55%" stopColor="#5A9AD6" />
-              <stop offset="100%" stopColor="#467EC0" />
-            </linearGradient>
-            <radialGradient id="sky_pk_halo" cx="50%" cy="48%" r="48%">
-              <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.82" />
-              <stop offset="48%" stopColor="#F6D781" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#F4607B" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          {/* Pastel sunset sky & soft clouds */}
-          <rect width="800" height="175" fill="url(#sky_pk_bg)" />
-          <ellipse cx="400" cy="78" rx="190" ry="76" fill="url(#sky_pk_halo)" />
-          <g opacity="0.68">
-            <ellipse cx="122" cy="44" rx="74" ry="18" fill="#FFFBF7" />
-            <ellipse cx="158" cy="36" rx="46" ry="14" fill="#FFFFFF" />
-            <ellipse cx="678" cy="48" rx="78" ry="18" fill="#FFFBF7" />
-            <ellipse cx="642" cy="38" rx="48" ry="14" fill="#FFFFFF" />
-          </g>
-          {/* Twinkling dandelion stars */}
-          {[
-            [70, 26, 3], [225, 22, 2.5], [312, 34, 2.8],
-            [495, 26, 3], [585, 20, 2.5], [735, 30, 3],
-          ].map(([cx, cy, r], idx) => (
-            <circle key={idx} cx={cx} cy={cy} r={r} fill="#F6D781" opacity="0.92" />
-          ))}
-
-          {/* Distant plum mountain silhouettes */}
-          <path
-            d="M0,132 Q115,62 245,108 Q365,68 485,102 Q625,52 800,118 L800,175 L0,175 Z"
-            fill="#594EAD"
-            opacity="0.55"
-          />
-
-          {/* Lush Spring Green hills framing the castle */}
-          <path
-            d="M0,130 Q140,95 290,134 Q400,112 520,134 Q670,96 800,126 L800,175 L0,175 Z"
-            fill="#78C681"
-          />
-          <path
-            d="M0,152 Q185,126 400,150 Q620,126 800,150 L800,175 L0,175 Z"
-            fill="#5AA866"
-          />
-
-          {/* Twin Sparkling Blue Lagoon Waterfalls */}
-          <path
-            d="M174,116 Q165,142 152,175 L206,175 Q196,142 192,116 Z"
-            fill="url(#sky_pk_water)"
-          />
-          <path d="M180,120 L170,172" stroke="#FFFFFF" strokeWidth="2.5" strokeOpacity="0.68" strokeDasharray="8 6" />
-          <ellipse cx="179" cy="170" rx="34" ry="8" fill="#FFFFFF" opacity="0.55" />
-
-          <path
-            d="M608,116 Q616,142 628,175 L574,175 Q584,142 588,116 Z"
-            fill="url(#sky_pk_water)"
-          />
-          <path d="M600,120 L610,172" stroke="#FFFFFF" strokeWidth="2.5" strokeOpacity="0.68" strokeDasharray="8 6" />
-          <ellipse cx="601" cy="170" rx="34" ry="8" fill="#FFFFFF" opacity="0.55" />
-
-          {/* Storybook Musical Cottage on Left Slope */}
-          <g transform="translate(88, 114)">
-            <rect x="-20" y="6" width="40" height="24" rx="4" fill="#FFF7FA" stroke="#594EAD" strokeWidth="1.5" />
-            <polygon points="-26,8 0,-12 26,8" fill="#F4607B" />
-            <rect x="-6" y="15" width="12" height="15" rx="5" fill="#F6D781" />
-            <circle cx="11" cy="15" r="3.5" fill="#5A9AD6" />
-          </g>
-
-          {/* Grand Piano Kingdom Castle (Center) */}
-          <g transform="translate(400, 128)">
-            {/* Outer Towers */}
-            <rect x="-102" y="-56" width="32" height="66" rx="4" fill="url(#sky_pk_wall)" stroke="#594EAD" strokeWidth="1.5" strokeOpacity="0.35" />
-            <polygon points="-108,-55 -86,-96 -64,-55" fill="url(#sky_pk_roof)" />
-            <line x1="-86" y1="-96" x2="-86" y2="-110" stroke="#F6D781" strokeWidth="2" />
-            <polygon points="-86,-110 -70,-105 -86,-100" fill="#F6D781" />
-
-            <rect x="70" y="-56" width="32" height="66" rx="4" fill="url(#sky_pk_wall)" stroke="#594EAD" strokeWidth="1.5" strokeOpacity="0.35" />
-            <polygon points="64,-55 86,-96 108,-55" fill="url(#sky_pk_roof)" />
-            <line x1="86" y1="-96" x2="86" y2="-110" stroke="#F6D781" strokeWidth="2" />
-            <polygon points="86,-110 102,-105 86,-100" fill="#F6D781" />
-
-            {/* Main Castle Keep */}
-            <rect x="-74" y="-66" width="148" height="76" rx="6" fill="url(#sky_pk_wall)" stroke="#594EAD" strokeWidth="1.5" strokeOpacity="0.35" />
-            {/* Central Royal Spire */}
-            <rect x="-24" y="-92" width="48" height="36" rx="4" fill="#FFF7FA" />
-            <polygon points="-32,-90 0,-124 32,-90" fill="url(#sky_pk_roof)" />
-            <circle cx="0" cy="-124" r="4.5" fill="#F6D781" />
-
-            {/* Glowing Golden Arched Castle Windows & Gate */}
-            <path d="M-18,10 L-18,-22 A18,18 0 0,1 18,-22 L18,10 Z" fill="#594EAD" />
-            <path d="M-13,10 L-13,-20 A13,13 0 0,1 13,-20 L13,10 Z" fill="#F6D781" opacity="0.95" />
-            <rect x="-54" y="-44" width="12" height="18" rx="6" fill="#F6D781" />
-            <rect x="42" y="-44" width="12" height="18" rx="6" fill="#F6D781" />
-            <circle cx="0" cy="-72" r="8" fill="#F6D781" stroke="#F4607B" strokeWidth="2" />
-
-            {/* Grand Ivory & Ebony Piano Keyboard Terrace Bridge */}
-            <rect x="-118" y="8" width="236" height="24" rx="8" fill="#FFFBF7" stroke="#594EAD" strokeWidth="2" />
-            {[-98, -78, -58, -38, -18, 2, 22, 42, 62, 82, 102].map((kx) => (
-              <line key={kx} x1={kx} y1="8" x2={kx} y2="32" stroke="#594EAD" strokeOpacity="0.32" strokeWidth="1.2" />
-            ))}
-            {[-90, -70, -30, -10, 10, 50, 70, 90].map((bx) => (
-              <rect key={bx} x={bx} y="8" width="10" height="14" rx="2" fill="#2D2654" />
-            ))}
-          </g>
-
-          {/* Cherry Blossom Trees flanking the vista */}
-          <g transform="translate(248, 128)">
-            <rect x="-4" y="0" width="8" height="24" rx="3" fill="#594EAD" />
-            <circle cx="-14" cy="-8" r="16" fill="#F4607B" />
-            <circle cx="14" cy="-6" r="15" fill="#F99E85" />
-            <circle cx="0" cy="-18" r="20" fill="#FFD4DF" />
-          </g>
-          <g transform="translate(694, 122)">
-            <rect x="-4" y="0" width="8" height="26" rx="3" fill="#594EAD" />
-            <circle cx="-15" cy="-8" r="17" fill="#F4607B" />
-            <circle cx="15" cy="-6" r="16" fill="#F99E85" />
-            <circle cx="0" cy="-18" r="21" fill="#FFD4DF" />
-          </g>
-        </svg>
-      )}
-
-      {instrument === 'guitar' && (
-        <svg
-          viewBox="0 0 800 175"
-          preserveAspectRatio="xMidYMid slice"
-          className="w-full h-full block"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="sky_gg_bg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F6D781" />
-              <stop offset="36%" stopColor="#F99E85" />
-              <stop offset="76%" stopColor="#78C681" />
-              <stop offset="100%" stopColor="#3F824C" />
-            </linearGradient>
-            <radialGradient id="sky_gg_sun" cx="50%" cy="32%" r="48%">
-              <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.9" />
-              <stop offset="48%" stopColor="#F6D781" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#F99E85" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          <rect width="800" height="175" fill="url(#sky_gg_bg)" />
-          <ellipse cx="400" cy="56" rx="220" ry="74" fill="url(#sky_gg_sun)" />
-
-          {/* Sunlit rolling emerald woodland hills */}
-          <path d="M0,124 Q180,76 370,118 Q560,72 800,118 L800,175 L0,175 Z" fill="#5CA965" />
-          <path d="M0,142 Q220,110 420,138 Q620,108 800,136 L800,175 L0,175 Z" fill="#78C681" />
-
-          {/* Sparkling Blue Lagoon Woodland Brook */}
-          <path d="M250,175 Q395,134 550,175 Z" fill="#5A9AD6" opacity="0.88" />
-          <path d="M315,166 Q400,148 485,166" stroke="#FFFFFF" strokeWidth="2.5" strokeOpacity="0.65" fill="none" />
-
-          {/* Sunlit Acoustic Guitar Treehouse (Center) */}
-          <g transform="translate(400, 108)">
-            {/* Guitar-Body Wooden Trunk */}
-            <path
-              d="M-32,46 C-56,42 -58,12 -36,-2 C-46,-20 -36,-40 -16,-46 L16,-46 C36,-40 46,-20 36,-2 C58,12 56,42 32,46 Z"
-              fill="#F99E85"
-              stroke="#594EAD"
-              strokeWidth="2.2"
-              strokeOpacity="0.45"
+          {/* Embossed Lesson Number or Raised White Padlock */}
+          {isLocked ? (
+            <Lock
+              className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-white/95 drop-shadow-[0_2px_2px_rgba(52,38,108,0.55)]"
+              strokeWidth={2.5}
             />
-            <path
-              d="M-24,40 C-42,36 -44,14 -26,2 C-34,-14 -26,-32 -10,-38 L10,-38 C26,-32 34,-14 26,2 C44,14 42,36 24,40 Z"
-              fill="#F6D781"
-              opacity="0.65"
-            />
-            {/* Glowing Sound-Hole Doorway */}
-            <circle cx="0" cy="4" r="19" fill="#594EAD" stroke="#F6D781" strokeWidth="3.5" />
-            <circle cx="0" cy="4" r="13" fill="#F6D781" />
-            <circle cx="0" cy="4" r="7" fill="#FFFBF7" opacity="0.8" />
-            {/* Lush Canopy Roof */}
-            <circle cx="-38" cy="-48" r="28" fill="#5CA965" />
-            <circle cx="38" cy="-46" r="27" fill="#5CA965" />
-            <circle cx="0" cy="-64" r="38" fill="#78C681" />
-            <circle cx="-14" cy="-68" r="18" fill="#A6E3AC" opacity="0.85" />
-            {/* Hanging Firefly Lantern */}
-            <line x1="42" y1="-26" x2="42" y2="-10" stroke="#594EAD" strokeWidth="2" />
-            <circle cx="42" cy="-6" r="5.5" fill="#F6D781" />
-          </g>
+          ) : (
+            <span
+              className={`text-lg sm:text-xl font-black tracking-tight leading-none select-none ${
+                isCompleted
+                  ? 'text-[#2D2654] drop-shadow-[0_1px_0_rgba(255,255,255,0.65)]'
+                  : 'text-white drop-shadow-[0_2px_2px_rgba(72,20,56,0.48)]'
+              }`}
+            >
+              {node.lessonNumber}
+            </span>
+          )}
+        </div>
 
-          {/* Arched Wooden Fretboard Bridge */}
-          <path
-            d="M248,154 Q400,126 552,154 L548,166 Q400,140 252,166 Z"
-            fill="#F6D781"
-            stroke="#594EAD"
-            strokeWidth="1.8"
-          />
-          {[286, 324, 362, 400, 438, 476, 514].map((fx) => (
-            <line key={fx} x1={fx} y1="142" x2={fx} y2="160" stroke="#594EAD" strokeWidth="1.5" strokeOpacity="0.45" />
-          ))}
-
-          {/* Flanking Woodland Trees & Firefly Sparkles */}
-          {[
-            [110, 120, 0.9], [202, 128, 0.72], [608, 128, 0.75], [705, 118, 0.92],
-          ].map(([tx, ty, sc], i) => (
-            <g key={i} transform={`translate(${tx}, ${ty}) scale(${sc})`}>
-              <rect x="-7" y="0" width="14" height="36" rx="4" fill="#F99E85" />
-              <circle cx="-18" cy="-8" r="20" fill="#5CA965" />
-              <circle cx="18" cy="-6" r="18" fill="#5CA965" />
-              <circle cx="0" cy="-22" r="26" fill="#78C681" />
-            </g>
-          ))}
-        </svg>
-      )}
-
-      {instrument === 'violin' && (
-        <svg
-          viewBox="0 0 800 175"
-          preserveAspectRatio="xMidYMid slice"
-          className="w-full h-full block"
-          aria-hidden="true"
+        {/* Clean Compact Title Tooltip Pill — ONLY visible on active node or hover/focus */}
+        <span
+          className={`pointer-events-none absolute top-full mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap max-w-[138px] truncate transition-all duration-150 z-30 ${
+            isHero
+              ? 'opacity-100 scale-100'
+              : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100'
+          }`}
+          style={{
+            background: isInProgress
+              ? 'rgba(54, 94, 153, 0.92)'
+              : 'rgba(45, 38, 84, 0.86)',
+            color: '#FFFFFF',
+            border: isHero
+              ? '1px solid rgba(246, 215, 129, 0.72)'
+              : '1px solid rgba(255, 255, 255, 0.28)',
+            boxShadow: '0 4px 12px rgba(24, 16, 56, 0.42)',
+            backdropFilter: 'blur(8px)',
+          }}
         >
-          <defs>
-            <linearGradient id="sky_vv_bg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#5A9AD6" />
-              <stop offset="48%" stopColor="#594EAD" />
-              <stop offset="100%" stopColor="#3B357A" />
-            </linearGradient>
-            <linearGradient id="sky_vv_mtn" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#8CC2F0" />
-              <stop offset="55%" stopColor="#5A9AD6" />
-              <stop offset="100%" stopColor="#594EAD" />
-            </linearGradient>
-          </defs>
-
-          <rect width="800" height="175" fill="url(#sky_vv_bg)" />
-          {/* Sweeping Aurora Stave Ribbons */}
-          <path d="M0,44 Q220,16 420,46 T800,32" fill="none" stroke="#F6D781" strokeWidth="2.5" opacity="0.45" />
-          <path d="M0,56 Q220,28 420,58 T800,44" fill="none" stroke="#9ED2FF" strokeWidth="2" opacity="0.4" />
-
-          {/* Snow-Dusted Alpine Peaks */}
-          <polygon points="0,152 135,44 275,152" fill="url(#sky_vv_mtn)" />
-          <polygon points="135,44 102,72 168,72" fill="#FFFBF7" opacity="0.72" />
-          <polygon points="525,152 665,38 800,152" fill="url(#sky_vv_mtn)" />
-          <polygon points="665,38 630,68 700,68" fill="#FFFBF7" opacity="0.72" />
-          <polygon points="210,158 400,56 590,158" fill="#6D62C2" />
-
-          {/* Reflective Alpine River */}
-          <path d="M0,156 Q220,136 400,154 Q580,136 800,156 L800,175 L0,175 Z" fill="#5A9AD6" />
-          <path d="M120,164 L260,164 M470,162 L650,162" stroke="#FFFBF7" strokeWidth="2" strokeOpacity="0.6" strokeLinecap="round" />
-
-          {/* Alpine Violin Scroll Pavilion (Center) */}
-          <g transform="translate(400, 128)">
-            <rect x="-56" y="4" width="112" height="22" rx="6" fill="#FFFBF7" stroke="#594EAD" strokeWidth="2" />
-            <rect x="-42" y="-36" width="10" height="42" rx="3" fill="#5A9AD6" />
-            <rect x="32" y="-36" width="10" height="42" rx="3" fill="#5A9AD6" />
-            {/* Glowing Golden Lantern */}
-            <circle cx="0" cy="-14" r="12" fill="#F6D781" />
-            <circle cx="0" cy="-14" r="22" fill="#F6D781" opacity="0.28" />
-            {/* Carved Dome & Golden Violin Scroll Spiral */}
-            <path d="M-60,-32 Q-60,-76 0,-84 Q60,-76 60,-32 Z" fill="#594EAD" stroke="#F99E85" strokeWidth="2.5" />
-            <path
-              d="M0,-84 C-20,-84 -28,-106 -10,-116 C6,-124 22,-112 16,-98 C10,-88 -4,-90 -4,-98 C-4,-104 4,-105 8,-100"
-              fill="none"
-              stroke="#F6D781"
-              strokeWidth="6"
-              strokeLinecap="round"
-            />
-            <circle cx="8" cy="-100" r="4" fill="#F4607B" />
-          </g>
-
-          {/* Curved Bow-Shaped Bridge */}
-          <path d="M235,152 Q400,126 565,152" fill="none" stroke="#F99E85" strokeWidth="6" strokeLinecap="round" />
-          <path d="M242,155 Q400,136 558,155" fill="none" stroke="#FFFBF7" strokeWidth="2" opacity="0.85" />
-
-          {/* Flanking Alpine Pines */}
-          {[
-            [92, 134], [182, 140], [622, 140], [712, 134],
-          ].map(([px, py], i) => (
-            <g key={i} transform={`translate(${px}, ${py})`}>
-              <polygon points="0,-46 -24,6 24,6" fill="#453B8B" />
-              <polygon points="0,-24 -28,22 28,22" fill="#78C681" opacity="0.78" />
-            </g>
-          ))}
-        </svg>
-      )}
-
-      {instrument === 'bansuri' && (
-        <svg
-          viewBox="0 0 800 175"
-          preserveAspectRatio="xMidYMid slice"
-          className="w-full h-full block"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="sky_bb_bg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F99E85" />
-              <stop offset="32%" stopColor="#F6D781" />
-              <stop offset="68%" stopColor="#5A9AD6" />
-              <stop offset="100%" stopColor="#4884BF" />
-            </linearGradient>
-            <linearGradient id="sky_bb_roof" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F4607B" />
-              <stop offset="100%" stopColor="#594EAD" />
-            </linearGradient>
-            <radialGradient id="sky_bb_sun" cx="50%" cy="38%" r="44%">
-              <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.92" />
-              <stop offset="48%" stopColor="#F6D781" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#5A9AD6" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          <rect width="800" height="175" fill="url(#sky_bb_bg)" />
-          <ellipse cx="400" cy="68" rx="190" ry="70" fill="url(#sky_bb_sun)" />
-
-          {/* Shimmering Blue Lagoon Lotus Pond */}
-          <rect x="0" y="122" width="800" height="53" fill="#5A9AD6" />
-          <path d="M80,144 L230,144 M560,140 L720,140 M310,164 L490,164" stroke="#FFFBF7" strokeWidth="2" strokeOpacity="0.52" strokeLinecap="round" />
-
-          {/* Lush Spring Green Bamboo Forest Clusters on Both Sides */}
-          {[74, 96, 122, 678, 704, 728].map((bx, i) => (
-            <g key={i}>
-              <rect x={bx} y={24 + (i % 2) * 16} width="10" height="128" rx="5" fill={i % 2 === 0 ? '#78C681' : '#5AA866'} />
-              <line x1={bx - 1} y1="62" x2={bx + 11} y2="62" stroke="#FFFBF7" strokeWidth="2" opacity="0.7" />
-              <line x1={bx - 1} y1="98" x2={bx + 11} y2="98" stroke="#FFFBF7" strokeWidth="2" opacity="0.7" />
-              <ellipse cx={bx + (i < 3 ? 16 : -10)} cy={52 + (i % 2) * 12} rx="14" ry="4.5" fill="#9CE0A4" />
-            </g>
-          ))}
-
-          {/* Tranquil Multi-Tiered Riverside Pagoda (Center) */}
-          <g transform="translate(400, 122)">
-            {/* Island Stone Base */}
-            <ellipse cx="0" cy="12" rx="94" ry="16" fill="#78C681" />
-            <rect x="-52" y="-12" width="104" height="22" rx="4" fill="#FFFBF7" stroke="#594EAD" strokeWidth="1.5" />
-            {/* Glowing Lantern Archway */}
-            <path d="M-16,10 L-16,-6 A16,16 0 0,1 16,-6 L16,10 Z" fill="#F6D781" />
-            {/* Lower Curved Roof */}
-            <path d="M-76,-10 Q-56,-22 -42,-30 L42,-30 Q56,-22 76,-10 Z" fill="url(#sky_bb_roof)" />
-            {/* Upper Tier */}
-            <rect x="-34" y="-54" width="68" height="26" rx="3" fill="#FFFBF7" />
-            <rect x="-10" y="-48" width="20" height="14" rx="4" fill="#F6D781" />
-            {/* Upper Curved Roof & Golden Spire */}
-            <path d="M-56,-52 Q-38,-66 0,-78 Q38,-66 56,-52 Z" fill="url(#sky_bb_roof)" />
-            <line x1="0" y1="-78" x2="0" y2="-100" stroke="#F6D781" strokeWidth="3.5" strokeLinecap="round" />
-            <circle cx="0" cy="-102" r="5" fill="#F6D781" />
-          </g>
-
-          {/* Floating Pink Lotus Blooms on Lily Pads */}
-          {[
-            [218, 152], [584, 150], [312, 162], [492, 162],
-          ].map(([lx, ly], i) => (
-            <g key={i} transform={`translate(${lx}, ${ly})`}>
-              <ellipse cx="0" cy="4" rx="22" ry="8" fill="#78C681" />
-              <ellipse cx="-8" cy="-1" rx="8" ry="4.5" fill="#F4607B" />
-              <ellipse cx="8" cy="-1" rx="8" ry="4.5" fill="#F4607B" />
-              <ellipse cx="0" cy="-4" rx="6" ry="7" fill="#FFF0F4" />
-              <circle cx="0" cy="-2" r="3" fill="#F6D781" />
-            </g>
-          ))}
-        </svg>
-      )}
-
-      {/* Seamless Bottom Gradient Blend into Scrollable Golden Path */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-10"
-        style={{
-          background: `linear-gradient(to bottom, transparent 0%, ${bottomFadeColor} 100%)`,
-        }}
-      />
-
-      {/* Compact Landmark Vista Pill (click to glide up to Summit) */}
-      <button
-        type="button"
-        onClick={onJumpToSummit}
-        className="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black text-white flex items-center gap-1 shadow-md transition-transform hover:scale-105 active:scale-95 cursor-pointer"
-        style={{
-          background: 'rgba(45, 38, 84, 0.56)',
-          backdropFilter: 'blur(10px)',
-          border: '1px solid rgba(246, 215, 129, 0.55)',
-        }}
-        title={`View ${world.summitTitle}`}
-      >
-        <Sparkles className="w-3 h-3 text-[#F6D781]" />
-        <span>{world.summitTitle}</span>
+          {isLocked ? `Locked · Lesson ${node.lessonNumber}` : node.lesson.title}
+        </span>
       </button>
     </div>
   );
-};
-
-/* ──────────────────────────────────────────────────────────────────────────
- * Active World Illustrated SVG Switcher (4 completely distinct worlds)
- * ────────────────────────────────────────────────────────────────────────── */
-
-const ActiveWorldBackdrop: React.FC<{ instrument: InstrumentType }> = ({ instrument }) => {
-  switch (instrument) {
-    case 'guitar':
-      return <GuitarGroveBackdropSvg height={MAP_CANVAS_HEIGHT} />;
-    case 'violin':
-      return <ViolinValleyBackdropSvg height={MAP_CANVAS_HEIGHT} />;
-    case 'bansuri':
-      return <BansuriBayBackdropSvg height={MAP_CANVAS_HEIGHT} />;
-    case 'keyboard':
-    default:
-      return <PianoKingdomBackdropSvg height={MAP_CANVAS_HEIGHT} />;
-  }
 };
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -851,18 +536,19 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 }) => {
   const { setActiveInstrument } = useInstrument();
   const progressService = useRef(UnifiedKingdomProgressService.getInstance());
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const mapViewportRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
 
   const [progressTick, setProgressTick] = useState(0);
-  const [isWorldMenuOpen, setIsWorldMenuOpen] = useState(false);
   const [previewNode, setPreviewNode] = useState<ResolvedMapLessonNode | null>(null);
   const [activeLessonNode, setActiveLessonNode] = useState<ResolvedMapLessonNode | null>(null);
   const [statusToast, setStatusToast] = useState<string | null>(null);
+  const [shakingLessonId, setShakingLessonId] = useState<string | null>(null);
   const toastTimeoutRef = useRef<number | null>(null);
+  const shakeTimeoutRef = useRef<number | null>(null);
 
   const activeWorld = WORLD_MAP[activeInstrument] || WORLD_MAP.keyboard;
   const pixiWorldKey = instrumentToWorldKey(activeInstrument);
+  const pathCoords = WORLD_PATH_COORDS[pixiWorldKey];
 
   // Real 24-node curriculum & completion state from UnifiedKingdomProgressService
   const lessonNodes = useMemo(
@@ -870,8 +556,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     [activeInstrument, progressTick]
   );
 
-  const positionedNodes = useMemo(
-    () => computeResponsiveNodePositions(lessonNodes),
+  const sortedLessonNodes = useMemo(
+    () => [...lessonNodes].sort((a, b) => a.lessonNumber - b.lessonNumber),
     [lessonNodes]
   );
 
@@ -885,26 +571,420 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     [activeInstrument, progressTick]
   );
 
-  // Build SVG path data for the full golden winding path & completed progress trail
-  const { fullPathD, completedPathD } = useMemo(() => {
-    const allPts = positionedNodes.map((p) => ({
-      x: Math.round(p.xPercent * 10),
-      y: p.yPx,
-    }));
+  const defaultActForCurrentLesson = useMemo(
+    () => clamp(Math.floor((currentActiveLessonNum - 1) / 8), 0, 2),
+    [currentActiveLessonNum]
+  );
 
-    let highestUnlockedIdx = 0;
-    positionedNodes.forEach((p, idx) => {
-      if (p.node.status !== 'locked') {
+  const [activeActIndex, setActiveActIndex] = useState<number>(defaultActForCurrentLesson);
+
+  // Sync active Act whenever instrument changes or learner advances into a new Act
+  useEffect(() => {
+    setActiveActIndex(defaultActForCurrentLesson);
+    setPreviewNode(null);
+    setActiveLessonNode(null);
+  }, [activeInstrument, defaultActForCurrentLesson]);
+
+  // Per-Act completion stats for the 3-Act Realm Switcher
+  const actSummaries = useMemo(() => {
+    return REALM_ACTS.map((act) => {
+      const slice = sortedLessonNodes.slice(act.start, act.end);
+      const completed = slice.filter((n) => n.status === 'completed').length;
+      const stars = slice.reduce((sum, n) => sum + n.stars, 0);
+      const hasCurrent = slice.some((n) => n.lessonNumber === currentActiveLessonNum);
+      return {
+        ...act,
+        title: activeWorld.actNames[act.index],
+        nodes: slice,
+        completed,
+        total: slice.length,
+        stars,
+        hasCurrent,
+      };
+    });
+  }, [sortedLessonNodes, currentActiveLessonNum, activeWorld]);
+
+  const activeActSummary = actSummaries[activeActIndex] || actSummaries[0];
+
+  // Pair the 8 lessons of the active Act with exact traced painted path coordinates
+  const actPositionedNodes = useMemo(() => {
+    return activeActSummary.nodes.map((node, idx) => {
+      const coord = pathCoords[idx] || pathCoords[pathCoords.length - 1];
+      return { node, x: coord.x, y: coord.y };
+    });
+  }, [activeActSummary, pathCoords]);
+
+  // Subtle golden stardust progress trail along unlocked/completed segment
+  const unlockedTrailD = useMemo(() => {
+    let highestUnlockedIdx = -1;
+    actPositionedNodes.forEach((item, idx) => {
+      if (item.node.status !== 'locked') {
         highestUnlockedIdx = idx;
       }
     });
+    if (highestUnlockedIdx < 1) return '';
+    return buildSubtleTrailPath(
+      actPositionedNodes.slice(0, highestUnlockedIdx + 1).map((p) => ({
+        x: p.x,
+        y: p.y,
+      }))
+    );
+  }, [actPositionedNodes]);
 
-    return {
-      fullPathD: buildSmoothSvgPath(allPts),
-      completedPathD: buildSmoothSvgPath(allPts.slice(0, highestUnlockedIdx + 1)),
+  /* ────────────────────────────────────────────────────────────────────────
+   * Real Portrait Camera Engine (Touch Drag + Pinch Zoom + Mouse Drag/Wheel)
+   * ──────────────────────────────────────────────────────────────────────── */
+  const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>({ w: 420, h: 720 });
+  const [camera, setCamera] = useState<CameraState>({ scale: 1, tx: 0, ty: 0 });
+  const [isDraggingOrPinching, setIsDraggingOrPinching] = useState(false);
+
+  const cameraRef = useRef<CameraState>(camera);
+  cameraRef.current = camera;
+
+  const viewportSizeRef = useRef(viewportSize);
+  viewportSizeRef.current = viewportSize;
+
+  const stageBase = useMemo(
+    () => getStageBaseSize(viewportSize.w, viewportSize.h),
+    [viewportSize.w, viewportSize.h]
+  );
+
+  // Compute ideal reset/focus camera framing for the current Act / active lesson
+  const computeFocusCamera = useCallback(
+    (vpW: number, vpH: number, targetScale = 1.0): CameraState => {
+      const { baseW, baseH } = getStageBaseSize(vpW, vpH);
+      const activeIdx = actPositionedNodes.findIndex(
+        (p) => p.node.lessonNumber === currentActiveLessonNum
+      );
+      const focusNode =
+        activeIdx >= 0
+          ? actPositionedNodes[activeIdx]
+          : actPositionedNodes[0] || { x: 50, y: 78 };
+
+      const scaledW = baseW * targetScale;
+      const scaledH = baseH * targetScale;
+      const targetTx =
+        targetScale <= 1.01
+          ? (vpW - scaledW) / 2
+          : vpW * 0.5 - (focusNode.x / 100) * scaledW;
+      const targetTy = vpH * 0.64 - (focusNode.y / 100) * scaledH;
+
+      return clampCamera(
+        { scale: targetScale, tx: targetTx, ty: targetTy },
+        vpW,
+        vpH,
+        baseW,
+        baseH
+      );
+    },
+    [actPositionedNodes, currentActiveLessonNum]
+  );
+
+  // Measure viewport via ResizeObserver & re-clamp camera cleanly
+  useEffect(() => {
+    const vpEl = viewportRef.current;
+    if (!vpEl) return;
+
+    const updateBounds = () => {
+      const rect = vpEl.getBoundingClientRect();
+      const nextW = Math.max(240, Math.round(rect.width));
+      const nextH = Math.max(360, Math.round(rect.height));
+      setViewportSize((prev) =>
+        Math.abs(prev.w - nextW) > 2 || Math.abs(prev.h - nextH) > 2
+          ? { w: nextW, h: nextH }
+          : prev
+      );
+      const { baseW, baseH } = getStageBaseSize(nextW, nextH);
+      setCamera((prev) => clampCamera(prev, nextW, nextH, baseW, baseH));
     };
-  }, [positionedNodes]);
 
+    updateBounds();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => updateBounds());
+      ro.observe(vpEl);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', updateBounds);
+    return () => window.removeEventListener('resize', updateBounds);
+  }, []);
+
+  // Re-frame cleanly on instrument or Act change
+  useEffect(() => {
+    const vp = viewportSizeRef.current;
+    setCamera(computeFocusCamera(vp.w, vp.h, 1.0));
+  }, [activeInstrument, activeActIndex, computeFocusCamera]);
+
+  // Drag / Pinch gesture refs
+  const dragStateRef = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    origTx: number;
+    origTy: number;
+    movedPx: number;
+  }>({ active: false, startX: 0, startY: 0, origTx: 0, origTy: 0, movedPx: 0 });
+
+  const pinchStateRef = useRef<{
+    active: boolean;
+    startDist: number;
+    startScale: number;
+    startCam: CameraState;
+    midX: number;
+    midY: number;
+  }>({
+    active: false,
+    startDist: 0,
+    startScale: 1,
+    startCam: { scale: 1, tx: 0, ty: 0 },
+    midX: 0,
+    midY: 0,
+  });
+
+  const suppressNextClickRef = useRef(false);
+
+  // Desktop Mouse Drag Panning
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('[data-map-hud="true"]')) return;
+
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      origTx: cameraRef.current.tx,
+      origTy: cameraRef.current.ty,
+      movedPx: 0,
+    };
+    suppressNextClickRef.current = false;
+    setIsDraggingOrPinching(true);
+  };
+
+  useEffect(() => {
+    const onMouseMove = (e: MouseEvent) => {
+      const drag = dragStateRef.current;
+      if (!drag.active) return;
+
+      const dx = e.clientX - drag.startX;
+      const dy = e.clientY - drag.startY;
+      drag.movedPx = Math.max(drag.movedPx, Math.hypot(dx, dy));
+      if (drag.movedPx > 7) {
+        suppressNextClickRef.current = true;
+      }
+
+      const vp = viewportSizeRef.current;
+      const { baseW, baseH } = getStageBaseSize(vp.w, vp.h);
+      setCamera(
+        clampCamera(
+          {
+            scale: cameraRef.current.scale,
+            tx: drag.origTx + dx,
+            ty: drag.origTy + dy,
+          },
+          vp.w,
+          vp.h,
+          baseW,
+          baseH
+        )
+      );
+    };
+
+    const onMouseUp = () => {
+      if (!dragStateRef.current.active) return;
+      dragStateRef.current.active = false;
+      setIsDraggingOrPinching(false);
+    };
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+  }, []);
+
+  // Touch Single-Finger Pan + Two-Finger Pinch-to-Zoom
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('[data-map-hud="true"]')) return;
+
+    if (e.touches.length === 2) {
+      dragStateRef.current.active = false;
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+      const rect = viewportRef.current?.getBoundingClientRect();
+      const midX = (t1.clientX + t2.clientX) / 2 - (rect?.left || 0);
+      const midY = (t1.clientY + t2.clientY) / 2 - (rect?.top || 0);
+
+      pinchStateRef.current = {
+        active: true,
+        startDist: dist,
+        startScale: cameraRef.current.scale,
+        startCam: { ...cameraRef.current },
+        midX,
+        midY,
+      };
+      suppressNextClickRef.current = true;
+      setIsDraggingOrPinching(true);
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0];
+      pinchStateRef.current.active = false;
+      dragStateRef.current = {
+        active: true,
+        startX: t.clientX,
+        startY: t.clientY,
+        origTx: cameraRef.current.tx,
+        origTy: cameraRef.current.ty,
+        movedPx: 0,
+      };
+      suppressNextClickRef.current = false;
+      setIsDraggingOrPinching(true);
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const vp = viewportSizeRef.current;
+    const { baseW, baseH } = getStageBaseSize(vp.w, vp.h);
+
+    if (e.touches.length === 2 && pinchStateRef.current.active) {
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+      const rect = viewportRef.current?.getBoundingClientRect();
+      const currMidX = (t1.clientX + t2.clientX) / 2 - (rect?.left || 0);
+      const currMidY = (t1.clientY + t2.clientY) / 2 - (rect?.top || 0);
+
+      const pinch = pinchStateRef.current;
+      const targetScale = pinch.startScale * (dist / pinch.startDist);
+      const zoomed = zoomAroundFocalPoint(
+        pinch.startCam,
+        targetScale,
+        pinch.midX,
+        pinch.midY,
+        vp.w,
+        vp.h,
+        baseW,
+        baseH
+      );
+      const panDx = currMidX - pinch.midX;
+      const panDy = currMidY - pinch.midY;
+      setCamera(
+        clampCamera(
+          { scale: zoomed.scale, tx: zoomed.tx + panDx, ty: zoomed.ty + panDy },
+          vp.w,
+          vp.h,
+          baseW,
+          baseH
+        )
+      );
+    } else if (e.touches.length === 1 && dragStateRef.current.active) {
+      const t = e.touches[0];
+      const drag = dragStateRef.current;
+      const dx = t.clientX - drag.startX;
+      const dy = t.clientY - drag.startY;
+      drag.movedPx = Math.max(drag.movedPx, Math.hypot(dx, dy));
+      if (drag.movedPx > 7) {
+        suppressNextClickRef.current = true;
+      }
+
+      setCamera(
+        clampCamera(
+          {
+            scale: cameraRef.current.scale,
+            tx: drag.origTx + dx,
+            ty: drag.origTy + dy,
+          },
+          vp.w,
+          vp.h,
+          baseW,
+          baseH
+        )
+      );
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 0) {
+      dragStateRef.current.active = false;
+      pinchStateRef.current.active = false;
+      setIsDraggingOrPinching(false);
+    } else if (e.touches.length === 1) {
+      // Transition cleanly from 2-finger pinch back to 1-finger drag
+      const t = e.touches[0];
+      pinchStateRef.current.active = false;
+      dragStateRef.current = {
+        active: true,
+        startX: t.clientX,
+        startY: t.clientY,
+        origTx: cameraRef.current.tx,
+        origTy: cameraRef.current.ty,
+        movedPx: 10,
+      };
+    }
+  };
+
+  // Desktop Mouse Wheel Smooth Zoom (non-passive so viewport zoom doesn't scroll page)
+  useEffect(() => {
+    const vpEl = viewportRef.current;
+    if (!vpEl) return;
+
+    const onWheel = (e: WheelEvent) => {
+      if ((e.target as HTMLElement).closest('[data-map-hud="true"]')) return;
+      e.preventDefault();
+
+      const rect = vpEl.getBoundingClientRect();
+      const focalX = e.clientX - rect.left;
+      const focalY = e.clientY - rect.top;
+      const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
+
+      const vp = viewportSizeRef.current;
+      const { baseW, baseH } = getStageBaseSize(vp.w, vp.h);
+
+      setCamera((prev) =>
+        zoomAroundFocalPoint(
+          prev,
+          prev.scale * zoomFactor,
+          focalX,
+          focalY,
+          vp.w,
+          vp.h,
+          baseW,
+          baseH
+        )
+      );
+    };
+
+    vpEl.addEventListener('wheel', onWheel, { passive: false });
+    return () => vpEl.removeEventListener('wheel', onWheel);
+  }, []);
+
+  // Programmatic Camera Controls (+ / - / Reset & Focus Current)
+  const handleStepZoom = useCallback((delta: number) => {
+    const vp = viewportSizeRef.current;
+    const { baseW, baseH } = getStageBaseSize(vp.w, vp.h);
+    setCamera((prev) =>
+      zoomAroundFocalPoint(
+        prev,
+        prev.scale + delta,
+        vp.w / 2,
+        vp.h / 2,
+        vp.w,
+        vp.h,
+        baseW,
+        baseH
+      )
+    );
+  }, []);
+
+  const handleResetAndFocusCurrent = useCallback(() => {
+    setActiveActIndex(defaultActForCurrentLesson);
+    const vp = viewportSizeRef.current;
+    setCamera(computeFocusCamera(vp.w, vp.h, 1.0));
+  }, [defaultActForCurrentLesson, computeFocusCamera]);
+
+  /* ────────────────────────────────────────────────────────────────────────
+   * Toast, Node Selection & Curriculum Launch Handlers
+   * ──────────────────────────────────────────────────────────────────────── */
   const showToast = useCallback((message: string) => {
     setStatusToast(message);
     if (toastTimeoutRef.current) {
@@ -915,62 +995,42 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     }, 2600);
   }, []);
 
-  const scrollToActiveLesson = useCallback(
-    (behavior: ScrollBehavior = 'smooth') => {
-      const container = scrollContainerRef.current;
-      if (!container) return;
-      const target =
-        positionedNodes.find((p) => p.node.lessonNumber === currentActiveLessonNum) ||
-        positionedNodes[0];
-      if (!target) return;
-      // Frame the active node in the lower third so Nodes 1, 2, 3 and the golden S-path
-      // are all visible together right beneath the World Skyline Header Banner.
-      const desiredTop = Math.max(0, target.yPx - container.clientHeight * 0.72);
-      container.scrollTo({ top: desiredTop, behavior });
-    },
-    [positionedNodes, currentActiveLessonNum]
-  );
-
-  const scrollToSummit = useCallback(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-    container.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  useEffect(() => {
-    setPreviewNode(null);
-    setActiveLessonNode(null);
-    setIsWorldMenuOpen(false);
-    const rafId = window.requestAnimationFrame(() => {
-      scrollToActiveLesson('auto');
-    });
-    const timer = window.setTimeout(() => {
-      scrollToActiveLesson('auto');
-    }, 100);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.clearTimeout(timer);
-    };
-  }, [activeInstrument, scrollToActiveLesson]);
-
   useEffect(() => {
     return () => {
-      if (toastTimeoutRef.current) {
-        window.clearTimeout(toastTimeoutRef.current);
-      }
+      if (toastTimeoutRef.current) window.clearTimeout(toastTimeoutRef.current);
+      if (shakeTimeoutRef.current) window.clearTimeout(shakeTimeoutRef.current);
     };
   }, []);
+
+  // Close lesson preview on Escape
+  useEffect(() => {
+    if (!previewNode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewNode(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewNode]);
 
   const handleSelectInstrument = (nextInstrument: InstrumentType) => {
-    setIsWorldMenuOpen(false);
     if (nextInstrument !== activeInstrument) {
       setActiveInstrument(nextInstrument);
     }
   };
 
   const handleNodeTap = (node: ResolvedMapLessonNode) => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      return;
+    }
     if (node.status === 'locked') {
-      showToast(`Complete Lesson ${node.lessonNumber - 1} to unlock Lesson ${node.lessonNumber}`);
+      setShakingLessonId(node.lesson.id);
+      if (shakeTimeoutRef.current) window.clearTimeout(shakeTimeoutRef.current);
+      shakeTimeoutRef.current = window.setTimeout(() => setShakingLessonId(null), 460);
+      showToast(
+        `Complete Lesson ${Math.max(1, node.lessonNumber - 1)} first to unlock Lesson ${node.lessonNumber}`
+      );
+      return;
     }
     setPreviewNode(node);
   };
@@ -1000,7 +1060,6 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     );
   };
 
-  // Extract real curriculum objectives for the lesson preview card (no fake placeholders)
   const previewObjectives = useMemo(() => {
     if (!previewNode) return [];
     if (
@@ -1033,429 +1092,653 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     );
   }
 
+  const progressPct = Math.round(
+    (instrumentStats.completedCount / Math.max(1, instrumentStats.totalCount)) * 100
+  );
+
   return (
     <section
-      className="relative w-full max-w-3xl mx-auto flex flex-col gap-3 pb-24 safe-area-bottom select-none overflow-x-hidden animate-in fade-in duration-300"
+      className="relative w-full max-w-[1140px] mx-auto select-none animate-in fade-in duration-300"
       aria-label={`${activeWorld.worldName} Interactive Adventure Map`}
     >
-      {/* Local animations for nodes & mentor companion */}
+      {/* Scoped animations for sculpted 3D platforms, mentor medallion & locked shake */}
       <style>{`
-        @keyframes vibexMapNodePulse {
+        @keyframes vibexBeaconRing {
           0%, 100% {
-            box-shadow: 0 4px 20px rgba(244,96,123,0.62), 0 5px 0 rgba(168,48,74,0.48), inset 0 2px 5px rgba(255,255,255,0.6);
+            transform: translate(-50%, -42%) scale(0.92);
+            opacity: 0.85;
           }
           50% {
-            box-shadow: 0 0 28px rgba(249,158,133,0.95), 0 4px 24px rgba(244,96,123,0.85), 0 5px 0 rgba(168,48,74,0.48), inset 0 2px 5px rgba(255,255,255,0.8);
-          }
-        }
-        @keyframes vibexMapNodeInProgress {
-          0%, 100% {
-            box-shadow: 0 0 0 4px rgba(90,154,214,0.65), 0 4px 22px rgba(90,154,214,0.72), 0 5px 0 rgba(45,38,84,0.5);
-          }
-          50% {
-            box-shadow: 0 0 0 7px rgba(90,154,214,0.92), 0 0 30px rgba(90,154,214,0.95), 0 5px 0 rgba(45,38,84,0.5);
+            transform: translate(-50%, -42%) scale(1.18);
+            opacity: 0.25;
           }
         }
         @keyframes vibexMentorFloat {
           0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-6px); }
+          50% { transform: translateY(-5px); }
         }
-        .vibex-map-node-pulse {
-          animation: vibexMapNodePulse 2.2s ease-in-out infinite;
+        @keyframes vibexNodeShake {
+          0%, 100% { transform: translateX(0); }
+          20% { transform: translateX(-5px); }
+          40% { transform: translateX(5px); }
+          60% { transform: translateX(-3px); }
+          80% { transform: translateX(3px); }
         }
-        .vibex-map-node-inprogress {
-          animation: vibexMapNodeInProgress 1.9s ease-in-out infinite;
+        @keyframes vibexActFade {
+          0% { opacity: 0; transform: scale(0.96); }
+          100% { opacity: 1; transform: scale(1); }
+        }
+        .vibex-beacon-ring {
+          animation: vibexBeaconRing 2.1s ease-in-out infinite;
         }
         .vibex-mentor-float {
-          animation: vibexMentorFloat 3.1s ease-in-out infinite;
+          animation: vibexMentorFloat 3s ease-in-out infinite;
+        }
+        .vibex-node-shake {
+          animation: vibexNodeShake 0.42s ease-in-out;
+        }
+        .vibex-act-fade {
+          animation: vibexActFade 0.26s ease-out;
         }
         @media (prefers-reduced-motion: reduce) {
-          .vibex-map-node-pulse,
-          .vibex-map-node-inprogress,
-          .vibex-mentor-float {
+          .vibex-beacon-ring,
+          .vibex-mentor-float,
+          .vibex-node-shake,
+          .vibex-act-fade {
             animation: none;
           }
         }
       `}</style>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          TOP BAR — Back/Center + World Name Ribbon + Progress Badge + 4 Tabs
-         ═══════════════════════════════════════════════════════════════ */}
-      <div
-        className="relative z-30 rounded-3xl px-3 sm:px-4 py-3 flex flex-col gap-2.5 w-full"
-        style={{
-          background: 'rgba(255, 255, 255, 0.16)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          border: '1.5px solid rgba(255, 255, 255, 0.28)',
-          boxShadow: '0 10px 30px rgba(45, 38, 84, 0.28)',
-        }}
-      >
-        {/* Top Row: Back/Center Button + World Name Ribbon + Honest Progress Badge */}
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              type="button"
-              onClick={() => scrollToActiveLesson('smooth')}
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white transition-transform hover:scale-105 active:scale-95"
-              style={{
-                background: 'rgba(255, 255, 255, 0.2)',
-                border: '1.5px solid rgba(255, 255, 255, 0.34)',
-              }}
-              aria-label="Center map on current lesson"
-              title="Center on current lesson"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-
-            {/* Tactile World Name Ribbon */}
-            <button
-              type="button"
-              onClick={() => setIsWorldMenuOpen((prev) => !prev)}
-              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full text-white transition-transform hover:scale-[1.01] active:scale-95 min-w-0 shadow-md"
-              style={{
-                background: activeWorld.ribbonGradient,
-                border: '1.5px solid rgba(255, 255, 255, 0.5)',
-              }}
-              aria-expanded={isWorldMenuOpen}
-              aria-haspopup="listbox"
-            >
-              <MapIcon className="w-4 h-4 text-[#F6D781] shrink-0" />
-              <span className="text-sm sm:text-base font-black tracking-tight truncate">
-                {activeWorld.worldName}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-white/90 shrink-0 transition-transform duration-200 ${
-                  isWorldMenuOpen ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-          </div>
-
-          {/* Progress Badge */}
-          <div
-            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-mono font-extrabold text-white shrink-0"
-            style={{
-              background: 'rgba(45, 38, 84, 0.44)',
-              border: '1.5px solid rgba(255, 255, 255, 0.25)',
-            }}
-          >
-            <span className="text-[#78C681]">
-              {instrumentStats.completedCount}/{instrumentStats.totalCount}
-            </span>
-            <span className="text-white/35">·</span>
-            <span className="flex items-center gap-1 text-[#F6D781]">
-              <Star className="w-3.5 h-3.5 fill-[#F6D781] text-[#F6D781]" />
-              {instrumentStats.totalStars}
-            </span>
-          </div>
-        </div>
-
-        {/* World Selector Dropdown */}
-        {isWorldMenuOpen && (
-          <div
-            role="listbox"
-            aria-label="Choose Adventure World"
-            className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 animate-in fade-in slide-in-from-top-1 duration-150"
-          >
-            {WORLDS.map((world) => {
-              const stats = progressService.current.getInstrumentStats(world.id);
-              const selected = world.id === activeInstrument;
-              return (
-                <button
-                  key={world.id}
-                  type="button"
-                  onClick={() => handleSelectInstrument(world.id)}
-                  className="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl text-left transition-transform hover:scale-[1.01]"
-                  style={{
-                    background: selected
-                      ? 'linear-gradient(135deg, rgba(244,96,123,0.95), rgba(249,158,133,0.95))'
-                      : 'rgba(45, 38, 84, 0.5)',
-                    border: selected
-                      ? '1.5px solid rgba(255,255,255,0.65)'
-                      : '1px solid rgba(255,255,255,0.2)',
-                  }}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-xl shrink-0">{world.icon}</span>
-                    <div className="min-w-0">
-                      <div className="text-xs font-black text-white truncate">
-                        {world.worldName}
-                      </div>
-                      <div className="text-[10px] text-white/80 truncate">
-                        {world.tagline}
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-mono font-bold text-[#F6D781] shrink-0">
-                    {stats.completedCount}/{stats.totalCount}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* 4 Tactile Instrument Tabs (Piano | Guitar | Violin | Bansuri) */}
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2" role="tablist" aria-label="Instrument Worlds">
-          {WORLDS.map((world) => {
-            const isActive = world.id === activeInstrument;
-            return (
-              <button
-                key={world.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleSelectInstrument(world.id)}
-                className={`flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:px-2.5 rounded-2xl text-[11px] sm:text-xs font-black transition-all duration-200 min-w-0 ${
-                  isActive
-                    ? 'text-white scale-[1.02]'
-                    : 'text-white/85 hover:text-white hover:bg-white/15'
-                }`}
-                style={
-                  isActive
-                    ? {
-                        background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-                        boxShadow: '0 4px 14px rgba(244, 96, 123, 0.5), inset 0 1px 2px rgba(255,255,255,0.5)',
-                        border: '1.5px solid rgba(255, 255, 255, 0.55)',
-                      }
-                    : {
-                        background: 'rgba(255, 255, 255, 0.14)',
-                        border: '1px solid rgba(255, 255, 255, 0.2)',
-                      }
-                }
-              >
-                <span className="text-sm sm:text-base leading-none shrink-0" aria-hidden="true">
-                  {world.icon}
-                </span>
-                <span className="truncate">{world.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          INTERACTIVE PIXIJS + STORYBOOK SVG ADVENTURE MAP VIEWPORT
-         ═══════════════════════════════════════════════════════════════ */}
-      <div
-        ref={mapViewportRef}
-        className="relative w-full rounded-3xl overflow-hidden flex flex-col"
-        style={{
-          height: 'clamp(460px, calc(100dvh - 245px), 740px)',
-          border: '2px solid rgba(255, 255, 255, 0.3)',
-          boxShadow: '0 16px 42px rgba(45, 38, 84, 0.45)',
-        }}
-      >
-        {/* Pinned Illustrated World Skyline Header Banner (Castle / Treehouse / Pavilion / Pagoda) */}
-        <WorldSkylineHeaderBanner
-          instrument={activeInstrument}
-          world={activeWorld}
-          onJumpToSummit={scrollToSummit}
-        />
-
-        {/* Scrollable 4-World Landscape + Golden Stepping-Stone Path + 24 Nodes */}
+      {/* Atmospheric Blurred-World Backdrop on Tablet/Desktop (zero awkward empty voids!) */}
+      <div className="relative md:rounded-[34px] md:p-4 xl:p-5 md:overflow-hidden md:border md:border-white/20 md:shadow-[0_24px_60px_rgba(28,16,66,0.45)]">
         <div
-          ref={scrollContainerRef}
-          className="relative flex-1 w-full overflow-y-auto overflow-x-hidden"
-          aria-label={`${activeWorld.worldName} Scrollable Adventure Path`}
+          aria-hidden="true"
+          className="hidden md:block pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <div className="relative w-full" style={{ height: `${MAP_CANVAS_HEIGHT}px` }}>
-            {/* 1. Bespoke Storybook World SVG Environment */}
-            <ActiveWorldBackdrop instrument={activeInstrument} />
+          <img
+            src={activeWorld.mapImage}
+            alt=""
+            className="w-full h-full object-cover blur-2xl scale-115 opacity-55 transition-opacity duration-500"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(45, 34, 92, 0.72) 0%, rgba(89, 78, 173, 0.52) 55%, rgba(45, 34, 92, 0.76) 100%)',
+            }}
+          />
+        </div>
 
-            {/* 2. Winding Golden Stepping-Stone S-Path SVG */}
-            <svg
-              viewBox={`0 0 ${MAP_PATH_VIEWBOX_W} ${MAP_CANVAS_HEIGHT}`}
-              preserveAspectRatio="none"
-              className="absolute inset-0 w-full h-full pointer-events-none"
-              aria-hidden="true"
+        {/* Main Responsive Layout: Full-Bleed Portrait Stage (+ Wide Desktop Companion Panel) */}
+        <div className="relative z-10 flex flex-col xl:flex-row items-center xl:items-stretch justify-center gap-5">
+          {/* ═════════════════════════════════════════════════════════════
+              PORTRAIT 9:16 INTERACTIVE ADVENTURE MAP STAGE
+             ═════════════════════════════════════════════════════════════ */}
+          <div
+            ref={viewportRef}
+            onMouseDown={handleMouseDown}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchEnd}
+            className={`relative w-full md:w-[min(92vw,520px)] xl:w-[490px] xl:shrink-0 h-[calc(100dvh-152px)] min-h-[540px] max-h-[860px] md:h-[calc(100dvh-124px)] md:min-h-[640px] md:max-h-[880px] rounded-[28px] overflow-hidden shadow-[0_22px_54px_rgba(24,14,60,0.58)] border-2 border-white/30 bg-[#3B2E78] ${
+              isDraggingOrPinching ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
+            style={{ touchAction: 'none' }}
+            data-adventure-viewport={pixiWorldKey}
+          >
+            {/* ── TRANSFORMABLE 9:16 PAINTED WORLD STAGE ── */}
+            <div
+              className={`absolute top-0 left-0 will-change-transform ${
+                isDraggingOrPinching ? '' : 'transition-transform duration-300 ease-out'
+              }`}
+              style={{
+                width: `${stageBase.baseW}px`,
+                height: `${stageBase.baseH}px`,
+                transformOrigin: '0 0',
+                transform: `translate3d(${camera.tx}px, ${camera.ty}px, 0) scale(${camera.scale})`,
+              }}
             >
-              <defs>
-                <linearGradient id="vibexGoldenPath" x1="0" y1="1" x2="0" y2="0">
-                  <stop offset="0%" stopColor="#F6D781" />
-                  <stop offset="50%" stopColor="#F99E85" />
-                  <stop offset="100%" stopColor="#F6D781" />
-                </linearGradient>
-              </defs>
-
-              {/* Stepping-stone road shadow base */}
-              <path
-                d={fullPathD}
-                fill="none"
-                stroke="rgba(45, 38, 84, 0.32)"
-                strokeWidth="28"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
+              {/* 1. Bespoke 3D-Illustrated 9:16 Painted World Artwork */}
+              <img
+                src={activeWorld.mapImage}
+                alt={`${activeWorld.worldName} illustrated adventure world`}
+                draggable={false}
+                className="block w-full h-full object-fill select-none pointer-events-none"
               />
 
-              {/* Main winding golden stepping-stone trail */}
-              <path
-                d={fullPathD}
-                fill="none"
-                stroke="url(#vibexGoldenPath)"
-                strokeWidth="15"
-                strokeDasharray="18 14"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
-                opacity="0.92"
-              />
-
-              {/* Solid glowing trail up to highest unlocked node */}
-              {completedPathD && (
-                <path
-                  d={completedPathD}
-                  fill="none"
-                  stroke="#F6D781"
-                  strokeWidth="8.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  vectorEffect="non-scaling-stroke"
-                  opacity="0.96"
-                />
+              {/* 2. Ultra-Subtle Golden Stardust Progress Shimmer along Unlocked Cobblestone Segment */}
+              {unlockedTrailD && (
+                <svg
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none absolute inset-0 w-full h-full z-[6]"
+                  aria-hidden="true"
+                >
+                  <path
+                    d={unlockedTrailD}
+                    fill="none"
+                    stroke="#F6D781"
+                    strokeWidth="3.5"
+                    strokeDasharray="6 9"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    opacity="0.58"
+                  />
+                </svg>
               )}
 
-              {/* Subtle white sparkle dashes along path center */}
-              <path
-                d={fullPathD}
-                fill="none"
-                stroke="rgba(255, 255, 255, 0.58)"
-                strokeWidth="3"
-                strokeDasharray="6 20"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
+              {/* 3. PixiJS Transparent Atmospheric FX Overlay (Waterfall Sparkles, Fireflies, Notes, Tap Ripples) */}
+              <PixiAdventureCanvas
+                world={pixiWorldKey}
+                interactionTargetRef={viewportRef}
+                className="z-[10]"
               />
-            </svg>
 
-            {/* 3. Summit Landmark Banner */}
-            <div
-              className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full text-xs font-black tracking-wide text-white shadow-lg whitespace-nowrap"
-              style={{
-                top: '412px',
-                background: 'rgba(89, 78, 173, 0.78)',
-                backdropFilter: 'blur(12px)',
-                border: '1.5px solid rgba(246, 215, 129, 0.65)',
-              }}
-            >
-              ✨ {activeWorld.summitTitle} ✨
+              {/* 4. 8 Raised 3D Sculpted Lesson Platforms for the Active Realm Act */}
+              <div key={`${pixiWorldKey}-act-${activeActIndex}`} className="absolute inset-0 z-[15] vibex-act-fade">
+                {actPositionedNodes.map(({ node, x, y }) => {
+                  const isCurrent = node.lessonNumber === currentActiveLessonNum;
+                  return (
+                    <div
+                      key={node.lesson.id}
+                      className="absolute"
+                      style={{
+                        left: `${x}%`,
+                        top: `${y}%`,
+                        transform: 'translate(-50%, -50%)',
+                        zIndex: isCurrent ? 25 : 15,
+                      }}
+                    >
+                      <SculptedLessonPlatform
+                        node={node}
+                        world={activeWorld}
+                        coordX={x}
+                        isCurrentActive={isCurrent}
+                        isSelected={previewNode?.lesson.id === node.lesson.id}
+                        isShaking={shakingLessonId === node.lesson.id}
+                        onSelect={() => handleNodeTap(node)}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* 4. 24 Real Curriculum Lesson Nodes + Official Vibe/Echo Map Companion */}
-            {positionedNodes.map(({ node, xPercent, yPx }) => {
-              const isCurrent = node.lessonNumber === currentActiveLessonNum;
-              return (
-                <div
-                  key={node.lesson.id}
-                  className="absolute z-10"
+            {/* ── FLOATING COMPACT TOP OVERLAY (directly over painted sky) ── */}
+            <div
+              data-map-hud="true"
+              className="absolute top-2.5 inset-x-2.5 z-30 rounded-[22px] px-2.5 py-2 flex flex-col gap-2"
+              style={{
+                background: 'rgba(89, 78, 173, 0.55)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                border: '1.5px solid rgba(255, 255, 255, 0.28)',
+                boxShadow:
+                  '0 10px 26px rgba(32, 18, 76, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+              }}
+            >
+              {/* Row 1: Back/Reset Camera + Glossy World Name Ribbon with Golden Crown + Progress Pill */}
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={handleResetAndFocusCurrent}
+                  className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-white transition-transform hover:scale-105 active:scale-95 cursor-pointer"
                   style={{
-                    left: `${xPercent}%`,
-                    top: `${yPx}px`,
-                    transform: 'translate(-50%, -50%)',
+                    background: 'rgba(255, 255, 255, 0.2)',
+                    border: '1.5px solid rgba(255, 255, 255, 0.38)',
+                  }}
+                  aria-label="Reset camera and focus current lesson"
+                  title="Reset camera & focus current lesson"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+
+                {/* Glossy World Name Ribbon with Golden Crown */}
+                <div
+                  className="flex items-center justify-center gap-1.5 px-3.5 py-1 rounded-full text-white min-w-0 shadow-md"
+                  style={{
+                    background: activeWorld.ribbonGradient,
+                    border: '1.5px solid rgba(255, 255, 255, 0.55)',
+                    boxShadow:
+                      '0 4px 14px rgba(45, 24, 92, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.45)',
                   }}
                 >
-                  <MapLessonNodeButton
-                    node={node}
-                    isCurrentActive={isCurrent}
-                    isSelected={previewNode?.lesson.id === node.lesson.id}
-                    onSelect={() => handleNodeTap(node)}
-                  />
-                  {isCurrent && (
-                    <MapMentorCompanion
-                      world={activeWorld}
-                      placeOnLeft={xPercent > 52}
-                    />
-                  )}
+                  <Crown className="w-3.5 h-3.5 fill-[#F6D781] text-[#F6D781] shrink-0" />
+                  <span className="text-xs sm:text-sm font-black tracking-tight truncate drop-shadow-sm">
+                    {activeWorld.worldName}
+                  </span>
                 </div>
-              );
-            })}
+
+                {/* Progress Pill (X/24 · ★ Y) */}
+                <div
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold text-white shrink-0"
+                  style={{
+                    background: 'rgba(45, 38, 84, 0.56)',
+                    border: '1.5px solid rgba(255, 255, 255, 0.28)',
+                  }}
+                >
+                  <span className="text-[#78C681]">
+                    {instrumentStats.completedCount}/{instrumentStats.totalCount}
+                  </span>
+                  <span className="text-white/35">·</span>
+                  <span className="flex items-center gap-0.5 text-[#F6D781]">
+                    <Star className="w-3 h-3 fill-[#F6D781] text-[#F6D781]" />
+                    {instrumentStats.totalStars}
+                  </span>
+                </div>
+              </div>
+
+              {/* Row 2: 4 Glossy Rounded Instrument Selector Tabs */}
+              <div
+                className="grid grid-cols-4 gap-1.5"
+                role="tablist"
+                aria-label="Select Instrument World"
+              >
+                {WORLDS.map((world) => {
+                  const isActive = world.id === activeInstrument;
+                  return (
+                    <button
+                      key={world.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => handleSelectInstrument(world.id)}
+                      className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-black transition-all duration-200 min-w-0 cursor-pointer ${
+                        isActive
+                          ? 'text-white scale-[1.02]'
+                          : 'text-white/85 hover:text-white hover:bg-white/15'
+                      }`}
+                      style={
+                        isActive
+                          ? {
+                              background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                              boxShadow:
+                                '0 4px 12px rgba(244, 96, 123, 0.52), inset 0 1.5px 0 rgba(255, 255, 255, 0.55)',
+                              border: '1.5px solid rgba(255, 255, 255, 0.65)',
+                            }
+                          : {
+                              background: 'rgba(255, 255, 255, 0.14)',
+                              border: '1px solid rgba(255, 255, 255, 0.22)',
+                            }
+                      }
+                    >
+                      <span className="text-xs leading-none shrink-0" aria-hidden="true">
+                        {world.icon}
+                      </span>
+                      <span className="truncate">{world.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* ── FLOATING STATUS / LOCKED TOAST ── */}
+            {statusToast && (
+              <div
+                data-map-hud="true"
+                role="status"
+                className="pointer-events-none absolute top-[104px] left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-full flex items-center gap-2 shadow-xl max-w-[90%] animate-in fade-in zoom-in-95 duration-200"
+                style={{
+                  background: 'rgba(45, 38, 84, 0.92)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1.5px solid rgba(246, 215, 129, 0.65)',
+                  color: '#FFFFFF',
+                }}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#F6D781] shrink-0" />
+                <span className="text-[11px] font-extrabold truncate">{statusToast}</span>
+              </div>
+            )}
+
+            {/* ── BOTTOM-LEFT: FLOATING REALM ACT SWITCHER PILL (Acts I / II / III) ── */}
+            <div
+              data-map-hud="true"
+              className="absolute bottom-3 left-2.5 z-30 flex items-center gap-0.5 p-1 rounded-full shadow-xl"
+              style={{
+                background: 'rgba(45, 38, 84, 0.76)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                border: '1.5px solid rgba(255, 255, 255, 0.26)',
+              }}
+              role="tablist"
+              aria-label="Realm Acts"
+            >
+              {actSummaries.map((act) => {
+                const isSelectedAct = act.index === activeActIndex;
+                return (
+                  <button
+                    key={act.roman}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelectedAct}
+                    onClick={() => setActiveActIndex(act.index)}
+                    className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10px] sm:text-[11px] font-black transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                      isSelectedAct
+                        ? 'text-white shadow-md'
+                        : 'text-white/80 hover:text-white hover:bg-white/10'
+                    }`}
+                    style={
+                      isSelectedAct
+                        ? {
+                            background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                            border: '1px solid rgba(255, 255, 255, 0.55)',
+                          }
+                        : undefined
+                    }
+                    title={`${act.roman}: Lessons ${act.rangeLabel} (${act.completed}/${act.total} completed)`}
+                  >
+                    <span>{act.roman}</span>
+                    <span
+                      className={`text-[9px] font-mono px-1.5 py-0.5 rounded-full ${
+                        isSelectedAct
+                          ? 'bg-white/25 text-white'
+                          : act.completed === act.total && act.total > 0
+                          ? 'bg-[#78C681]/30 text-[#78C681]'
+                          : 'bg-white/10 text-[#F6D781]'
+                      }`}
+                    >
+                      {act.completed}/{act.total}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* ── BOTTOM-RIGHT: FLOATING CAMERA CONTROLS (+ / - / Reset Focus) ── */}
+            <div
+              data-map-hud="true"
+              className="absolute bottom-3 right-2.5 z-30 flex flex-col gap-1 p-1 rounded-full shadow-xl"
+              style={{
+                background: 'rgba(45, 38, 84, 0.76)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                border: '1.5px solid rgba(255, 255, 255, 0.26)',
+              }}
+              aria-label="Map camera controls"
+            >
+              <button
+                type="button"
+                onClick={() => handleStepZoom(0.28)}
+                disabled={camera.scale >= MAX_SCALE - 0.02}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-all hover:bg-white/20 active:scale-90 disabled:opacity-40 cursor-pointer"
+                aria-label="Zoom in"
+                title="Zoom in"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStepZoom(-0.28)}
+                disabled={camera.scale <= MIN_SCALE + 0.02}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-all hover:bg-white/20 active:scale-90 disabled:opacity-40 cursor-pointer"
+                aria-label="Zoom out"
+                title="Zoom out"
+              >
+                <Minus className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleResetAndFocusCurrent}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-transform hover:scale-105 active:scale-90 cursor-pointer"
+                style={{
+                  background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                  boxShadow: '0 3px 10px rgba(244, 96, 123, 0.5)',
+                  border: '1px solid rgba(255, 255, 255, 0.6)',
+                }}
+                aria-label="Reset camera and focus current lesson"
+                title="Focus current lesson"
+              >
+                <Compass className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-        </div>
 
-        {/* 5. PixiJS Interactive Fantasy Atmosphere Layer (water ripples, starlight, clouds, notes, pointer ripples) */}
-        <PixiAdventureCanvas
-          world={pixiWorldKey}
-          interactionTargetRef={mapViewportRef}
-          className="z-[15]"
-        />
-
-        {/* Floating Status Toast inside Map */}
-        {statusToast && (
-          <div
-            className="pointer-events-none absolute top-[134px] sm:top-[146px] left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full flex items-center gap-2 shadow-xl max-w-[92%] animate-in fade-in zoom-in-95 duration-200"
+          {/* ═════════════════════════════════════════════════════════════
+              WIDE DESKTOP COMPANION CHAPTER PANEL (xl:flex)
+              Eliminates empty side voids on wide desktop screens while
+              keeping the 9:16 world painting pristine & undistorted.
+             ═════════════════════════════════════════════════════════════ */}
+          <aside
+            className="hidden xl:flex xl:flex-1 flex-col gap-4 rounded-[28px] p-5 min-w-0 max-h-[880px]"
             style={{
-              background: 'rgba(89, 78, 173, 0.94)',
-              backdropFilter: 'blur(14px)',
-              border: '1.5px solid rgba(246, 215, 129, 0.55)',
-              color: '#FFFFFF',
+              background: 'rgba(45, 36, 94, 0.58)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              border: '1.5px solid rgba(255, 255, 255, 0.24)',
+              boxShadow: '0 18px 42px rgba(24, 14, 60, 0.38)',
             }}
+            aria-label={`${activeWorld.worldName} Chapter Overview`}
           >
-            <Sparkles className="w-4 h-4 text-[#F6D781] shrink-0" />
-            <span className="text-xs font-black truncate">{statusToast}</span>
-          </div>
-        )}
+            {/* World Header + Mentor Portrait */}
+            <div className="flex items-center gap-3.5">
+              <div className="w-14 h-14 rounded-full overflow-hidden border-[2.5px] border-white shadow-lg bg-[#FFF9FD] shrink-0 flex items-center justify-center">
+                <OfficialMentorSprite
+                  mentor={activeWorld.mentorId}
+                  variant="portrait"
+                  size={56}
+                  shape="circle"
+                  alt={`${activeWorld.mentorName} — ${activeWorld.worldName} Mentor`}
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <Crown className="w-4 h-4 fill-[#F6D781] text-[#F6D781]" />
+                  <h2 className="text-xl font-black tracking-tight text-white truncate">
+                    {activeWorld.worldName}
+                  </h2>
+                </div>
+                <p className="text-xs font-semibold text-white/78 truncate mt-0.5">
+                  {activeWorld.tagline}
+                </p>
+              </div>
+            </div>
 
-        {/* Bottom-Left Active Lesson + Mentor Pill */}
-        <div
-          className="pointer-events-none absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full text-[11px] font-extrabold text-white flex items-center gap-1.5 max-w-[68%]"
-          style={{
-            background: 'rgba(45, 38, 84, 0.65)',
-            backdropFilter: 'blur(12px)',
-            border: '1px solid rgba(255, 255, 255, 0.25)',
-          }}
-        >
-          <Sparkles className="w-3.5 h-3.5 text-[#F6D781] shrink-0" />
-          <span className="truncate">
-            Lesson {currentActiveLessonNum} · {activeWorld.mentorName} guiding
-          </span>
+            {/* Overall Realm Progress Bar */}
+            <div
+              className="rounded-2xl p-3.5 flex flex-col gap-2"
+              style={{
+                background: 'rgba(255, 255, 255, 0.12)',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+              }}
+            >
+              <div className="flex items-center justify-between text-xs font-extrabold text-white">
+                <span>Realm Mastery</span>
+                <span className="font-mono text-[#F6D781]">
+                  {instrumentStats.completedCount}/{instrumentStats.totalCount} · {progressPct}%
+                </span>
+              </div>
+              <div className="w-full h-2.5 rounded-full bg-[#24184E]/60 overflow-hidden p-0.5">
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{
+                    width: `${Math.max(4, progressPct)}%`,
+                    background: 'linear-gradient(90deg, #78C681 0%, #F6D781 60%, #F99E85 100%)',
+                  }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] font-bold text-white/80">
+                <span className="flex items-center gap-1 text-[#F6D781]">
+                  <Star className="w-3.5 h-3.5 fill-[#F6D781]" />
+                  {instrumentStats.totalStars} / {instrumentStats.totalCount * 3} Stars
+                </span>
+                <span>
+                  {activeWorld.mentorName} guiding Lesson {currentActiveLessonNum}
+                </span>
+              </div>
+            </div>
+
+            {/* 3-Act Chapter Cards */}
+            <div className="grid grid-cols-3 gap-2">
+              {actSummaries.map((act) => {
+                const isSelectedAct = act.index === activeActIndex;
+                return (
+                  <button
+                    key={act.roman}
+                    type="button"
+                    onClick={() => setActiveActIndex(act.index)}
+                    className={`rounded-2xl p-2.5 text-left transition-all cursor-pointer ${
+                      isSelectedAct ? 'scale-[1.02]' : 'hover:bg-white/14'
+                    }`}
+                    style={
+                      isSelectedAct
+                        ? {
+                            background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                            border: '1.5px solid rgba(255, 255, 255, 0.6)',
+                            boxShadow: '0 6px 18px rgba(244, 96, 123, 0.42)',
+                          }
+                        : {
+                            background: 'rgba(255, 255, 255, 0.1)',
+                            border: '1px solid rgba(255, 255, 255, 0.18)',
+                          }
+                    }
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-white">{act.roman}</span>
+                      <span className="text-[10px] font-mono font-bold text-white/90">
+                        {act.completed}/{act.total}
+                      </span>
+                    </div>
+                    <div className="text-[11px] font-bold text-white/90 truncate mt-0.5">
+                      {act.title}
+                    </div>
+                    <div className="text-[10px] font-mono text-white/75 mt-0.5">
+                      Lessons {act.rangeLabel}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Act 8-Lesson Roadmap List */}
+            <div className="flex items-center justify-between pt-1">
+              <h3 className="text-xs font-black uppercase tracking-wider text-white/85">
+                {activeActSummary.roman} · {activeActSummary.title}
+              </h3>
+              <span className="text-[11px] font-mono font-bold text-[#F6D781]">
+                Lessons {activeActSummary.rangeLabel}
+              </span>
+            </div>
+
+            <div className="flex-1 overflow-y-auto pr-1 flex flex-col gap-2">
+              {activeActSummary.nodes.map((node) => {
+                const isLocked = node.status === 'locked';
+                const isCurrent = node.lessonNumber === currentActiveLessonNum;
+                const isCompleted = node.status === 'completed';
+
+                return (
+                  <button
+                    key={node.lesson.id}
+                    type="button"
+                    onClick={() => handleNodeTap(node)}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-left transition-all cursor-pointer ${
+                      isLocked
+                        ? 'opacity-70 hover:opacity-85'
+                        : 'hover:translate-x-0.5'
+                    }`}
+                    style={{
+                      background: isCurrent
+                        ? 'linear-gradient(135deg, rgba(244,96,123,0.34), rgba(249,158,133,0.22))'
+                        : 'rgba(255, 255, 255, 0.1)',
+                      border: isCurrent
+                        ? '1.5px solid rgba(246, 215, 129, 0.65)'
+                        : '1px solid rgba(255, 255, 255, 0.16)',
+                    }}
+                  >
+                    <div
+                      className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-sm font-black"
+                      style={
+                        isCompleted
+                          ? {
+                              background: 'linear-gradient(135deg, #F6D781, #F99E85)',
+                              color: '#2D2654',
+                            }
+                          : node.status === 'in_progress'
+                          ? {
+                              background: 'linear-gradient(135deg, #5A9AD6, #594EAD)',
+                              color: '#FFFFFF',
+                            }
+                          : !isLocked
+                          ? {
+                              background: 'linear-gradient(135deg, #F4607B, #F99E85)',
+                              color: '#FFFFFF',
+                            }
+                          : {
+                              background: 'rgba(169, 155, 214, 0.35)',
+                              color: '#FFFFFF',
+                            }
+                      }
+                    >
+                      {isLocked ? <Lock className="w-4 h-4" /> : node.lessonNumber}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-black text-white truncate">
+                        {node.lesson.title}
+                      </div>
+                      <div className="text-[11px] font-medium text-white/70 truncate">
+                        {node.lesson.concept} · {node.lesson.durationMinutes} min
+                      </div>
+                    </div>
+
+                    {isCompleted ? (
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        {[1, 2, 3].map((s) => (
+                          <Star
+                            key={s}
+                            className={`w-3.5 h-3.5 ${
+                              s <= node.stars
+                                ? 'fill-[#F6D781] text-[#F6D781]'
+                                : 'text-white/25'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    ) : isCurrent ? (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black text-white bg-[#F4607B] shrink-0">
+                        Play
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
         </div>
-
-        {/* Bottom-Right Jump-to-Current Button */}
-        <button
-          type="button"
-          onClick={() => scrollToActiveLesson('smooth')}
-          className="absolute bottom-3 right-3 z-20 px-3 py-2 rounded-full text-xs font-black text-white flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95"
-          style={{
-            background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-            boxShadow: '0 4px 16px rgba(244, 96, 123, 0.55)',
-            border: '1.5px solid rgba(255, 255, 255, 0.6)',
-          }}
-          title="Center on current lesson"
-        >
-          <Compass className="w-4 h-4" />
-          <span className="hidden sm:inline">Current</span>
-        </button>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════
-          BRIGHT CLAYMORPHIC LESSON PREVIEW CARD (with Official Vibe / Echo PNG)
+          CLAYMORPHIC LESSON PREVIEW BOTTOM-SHEET / MODAL
          ═══════════════════════════════════════════════════════════════ */}
       {previewNode && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2.5 sm:p-4 animate-in fade-in duration-200"
           style={{
-            background: 'rgba(45, 38, 84, 0.58)',
+            background: 'rgba(34, 24, 72, 0.62)',
             backdropFilter: 'blur(8px)',
           }}
           onClick={() => setPreviewNode(null)}
         >
           <div
-            className="relative w-full max-w-md rounded-3xl p-5 sm:p-6 flex flex-col gap-4 animate-in zoom-in-95 duration-200"
+            className="relative w-full max-w-md rounded-[28px] p-5 sm:p-6 flex flex-col gap-4 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 max-h-[88dvh] overflow-y-auto"
             style={{
-              background: 'linear-gradient(180deg, #FFFBF7 0%, #F6F3FF 100%)',
+              background: 'linear-gradient(180deg, #FFFBF7 0%, #F5F1FF 100%)',
               color: '#2D2654',
               border: '2px solid #FFFFFF',
               boxShadow:
-                '0 22px 48px rgba(45, 38, 84, 0.36), inset 0 2px 6px rgba(255, 255, 255, 0.95)',
+                '0 24px 54px rgba(34, 22, 78, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.96)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Mobile Sheet Drag Handle Accent */}
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#594EAD]/25 mx-auto -mt-1.5" />
+
             {/* Close Button */}
             <button
               type="button"
               onClick={() => setPreviewNode(null)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer"
               style={{
                 background: '#EDE8FA',
                 color: '#594EAD',
@@ -1466,44 +1749,37 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               <X className="w-4 h-4" />
             </button>
 
-            {/* Header: Node Medallion + Real Lesson Title */}
+            {/* Header: Sculpted Lesson Medallion + Real Title & Badges */}
             <div className="flex items-center gap-3.5 pr-9">
               <div
                 className="w-14 h-14 rounded-full flex items-center justify-center text-xl font-black shrink-0"
                 style={
-                  previewNode.status === 'locked'
+                  previewNode.status === 'completed'
                     ? {
-                        background: 'rgba(89, 78, 173, 0.22)',
-                        border: '3px solid rgba(89, 78, 173, 0.35)',
-                        color: '#594EAD',
-                      }
-                    : previewNode.status === 'completed'
-                    ? {
-                        background: 'linear-gradient(135deg, #F6D781, #F99E85)',
+                        background: 'linear-gradient(155deg, #FFF0B3, #F6D781, #F99E85)',
                         border: '3px solid #FFFFFF',
+                        borderBottom: '5px solid #B86B2B',
                         boxShadow: '0 6px 16px rgba(246,215,129,0.55)',
                         color: '#2D2654',
                       }
                     : previewNode.status === 'in_progress'
                     ? {
-                        background: 'linear-gradient(135deg, #5A9AD6, #594EAD)',
+                        background: 'linear-gradient(155deg, #5A9AD6, #594EAD)',
                         border: '3px solid #FFFFFF',
+                        borderBottom: '5px solid #365E99',
                         boxShadow: '0 6px 16px rgba(90,154,214,0.55)',
                         color: '#FFFFFF',
                       }
                     : {
-                        background: 'linear-gradient(135deg, #F4607B, #F99E85)',
+                        background: 'linear-gradient(155deg, #F4607B, #F99E85)',
                         border: '3px solid #FFFFFF',
+                        borderBottom: '5px solid #B8294A',
                         boxShadow: '0 6px 16px rgba(244,96,123,0.48)',
                         color: '#FFFFFF',
                       }
                 }
               >
-                {previewNode.status === 'locked' ? (
-                  <Lock className="w-6 h-6" />
-                ) : (
-                  previewNode.lessonNumber
-                )}
+                {previewNode.lessonNumber}
               </div>
 
               <div className="min-w-0">
@@ -1512,7 +1788,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                     className="text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-full"
                     style={{ background: '#EDE8FA', color: '#594EAD' }}
                   >
-                    Lesson {previewNode.lessonNumber} · {activeWorld.worldName}
+                    Lesson {previewNode.lessonNumber} · {activeActSummary.roman}
                   </span>
                   {previewNode.status === 'completed' && (
                     <span
@@ -1565,7 +1841,10 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               </div>
               <ul className="flex flex-col gap-1">
                 {previewObjectives.map((obj, idx) => (
-                  <li key={idx} className="text-xs font-semibold text-[#2D2654] flex items-start gap-2">
+                  <li
+                    key={idx}
+                    className="text-xs font-semibold text-[#2D2654] flex items-start gap-2"
+                  >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#78C681] mt-1.5 shrink-0" />
                     <span>{obj}</span>
                   </li>
@@ -1573,7 +1852,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               </ul>
             </div>
 
-            {/* Metadata Pills */}
+            {/* Metadata Pills: Duration, XP Reward, Earned Stars */}
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div
                 className="p-2.5 rounded-2xl flex flex-col items-center gap-1"
@@ -1616,23 +1895,20 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               </div>
             </div>
 
-            {/* Official Vibe / Echo Mentor Guidance Block with Real PNG Sprite */}
+            {/* Official Circular Vibe / Echo Mentor Guidance */}
             <div
               className="p-3.5 rounded-2xl flex items-center gap-3"
               style={{
-                background: 'linear-gradient(135deg, rgba(249,158,133,0.16), rgba(90,154,214,0.12))',
+                background:
+                  'linear-gradient(135deg, rgba(249,158,133,0.16), rgba(90,154,214,0.12))',
                 border: '1.5px solid rgba(244, 96, 123, 0.22)',
               }}
             >
-              <div className="w-14 h-14 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-md bg-[#FFF9FD] flex items-center justify-center">
+              <div className="w-13 h-13 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-md bg-[#FFF9FD] flex items-center justify-center">
                 <OfficialMentorSprite
-                  mentor={
-                    activeWorld.mentorName.toLowerCase() === 'echo'
-                      ? 'echo'
-                      : 'vibe'
-                  }
+                  mentor={activeWorld.mentorId}
                   variant="portrait"
-                  size={56}
+                  size={52}
                   shape="circle"
                   alt={`${activeWorld.mentorName} Mentor`}
                 />
@@ -1648,79 +1924,62 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               </div>
             </div>
 
-            {/* Locked Notice vs Start / Resume / Revisit Action */}
-            {previewNode.status === 'locked' ? (
-              <div
-                className="p-3.5 rounded-2xl flex items-center gap-2.5 text-xs font-extrabold"
+            {/* Glossy CTA Row: Start / Resume / Revisit + Practice */}
+            <div className="flex items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => handleOpenLesson(previewNode)}
+                className="flex-1 py-3.5 px-4 rounded-2xl font-black text-xs text-white flex items-center justify-center gap-2 transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer"
                 style={{
-                  background: '#EDE8FA',
-                  color: '#594EAD',
-                  border: '1px solid rgba(89, 78, 173, 0.22)',
+                  background:
+                    previewNode.status === 'in_progress'
+                      ? 'linear-gradient(135deg, #5A9AD6 0%, #594EAD 100%)'
+                      : 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                  boxShadow:
+                    previewNode.status === 'in_progress'
+                      ? '0 5px 0 #365E99, 0 8px 20px rgba(90, 154, 214, 0.48)'
+                      : '0 5px 0 #B8294A, 0 8px 20px rgba(244, 96, 123, 0.48)',
+                  border: '1.5px solid rgba(255, 255, 255, 0.65)',
                 }}
-                data-locked-notice="true"
               >
-                <Lock className="w-4 h-4 shrink-0 text-[#F4607B]" />
-                <span>
-                  Complete Lesson {previewNode.lessonNumber - 1} first to unlock this lesson.
-                </span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2.5 pt-1">
+                {previewNode.status === 'completed' ? (
+                  <>
+                    <BookOpen className="w-4 h-4" />
+                    <span>Revisit Lesson</span>
+                  </>
+                ) : previewNode.status === 'in_progress' ? (
+                  <>
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>Resume Lesson</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>Start Lesson</span>
+                  </>
+                )}
+              </button>
+
+              {onNavigateToPractice && (
                 <button
                   type="button"
-                  onClick={() => handleOpenLesson(previewNode)}
-                  className="flex-1 py-3.5 px-4 rounded-2xl font-black text-xs text-white flex items-center justify-center gap-2 transition-transform hover:scale-[1.02] active:scale-95"
-                  style={{
-                    background:
-                      previewNode.status === 'in_progress'
-                        ? 'linear-gradient(135deg, #5A9AD6 0%, #594EAD 100%)'
-                        : 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-                    boxShadow:
-                      previewNode.status === 'in_progress'
-                        ? '0 6px 20px rgba(90, 154, 214, 0.48)'
-                        : '0 6px 20px rgba(244, 96, 123, 0.48)',
-                    border: '1.5px solid rgba(255, 255, 255, 0.65)',
+                  onClick={() => {
+                    setPreviewNode(null);
+                    onNavigateToPractice();
                   }}
+                  className="py-3.5 px-4 rounded-2xl font-extrabold text-xs flex items-center justify-center gap-1.5 transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer"
+                  style={{
+                    background: '#EDE8FA',
+                    color: '#594EAD',
+                    border: '1.5px solid rgba(89, 78, 173, 0.22)',
+                  }}
+                  title="Practice independently in Practice Studio"
                 >
-                  {previewNode.status === 'completed' ? (
-                    <>
-                      <BookOpen className="w-4 h-4" />
-                      <span>Revisit Lesson</span>
-                    </>
-                  ) : previewNode.status === 'in_progress' ? (
-                    <>
-                      <Play className="w-4 h-4 fill-current" />
-                      <span>Resume Lesson</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-4 h-4 fill-current" />
-                      <span>Start Lesson</span>
-                    </>
-                  )}
+                  <Zap className="w-4 h-4 text-[#F4607B]" />
+                  <span>Practice</span>
                 </button>
-
-                {onNavigateToPractice && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPreviewNode(null);
-                      onNavigateToPractice();
-                    }}
-                    className="py-3.5 px-4 rounded-2xl font-extrabold text-xs flex items-center justify-center gap-1.5 transition-transform hover:scale-[1.02] active:scale-95"
-                    style={{
-                      background: '#EDE8FA',
-                      color: '#594EAD',
-                      border: '1.5px solid rgba(89, 78, 173, 0.22)',
-                    }}
-                    title="Practice independently in Practice Studio"
-                  >
-                    <Zap className="w-4 h-4 text-[#F4607B]" />
-                    <span>Practice</span>
-                  </button>
-                )}
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       )}
