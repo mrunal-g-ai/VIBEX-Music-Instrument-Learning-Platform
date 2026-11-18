@@ -1,33 +1,86 @@
+from contextlib import asynccontextmanager
+import os
+from typing import List
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .database import engine, Base
-from .routers import auth, instruments, curriculum, practice, songs, ai_mentor
+from .database import Base, SessionLocal, check_database_connection, engine
+from .routers import (
+    admin,
+    ai_mentor,
+    auth,
+    curriculum,
+    instruments,
+    practice,
+    profile,
+    progress,
+    songs,
+)
+from .services.cache import cache
+from .services.seed import seed_catalog
 
-# Initialize tables
-Base.metadata.create_all(bind=engine)
+
+def _parse_cors_origins() -> List[str]:
+    raw = os.getenv("CORS_ORIGINS", "").strip()
+    if raw:
+        return [origin.strip() for origin in raw.split(",") if origin.strip()]
+    return [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+
+
+def _bootstrap_database() -> None:
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        seed_catalog(db)
+    finally:
+        db.close()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    _bootstrap_database()
+    yield
+
+
+# Ensure local/test runs that don't invoke lifespan still have schema & catalog ready
+_bootstrap_database()
 
 app = FastAPI(
     title="VIBEX Multi-Instrument Learning API",
-    description="Backend services for VIBEX: multi-instrument curriculum, real-time DSP, AI mentor, practice telemetry, and song studio.",
-    version="2.0.0",
+    description=(
+        "Production backend for VIBEX: PostgreSQL + Alembic persistence, Redis caching, "
+        "JWT auth, real progress & practice telemetry, Songs Studio, Admin CMS, DSP & Gemini AI Mentor."
+    ),
+    version="3.0.0",
+    lifespan=lifespan,
 )
 
-# Enable CORS for frontend development and production
+cors_origins = _parse_cors_origins()
+allow_wildcard = "*" in cors_origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=["*"] if allow_wildcard else cors_origins,
+    allow_origin_regex=None if allow_wildcard else r"https://.*\.vercel\.app",
+    allow_credentials=not allow_wildcard,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # Register routers
 app.include_router(auth.router)
+app.include_router(profile.router)
+app.include_router(progress.router)
 app.include_router(instruments.router)
 app.include_router(curriculum.router)
 app.include_router(practice.router)
 app.include_router(songs.router)
 app.include_router(ai_mentor.router)
+app.include_router(ai_mentor.mentor_proxy_router)
+app.include_router(admin.router)
 
 
 @app.get("/")
@@ -36,15 +89,17 @@ def root():
         "platform": "VIBEX Multi-Instrument Music Education Platform",
         "status": "online",
         "instruments": ["guitar", "keyboard", "violin", "bansuri"],
-        "version": "2.0.0",
+        "version": "3.0.0",
     }
 
 
 @app.get("/api/health")
 def health_check():
+    db_ok = check_database_connection()
     return {
-        "status": "healthy",
-        "database": "connected",
+        "status": "healthy" if db_ok else "degraded",
+        "database": "connected" if db_ok else "unreachable",
+        "cache": cache.backend_status(),
         "audio_engine": "online",
-        "ai_mentor": "ready",
+        "ai_mentor": "configured" if bool(os.getenv("GEMINI_API_KEY", "").strip()) else "unconfigured",
     }

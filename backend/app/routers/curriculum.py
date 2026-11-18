@@ -1,9 +1,13 @@
-from fastapi import APIRouter, HTTPException
-from typing import Dict, Any
+from typing import Any, Dict
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from ..database import get_db
+from ..models import Lesson
+from ..services.cache import cache
 
 router = APIRouter(prefix="/api/curriculum", tags=["Curriculum"])
 
-# Authoritative curriculum data matching frontend specifications
+# Authoritative curriculum structure matching frontend worlds
 CURRICULA_DATA: Dict[str, Any] = {
     "guitar": {
         "instrument": "guitar",
@@ -23,7 +27,7 @@ CURRICULA_DATA: Dict[str, Any] = {
                     {"id": "mod_2", "title": "Open String Picking & Tuning", "lessonsCount": 4},
                     {"id": "mod_3", "title": "Finger Independence (Spider Walk)", "lessonsCount": 4},
                     {"id": "mod_4", "title": "Major & Minor Open Chords", "lessonsCount": 7},
-                ]
+                ],
             },
             {
                 "levelNumber": 2,
@@ -35,7 +39,7 @@ CURRICULA_DATA: Dict[str, Any] = {
                 "modules": [
                     {"id": "mod_5", "title": "Barre Chords & Index Clamping", "lessonsCount": 5},
                     {"id": "mod_6", "title": "Folk & Pop Strumming Patterns", "lessonsCount": 4},
-                ]
+                ],
             },
             {
                 "levelNumber": 3,
@@ -47,7 +51,7 @@ CURRICULA_DATA: Dict[str, Any] = {
                 "modules": [
                     {"id": "mod_7", "title": "Minor Pentatonic Scale System", "lessonsCount": 4},
                     {"id": "mod_8", "title": "Expressive Lead Techniques", "lessonsCount": 5},
-                ]
+                ],
             },
             {
                 "levelNumber": 4,
@@ -59,7 +63,7 @@ CURRICULA_DATA: Dict[str, Any] = {
                 "modules": [
                     {"id": "mod_9", "title": "Modal Improvisation & Fretboard Navigation", "lessonsCount": 4},
                     {"id": "mod_10", "title": "Fingerstyle & Classical Polyphony", "lessonsCount": 3},
-                ]
+                ],
             },
             {
                 "levelNumber": 5,
@@ -70,9 +74,9 @@ CURRICULA_DATA: Dict[str, Any] = {
                 "focusSummary": "Concert soloing, sweep arpeggios, speed mastery, and expressive improvisation.",
                 "modules": [
                     {"id": "mod_11", "title": "Virtuoso Repertoire & Improvisation", "lessonsCount": 3},
-                ]
-            }
-        ]
+                ],
+            },
+        ],
     },
     "keyboard": {
         "instrument": "keyboard",
@@ -90,9 +94,9 @@ CURRICULA_DATA: Dict[str, Any] = {
                 "modules": [
                     {"id": "mod_k1", "title": "Keyboard Geography & Middle C", "lessonsCount": 4},
                     {"id": "mod_k2", "title": "C Major Triads & Hanon No. 1", "lessonsCount": 4},
-                ]
+                ],
             }
-        ]
+        ],
     },
     "violin": {
         "instrument": "violin",
@@ -110,9 +114,9 @@ CURRICULA_DATA: Dict[str, Any] = {
                 "modules": [
                     {"id": "mod_v1", "title": "Bow Hold & Open Strings (G-D-A-E)", "lessonsCount": 4},
                     {"id": "mod_v2", "title": "First Position & Twinkle Variations", "lessonsCount": 4},
-                ]
+                ],
             }
-        ]
+        ],
     },
     "bansuri": {
         "instrument": "bansuri",
@@ -130,16 +134,49 @@ CURRICULA_DATA: Dict[str, Any] = {
                 "modules": [
                     {"id": "mod_b1", "title": "Lip Aperture & Blowhole Alignment", "lessonsCount": 3},
                     {"id": "mod_b2", "title": "Swar Sadhana with Tanpura Drone", "lessonsCount": 4},
-                ]
+                ],
             }
-        ]
-    }
+        ],
+    },
 }
 
 
 @router.get("/{instrument}")
-def get_curriculum(instrument: str):
-    inst = instrument.lower()
+def get_curriculum(instrument: str, db: Session = Depends(get_db)):
+    inst = instrument.strip().lower()
     if inst not in CURRICULA_DATA:
-        raise HTTPException(status_code=404, detail=f"Curriculum not found for instrument '{instrument}'")
-    return CURRICULA_DATA[inst]
+        raise HTTPException(
+            status_code=404, detail=f"Curriculum not found for instrument '{instrument}'"
+        )
+
+    cache_key = f"curriculum:{inst}"
+    cached = cache.get_json(cache_key)
+    if cached is not None:
+        return cached
+
+    db_lessons = (
+        db.query(Lesson)
+        .filter(Lesson.instrument_slug == inst)
+        .order_by(Lesson.module_number.asc(), Lesson.lesson_number.asc())
+        .all()
+    )
+    payload = {
+        **CURRICULA_DATA[inst],
+        "lessons": [
+            {
+                "id": lesson.id,
+                "slug": lesson.slug,
+                "module_number": lesson.module_number,
+                "lesson_number": lesson.lesson_number,
+                "title": lesson.title,
+                "description": lesson.description,
+                "video_url": lesson.video_url,
+                "artwork_url": lesson.artwork_url,
+                "duration_minutes": lesson.duration_minutes,
+                "xp_reward": lesson.xp_reward,
+            }
+            for lesson in db_lessons
+        ],
+    }
+    cache.set_json(cache_key, payload, ttl_seconds=300)
+    return payload

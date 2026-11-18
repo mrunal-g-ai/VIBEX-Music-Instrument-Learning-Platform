@@ -1,7 +1,20 @@
 import datetime
-from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, ForeignKey, Text
+from sqlalchemy import (
+    Column,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import relationship
 from .database import Base
+
+
+def utcnow() -> datetime.datetime:
+    return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
 
 
 class User(Base):
@@ -9,74 +22,277 @@ class User(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String(255), unique=True, index=True, nullable=False)
-    name = Column(String(255), nullable=False)
+    username = Column(String(120), index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
-    active_instrument = Column(String(50), default="guitar")
-    experience_level = Column(String(50), default="Beginner")
-    streak_count = Column(Integer, default=7)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    avatar_url = Column(String(512), nullable=True)
+    selected_instrument = Column(String(50), default="guitar", nullable=False)
+    experience_level = Column(String(50), default="Beginner", nullable=False)
+    role = Column(String(32), default="learner", nullable=False)  # 'learner' | 'admin'
+    level = Column(Integer, default=1, nullable=False)
+    xp = Column(Integer, default=0, nullable=False)
+    streak_days = Column(Integer, default=0, nullable=False)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
 
-    progress_records = relationship("LessonProgress", back_populates="user", cascade="all, delete-orphan")
-    practice_sessions = relationship("PracticeSession", back_populates="user", cascade="all, delete-orphan")
-    skills = relationship("UserSkillStat", back_populates="user", cascade="all, delete-orphan")
-    achievements = relationship("UserAchievement", back_populates="user", cascade="all, delete-orphan")
+    progress_records = relationship(
+        "LessonProgress", back_populates="user", cascade="all, delete-orphan"
+    )
+    practice_sessions = relationship(
+        "PracticeSession", back_populates="user", cascade="all, delete-orphan"
+    )
+    favorite_songs = relationship(
+        "FavoriteSong", back_populates="user", cascade="all, delete-orphan"
+    )
+    skills = relationship(
+        "UserSkillStat", back_populates="user", cascade="all, delete-orphan"
+    )
+    achievements = relationship(
+        "UserAchievement", back_populates="user", cascade="all, delete-orphan"
+    )
+    uploaded_media = relationship("MediaAsset", back_populates="uploader")
+
+    # Backward-compatible property aliases for existing API consumers/tests
+    @property
+    def name(self) -> str:
+        return self.username
+
+    @property
+    def active_instrument(self) -> str:
+        return self.selected_instrument
+
+    @property
+    def streak_count(self) -> int:
+        return self.streak_days
+
+
+class Instrument(Base):
+    __tablename__ = "instruments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    slug = Column(String(50), unique=True, index=True, nullable=False)
+    name = Column(String(120), nullable=False)
+    world_name = Column(String(120), nullable=False)
+    mentor_name = Column(String(120), nullable=False)
+    description = Column(Text, nullable=True)
+    category = Column(String(100), nullable=True)
+    icon = Column(String(32), nullable=True)
+    accent_color = Column(String(32), nullable=True)
+    metadata_json = Column(Text, nullable=True)
+
+    lessons = relationship("Lesson", back_populates="instrument")
+    songs = relationship("Song", back_populates="instrument")
+    media_assets = relationship("MediaAsset", back_populates="instrument")
+
+
+class Lesson(Base):
+    __tablename__ = "lessons"
+
+    id = Column(Integer, primary_key=True, index=True)
+    slug = Column(String(120), unique=True, index=True, nullable=False)
+    instrument_slug = Column(
+        String(50),
+        ForeignKey("instruments.slug", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    module_number = Column(Integer, default=1, nullable=False)
+    lesson_number = Column(Integer, default=1, nullable=False)
+    title = Column(String(255), nullable=False)
+    description = Column(Text, nullable=True)
+    video_url = Column(String(512), nullable=True)
+    artwork_url = Column(String(512), nullable=True)
+    duration_minutes = Column(Integer, default=10, nullable=False)
+    xp_reward = Column(Integer, default=50, nullable=False)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
+
+    instrument = relationship("Instrument", back_populates="lessons")
+    progress_entries = relationship(
+        "LessonProgress", back_populates="lesson", cascade="all, delete-orphan"
+    )
 
 
 class LessonProgress(Base):
     __tablename__ = "lesson_progress"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
-    instrument = Column(String(50), index=True, nullable=False)
-    lesson_id = Column(String(100), index=True, nullable=False)
-    status = Column(String(50), default="not_started")  # not_started, in_progress, completed, mastered
-    accuracy = Column(Float, default=0.0)
-    current_step_index = Column(Integer, default=0)
-    last_updated = Column(DateTime, default=datetime.datetime.utcnow)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    lesson_id = Column(
+        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), index=True, nullable=True
+    )
+    lesson_slug = Column(String(120), index=True, nullable=True)
+    instrument_slug = Column(String(50), index=True, default="guitar", nullable=False)
+    status = Column(
+        String(32), default="available", nullable=False
+    )  # 'locked' | 'available' | 'in_progress' | 'completed'
+    stars = Column(Integer, default=0, nullable=False)
+    score = Column(Float, default=0.0, nullable=False)
+    current_step_index = Column(Integer, default=0, nullable=False)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
 
     user = relationship("User", back_populates="progress_records")
+    lesson = relationship("Lesson", back_populates="progress_entries")
+
+    @property
+    def instrument(self) -> str:
+        return self.instrument_slug
+
+    @property
+    def accuracy(self) -> float:
+        return self.score
+
+    @property
+    def last_updated(self) -> datetime.datetime:
+        return self.updated_at
+
+
+class Song(Base):
+    __tablename__ = "songs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    slug = Column(String(120), unique=True, index=True, nullable=True)
+    title = Column(String(255), index=True, nullable=False)
+    artist = Column(String(255), index=True, nullable=False)
+    instrument_slug = Column(
+        String(50),
+        ForeignKey("instruments.slug", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    difficulty = Column(String(64), index=True, default="Beginner", nullable=False)
+    category = Column(String(100), index=True, default="General", nullable=False)
+    duration_sec = Column(Integer, default=180, nullable=False)
+    audio_url = Column(String(512), nullable=True)
+    artwork_url = Column(String(512), nullable=True)
+    notes_json = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
+
+    instrument = relationship("Instrument", back_populates="songs")
+    favorites = relationship(
+        "FavoriteSong", back_populates="song", cascade="all, delete-orphan"
+    )
+
+
+class FavoriteSong(Base):
+    __tablename__ = "favorite_songs"
+    __table_args__ = (UniqueConstraint("user_id", "song_id", name="uq_user_favorite_song"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    song_id = Column(
+        Integer, ForeignKey("songs.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    created_at = Column(DateTime, default=utcnow, nullable=False)
+
+    user = relationship("User", back_populates="favorite_songs")
+    song = relationship("Song", back_populates="favorites")
 
 
 class PracticeSession(Base):
     __tablename__ = "practice_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
-    instrument = Column(String(50), index=True, nullable=False)
-    exercise_name = Column(String(255), nullable=False)
-    category = Column(String(100), default="Technique")
-    duration_minutes = Column(Integer, default=15)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True
+    )
+    instrument_slug = Column(String(50), index=True, nullable=False)
+    mode = Column(String(100), default="Free Practice", nullable=False)
+    exercise_name = Column(String(255), nullable=True)
+    category = Column(String(100), default="Technique", nullable=False)
     bpm = Column(Integer, nullable=True)
-    clean_repetitions = Column(Integer, default=0)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    duration_seconds = Column(Integer, default=0, nullable=False)
+    accuracy_score = Column(Float, default=0.0, nullable=False)
+    notes_played = Column(Integer, default=0, nullable=False)
+    clean_repetitions = Column(Integer, default=0, nullable=False)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
 
     user = relationship("User", back_populates="practice_sessions")
+
+    @property
+    def instrument(self) -> str:
+        return self.instrument_slug
+
+    @property
+    def duration_minutes(self) -> int:
+        return max(0, round(self.duration_seconds / 60))
+
+
+class Achievement(Base):
+    __tablename__ = "achievements"
+
+    id = Column(Integer, primary_key=True, index=True)
+    slug = Column(String(100), unique=True, index=True, nullable=False)
+    title = Column(String(255), nullable=False)
+    description = Column(Text, nullable=True)
+    icon = Column(String(64), nullable=True)
+    xp_reward = Column(Integer, default=25, nullable=False)
+    criteria_type = Column(String(64), nullable=True)
+    criteria_threshold = Column(Integer, default=1, nullable=False)
+
+    user_unlocks = relationship(
+        "UserAchievement", back_populates="achievement", cascade="all, delete-orphan"
+    )
+
+
+class UserAchievement(Base):
+    __tablename__ = "user_achievements"
+    __table_args__ = (
+        UniqueConstraint("user_id", "achievement_id", name="uq_user_achievement"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    achievement_id = Column(
+        Integer,
+        ForeignKey("achievements.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    unlocked_at = Column(DateTime, default=utcnow, nullable=False)
+
+    user = relationship("User", back_populates="achievements")
+    achievement = relationship("Achievement", back_populates="user_unlocks")
+
+
+class MediaAsset(Base):
+    __tablename__ = "media_assets"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(255), nullable=False)
+    media_type = Column(String(64), nullable=False)  # video, audio, image, sheet_music
+    url = Column(String(512), nullable=False)
+    instrument_slug = Column(
+        String(50),
+        ForeignKey("instruments.slug", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
+    uploaded_by = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True
+    )
+    created_at = Column(DateTime, default=utcnow, nullable=False)
+
+    instrument = relationship("Instrument", back_populates="media_assets")
+    uploader = relationship("User", back_populates="uploaded_media")
 
 
 class UserSkillStat(Base):
     __tablename__ = "user_skill_stats"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True
+    )
     instrument = Column(String(50), index=True, nullable=False)
     skill_id = Column(String(100), index=True, nullable=False)
     skill_name = Column(String(255), nullable=False)
-    status = Column(String(50), default="NOT_LEARNED")  # NOT_LEARNED, LEARNED, PRACTICING, IMPROVING, MASTERED
-    practice_count = Column(Integer, default=0)
+    status = Column(String(50), default="NOT_LEARNED", nullable=False)
+    practice_count = Column(Integer, default=0, nullable=False)
     best_bpm = Column(Integer, nullable=True)
-    last_practiced = Column(DateTime, default=datetime.datetime.utcnow)
+    last_practiced = Column(DateTime, default=utcnow, nullable=False)
 
     user = relationship("User", back_populates="skills")
-
-
-class UserAchievement(Base):
-    __tablename__ = "user_achievements"
-
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
-    achievement_id = Column(String(100), index=True, nullable=False)
-    title = Column(String(255), nullable=False)
-    description = Column(Text, nullable=True)
-    unlocked_at = Column(DateTime, default=datetime.datetime.utcnow)
-
-    user = relationship("User", back_populates="achievements")

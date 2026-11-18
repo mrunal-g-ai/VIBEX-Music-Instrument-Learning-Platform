@@ -11,56 +11,76 @@ interface BottomNavProps {
   onSelectTab: (tab: string) => void;
 }
 
-export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab }) => {
-  const items = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'map', label: 'Map', icon: Map },
-    { id: 'practice', label: 'Practice', icon: Music },
-    { id: 'songs', label: 'Songs', icon: ListMusic },
-    { id: 'profile', label: 'Profile', icon: User },
-  ];
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'map', label: 'Map', icon: Map },
+  { id: 'practice', label: 'Practice', icon: Music },
+  { id: 'songs', label: 'Songs', icon: ListMusic },
+  { id: 'profile', label: 'Profile', icon: User },
+] as const;
 
+export const BottomNav: React.FC<BottomNavProps> = ({
+  currentTab,
+  onSelectTab,
+}) => {
   return (
-    <nav
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 py-2 px-1 flex items-center justify-around transition-colors duration-300"
+    <div
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-1 pb-[env(safe-area-inset-bottom)] pointer-events-none"
       style={{
-        background: 'rgba(89,78,173,0.85)',
-        backdropFilter: 'blur(20px)',
-        borderTop: '1px solid rgba(255,255,255,0.2)',
-        boxShadow: '0 -4px 20px rgba(0,0,0,0.2)',
+        paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.65rem)',
       }}
     >
-      {items.map((item) => {
-        const Icon = item.icon;
-        const isActive = currentTab === item.id;
-        return (
-          <button
-            key={item.id}
-            onClick={() => onSelectTab(item.id)}
-            className="flex flex-col items-center gap-0.5 py-1 px-2 rounded-2xl transition-all"
-            style={{
-              color: isActive ? '#FFFFFF' : 'rgba(255,255,255,0.55)',
-            }}
-          >
-            <div
-              className="p-1.5 rounded-full transition-all"
-              style={{
-                backgroundColor: isActive ? 'rgba(244,96,123,0.85)' : 'transparent',
-                boxShadow: isActive ? '0 2px 10px rgba(244,96,123,0.5)' : 'none',
-                transform: isActive ? 'scale(1.1)' : 'scale(1)',
-              }}
+      <nav
+        aria-label="Primary navigation"
+        className="pointer-events-auto max-w-[460px] mx-auto bg-white/95 backdrop-blur-xl rounded-[28px] shadow-[0_10px_30px_rgba(56,39,117,0.32)] border border-white/80 px-2 py-1.5 flex items-center justify-between gap-1"
+        style={{
+          boxShadow:
+            '0 10px 30px rgba(56, 39, 117, 0.32), inset 0 2px 0 rgba(255, 255, 255, 0.96)',
+        }}
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = currentTab === item.id;
+
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectTab(item.id)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-2 px-1.5 rounded-2xl transition-all duration-200 cursor-pointer ${
+                isActive
+                  ? '-translate-y-0.5 text-white'
+                  : 'text-[#594EAD] hover:bg-[#594EAD]/8 active:scale-95'
+              }`}
+              style={
+                isActive
+                  ? {
+                      background:
+                        'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                      boxShadow:
+                        '0 6px 14px rgba(244, 96, 123, 0.42), inset 0 1.5px 0 rgba(255, 255, 255, 0.5)',
+                    }
+                  : undefined
+              }
             >
-              <Icon className="w-4 h-4" />
-            </div>
-            <span
-              className="text-[9px] font-bold tracking-tight whitespace-nowrap"
-              style={{ opacity: isActive ? 1 : 0.7 }}
-            >
-              {item.label.toUpperCase()}
-            </span>
-          </button>
-        );
-      })}
-    </nav>
+              <Icon
+                className="w-[18px] h-[18px] shrink-0"
+                strokeWidth={isActive ? 2.5 : 2.2}
+              />
+              <span
+                className={`text-[10px] leading-tight tracking-tight whitespace-nowrap ${
+                  isActive
+                    ? 'font-extrabold text-white'
+                    : 'font-bold text-[#594EAD]'
+                }`}
+              >
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
   );
 };

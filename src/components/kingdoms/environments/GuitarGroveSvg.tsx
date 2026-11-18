@@ -1,6 +1,13 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
+ *
+ * GuitarGroveSvg — Sunlit Spring Green & Dandelion Musical Woodland,
+ * Acoustic Guitar Wood Bridges, Fretboard Stone Pathways,
+ * Sound-Hole Treehouse Cottages & Glowing Musical Flowers.
+ * Strictly harmonised with Official 6-Colour VIBEX Palette:
+ * Dusty Red #F4607B | Dreamcicle #F99E85 | Dandelion #F6D781
+ * Spring Green #78C681 | Blue Lagoon #5A9AD6 | Plum Purple #594EAD
  */
 
 import React from 'react';
@@ -14,13 +21,316 @@ interface GuitarGroveSvgProps {
   onSelectLesson: (lesson: KingdomLesson) => void;
 }
 
+interface BackdropProps {
+  height?: number;
+  className?: string;
+}
+
+const SoundholeTreehouse: React.FC<{ x: number; y: number; scale?: number }> = ({
+  x,
+  y,
+  scale = 1,
+}) => (
+  <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+    <ellipse cx="0" cy="112" rx="74" ry="18" fill="#2D2654" opacity="0.22" />
+    {/* Acoustic Guitar Body Shaped Treehouse Trunk */}
+    <path
+      d="M-38,110 C-68,108 -72,62 -46,42 C-58,18 -46,-14 -20,-22 L20,-22 C46,-14 58,18 46,42 C72,62 68,108 38,110 Z"
+      fill="#F99E85"
+      stroke="#594EAD"
+      strokeOpacity="0.35"
+      strokeWidth="3"
+    />
+    {/* Warm Dandelion Wood Grain Highlight */}
+    <path
+      d="M-28,102 C-50,98 -54,64 -32,46 C-42,24 -34,-4 -14,-12 L14,-12 C34,-4 42,24 32,46 C54,64 50,98 28,102 Z"
+      fill="#F6D781"
+      opacity="0.58"
+    />
+    {/* Rosette & Glowing Sound-Hole Doorway */}
+    <circle cx="0" cy="36" r="27" fill="#594EAD" stroke="#F6D781" strokeWidth="4.5" />
+    <circle cx="0" cy="36" r="19" fill="#F6D781" opacity="0.92" />
+    <circle cx="0" cy="36" r="11" fill="#FFFBF7" opacity="0.7" />
+    {/* Acoustic Bridge Porch */}
+    <rect x="-28" y="76" width="56" height="12" rx="4" fill="#594EAD" />
+    <rect x="-22" y="80" width="44" height="4" rx="2" fill="#FFFBF7" />
+    {/* Lush Spring Green Canopy Roof */}
+    <circle cx="-42" cy="-34" r="34" fill="#5CA965" />
+    <circle cx="42" cy="-32" r="32" fill="#5CA965" />
+    <circle cx="0" cy="-54" r="46" fill="#78C681" />
+    <circle cx="-18" cy="-56" r="24" fill="#A6E3AC" opacity="0.78" />
+    <circle cx="22" cy="-48" r="20" fill="#F6D781" opacity="0.32" />
+    {/* Hanging Firefly Lantern */}
+    <line x1="48" y1="-8" x2="48" y2="12" stroke="#594EAD" strokeWidth="2" />
+    <circle cx="48" cy="16" r="6.5" fill="#F6D781" />
+    <circle cx="48" cy="16" r="11" fill="#F6D781" opacity="0.3" />
+  </g>
+);
+
+const GlowingMusicalFlower: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+  <g transform={`translate(${x}, ${y})`}>
+    <circle cx="0" cy="0" r="22" fill="#F6D781" opacity="0.22" />
+    <path d="M0,18 L0,0" stroke="#78C681" strokeWidth="3.5" strokeLinecap="round" />
+    <ellipse cx="-8" cy="10" rx="7" ry="3.5" fill="#78C681" transform="rotate(-24 -8 10)" />
+    <ellipse cx="8" cy="11" rx="7" ry="3.5" fill="#78C681" transform="rotate(24 8 11)" />
+    {/* Guitar-pick shaped petals */}
+    <circle cx="-7" cy="-4" r="6" fill="#F4607B" />
+    <circle cx="7" cy="-4" r="6" fill="#F99E85" />
+    <circle cx="0" cy="-10" r="6" fill="#F6D781" />
+    <circle cx="0" cy="-3" r="4" fill="#FFFBF7" />
+    <text x="12" y="-12" fontSize="16" fill="#F6D781" fontWeight="bold">♪</text>
+  </g>
+);
+
+const SunlitWoodlandTree: React.FC<{ x: number; y: number; scale?: number }> = ({
+  x,
+  y,
+  scale = 1,
+}) => (
+  <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+    <ellipse cx="0" cy="54" rx="44" ry="12" fill="#2D2654" opacity="0.2" />
+    <rect x="-10" y="-8" width="20" height="60" rx="6" fill="#F99E85" />
+    <rect x="-4" y="-8" width="8" height="60" fill="#594EAD" opacity="0.35" />
+    {/* Fretboard lines subtly carved into trunk */}
+    <line x1="-10" y1="8" x2="10" y2="8" stroke="#FFFBF7" strokeWidth="1.5" opacity="0.7" />
+    <line x1="-10" y1="22" x2="10" y2="22" stroke="#FFFBF7" strokeWidth="1.5" opacity="0.7" />
+    <line x1="-10" y1="36" x2="10" y2="36" stroke="#FFFBF7" strokeWidth="1.5" opacity="0.7" />
+    <circle cx="-26" cy="-18" r="28" fill="#5CA965" />
+    <circle cx="28" cy="-16" r="26" fill="#5CA965" />
+    <circle cx="0" cy="-38" r="38" fill="#78C681" />
+    <circle cx="-14" cy="-42" r="20" fill="#A6E3AC" opacity="0.82" />
+    <circle cx="16" cy="-34" r="14" fill="#F6D781" opacity="0.45" />
+  </g>
+);
+
+/**
+ * Full-bleed Sunlit Guitar Grove Backdrop for VibexUnityWorldExplorer (1000 × 3480).
+ */
+export const GuitarGroveBackdropSvg: React.FC<BackdropProps> = ({
+  height = 3480,
+  className = 'absolute inset-0 w-full h-full pointer-events-none',
+}) => (
+  <svg
+    viewBox={`0 0 1000 ${height}`}
+    className={className}
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="ggb_sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#F6D781" stopOpacity="0.88" />
+        <stop offset="16%" stopColor="#F99E85" stopOpacity="0.65" />
+        <stop offset="36%" stopColor="#78C681" />
+        <stop offset="72%" stopColor="#5AA866" />
+        <stop offset="100%" stopColor="#3F824C" />
+      </linearGradient>
+
+      <linearGradient id="ggb_meadowBright" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#A6E3AC" />
+        <stop offset="55%" stopColor="#78C681" />
+        <stop offset="100%" stopColor="#549E5D" />
+      </linearGradient>
+
+      <linearGradient id="ggb_meadowWarm" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#8FD492" />
+        <stop offset="100%" stopColor="#569B5E" />
+      </linearGradient>
+
+      <linearGradient id="ggb_brook" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#9BD2FA" />
+        <stop offset="50%" stopColor="#5A9AD6" />
+        <stop offset="100%" stopColor="#4279B8" />
+      </linearGradient>
+
+      <linearGradient id="ggb_wood" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#F6D781" />
+        <stop offset="55%" stopColor="#F99E85" />
+        <stop offset="100%" stopColor="#D67963" />
+      </linearGradient>
+
+      <radialGradient id="ggb_sunGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.85" />
+        <stop offset="45%" stopColor="#F6D781" stopOpacity="0.45" />
+        <stop offset="100%" stopColor="#F99E85" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+
+    {/* 1. Sunlit Golden-Emerald Woodland Sky & Canopy */}
+    <rect x="0" y="0" width="1000" height={height} fill="#549E5D" />
+    <rect x="0" y="0" width="1000" height={height} fill="url(#ggb_sky)" />
+
+    {/* Golden Sunburst Beams at Summit */}
+    <circle cx="500" cy="190" r="290" fill="url(#ggb_sunGlow)" />
+    <g opacity="0.22">
+      <polygon points="500,140 160,620 270,620" fill="#F6D781" />
+      <polygon points="500,140 420,640 580,640" fill="#FFFBF7" />
+      <polygon points="500,140 730,620 850,620" fill="#F6D781" />
+    </g>
+
+    {/* Soft Warm Clouds */}
+    <g opacity="0.58">
+      <ellipse cx="170" cy="112" rx="115" ry="30" fill="#FFFBF7" />
+      <ellipse cx="830" cy="128" rx="125" ry="32" fill="#FFFBF7" />
+    </g>
+
+    {/* Distant Emerald & Plum Woodland Ridges */}
+    <path d="M0,490 Q180,310 380,435 Q560,295 760,425 Q890,340 1000,440 L1000,720 L0,720 Z" fill="#594EAD" opacity="0.32" />
+
+    {/* 2. SUMMIT ACOUSTIC AMPHITHEATRE & GRAND GUITAR PAVILION */}
+    <g transform="translate(500, 240)">
+      {/* Headstock Arch Frame */}
+      <path d="M-155,148 Q-140,-45 0,-95 Q140,-45 155,148" fill="none" stroke="url(#ggb_wood)" strokeWidth="24" strokeLinecap="round" />
+      {/* 6 Tuning Peg Finials along the Arch */}
+      {[-125, -90, -52, 52, 90, 125].map((px, idx) => {
+        const py = -12 - Math.cos((px / 150) * (Math.PI / 2)) * 70;
+        return <circle key={idx} cx={px} cy={py} r="10" fill="#F6D781" stroke="#594EAD" strokeWidth="2.5" />;
+      })}
+      {/* Pavilion Soundhole Sanctuary */}
+      <ellipse cx="0" cy="128" rx="158" ry="44" fill="url(#ggb_wood)" stroke="#FFFBF7" strokeWidth="3" />
+      <circle cx="0" cy="48" r="56" fill="#594EAD" stroke="#F6D781" strokeWidth="6" />
+      <circle cx="0" cy="48" r="40" fill="#F6D781" opacity="0.92" />
+      {/* 6 Gleaming Vertical Guitar Strings */}
+      {[-20, -12, -4, 4, 12, 20].map((sx, idx) => (
+        <line key={idx} x1={sx} y1="-82" x2={sx} y2="144" stroke="#FFFBF7" strokeWidth="2" opacity="0.82" />
+      ))}
+      <circle cx="0" cy="-102" r="14" fill="#F4607B" stroke="#F6D781" strokeWidth="3" />
+    </g>
+
+    {/* 3. Layered Sunlit Spring Green Terraces */}
+    <path d="M0,455 Q240,385 500,445 Q760,505 1000,425 L1000,1080 L0,1080 Z" fill="url(#ggb_meadowBright)" />
+    <path d="M0,890 Q280,810 540,885 Q820,960 1000,855 L1000,1680 L0,1680 Z" fill="url(#ggb_meadowWarm)" opacity="0.86" />
+    <path d="M0,1520 Q230,1430 500,1505 Q770,1580 1000,1475 L1000,2340 L0,2340 Z" fill="url(#ggb_meadowBright)" opacity="0.85" />
+    <path d="M0,2180 Q270,2100 540,2175 Q810,2250 1000,2145 L1000,2980 L0,2980 Z" fill="url(#ggb_meadowWarm)" opacity="0.86" />
+    <path d="M0,2820 Q250,2740 520,2815 Q790,2890 1000,2785 L1000,3480 L0,3480 Z" fill="url(#ggb_meadowBright)" opacity="0.9" />
+
+    {/* 4. Winding Blue Lagoon Woodland Brook */}
+    <path
+      d="M0,1240 C220,1180 390,1340 580,1320 C760,1300 880,1200 1000,1245 L1000,1375 C870,1335 745,1435 565,1455 C375,1475 210,1320 0,1375 Z"
+      fill="url(#ggb_brook)"
+      opacity="0.9"
+    />
+    <path
+      d="M0,2480 C210,2400 385,2560 595,2535 C785,2510 890,2415 1000,2455 L1000,2585 C880,2550 765,2645 575,2670 C370,2695 200,2540 0,2610 Z"
+      fill="url(#ggb_brook)"
+      opacity="0.88"
+    />
+    <path
+      d="M15,1305 C215,1248 385,1405 575,1385 C755,1365 875,1268 990,1310"
+      fill="none"
+      stroke="#FFFBF7"
+      strokeWidth="4.5"
+      strokeDasharray="16 20"
+      strokeLinecap="round"
+      opacity="0.65"
+    />
+    <path
+      d="M15,2545 C210,2470 385,2625 585,2602 C775,2580 885,2485 990,2520"
+      fill="none"
+      stroke="#FFFBF7"
+      strokeWidth="4.5"
+      strokeDasharray="16 20"
+      strokeLinecap="round"
+      opacity="0.65"
+    />
+
+    {/* 5. TWO ACOUSTIC GUITAR WOOD BRIDGES WITH 6 STRINGS & FRET BARS */}
+    <g transform="translate(310, 1292) rotate(5)">
+      <path d="M0,44 Q190,-10 380,44 L380,104 Q190,50 0,104 Z" fill="url(#ggb_wood)" stroke="#594EAD" strokeWidth="3" />
+      {/* Fretboard Stone Inlay Planks */}
+      {[1, 2, 3, 4, 5, 6, 7, 8].map((idx) => {
+        const x = idx * 42;
+        const arch = Math.sin((idx / 9) * Math.PI) * 24;
+        return (
+          <g key={`fr1-${idx}`}>
+            <line x1={x} y1={42 - arch} x2={x} y2={102 - arch} stroke="#FFFBF7" strokeWidth="2.5" opacity="0.85" />
+            {(idx === 3 || idx === 5 || idx === 7) && (
+              <circle cx={x - 21} cy={72 - arch} r="5.5" fill="#FFFBF7" opacity="0.9" />
+            )}
+          </g>
+        );
+      })}
+      {/* 6 Gleaming Guitar Strings Along Bridge Rail */}
+      {[0, 1, 2, 3, 4, 5].map((s) => (
+        <path
+          key={`st1-${s}`}
+          d={`M4,${32 + s * 3.5} Q190,${-20 + s * 3.5} 376,${32 + s * 3.5}`}
+          fill="none"
+          stroke="#F6D781"
+          strokeWidth="1.5"
+          opacity="0.85"
+        />
+      ))}
+    </g>
+
+    <g transform="translate(305, 2505) rotate(-5)">
+      <path d="M0,44 Q195,-12 390,44 L390,104 Q195,48 0,104 Z" fill="url(#ggb_wood)" stroke="#594EAD" strokeWidth="3" />
+      {[1, 2, 3, 4, 5, 6, 7, 8].map((idx) => {
+        const x = idx * 43;
+        const arch = Math.sin((idx / 9) * Math.PI) * 24;
+        return (
+          <g key={`fr2-${idx}`}>
+            <line x1={x} y1={42 - arch} x2={x} y2={102 - arch} stroke="#FFFBF7" strokeWidth="2.5" opacity="0.85" />
+            {(idx === 3 || idx === 5) && (
+              <circle cx={x - 21} cy={72 - arch} r="5.5" fill="#F6D781" />
+            )}
+          </g>
+        );
+      })}
+      {[0, 1, 2, 3, 4, 5].map((s) => (
+        <path
+          key={`st2-${s}`}
+          d={`M4,${32 + s * 3.5} Q195,${-22 + s * 3.5} 386,${32 + s * 3.5}`}
+          fill="none"
+          stroke="#FFFBF7"
+          strokeWidth="1.5"
+          opacity="0.82"
+        />
+      ))}
+    </g>
+
+    {/* 6. FRETBOARD STONE PATHWAY MARKERS */}
+    {[
+      [215, 760], [785, 1020], [185, 1740], [815, 2060], [195, 2940], [805, 3160],
+    ].map(([sx, sy], idx) => (
+      <g key={`fstone-${idx}`} transform={`translate(${sx}, ${sy})`}>
+        <ellipse cx="0" cy="0" rx="44" ry="18" fill="#FFFBF7" opacity="0.55" stroke="#F6D781" strokeWidth="2" />
+        <line x1="-22" y1="-12" x2="-22" y2="12" stroke="#594EAD" strokeOpacity="0.35" strokeWidth="2" />
+        <line x1="22" y1="-12" x2="22" y2="12" stroke="#594EAD" strokeOpacity="0.35" strokeWidth="2" />
+        <circle cx="0" cy="0" r="4.5" fill="#F4607B" opacity="0.7" />
+      </g>
+    ))}
+
+    {/* 7. SOUND-HOLE TREEHOUSE COTTAGES & WOODLAND TREES */}
+    <SoundholeTreehouse x={142} y={1940} scale={1.08} />
+    <SoundholeTreehouse x={858} y={2910} scale={1.05} />
+    <SoundholeTreehouse x={852} y={840} scale={0.95} />
+
+    <SunlitWoodlandTree x={115} y={620} scale={1.25} />
+    <SunlitWoodlandTree x={885} y={1620} scale={1.2} />
+    <SunlitWoodlandTree x={110} y={2720} scale={1.22} />
+    <SunlitWoodlandTree x={140} y={3290} scale={1.15} />
+    <SunlitWoodlandTree x={865} y={3310} scale={1.18} />
+
+    {/* 8. GLOWING MUSICAL FLOWERS */}
+    <GlowingMusicalFlower x={190} y={1040} />
+    <GlowingMusicalFlower x={820} y={1490} />
+    <GlowingMusicalFlower x={200} y={2240} />
+    <GlowingMusicalFlower x={805} y={2320} />
+    <GlowingMusicalFlower x={235} y={3160} />
+    <GlowingMusicalFlower x={765} y={3230} />
+  </svg>
+);
+
+/**
+ * Interactive GuitarGroveSvg (used by MusicalKingdomAdventureView).
+ */
 export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
   kingdom,
   activeLessonNum,
   progressService,
   onSelectLesson,
 }) => {
-  const { palette, lessons, nodeCoordinates } = kingdom;
+  const { lessons, nodeCoordinates } = kingdom;
 
   return (
     <svg
@@ -29,248 +339,105 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
       style={{ maxWidth: '600px' }}
     >
       <defs>
-        {/* Gradients using Guitar Grove Official Palette */}
-        {/* Teal Stream: #4A9082 */}
+        <linearGradient id="gg_skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#F6D781" />
+          <stop offset="18%" stopColor="#F99E85" />
+          <stop offset="45%" stopColor="#78C681" />
+          <stop offset="100%" stopColor="#4F9658" />
+        </linearGradient>
+
         <linearGradient id="gg_streamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#4A9082" />
-          <stop offset="50%" stopColor="#367064" />
-          <stop offset="100%" stopColor="#21473f" />
+          <stop offset="0%" stopColor="#9ED2FF" />
+          <stop offset="50%" stopColor="#5A9AD6" />
+          <stop offset="100%" stopColor="#3F78B5" />
         </linearGradient>
 
-        {/* Deep Blue Ground: #2371BA */}
-        <linearGradient id="gg_deepBlueForest" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#3385d6" />
-          <stop offset="50%" stopColor="#2371BA" />
-          <stop offset="100%" stopColor="#144675" />
+        <linearGradient id="gg_woodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#F6D781" />
+          <stop offset="100%" stopColor="#F99E85" />
         </linearGradient>
 
-        {/* Purple Canopy: #987FD5 */}
-        <linearGradient id="gg_purpleCanopy" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#b39eed" />
-          <stop offset="100%" stopColor="#987FD5" />
+        <linearGradient id="gg_goldStar" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FFF0B8" />
+          <stop offset="50%" stopColor="#F6D781" />
+          <stop offset="100%" stopColor="#F99E85" />
         </linearGradient>
 
-        {/* Lavender Pink Chasm: #ECB0EB */}
-        <linearGradient id="gg_lavenderGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#f7d4f7" />
-          <stop offset="50%" stopColor="#ECB0EB" />
-          <stop offset="100%" stopColor="#c786c5" />
+        <linearGradient id="gg_availableNode" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F4607B" />
+          <stop offset="100%" stopColor="#F99E85" />
         </linearGradient>
 
-        {/* Lime Green Plant Highlights: #C3F79F */}
-        <radialGradient id="gg_limeAura" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(195, 247, 159, 0.8)" />
-          <stop offset="60%" stopColor="rgba(195, 247, 159, 0.25)" />
-          <stop offset="100%" stopColor="rgba(195, 247, 159, 0)" />
+        <linearGradient id="gg_inProgressNode" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#5A9AD6" />
+          <stop offset="100%" stopColor="#594EAD" />
+        </linearGradient>
+
+        <radialGradient id="gg_sunAura" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="rgba(246, 215, 129, 0.85)" />
+          <stop offset="60%" stopColor="rgba(249, 158, 133, 0.3)" />
+          <stop offset="100%" stopColor="rgba(120, 198, 129, 0)" />
         </radialGradient>
 
-        {/* Golden Star for Achievements */}
-        <linearGradient id="gg_goldStar" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#C3F79F" />
-          <stop offset="40%" stopColor="#facc15" />
-          <stop offset="100%" stopColor="#eab308" />
-        </linearGradient>
-
-        {/* Fretboard Wood Platform Surface */}
-        <linearGradient id="gg_fretboardStone" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="40%" stopColor="#f3f4f6" />
-          <stop offset="100%" stopColor="#d1d5db" />
-        </linearGradient>
-
-        {/* Filters */}
         <filter id="gg_dropShadow" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#144675" floodOpacity="0.5" />
+          <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#2D2654" floodOpacity="0.4" />
         </filter>
-        <filter id="gg_limeGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#C3F79F" floodOpacity="0.8" />
+        <filter id="gg_goldGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#F6D781" floodOpacity="0.85" />
         </filter>
       </defs>
 
-      {/* 1. TERRAIN BASE: DEEP BLUE ENCHANTED FOREST (#2371BA) */}
-      <rect x="0" y="0" width="600" height="4200" fill="#144675" />
+      {/* 1. Sunlit Spring Green Woodland Terrain */}
+      <rect x="0" y="0" width="600" height="4200" fill="url(#gg_skyGrad)" />
+      <path d="M0,4200 C150,4090 280,4150 400,4200 L0,4200 Z" fill="#78C681" />
+      <path d="M0,3800 C200,3730 320,3920 440,3740 C520,3630 380,3480 230,3510 C100,3520 0,3610 0,3800 Z" fill="#8ED696" opacity="0.82" />
+      <path d="M0,3000 C150,2920 280,3050 420,2960 C520,2880 600,2950 600,3050 L600,3400 L0,3400 Z" fill="#5EA867" opacity="0.55" />
+      <path d="M0,1800 C180,1720 320,1860 480,1750 C550,1700 600,1750 600,1820 L600,2200 L0,2200 Z" fill="#8ED696" opacity="0.6" />
 
-      {/* Purple & Sky Blue Forest Layers (#987FD5 & #64A0F1) */}
-      <path d="M0,4200 C150,4090 280,4150 400,4200 L0,4200 Z" fill="url(#gg_deepBlueForest)" />
-      <path d="M0,3800 C200,3730 320,3920 440,3740 C520,3630 380,3480 230,3510 C100,3520 0,3610 0,3800 Z" fill="#2371BA" />
-      <path d="M600,4200 C520,3980 450,3870 550,3720 C600,3660 600,4200 600,4200 Z" fill="url(#gg_deepBlueForest)" />
-      <path d="M0,3000 C150,2920 280,3050 420,2960 C520,2880 600,2950 600,3050 L600,3400 L0,3400 Z" fill="#987FD5" opacity="0.4" />
-      <path d="M0,1800 C180,1720 320,1860 480,1750 C550,1700 600,1750 600,1820 L600,2200 L0,2200 Z" fill="#2371BA" opacity="0.6" />
-
-      {/* 2. THE TEAL CASCADE STREAM (#4A9082) */}
+      {/* 2. Blue Lagoon Woodland Brook */}
       <path
-        d="
-          M 580,4200 
-          C 480,4100 350,4050 350,3900
-          C 350,3750 500,3650 480,3500
-          C 460,3350 300,3350 240,3250
-          C 180,3150 160,2950 250,2850
-          C 340,2750 420,2700 420,2550
-          C 420,2400 300,2350 250,2250
-          C 200,2150 220,1950 320,1850
-          C 420,1750 500,1650 460,1500
-          C 420,1350 280,1350 250,1200
-          C 220,1050 350,950 380,800
-          C 410,650 280,550 260,400
-          C 240,250 320,150 300,0
-          L 380,0
-          C 400,150 320,250 340,400
-          C 360,550 490,650 460,800
-          C 430,950 300,1050 330,1200
-          C 360,1350 500,1350 540,1500
-          C 580,1650 500,1750 400,1850
-          C 300,1950 280,2150 330,2250
-          C 380,2350 500,2400 500,2550
-          C 500,2700 420,2750 330,2850
-          C 240,2950 260,3150 320,3250
-          C 380,3350 540,3350 560,3500
-          C 580,3650 430,3750 430,3900
-          C 430,4050 560,4100 600,4200
-          Z
-        "
+        d="M 580,4200 C 480,4100 350,4050 350,3900 C 350,3750 500,3650 480,3500 C 460,3350 300,3350 240,3250 C 180,3150 160,2950 250,2850 C 340,2750 420,2700 420,2550 C 420,2400 300,2350 250,2250 C 200,2150 220,1950 320,1850 C 420,1750 500,1650 460,1500 C 420,1350 280,1350 250,1200 C 220,1050 350,950 380,800 C 410,650 280,550 260,400 C 240,250 320,150 300,0 L 380,0 C 400,150 320,250 340,400 C 360,550 490,650 460,800 C 430,950 300,1050 330,1200 C 360,1350 500,1350 540,1500 C 580,1650 500,1750 400,1850 C 300,1950 280,2150 330,2250 C 380,2350 500,2400 500,2550 C 500,2700 420,2750 330,2850 C 240,2950 260,3150 320,3250 C 380,3350 540,3350 560,3500 C 580,3650 430,3750 430,3900 C 430,4050 560,4100 600,4200 Z"
         fill="url(#gg_streamGrad)"
       />
 
-      {/* Stream Ripples in Teal & Lime Green */}
+      {/* 3. Guitar Grove Landmarks */}
+      <SoundholeTreehouse x={115} y={3880} scale={0.78} />
+      <SoundholeTreehouse x={485} y={2720} scale={0.75} />
+
+      {/* Acoustic Guitar Wood Bridge */}
+      <g id="gg_stringBridge" transform="translate(355, 3525)">
+        <path d="M0,32 Q60,0 120,32 L120,58 Q60,26 0,58 Z" fill="url(#gg_woodGrad)" stroke="#594EAD" strokeWidth="2.5" />
+        {[38, 42, 46, 50].map((sy, idx) => (
+          <line key={idx} x1="6" y1={sy} x2="114" y2={sy} stroke="#FFFBF7" strokeWidth="1.4" />
+        ))}
+      </g>
+
+      <GlowingMusicalFlower x={110} y={3380} />
+      <GlowingMusicalFlower x={495} y={1940} />
+      <SunlitWoodlandTree x={95} y={2260} scale={0.95} />
+      <SunlitWoodlandTree x={505} y={1220} scale={0.95} />
+
+      {/* Summit Concert Grove Pavilion */}
+      <g id="gg_concertStage" transform="translate(170, 95)">
+        <circle cx="130" cy="40" r="115" fill="url(#gg_sunAura)" />
+        <ellipse cx="130" cy="105" rx="118" ry="36" fill="url(#gg_woodGrad)" stroke="#FFFBF7" strokeWidth="3" />
+        <path d="M55,75 Q130,-35 205,75" stroke="#F4607B" strokeWidth="9" fill="none" strokeLinecap="round" />
+        <circle cx="130" cy="48" r="28" fill="#594EAD" stroke="#F6D781" strokeWidth="4" />
+        <circle cx="130" cy="48" r="18" fill="#F6D781" />
+      </g>
+
+      {/* 4. Golden Fretboard Trail */}
       <path
-        d="M 570,4200 C 475,4100 345,4050 345,3900 C 345,3750 495,3650 475,3500 C 455,3350 295,3350 235,3250"
+        d="M 380,3950 C 400,3870 410,3830 420,3780 C 430,3700 440,3660 440,3600 C 440,3510 330,3490 310,3430 C 290,3370 190,3320 170,3260 C 160,3180 190,3140 200,3080 C 220,2990 330,2960 350,2900 C 380,2830 460,2800 480,2740 C 500,2660 500,2610 500,2560 C 500,2490 380,2460 360,2400 C 340,2330 210,2300 190,2240 C 180,2170 270,2140 290,2080 C 320,2010 410,1980 430,1920 C 450,1850 450,1800 450,1750 C 450,1670 290,1650 270,1590 C 250,1520 190,1490 170,1430 C 160,1360 260,1340 280,1280 C 310,1210 400,1180 420,1120 C 440,1050 440,1010 440,960 C 440,890 310,870 290,810 C 270,740 200,720 180,660 C 170,590 250,560 270,510 C 300,440 400,420 420,370 C 430,290 320,270 300,210"
         fill="none"
-        stroke="#C3F79F"
-        strokeWidth="3.5"
-        strokeDasharray="14 18"
+        stroke="url(#gg_goldStar)"
+        strokeWidth="8"
+        strokeDasharray="10 12"
         strokeLinecap="round"
-        opacity="0.8"
-      />
-      <ellipse cx="480" cy="4020" rx="36" ry="10" fill="none" stroke="rgba(195, 247, 159, 0.5)" strokeWidth="2" />
-      <ellipse cx="280" cy="3280" rx="35" ry="9" fill="none" stroke="rgba(195, 247, 159, 0.5)" strokeWidth="2" />
-
-      {/* 3. GUITAR GROVE DISTINCTIVE LANDMARKS & ILLUSTRATIONS */}
-      {/* A. Acoustic Soundhole Forest Cabin (Y ~ 3880) */}
-      <g id="gg_soundholeCabin" transform="translate(70, 3830)">
-        {/* Giant Acoustic Guitar Body Shape as House */}
-        <path
-          d="M 40,80 C 10,80 0,110 0,140 C 0,170 30,190 70,190 C 110,190 140,170 140,140 C 140,110 130,80 100,80 C 110,60 115,30 95,15 C 75,0 65,0 45,15 C 25,30 30,60 40,80 Z"
-          fill="#987FD5"
-          opacity="0.85"
-        />
-        {/* Rosette & Circular Soundhole Doorway */}
-        <circle cx="70" cy="115" r="30" fill="#2371BA" stroke="#C3F79F" strokeWidth="4" />
-        <circle cx="70" cy="115" r="22" fill="#144675" />
-        <rect x="58" y="105" width="24" height="32" rx="4" fill="#C3F79F" opacity="0.9" />
-        {/* Wooden Bridges Leading to Door */}
-        <line x1="45" y1="137" x2="95" y2="137" stroke="#ECB0EB" strokeWidth="3" />
-        {/* Glowing Lime Guitar Picks Growing Around Cabin */}
-        <polygon points="20,180 10,195 30,195" fill="#C3F79F" filter="url(#gg_limeGlow)" />
-        <polygon points="120,185 110,200 130,200" fill="#ECB0EB" />
-      </g>
-
-      {/* B. Tuning Peg Headstock Pines (Y ~ 3430) */}
-      <g id="gg_tuningPegPines" transform="translate(430, 3360)">
-        {/* Wooden Headstock Structure */}
-        <rect x="25" y="0" width="70" height="120" rx="10" fill="#987FD5" stroke="#64A0F1" strokeWidth="3" />
-        {/* 6 Tuning Pegs (3 Left, 3 Right) */}
-        <circle cx="15" cy="25" r="8" fill="#C3F79F" />
-        <rect x="15" y="23" width="12" height="4" fill="#64A0F1" />
-        <circle cx="15" cy="60" r="8" fill="#C3F79F" />
-        <rect x="15" y="58" width="12" height="4" fill="#64A0F1" />
-        <circle cx="15" cy="95" r="8" fill="#C3F79F" />
-        <rect x="15" y="93" width="12" height="4" fill="#64A0F1" />
-        
-        <circle cx="105" cy="25" r="8" fill="#C3F79F" />
-        <rect x="93" y="23" width="12" height="4" fill="#64A0F1" />
-        <circle cx="105" cy="60" r="8" fill="#C3F79F" />
-        <rect x="93" y="58" width="12" height="4" fill="#64A0F1" />
-        <circle cx="105" cy="95" r="8" fill="#C3F79F" />
-        <rect x="93" y="93" width="12" height="4" fill="#64A0F1" />
-
-        {/* Fretboard Truss Rod Logo */}
-        <text x="45" y="65" fill="#ECB0EB" fontSize="16" fontWeight="bold">GROVE</text>
-      </g>
-
-      {/* C. 6-String Suspension Footbridge Across Stream (Y ~ 3540) */}
-      <g id="gg_stringBridge" transform="translate(360, 3530)">
-        <path d="M 0,30 Q 55,0 110,30" stroke="#ECB0EB" strokeWidth="5" fill="none" />
-        <path d="M 0,55 Q 55,25 110,55" stroke="#987FD5" strokeWidth="6" fill="none" />
-        {/* 6 Silver Guitar Strings Spanning the Chasm */}
-        <line x1="5" y1="36" x2="105" y2="36" stroke="#ffffff" strokeWidth="1.5" />
-        <line x1="5" y1="40" x2="105" y2="40" stroke="#ffffff" strokeWidth="1.5" />
-        <line x1="5" y1="44" x2="105" y2="44" stroke="#ffffff" strokeWidth="1.5" />
-        <line x1="5" y1="48" x2="105" y2="48" stroke="#ffffff" strokeWidth="1.5" />
-        <line x1="5" y1="52" x2="105" y2="52" stroke="#ffffff" strokeWidth="1.5" />
-      </g>
-
-      {/* D. Giant Guitar Fretboard Canopy Tree (Y ~ 2700) */}
-      <g id="gg_fretboardTree" transform="translate(380, 2600)">
-        {/* Fretboard Trunk */}
-        <rect x="40" y="40" width="45" height="150" fill="#2371BA" rx="4" />
-        {/* Silver Fret Wires */}
-        <line x1="40" y1="60" x2="85" y2="60" stroke="#ffffff" strokeWidth="2.5" />
-        <line x1="40" y1="90" x2="85" y2="90" stroke="#ffffff" strokeWidth="2.5" />
-        <line x1="40" y1="120" x2="85" y2="120" stroke="#ffffff" strokeWidth="2.5" />
-        <line x1="40" y1="150" x2="85" y2="150" stroke="#ffffff" strokeWidth="2.5" />
-        {/* Pearl Position Inlay Dot at Fret 5 */}
-        <circle cx="62" cy="105" r="4" fill="#ECB0EB" />
-        {/* Lush Lime & Lavender Canopy Cloud */}
-        <ellipse cx="62" cy="30" rx="65" ry="38" fill="#C3F79F" opacity="0.9" />
-        <ellipse cx="35" cy="20" rx="45" ry="30" fill="#ECB0EB" opacity="0.8" />
-        <ellipse cx="90" cy="25" rx="45" ry="30" fill="#987FD5" opacity="0.8" />
-      </g>
-
-      {/* E. Chord Canopy Lodge (Y ~ 1900) */}
-      <g id="gg_chordLodge" transform="translate(420, 1870)">
-        <polygon points="50,0 0,60 100,60" fill="#64A0F1" />
-        <rect x="15" y="60" width="70" height="45" fill="#2371BA" rx="4" />
-        <circle cx="50" cy="80" r="14" fill="#C3F79F" />
-        <text x="44" y="85" fill="#144675" fontSize="14" fontWeight="bold">C</text>
-      </g>
-
-      {/* F. Concert Grove Stage at Summit (Y ~ 180) */}
-      <g id="gg_concertStage" transform="translate(170, 90)">
-        <circle cx="130" cy="40" r="110" fill="url(#gg_limeAura)" />
-        {/* Wooden Fretboard Stage Deck */}
-        <ellipse cx="130" cy="100" rx="120" ry="40" fill="#2371BA" stroke="#C3F79F" strokeWidth="4" />
-        {/* Amplifier Stacks (Left and Right) */}
-        <rect x="25" y="30" width="35" height="65" fill="#144675" rx="3" stroke="#64A0F1" strokeWidth="2" />
-        <circle cx="42" cy="50" r="10" fill="#987FD5" />
-        <circle cx="42" cy="75" r="10" fill="#987FD5" />
-        
-        <rect x="200" y="30" width="35" height="65" fill="#144675" rx="3" stroke="#64A0F1" strokeWidth="2" />
-        <circle cx="217" cy="50" r="10" fill="#987FD5" />
-        <circle cx="217" cy="75" r="10" fill="#987FD5" />
-
-        {/* Glowing Headstock Stage Backdrop Arch */}
-        <path d="M 60,70 Q 130,-30 200,70" stroke="#ECB0EB" strokeWidth="8" fill="none" />
-        {/* Stage Spotlights */}
-        <text x="110" y="25" fill="#C3F79F" fontSize="32" filter="url(#gg_limeGlow)">🎸</text>
-        <text x="60" y="0" fill="#C3F79F" fontSize="20">✨</text>
-        <text x="180" y="0" fill="#ECB0EB" fontSize="20">✨</text>
-      </g>
-
-      {/* 4. DOTTED FRETBOARD PATH CONNECTING NODES */}
-      <path
-        d="
-          M 380,3950 C 400,3870 410,3830 420,3780
-          C 430,3700 440,3660 440,3600 C 440,3510 330,3490 310,3430
-          C 290,3370 190,3320 170,3260 C 160,3180 190,3140 200,3080
-          C 220,2990 330,2960 350,2900 C 380,2830 460,2800 480,2740
-          C 500,2660 500,2610 500,2560 C 500,2490 380,2460 360,2400
-          C 340,2330 210,2300 190,2240 C 180,2170 270,2140 290,2080
-          C 320,2010 410,1980 430,1920 C 450,1850 450,1800 450,1750
-          C 450,1670 290,1650 270,1590 C 250,1520 190,1490 170,1430
-          C 160,1360 260,1340 280,1280 C 310,1210 400,1180 420,1120
-          C 440,1050 440,1010 440,960 C 440,890 310,870 290,810
-          C 270,740 200,720 180,660 C 170,590 250,560 270,510
-          C 300,440 400,420 420,370 C 430,290 320,270 300,210
-        "
-        fill="none"
-        stroke="#ECB0EB"
-        strokeWidth="5"
-        strokeDasharray="8 12"
-        strokeLinecap="round"
-        opacity="0.85"
+        opacity="0.92"
       />
 
-      {/* 5. THE 24 STEPPING STONES (FRETBOARD PICK PLATFORMS) */}
+      {/* 5. 24 Lesson Nodes (4 states) */}
       {lessons.map((lesson) => {
         const num = lesson.lessonNumber;
         const coord = nodeCoordinates[num];
@@ -279,12 +446,12 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
         const status = progressService.getLessonStatus(kingdom.instrument, lesson.id);
         const stars = progressService.getLessonStars(lesson.id);
         const isCompleted = status === 'completed';
+        const isInProgress = status === 'in_progress';
+        const isAvailable = status === 'unlocked';
         const isCurrent = num === activeLessonNum;
         const isLocked = status === 'locked';
         const isBoss = lesson.isBoss;
-
-        const rx = isBoss ? 52 : 44;
-        const ry = isBoss ? 26 : 22;
+        const radius = isBoss ? 40 : 36;
 
         return (
           <g
@@ -293,156 +460,84 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
             className="cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95"
             onClick={() => onSelectLesson(lesson)}
           >
-            {/* Special water/chasm aura */}
-            {coord.isSpecial && (
-              <ellipse
-                cx={coord.x}
-                cy={coord.y + 12}
-                rx={rx + 16}
-                ry={ry + 10}
-                fill="none"
-                stroke="#C3F79F"
-                strokeWidth="2.5"
-                strokeDasharray="6 8"
-                opacity="0.7"
-              />
-            )}
-
-            {/* Pulsing Aura if active */}
-            {isCurrent && (
-              <ellipse
+            {(isCurrent || isAvailable || isInProgress) && (
+              <circle
                 cx={coord.x}
                 cy={coord.y}
-                rx={rx + 22}
-                ry={ry + 15}
-                fill="url(#gg_limeAura)"
+                r={radius + 14}
+                fill={isInProgress ? 'rgba(90, 154, 214, 0.45)' : 'url(#gg_sunAura)'}
                 className="animate-pulse"
               />
             )}
-
-            {/* Drop Shadow */}
-            <ellipse
-              cx={coord.x}
-              cy={coord.y + 12}
-              rx={rx}
-              ry={ry}
-              fill="#144675"
-              opacity={isLocked ? 0.3 : 0.6}
-            />
-
-            {/* 3D Rosewood Bevel Extrusion */}
-            <path
-              d={`
-                M ${coord.x - rx},${coord.y}
-                C ${coord.x - rx},${coord.y + ry} ${coord.x + rx},${coord.y + ry} ${coord.x + rx},${coord.y}
-                L ${coord.x + rx},${coord.y + 10}
-                C ${coord.x + rx},${coord.y + ry + 10} ${coord.x - rx},${coord.y + ry + 10} ${coord.x - rx},${coord.y + 10}
-                Z
-              `}
-              fill={isLocked ? '#64748b' : isBoss ? '#987FD5' : '#2371BA'}
-            />
-
-            {/* Top Fretboard Stone Face */}
-            <ellipse
+            <circle cx={coord.x} cy={coord.y + 6} r={radius} fill="#2D2654" opacity={isLocked ? 0.3 : 0.42} />
+            <circle
               cx={coord.x}
               cy={coord.y}
-              rx={rx}
-              ry={ry}
-              fill={isLocked ? '#cbd5e1' : isBoss ? '#ECB0EB' : 'url(#gg_fretboardStone)'}
-              stroke={isCurrent ? '#C3F79F' : isBoss ? '#987FD5' : '#64A0F1'}
-              strokeWidth={isCurrent ? 4 : isBoss ? 3.5 : 2}
-              filter="url(#gg_dropShadow)"
+              r={radius}
+              fill={
+                isCompleted
+                  ? 'url(#gg_goldStar)'
+                  : isInProgress
+                  ? 'url(#gg_inProgressNode)'
+                  : isAvailable
+                  ? 'url(#gg_availableNode)'
+                  : 'rgba(89, 78, 173, 0.55)'
+              }
+              stroke={isInProgress ? '#5A9AD6' : isLocked ? 'rgba(255,255,255,0.35)' : '#FFFFFF'}
+              strokeWidth={isInProgress ? 4.5 : 3.5}
+              filter={isLocked ? undefined : 'url(#gg_dropShadow)'}
             />
-
-            {/* Subtle Horizontal Guitar Strings on Platform */}
-            {!isLocked && (
-              <g opacity="0.5">
-                <line x1={coord.x - rx + 10} y1={coord.y - 6} x2={coord.x + rx - 10} y2={coord.y - 6} stroke="#2371BA" strokeWidth="1" />
-                <line x1={coord.x - rx + 6} y1={coord.y} x2={coord.x + rx - 6} y2={coord.y} stroke="#2371BA" strokeWidth="1.2" />
-                <line x1={coord.x - rx + 10} y1={coord.y + 6} x2={coord.x + rx - 10} y2={coord.y + 6} stroke="#2371BA" strokeWidth="1.5" />
+            {!isLocked ? (
+              <text
+                x={coord.x}
+                y={coord.y + 8}
+                textAnchor="middle"
+                fill={isCompleted ? '#2D2654' : '#FFFFFF'}
+                fontWeight="900"
+                fontSize={isBoss ? 25 : 22}
+                fontFamily="system-ui, sans-serif"
+              >
+                {num}
+              </text>
+            ) : (
+              <g transform={`translate(${coord.x - 9}, ${coord.y - 10})`}>
+                <rect x="2" y="8" width="14" height="11" rx="2.5" fill="rgba(255,255,255,0.75)" />
+                <path d="M5,8 L5,5 C5,2.2 13,2.2 13,5 L13,8" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="2.5" />
               </g>
             )}
-
-            {/* Guitar Pick Accent Emblem */}
-            {!isLocked && (
-              <polygon
-                points={`${coord.x},${coord.y - 14} ${coord.x - 7},${coord.y - 5} ${coord.x + 7},${coord.y - 5}`}
-                fill="#64A0F1"
-                opacity="0.8"
-              />
-            )}
-
-            {/* Number Text */}
-            <text
-              x={coord.x}
-              y={coord.y + (isBoss ? 8 : 7)}
-              textAnchor="middle"
-              fill={isLocked ? '#64748b' : isBoss ? '#144675' : '#2371BA'}
-              fontWeight="900"
-              fontSize={isBoss ? 26 : 22}
-              fontFamily="system-ui, sans-serif"
-            >
-              {num}
-            </text>
-
-            {/* Boss Crown Badge */}
             {isBoss && (
-              <g transform={`translate(${coord.x - 14}, ${coord.y - 38})`}>
-                <text fontSize="22" filter="url(#gg_limeGlow)">👑</text>
+              <g transform={`translate(${coord.x - 13}, ${coord.y - 46})`}>
+                <text fontSize="22" filter="url(#gg_goldGlow)">👑</text>
               </g>
             )}
-
-            {/* Lock Icon */}
-            {isLocked && !isBoss && (
-              <g transform={`translate(${coord.x - 9}, ${coord.y - 32})`}>
-                <rect x="2" y="7" width="14" height="11" rx="2" fill="#64A0F1" />
-                <path d="M5,7 L5,4 C5,1.8 13,1.8 13,4 L13,7" fill="none" stroke="#2371BA" strokeWidth="2.5" />
-              </g>
-            )}
-
-            {/* 3 Golden Stars on Completed */}
             {isCompleted && (
               <g id={`gg-stars-${num}`}>
-                <g transform={`translate(${coord.x - 26}, ${coord.y - 25})`}>
-                  <polygon
-                    points="0,-7 2,-2 7,-2 3,1 5,6 0,3 -5,6 -3,1 -7,-2 -2,-2"
-                    fill={stars >= 1 ? 'url(#gg_goldStar)' : '#cbd5e1'}
-                    stroke={stars >= 1 ? '#d97706' : '#94a3b8'}
-                    strokeWidth="0.8"
-                    filter={stars >= 1 ? 'url(#gg_limeGlow)' : undefined}
-                  />
-                </g>
-                <g transform={`translate(${coord.x}, ${coord.y - 35}) scale(1.2)`}>
-                  <polygon
-                    points="0,-7 2,-2 7,-2 3,1 5,6 0,3 -5,6 -3,1 -7,-2 -2,-2"
-                    fill={stars >= 2 ? 'url(#gg_goldStar)' : '#cbd5e1'}
-                    stroke={stars >= 2 ? '#d97706' : '#94a3b8'}
-                    strokeWidth="0.8"
-                    filter={stars >= 2 ? 'url(#gg_limeGlow)' : undefined}
-                  />
-                </g>
-                <g transform={`translate(${coord.x + 26}, ${coord.y - 25})`}>
-                  <polygon
-                    points="0,-7 2,-2 7,-2 3,1 5,6 0,3 -5,6 -3,1 -7,-2 -2,-2"
-                    fill={stars >= 3 ? 'url(#gg_goldStar)' : '#cbd5e1'}
-                    stroke={stars >= 3 ? '#d97706' : '#94a3b8'}
-                    strokeWidth="0.8"
-                    filter={stars >= 3 ? 'url(#gg_limeGlow)' : undefined}
-                  />
-                </g>
+                {[
+                  { dx: -26, dy: -25, s: 1, sc: 1 },
+                  { dx: 0, dy: -35, s: 2, sc: 1.2 },
+                  { dx: 26, dy: -25, s: 3, sc: 1 },
+                ].map(({ dx, dy, s, sc }) => (
+                  <g key={s} transform={`translate(${coord.x + dx}, ${coord.y + dy}) scale(${sc})`}>
+                    <polygon
+                      points="0,-7 2,-2 7,-2 3,1 5,6 0,3 -5,6 -3,1 -7,-2 -2,-2"
+                      fill={stars >= s ? '#F6D781' : 'rgba(255,255,255,0.35)'}
+                      stroke={stars >= s ? '#F99E85' : 'rgba(255,255,255,0.4)'}
+                      strokeWidth="0.9"
+                      filter={stars >= s ? 'url(#gg_goldGlow)' : undefined}
+                    />
+                  </g>
+                ))}
               </g>
             )}
-
-            {/* Vibe Mentor Standing Near Active Node */}
             {isCurrent && (
               <g id="gg-vibe-mentor" transform={`translate(${coord.x + 48}, ${coord.y - 62})`}>
-                <rect x="-8" y="-34" width="76" height="24" rx="8" fill="#ffffff" filter="url(#gg_dropShadow)" />
-                <polygon points="12,-10 18,-4 22,-10" fill="#ffffff" />
-                <text x="30" y="-18" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="bold" fontFamily="sans-serif">
+                <rect x="-8" y="-34" width="84" height="24" rx="8" fill="#FFFBF7" filter="url(#gg_dropShadow)" />
+                <polygon points="12,-10 18,-4 22,-10" fill="#FFFBF7" />
+                <text x="34" y="-18" textAnchor="middle" fill="#2D2654" fontSize="10" fontWeight="bold" fontFamily="sans-serif">
                   Strum with me! 🎸
                 </text>
                 <image
-                  href="/assets/characters/vibe-chibi-playing.png"
+                  href="/assets/characters/vibe-chibi-encouraging.png"
                   x="-14"
                   y="-12"
                   width="58"

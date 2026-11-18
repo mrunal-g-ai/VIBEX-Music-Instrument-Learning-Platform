@@ -1,143 +1,188 @@
-from fastapi import APIRouter
-from typing import List, Dict, Any, Optional
+import json
+from typing import Any, Dict, List, Optional
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import or_
+from sqlalchemy.orm import Session
+from ..database import get_db
+from ..models import FavoriteSong, Song, User
+from ..schemas import FavoriteToggleResponse
+from ..services.achievements import evaluate_user_achievements
+from ..services.cache import cache
+from ..services.security import get_current_user, get_optional_user
 
 router = APIRouter(prefix="/api/songs", tags=["Songs"])
 
-SONGS_CATALOG: Dict[str, List[Dict[str, Any]]] = {
-    "guitar": [
-        {
-            "id": "song_knockin",
-            "title": "Knockin' on Heaven's Door",
-            "artist": "Bob Dylan",
-            "difficulty": "Absolute Beginner",
-            "tempoBpm": 68,
-            "chords": ["G", "D", "Am", "C"],
-            "strummingPattern": "D - D - D U D U",
-            "timeSignature": "4/4",
-            "genre": "Classic Rock / Folk",
-            "sections": [
-                {
-                    "title": "Verse 1",
-                    "lines": [
-                        {"chords": "G        D           Am", "lyrics": "Mama, take this badge off of me"},
-                        {"chords": "G        D           C", "lyrics": "I can't use it anymore"},
-                    ]
-                },
-                {
-                    "title": "Chorus",
-                    "lines": [
-                        {"chords": "G        D                 Am", "lyrics": "Knock, knock, knockin' on heaven's door"},
-                        {"chords": "G        D                 C", "lyrics": "Knock, knock, knockin' on heaven's door"},
-                    ]
-                }
-            ]
-        },
-        {
-            "id": "song_stand_by_me",
-            "title": "Stand By Me",
-            "artist": "Ben E. King",
-            "difficulty": "Beginner",
-            "tempoBpm": 72,
-            "chords": ["G", "Em", "C", "D"],
-            "strummingPattern": "D - D U - U D -",
-            "timeSignature": "4/4",
-            "genre": "Soul / Pop",
-            "sections": [
-                {"title": "Verse", "lines": [{"chords": "G                  Em", "lyrics": "When the night has come and the land is dark"}]}
-            ]
-        }
-    ],
-    "keyboard": [
-        {
-            "id": "kb-song-1",
-            "title": "Minuet in G Major (BWV Anh. 114)",
-            "artist": "J.S. Bach",
-            "difficulty": "Beginner",
-            "tempoBpm": 84,
-            "chords": ["G", "D", "Em", "C"],
-            "strummingPattern": "Arpeggiated 3/4",
-            "timeSignature": "3/4",
-            "genre": "Classical / Baroque",
-        },
-        {
-            "id": "kb-song-2",
-            "title": "Ode to Joy (Symphony No. 9)",
-            "artist": "Ludwig van Beethoven",
-            "difficulty": "Absolute Beginner",
-            "tempoBpm": 92,
-            "chords": ["D", "A", "G"],
-            "strummingPattern": "Quarter Notes",
-            "timeSignature": "4/4",
-            "genre": "Classical",
-        }
-    ],
-    "violin": [
-        {
-            "id": "vln-song-1",
-            "title": "Twinkle Variations & Detaché Bowing",
-            "artist": "Shinichi Suzuki / Mozart",
-            "difficulty": "Beginner",
-            "tempoBpm": 72,
-            "chords": ["A", "D", "E"],
-            "strummingPattern": "Down-bow / Up-bow",
-            "timeSignature": "4/4",
-            "genre": "Suzuki Pedagogy",
-        },
-        {
-            "id": "vln-song-2",
-            "title": "Canon in D (Violin Lead Line)",
-            "artist": "Johann Pachelbel",
-            "difficulty": "Intermediate",
-            "tempoBpm": 60,
-            "chords": ["D", "A", "Bm", "F#m", "G", "D", "G", "A"],
-            "strummingPattern": "Legato Sustained",
-            "timeSignature": "4/4",
-            "genre": "Baroque",
-        }
-    ],
-    "bansuri": [
-        {
-            "id": "ban-song-1",
-            "title": "Saral Sargam Aroha / Avroha",
-            "artist": "Traditional Bilawal",
-            "difficulty": "Beginner",
-            "tempoBpm": 60,
-            "chords": ["Sa", "Pa"],
-            "strummingPattern": "Sustained Swar Sadhana",
-            "timeSignature": "4/4",
-            "genre": "Indian Classical",
-        },
-        {
-            "id": "ban-song-2",
-            "title": "Devotional Aarti Melody",
-            "artist": "Traditional Bhajan",
-            "difficulty": "Beginner",
-            "tempoBpm": 65,
-            "chords": ["Pa", "Sa"],
-            "strummingPattern": "Keharwa Taal (8 beats)",
-            "timeSignature": "4/4",
-            "genre": "Devotional / Bhajan",
-        }
-    ]
-}
+
+def _serialize_song(song: Song, is_favorite: bool = False) -> Dict[str, Any]:
+    notes_data: Dict[str, Any] = {}
+    if song.notes_json:
+        try:
+            notes_data = json.loads(song.notes_json)
+        except Exception:
+            notes_data = {}
+
+    return {
+        "id": song.id,
+        "slug": song.slug,
+        "title": song.title,
+        "artist": song.artist,
+        "instrument_slug": song.instrument_slug,
+        "instrument": song.instrument_slug,
+        "difficulty": song.difficulty,
+        "category": song.category,
+        "genre": song.category,
+        "duration_sec": song.duration_sec,
+        "audio_url": song.audio_url,
+        "artwork_url": song.artwork_url,
+        "notes": notes_data,
+        "tempoBpm": notes_data.get("tempoBpm"),
+        "chords": notes_data.get("chords", []),
+        "strummingPattern": notes_data.get("strummingPattern"),
+        "timeSignature": notes_data.get("timeSignature"),
+        "sections": notes_data.get("sections", []),
+        "is_favorite": is_favorite,
+        "created_at": song.created_at.isoformat() if song.created_at else None,
+    }
+
+
+def _resolve_song(db: Session, song_ref: str) -> Optional[Song]:
+    if song_ref.isdigit():
+        found = db.query(Song).filter(Song.id == int(song_ref)).first()
+        if found:
+            return found
+    return db.query(Song).filter(Song.slug == song_ref).first()
 
 
 @router.get("")
-def list_songs(instrument: Optional[str] = None):
-    if instrument and instrument.lower() in SONGS_CATALOG:
-        return SONGS_CATALOG[instrument.lower()]
-    # Return all combined
-    all_songs = []
-    for inst, songs in SONGS_CATALOG.items():
-        all_songs.extend([{**s, "instrument": inst} for s in songs])
-    return all_songs
+def list_songs(
+    instrument: Optional[str] = None,
+    difficulty: Optional[str] = None,
+    category: Optional[str] = None,
+    q: Optional[str] = None,
+    current_user: Optional[User] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    inst_key = (instrument or "").strip().lower()
+    diff_key = (difficulty or "").strip().lower()
+    cat_key = (category or "").strip().lower()
+    q_key = (q or "").strip().lower()
+
+    cache_key = f"songs:list:{inst_key}:{diff_key}:{cat_key}:{q_key}"
+    songs_data = cache.get_json(cache_key)
+
+    if songs_data is None:
+        query = db.query(Song)
+        if inst_key:
+            query = query.filter(Song.instrument_slug == inst_key)
+        if diff_key:
+            query = query.filter(Song.difficulty.ilike(f"%{diff_key}%"))
+        if cat_key:
+            query = query.filter(Song.category.ilike(f"%{cat_key}%"))
+        if q_key:
+            pattern = f"%{q_key}%"
+            query = query.filter(
+                or_(
+                    Song.title.ilike(pattern),
+                    Song.artist.ilike(pattern),
+                    Song.category.ilike(pattern),
+                )
+            )
+        rows = query.order_by(Song.id.asc()).all()
+        songs_data = [_serialize_song(s, is_favorite=False) for s in rows]
+        cache.set_json(cache_key, songs_data, ttl_seconds=300)
+
+    if current_user is not None and songs_data:
+        fav_ids = {
+            row.song_id
+            for row in db.query(FavoriteSong.song_id)
+            .filter(FavoriteSong.user_id == current_user.id)
+            .all()
+        }
+        return [{**item, "is_favorite": item["id"] in fav_ids} for item in songs_data]
+
+    return songs_data
+
+
+@router.get("/favorites")
+def list_favorite_songs(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    rows = (
+        db.query(Song)
+        .join(FavoriteSong, FavoriteSong.song_id == Song.id)
+        .filter(FavoriteSong.user_id == current_user.id)
+        .order_by(FavoriteSong.created_at.desc())
+        .all()
+    )
+    return [_serialize_song(s, is_favorite=True) for s in rows]
+
+
+@router.post("/{song_id}/favorite", response_model=FavoriteToggleResponse)
+def toggle_favorite_song(
+    song_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    song = _resolve_song(db, song_id)
+    if not song:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Song '{song_id}' not found.",
+        )
+
+    existing = (
+        db.query(FavoriteSong)
+        .filter(
+            FavoriteSong.user_id == current_user.id,
+            FavoriteSong.song_id == song.id,
+        )
+        .first()
+    )
+
+    if existing:
+        db.delete(existing)
+        is_favorite = False
+    else:
+        db.add(FavoriteSong(user_id=current_user.id, song_id=song.id))
+        is_favorite = True
+        db.flush()
+        evaluate_user_achievements(db, current_user)
+
+    db.commit()
+    favorite_count = (
+        db.query(FavoriteSong).filter(FavoriteSong.song_id == song.id).count()
+    )
+    return FavoriteToggleResponse(
+        song_id=song.id,
+        is_favorite=is_favorite,
+        favorite_count=favorite_count,
+    )
 
 
 @router.get("/{instrument}/{song_id}")
-def get_song(instrument: str, song_id: str):
-    inst = instrument.lower()
-    songs = SONGS_CATALOG.get(inst, [])
-    for s in songs:
-        if s["id"] == song_id:
-            return s
-    return songs[0] if songs else {}
+def get_song(
+    instrument: str,
+    song_id: str,
+    current_user: Optional[User] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    inst = instrument.strip().lower()
+    song = _resolve_song(db, song_id)
+    if not song or song.instrument_slug != inst:
+        song = db.query(Song).filter(Song.instrument_slug == inst).first()
+    if not song:
+        raise HTTPException(status_code=404, detail="Song not found.")
+
+    is_fav = False
+    if current_user is not None:
+        is_fav = (
+            db.query(FavoriteSong)
+            .filter(
+                FavoriteSong.user_id == current_user.id,
+                FavoriteSong.song_id == song.id,
+            )
+            .first()
+            is not None
+        )
+    return _serialize_song(song, is_favorite=is_fav)

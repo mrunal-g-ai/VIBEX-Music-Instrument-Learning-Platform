@@ -1,64 +1,65 @@
-from fastapi import APIRouter
-from typing import List, Dict, Any
+import json
+from typing import Any, Dict, List
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from ..database import get_db
+from ..models import Instrument
+from ..services.cache import cache
 
 router = APIRouter(prefix="/api/instruments", tags=["Instruments"])
 
-INSTRUMENTS_METADATA = [
-    {
-        "id": "guitar",
-        "name": "Guitar",
-        "category": "Stringed / Plucked",
-        "icon": "🎸",
-        "accent": "#FF8066",
-        "disciplines": ["Posture", "Open Chords", "Alternate Picking", "Barre Chords", "Pentatonics"],
-        "soundModel": "Karplus-Strong physical modeling with body resonance lowpass decay",
-        "visualizer": "6-string interactive fretboard with animated finger coordinates",
-        "available": True,
-    },
-    {
-        "id": "keyboard",
-        "name": "Keyboard / Piano",
-        "category": "Keys / Polyphonic",
-        "icon": "🎹",
-        "accent": "#8067FF",
-        "disciplines": ["Hand Alignment", "Triads", "Two-Hand Coordination", "Arpeggios", "Hanon Agility"],
-        "soundModel": "Grand Piano 3-partial harmonic synthesis with hammer transient filter",
-        "visualizer": "88-key grand piano roll with highlighted keys and note guidance",
-        "available": True,
-    },
-    {
-        "id": "violin",
-        "name": "Violin",
-        "category": "Bowed String / Fretless",
-        "icon": "🎻",
-        "accent": "#E889A5",
-        "disciplines": ["Bow Hold Equilibrium", "Detaché Strokes", "Intonation", "String Crossings", "Position Shifts"],
-        "soundModel": "Sawtooth dual-filter body resonator with 5.5 Hz vibrato depth",
-        "visualizer": "4-string fingerboard (G-D-A-E) with real-time bow direction indicators",
-        "available": True,
-    },
-    {
-        "id": "bansuri",
-        "name": "Bamboo Bansuri Flute",
-        "category": "Woodwind / Indian Classical",
-        "icon": "🎋",
-        "accent": "#54D6C3",
-        "disciplines": ["Embouchure", "6-Hole Pad Sealing", "Swar Sadhana", "Alankars", "Raga Improvisation"],
-        "soundModel": "Sine-overtone woodwind synthesis + breath flutter + Tanpura drone",
-        "visualizer": "6-hole bamboo flute with half-hole and shading Swara indicators",
-        "available": True,
-    },
-]
+INSTRUMENTS_CACHE_KEY = "instruments:all"
+
+
+def _serialize_instrument(inst: Instrument) -> Dict[str, Any]:
+    extra: Dict[str, Any] = {}
+    if inst.metadata_json:
+        try:
+            extra = json.loads(inst.metadata_json)
+        except Exception:
+            extra = {}
+
+    return {
+        "id": inst.slug,
+        "slug": inst.slug,
+        "name": inst.name,
+        "world_name": inst.world_name,
+        "mentor_name": inst.mentor_name,
+        "description": inst.description,
+        "category": inst.category,
+        "icon": inst.icon,
+        "accent": inst.accent_color,
+        "disciplines": extra.get("disciplines", []),
+        "soundModel": extra.get("soundModel", ""),
+        "visualizer": extra.get("visualizer", ""),
+        "available": extra.get("available", True),
+    }
 
 
 @router.get("", response_model=List[Dict[str, Any]])
-def list_instruments():
-    return INSTRUMENTS_METADATA
+def list_instruments(db: Session = Depends(get_db)):
+    cached = cache.get_json(INSTRUMENTS_CACHE_KEY)
+    if cached is not None:
+        return cached
+
+    rows = db.query(Instrument).order_by(Instrument.id.asc()).all()
+    payload = [_serialize_instrument(inst) for inst in rows]
+    cache.set_json(INSTRUMENTS_CACHE_KEY, payload, ttl_seconds=600)
+    return payload
 
 
 @router.get("/{instrument_id}")
-def get_instrument_detail(instrument_id: str):
-    for inst in INSTRUMENTS_METADATA:
-        if inst["id"] == instrument_id:
-            return inst
-    return INSTRUMENTS_METADATA[0]
+def get_instrument_detail(instrument_id: str, db: Session = Depends(get_db)):
+    slug = instrument_id.strip().lower()
+    cache_key = f"instruments:detail:{slug}"
+    cached = cache.get_json(cache_key)
+    if cached is not None:
+        return cached
+
+    inst = db.query(Instrument).filter(Instrument.slug == slug).first()
+    if not inst:
+        raise HTTPException(status_code=404, detail=f"Instrument '{instrument_id}' not found.")
+
+    payload = _serialize_instrument(inst)
+    cache.set_json(cache_key, payload, ttl_seconds=600)
+    return payload
