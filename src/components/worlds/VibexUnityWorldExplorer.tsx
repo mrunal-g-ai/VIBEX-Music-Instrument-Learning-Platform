@@ -33,16 +33,15 @@ import {
   OfficialMentorSprite,
 } from '../common/OfficialMentorSprite';
 import {
-  ArrowLeft,
   BookOpen,
   CheckCircle2,
   Clock,
-  Compass,
   Crown,
   Lock,
   Minus,
   Play,
   Plus,
+  RotateCcw,
   Sparkles,
   Star,
   Target,
@@ -148,7 +147,7 @@ const WORLD_MAP: Record<InstrumentType, WorldMeta> = WORLDS.reduce(
  */
 const WORLD_PATH_COORDS: Record<AdventureWorldKey, Array<{ x: number; y: number }>> = {
   piano: [
-    { x: 41, y: 92 }, // 1: bottom stone curve
+    { x: 41, y: 91 }, // 1: bottom stone curve
     { x: 66, y: 84 }, // 2: lower stone bridge curve
     { x: 77, y: 74 }, // 3: lower-right bend near cottage
     { x: 55, y: 66 }, // 4: curved piano keyboard bridge
@@ -158,7 +157,7 @@ const WORLD_PATH_COORDS: Record<AdventureWorldKey, Array<{ x: number; y: number 
     { x: 59, y: 33 }, // 8: Piano Castle grand gate summit
   ],
   guitar: [
-    { x: 37, y: 92 }, // 1: bottom wooden bridge
+    { x: 37, y: 91 }, // 1: bottom wooden bridge
     { x: 67, y: 85 }, // 2: lower sandstone curve
     { x: 73, y: 75 }, // 3: lower-right woodland bend
     { x: 50, y: 67 }, // 4: lower arched guitar-string bridge
@@ -168,7 +167,7 @@ const WORLD_PATH_COORDS: Record<AdventureWorldKey, Array<{ x: number; y: number 
     { x: 41, y: 33 }, // 8: Guitar Treehouse Palace entrance
   ],
   violin: [
-    { x: 44, y: 92 }, // 1: bottom golden stone path
+    { x: 44, y: 91 }, // 1: bottom golden stone path
     { x: 29, y: 82 }, // 2: lower-left orchestral flowerbeds
     { x: 49, y: 70 }, // 3: lower arched bow bridge
     { x: 73, y: 63 }, // 4: mid-right alpine meadow curve
@@ -178,7 +177,7 @@ const WORLD_PATH_COORDS: Record<AdventureWorldKey, Array<{ x: number; y: number 
     { x: 44, y: 38 }, // 8: Violin Conservatory cliff steps
   ],
   bansuri: [
-    { x: 41, y: 92 }, // 1: bottom stone path
+    { x: 41, y: 91 }, // 1: bottom stone path
     { x: 51, y: 83 }, // 2: lower-center lotus bend
     { x: 62, y: 74 }, // 3: lower-right pond curve
     { x: 44, y: 65 }, // 4: bamboo grove crossing
@@ -195,8 +194,6 @@ const REALM_ACTS = [
   { index: 2, roman: 'Act III', rangeLabel: '17–24', start: 16, end: 24 },
 ] as const;
 
-/** Native aspect ratio of the 4 painted 768x1376 (9:16) world illustrations */
-const WORLD_ASPECT = 768 / 1376;
 const MIN_SCALE = 1.0;
 const MAX_SCALE = 2.2;
 
@@ -206,28 +203,19 @@ interface CameraState {
   ty: number;
 }
 
+const DEFAULT_CAMERA: CameraState = { scale: MIN_SCALE, tx: 0, ty: 0 };
+
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
-function getStageBaseSize(vpW: number, vpH: number): { baseW: number; baseH: number } {
-  const safeW = Math.max(240, vpW);
-  const safeH = Math.max(360, vpH);
-  const baseW = Math.max(safeW, safeH * WORLD_ASPECT);
-  const baseH = baseW / WORLD_ASPECT;
-  return { baseW, baseH };
-}
-
-function clampCamera(
-  cam: CameraState,
-  vpW: number,
-  vpH: number,
-  baseW: number,
-  baseH: number
-): CameraState {
+function clampCamera(cam: CameraState, vpW: number, vpH: number): CameraState {
   const scale = clamp(cam.scale, MIN_SCALE, MAX_SCALE);
-  const scaledW = baseW * scale;
-  const scaledH = baseH * scale;
+  if (scale <= MIN_SCALE + 0.001) {
+    return DEFAULT_CAMERA;
+  }
+  const scaledW = vpW * scale;
+  const scaledH = vpH * scale;
   const minTx = Math.min(0, vpW - scaledW);
   const minTy = Math.min(0, vpH - scaledH);
   return {
@@ -243,15 +231,16 @@ function zoomAroundFocalPoint(
   focalX: number,
   focalY: number,
   vpW: number,
-  vpH: number,
-  baseW: number,
-  baseH: number
+  vpH: number
 ): CameraState {
   const nextScale = clamp(nextScaleRaw, MIN_SCALE, MAX_SCALE);
+  if (nextScale <= MIN_SCALE + 0.001) {
+    return DEFAULT_CAMERA;
+  }
   const ratio = nextScale / cam.scale;
   const rawTx = focalX - (focalX - cam.tx) * ratio;
   const rawTy = focalY - (focalY - cam.ty) * ratio;
-  return clampCamera({ scale: nextScale, tx: rawTx, ty: rawTy }, vpW, vpH, baseW, baseH);
+  return clampCamera({ scale: nextScale, tx: rawTx, ty: rawTy }, vpW, vpH);
 }
 
 function buildSubtleTrailPath(points: Array<{ x: number; y: number }>): string {
@@ -277,6 +266,7 @@ interface SculptedLessonPlatformProps {
   node: ResolvedMapLessonNode;
   world: WorldMeta;
   coordX: number;
+  coordY: number;
   isCurrentActive: boolean;
   isSelected: boolean;
   isShaking: boolean;
@@ -287,6 +277,7 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = ({
   node,
   world,
   coordX,
+  coordY,
   isCurrentActive,
   isSelected,
   isShaking,
@@ -353,6 +344,7 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = ({
       };
 
   const placeMentorOnLeft = coordX > 54;
+  const placeLabelAbove = coordY >= 86;
 
   return (
     <div className="relative flex flex-col items-center">
@@ -360,7 +352,7 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = ({
       {isHero && (
         <div
           className={`pointer-events-none absolute top-1/2 -translate-y-[58%] flex flex-col items-center z-20 ${
-            placeMentorOnLeft ? 'right-[60px] sm:right-[66px]' : 'left-[60px] sm:left-[66px]'
+            placeMentorOnLeft ? 'right-[52px] sm:right-[62px]' : 'left-[52px] sm:left-[62px]'
           }`}
           data-map-mentor={world.mentorId}
         >
@@ -375,11 +367,11 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = ({
           >
             {world.mentorCheer}
           </span>
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border-[2.5px] border-white shadow-[0_6px_16px_rgba(36,24,78,0.45)] bg-[#FFF9FD] flex items-center justify-center vibex-mentor-float">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden border-[2.5px] border-white shadow-[0_6px_16px_rgba(36,24,78,0.45)] bg-[#FFF9FD] flex items-center justify-center vibex-mentor-float">
             <OfficialMentorSprite
               mentor={world.mentorId}
               variant="portrait"
-              size={48}
+              size={44}
               shape="circle"
               alt={`${world.mentorName} — ${world.worldName} Mentor`}
             />
@@ -461,8 +453,8 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = ({
         <div
           className={`relative rounded-[50%] flex items-center justify-center transition-transform duration-200 ${
             isHero
-              ? 'w-[56px] h-[48px] sm:w-[60px] sm:h-[52px]'
-              : 'w-[50px] h-[43px] sm:w-[54px] sm:h-[46px]'
+              ? 'w-[50px] h-[43px] sm:w-[56px] sm:h-[48px]'
+              : 'w-[44px] h-[38px] sm:w-[50px] sm:h-[43px]'
           } ${
             isSelected
               ? 'scale-110 -translate-y-0.5'
@@ -484,12 +476,12 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = ({
           {/* Embossed Lesson Number or Raised White Padlock */}
           {isLocked ? (
             <Lock
-              className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-white/95 drop-shadow-[0_2px_2px_rgba(52,38,108,0.55)]"
+              className="w-[16px] h-[16px] sm:w-[18px] sm:h-[18px] text-white/95 drop-shadow-[0_2px_2px_rgba(52,38,108,0.55)]"
               strokeWidth={2.5}
             />
           ) : (
             <span
-              className={`text-lg sm:text-xl font-black tracking-tight leading-none select-none ${
+              className={`text-base sm:text-lg font-black tracking-tight leading-none select-none ${
                 isCompleted
                   ? 'text-[#2D2654] drop-shadow-[0_1px_0_rgba(255,255,255,0.65)]'
                   : 'text-white drop-shadow-[0_2px_2px_rgba(72,20,56,0.48)]'
@@ -500,9 +492,15 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = ({
           )}
         </div>
 
-        {/* Clean Compact Title Tooltip Pill — ONLY visible on active node or hover/focus */}
+        {/* Clean Compact Title Tooltip Pill — positioned ABOVE bottom-row nodes (Node 1) so never clipped */}
         <span
-          className={`pointer-events-none absolute top-full mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap max-w-[138px] truncate transition-all duration-150 z-30 ${
+          className={`pointer-events-none absolute ${
+            placeLabelAbove
+              ? isCompleted || (node.isBoss && !isHero)
+                ? 'bottom-full mb-5'
+                : 'bottom-full mb-1.5'
+              : 'top-full mt-1.5'
+          } px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap max-w-[138px] truncate transition-all duration-150 z-30 ${
             isHero
               ? 'opacity-100 scale-100'
               : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100'
@@ -633,69 +631,37 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 
   /* ────────────────────────────────────────────────────────────────────────
    * Real Portrait Camera Engine (Touch Drag + Pinch Zoom + Mouse Drag/Wheel)
+   * Default state is ALWAYS { scale: 1.0, tx: 0, ty: 0 } so the ENTIRE 9:16
+   * castle-to-meadow illustration is 100% uncropped on first paint & reset.
    * ──────────────────────────────────────────────────────────────────────── */
-  const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>({ w: 420, h: 720 });
-  const [camera, setCamera] = useState<CameraState>({ scale: 1, tx: 0, ty: 0 });
+  const [camera, setCamera] = useState<CameraState>(DEFAULT_CAMERA);
   const [isDraggingOrPinching, setIsDraggingOrPinching] = useState(false);
 
   const cameraRef = useRef<CameraState>(camera);
   cameraRef.current = camera;
 
-  const viewportSizeRef = useRef(viewportSize);
-  viewportSizeRef.current = viewportSize;
+  const viewportSizeRef = useRef<{ w: number; h: number }>({ w: 390, h: 698 });
 
-  const stageBase = useMemo(
-    () => getStageBaseSize(viewportSize.w, viewportSize.h),
-    [viewportSize.w, viewportSize.h]
-  );
+  const readViewportBounds = useCallback((): { w: number; h: number } => {
+    const rect = viewportRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) {
+      const next = { w: rect.width, h: rect.height };
+      viewportSizeRef.current = next;
+      return next;
+    }
+    return viewportSizeRef.current;
+  }, []);
 
-  // Compute ideal reset/focus camera framing for the current Act / active lesson
-  const computeFocusCamera = useCallback(
-    (vpW: number, vpH: number, targetScale = 1.0): CameraState => {
-      const { baseW, baseH } = getStageBaseSize(vpW, vpH);
-      const activeIdx = actPositionedNodes.findIndex(
-        (p) => p.node.lessonNumber === currentActiveLessonNum
-      );
-      const focusNode =
-        activeIdx >= 0
-          ? actPositionedNodes[activeIdx]
-          : actPositionedNodes[0] || { x: 50, y: 78 };
-
-      const scaledW = baseW * targetScale;
-      const scaledH = baseH * targetScale;
-      const targetTx =
-        targetScale <= 1.01
-          ? (vpW - scaledW) / 2
-          : vpW * 0.5 - (focusNode.x / 100) * scaledW;
-      const targetTy = vpH * 0.64 - (focusNode.y / 100) * scaledH;
-
-      return clampCamera(
-        { scale: targetScale, tx: targetTx, ty: targetTy },
-        vpW,
-        vpH,
-        baseW,
-        baseH
-      );
-    },
-    [actPositionedNodes, currentActiveLessonNum]
-  );
-
-  // Measure viewport via ResizeObserver & re-clamp camera cleanly
+  // Measure viewport via ResizeObserver & re-clamp camera cleanly when zoomed
   useEffect(() => {
     const vpEl = viewportRef.current;
     if (!vpEl) return;
 
     const updateBounds = () => {
       const rect = vpEl.getBoundingClientRect();
-      const nextW = Math.max(240, Math.round(rect.width));
-      const nextH = Math.max(360, Math.round(rect.height));
-      setViewportSize((prev) =>
-        Math.abs(prev.w - nextW) > 2 || Math.abs(prev.h - nextH) > 2
-          ? { w: nextW, h: nextH }
-          : prev
-      );
-      const { baseW, baseH } = getStageBaseSize(nextW, nextH);
-      setCamera((prev) => clampCamera(prev, nextW, nextH, baseW, baseH));
+      if (rect.width <= 0 || rect.height <= 0) return;
+      viewportSizeRef.current = { w: rect.width, h: rect.height };
+      setCamera((prev) => clampCamera(prev, rect.width, rect.height));
     };
 
     updateBounds();
@@ -709,11 +675,10 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     return () => window.removeEventListener('resize', updateBounds);
   }, []);
 
-  // Re-frame cleanly on instrument or Act change
+  // Always show full 9:16 castle-to-meadow vista on instrument or Act switch
   useEffect(() => {
-    const vp = viewportSizeRef.current;
-    setCamera(computeFocusCamera(vp.w, vp.h, 1.0));
-  }, [activeInstrument, activeActIndex, computeFocusCamera]);
+    setCamera(DEFAULT_CAMERA);
+  }, [activeInstrument, activeActIndex]);
 
   // Drag / Pinch gesture refs
   const dragStateRef = useRef<{
@@ -736,17 +701,18 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     active: false,
     startDist: 0,
     startScale: 1,
-    startCam: { scale: 1, tx: 0, ty: 0 },
+    startCam: DEFAULT_CAMERA,
     midX: 0,
     midY: 0,
   });
 
   const suppressNextClickRef = useRef(false);
 
-  // Desktop Mouse Drag Panning
+  // Desktop Mouse Drag Panning (active whenever zoomed in beyond 1.0x)
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     if ((e.target as HTMLElement).closest('[data-map-hud="true"]')) return;
+    if (cameraRef.current.scale <= MIN_SCALE + 0.001) return;
 
     dragStateRef.current = {
       active: true,
@@ -772,8 +738,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         suppressNextClickRef.current = true;
       }
 
-      const vp = viewportSizeRef.current;
-      const { baseW, baseH } = getStageBaseSize(vp.w, vp.h);
+      const vp = readViewportBounds();
       setCamera(
         clampCamera(
           {
@@ -782,9 +747,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
             ty: drag.origTy + dy,
           },
           vp.w,
-          vp.h,
-          baseW,
-          baseH
+          vp.h
         )
       );
     };
@@ -801,9 +764,9 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
     };
-  }, []);
+  }, [readViewportBounds]);
 
-  // Touch Single-Finger Pan + Two-Finger Pinch-to-Zoom
+  // Touch Single-Finger Pan (when zoomed) + Two-Finger Pinch-to-Zoom (from 1.0x to 2.2x)
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('[data-map-hud="true"]')) return;
 
@@ -826,7 +789,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       };
       suppressNextClickRef.current = true;
       setIsDraggingOrPinching(true);
-    } else if (e.touches.length === 1) {
+    } else if (e.touches.length === 1 && cameraRef.current.scale > MIN_SCALE + 0.001) {
       const t = e.touches[0];
       pinchStateRef.current.active = false;
       dragStateRef.current = {
@@ -843,8 +806,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   };
 
   const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    const vp = viewportSizeRef.current;
-    const { baseW, baseH } = getStageBaseSize(vp.w, vp.h);
+    const vp = readViewportBounds();
 
     if (e.touches.length === 2 && pinchStateRef.current.active) {
       const t1 = e.touches[0];
@@ -862,9 +824,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         pinch.midX,
         pinch.midY,
         vp.w,
-        vp.h,
-        baseW,
-        baseH
+        vp.h
       );
       const panDx = currMidX - pinch.midX;
       const panDy = currMidY - pinch.midY;
@@ -872,9 +832,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         clampCamera(
           { scale: zoomed.scale, tx: zoomed.tx + panDx, ty: zoomed.ty + panDy },
           vp.w,
-          vp.h,
-          baseW,
-          baseH
+          vp.h
         )
       );
     } else if (e.touches.length === 1 && dragStateRef.current.active) {
@@ -895,9 +853,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
             ty: drag.origTy + dy,
           },
           vp.w,
-          vp.h,
-          baseW,
-          baseH
+          vp.h
         )
       );
     }
@@ -909,17 +865,22 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       pinchStateRef.current.active = false;
       setIsDraggingOrPinching(false);
     } else if (e.touches.length === 1) {
-      // Transition cleanly from 2-finger pinch back to 1-finger drag
-      const t = e.touches[0];
+      // Transition cleanly from 2-finger pinch back to 1-finger drag when zoomed in
       pinchStateRef.current.active = false;
-      dragStateRef.current = {
-        active: true,
-        startX: t.clientX,
-        startY: t.clientY,
-        origTx: cameraRef.current.tx,
-        origTy: cameraRef.current.ty,
-        movedPx: 10,
-      };
+      if (cameraRef.current.scale > MIN_SCALE + 0.001) {
+        const t = e.touches[0];
+        dragStateRef.current = {
+          active: true,
+          startX: t.clientX,
+          startY: t.clientY,
+          origTx: cameraRef.current.tx,
+          origTy: cameraRef.current.ty,
+          movedPx: 10,
+        };
+      } else {
+        dragStateRef.current.active = false;
+        setIsDraggingOrPinching(false);
+      }
     }
   };
 
@@ -937,8 +898,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       const focalY = e.clientY - rect.top;
       const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
 
-      const vp = viewportSizeRef.current;
-      const { baseW, baseH } = getStageBaseSize(vp.w, vp.h);
+      const vp = readViewportBounds();
 
       setCamera((prev) =>
         zoomAroundFocalPoint(
@@ -947,40 +907,36 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           focalX,
           focalY,
           vp.w,
-          vp.h,
-          baseW,
-          baseH
+          vp.h
         )
       );
     };
 
     vpEl.addEventListener('wheel', onWheel, { passive: false });
     return () => vpEl.removeEventListener('wheel', onWheel);
-  }, []);
+  }, [readViewportBounds]);
 
-  // Programmatic Camera Controls (+ / - / Reset & Focus Current)
-  const handleStepZoom = useCallback((delta: number) => {
-    const vp = viewportSizeRef.current;
-    const { baseW, baseH } = getStageBaseSize(vp.w, vp.h);
-    setCamera((prev) =>
-      zoomAroundFocalPoint(
-        prev,
-        prev.scale + delta,
-        vp.w / 2,
-        vp.h / 2,
-        vp.w,
-        vp.h,
-        baseW,
-        baseH
-      )
-    );
-  }, []);
+  // Programmatic Camera Controls (+ / - / Reset to Full Vista)
+  const handleStepZoom = useCallback(
+    (delta: number) => {
+      const vp = readViewportBounds();
+      setCamera((prev) =>
+        zoomAroundFocalPoint(
+          prev,
+          prev.scale + delta,
+          vp.w / 2,
+          vp.h / 2,
+          vp.w,
+          vp.h
+        )
+      );
+    },
+    [readViewportBounds]
+  );
 
-  const handleResetAndFocusCurrent = useCallback(() => {
-    setActiveActIndex(defaultActForCurrentLesson);
-    const vp = viewportSizeRef.current;
-    setCamera(computeFocusCamera(vp.w, vp.h, 1.0));
-  }, [defaultActForCurrentLesson, computeFocusCamera]);
+  const handleResetCamera = useCallback(() => {
+    setCamera(DEFAULT_CAMERA);
+  }, []);
 
   /* ────────────────────────────────────────────────────────────────────────
    * Toast, Node Selection & Curriculum Launch Handlers
@@ -1095,14 +1051,33 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const progressPct = Math.round(
     (instrumentStats.completedCount / Math.max(1, instrumentStats.totalCount)) * 100
   );
+  const isZoomed = camera.scale > MIN_SCALE + 0.001;
 
   return (
     <section
       className="relative w-full max-w-[1140px] mx-auto select-none animate-in fade-in duration-300"
       aria-label={`${activeWorld.worldName} Interactive Adventure Map`}
     >
-      {/* Scoped animations for sculpted 3D platforms, mentor medallion & locked shake */}
+      {/* Scoped animations & exact 9:16 uncropped responsive portrait framing */}
       <style>{`
+        .vibex-world-viewport {
+          --vibex-map-h: clamp(400px, calc(100dvh - 234px), 740px);
+          width: min(100%, calc(var(--vibex-map-h) * 768 / 1376));
+          aspect-ratio: 768 / 1376;
+        }
+        @media (min-width: 768px) {
+          .vibex-world-viewport {
+            --vibex-map-h: clamp(480px, calc(100dvh - 208px), 740px);
+          }
+        }
+        @media (min-width: 1280px) {
+          .vibex-world-viewport {
+            --vibex-map-h: clamp(520px, calc(100dvh - 184px), 740px);
+          }
+          .vibex-world-aside {
+            height: clamp(520px, calc(100dvh - 184px), 740px);
+          }
+        }
         @keyframes vibexBeaconRing {
           0%, 100% {
             transform: translate(-50%, -42%) scale(0.92);
@@ -1151,7 +1126,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       `}</style>
 
       {/* Atmospheric Blurred-World Backdrop on Tablet/Desktop (zero awkward empty voids!) */}
-      <div className="relative md:rounded-[34px] md:p-4 xl:p-5 md:overflow-hidden md:border md:border-white/20 md:shadow-[0_24px_60px_rgba(28,16,66,0.45)]">
+      <div className="relative md:rounded-[32px] md:p-3.5 xl:p-4 md:overflow-hidden md:border md:border-white/20 md:shadow-[0_24px_60px_rgba(28,16,66,0.45)] flex flex-col gap-2 md:gap-3">
         <div
           aria-hidden="true"
           className="hidden md:block pointer-events-none absolute inset-0 overflow-hidden"
@@ -1170,10 +1145,143 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           />
         </div>
 
-        {/* Main Responsive Layout: Full-Bleed Portrait Stage (+ Wide Desktop Companion Panel) */}
-        <div className="relative z-10 flex flex-col xl:flex-row items-center xl:items-stretch justify-center gap-5">
+        {/* ═══════════════════════════════════════════════════════════════
+            EXTERNAL COMPACT PLUM-GLASS HEADER STRIP (ABOVE THE MAP FRAME)
+            Instrument Tabs + Compact Act I/II/III Switcher + Progress Pill
+            Never overlaps the painted Castle spires or Node 1!
+           ═══════════════════════════════════════════════════════════════ */}
+        <header
+          data-map-hud="true"
+          className="relative z-20 w-full max-w-[460px] xl:max-w-none mx-auto rounded-[20px] px-2 py-1.5 sm:px-2.5 xl:px-3 xl:py-1.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-1.5 xl:gap-3"
+          style={{
+            background: 'rgba(65, 52, 134, 0.76)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            border: '1.5px solid rgba(255, 255, 255, 0.28)',
+            boxShadow:
+              '0 8px 22px rgba(28, 16, 68, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32)',
+          }}
+        >
+          {/* 4 Glossy Rounded Instrument Selector Tabs */}
+          <div
+            className="grid grid-cols-4 gap-1 xl:flex xl:items-center xl:gap-1.5"
+            role="tablist"
+            aria-label="Select Instrument World"
+          >
+            {WORLDS.map((world) => {
+              const isActive = world.id === activeInstrument;
+              return (
+                <button
+                  key={world.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleSelectInstrument(world.id)}
+                  className={`flex items-center justify-center gap-1 py-1 px-2 xl:px-3 rounded-full text-[11px] font-black transition-all duration-200 min-w-0 cursor-pointer ${
+                    isActive
+                      ? 'text-white scale-[1.02]'
+                      : 'text-white/85 hover:text-white hover:bg-white/15'
+                  }`}
+                  style={
+                    isActive
+                      ? {
+                          background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                          boxShadow:
+                            '0 3px 10px rgba(244, 96, 123, 0.48), inset 0 1.5px 0 rgba(255, 255, 255, 0.55)',
+                          border: '1.5px solid rgba(255, 255, 255, 0.65)',
+                        }
+                      : {
+                          background: 'rgba(255, 255, 255, 0.14)',
+                          border: '1px solid rgba(255, 255, 255, 0.22)',
+                        }
+                  }
+                >
+                  <span className="text-xs leading-none shrink-0" aria-hidden="true">
+                    {world.icon}
+                  </span>
+                  <span className="truncate">{world.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Compact Act I / II / III Switcher Pills + Progress Pill (X/24 · ★ Y) */}
+          <div className="flex items-center justify-between xl:justify-end gap-1.5 sm:gap-2 min-w-0">
+            <div
+              className="flex items-center gap-0.5 p-0.5 rounded-full min-w-0"
+              style={{
+                background: 'rgba(34, 24, 72, 0.52)',
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+              }}
+              role="tablist"
+              aria-label="Realm Acts"
+            >
+              {actSummaries.map((act) => {
+                const isSelectedAct = act.index === activeActIndex;
+                return (
+                  <button
+                    key={act.roman}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelectedAct}
+                    onClick={() => setActiveActIndex(act.index)}
+                    className={`flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                      isSelectedAct
+                        ? 'text-white shadow-sm'
+                        : 'text-white/80 hover:text-white hover:bg-white/10'
+                    }`}
+                    style={
+                      isSelectedAct
+                        ? {
+                            background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                            border: '1px solid rgba(255, 255, 255, 0.55)',
+                          }
+                        : undefined
+                    }
+                    title={`${act.roman}: Lessons ${act.rangeLabel} (${act.completed}/${act.total} completed)`}
+                  >
+                    <span>{act.roman}</span>
+                    <span
+                      className={`text-[9px] font-mono px-1 py-0.5 rounded-full leading-none ${
+                        isSelectedAct
+                          ? 'bg-white/25 text-white'
+                          : act.completed === act.total && act.total > 0
+                          ? 'bg-[#78C681]/30 text-[#78C681]'
+                          : 'bg-white/10 text-[#F6D781]'
+                      }`}
+                    >
+                      {act.completed}/{act.total}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Progress Pill (X/24 · ★ Y) */}
+            <div
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-extrabold text-white shrink-0"
+              style={{
+                background: 'rgba(34, 24, 72, 0.58)',
+                border: '1.5px solid rgba(255, 255, 255, 0.26)',
+              }}
+              aria-label={`${instrumentStats.completedCount} of ${instrumentStats.totalCount} lessons completed, ${instrumentStats.totalStars} stars earned`}
+            >
+              <span className="text-[#78C681]">
+                {instrumentStats.completedCount}/{instrumentStats.totalCount}
+              </span>
+              <span className="text-white/35">·</span>
+              <span className="flex items-center gap-0.5 text-[#F6D781]">
+                <Star className="w-3 h-3 fill-[#F6D781] text-[#F6D781]" />
+                {instrumentStats.totalStars}
+              </span>
+            </div>
+          </div>
+        </header>
+
+        {/* Main Responsive Layout: Full 9:16 Uncropped Portrait Stage (+ Wide Desktop Companion Panel) */}
+        <div className="relative z-10 flex flex-col xl:flex-row items-center xl:items-start justify-center gap-4 xl:gap-5">
           {/* ═════════════════════════════════════════════════════════════
-              PORTRAIT 9:16 INTERACTIVE ADVENTURE MAP STAGE
+              PORTRAIT 9:16 INTERACTIVE ADVENTURE MAP STAGE (100% UNCROPPED)
              ═════════════════════════════════════════════════════════════ */}
           <div
             ref={viewportRef}
@@ -1182,20 +1290,22 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             onTouchCancel={handleTouchEnd}
-            className={`relative w-full md:w-[min(92vw,520px)] xl:w-[490px] xl:shrink-0 h-[calc(100dvh-152px)] min-h-[540px] max-h-[860px] md:h-[calc(100dvh-124px)] md:min-h-[640px] md:max-h-[880px] rounded-[28px] overflow-hidden shadow-[0_22px_54px_rgba(24,14,60,0.58)] border-2 border-white/30 bg-[#3B2E78] ${
-              isDraggingOrPinching ? 'cursor-grabbing' : 'cursor-grab'
+            className={`vibex-world-viewport relative mx-auto xl:mx-0 xl:shrink-0 rounded-[26px] overflow-hidden shadow-[0_20px_50px_rgba(24,14,60,0.56)] border-2 border-white/30 bg-[#3B2E78] ${
+              isDraggingOrPinching
+                ? 'cursor-grabbing'
+                : isZoomed
+                ? 'cursor-grab'
+                : 'cursor-default'
             }`}
             style={{ touchAction: 'none' }}
             data-adventure-viewport={pixiWorldKey}
           >
-            {/* ── TRANSFORMABLE 9:16 PAINTED WORLD STAGE ── */}
+            {/* ── TRANSFORMABLE 9:16 PAINTED WORLD STAGE (exact 100% × 100% at scale=1.0) ── */}
             <div
-              className={`absolute top-0 left-0 will-change-transform ${
+              className={`absolute inset-0 w-full h-full will-change-transform ${
                 isDraggingOrPinching ? '' : 'transition-transform duration-300 ease-out'
               }`}
               style={{
-                width: `${stageBase.baseW}px`,
-                height: `${stageBase.baseH}px`,
                 transformOrigin: '0 0',
                 transform: `translate3d(${camera.tx}px, ${camera.ty}px, 0) scale(${camera.scale})`,
               }}
@@ -1255,6 +1365,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                         node={node}
                         world={activeWorld}
                         coordX={x}
+                        coordY={y}
                         isCurrentActive={isCurrent}
                         isSelected={previewNode?.lesson.id === node.lesson.id}
                         isShaking={shakingLessonId === node.lesson.id}
@@ -1266,112 +1377,21 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               </div>
             </div>
 
-            {/* ── FLOATING COMPACT TOP OVERLAY (directly over painted sky) ── */}
+            {/* ── TINY DAINTY FLOATING SKY RIBBON BADGE (upper-left open sky, 0% spire overlap) ── */}
             <div
               data-map-hud="true"
-              className="absolute top-2.5 inset-x-2.5 z-30 rounded-[22px] px-2.5 py-2 flex flex-col gap-2"
+              className="pointer-events-none absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5 py-1 px-2.5 sm:px-3 rounded-full text-white shadow-md"
               style={{
-                background: 'rgba(89, 78, 173, 0.55)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                border: '1.5px solid rgba(255, 255, 255, 0.28)',
+                background: activeWorld.ribbonGradient,
+                border: '1.5px solid rgba(255, 255, 255, 0.58)',
                 boxShadow:
-                  '0 10px 26px rgba(32, 18, 76, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                  '0 4px 12px rgba(45, 24, 92, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
               }}
             >
-              {/* Row 1: Back/Reset Camera + Glossy World Name Ribbon with Golden Crown + Progress Pill */}
-              <div className="flex items-center justify-between gap-2 min-w-0">
-                <button
-                  type="button"
-                  onClick={handleResetAndFocusCurrent}
-                  className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-white transition-transform hover:scale-105 active:scale-95 cursor-pointer"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.2)',
-                    border: '1.5px solid rgba(255, 255, 255, 0.38)',
-                  }}
-                  aria-label="Reset camera and focus current lesson"
-                  title="Reset camera & focus current lesson"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                </button>
-
-                {/* Glossy World Name Ribbon with Golden Crown */}
-                <div
-                  className="flex items-center justify-center gap-1.5 px-3.5 py-1 rounded-full text-white min-w-0 shadow-md"
-                  style={{
-                    background: activeWorld.ribbonGradient,
-                    border: '1.5px solid rgba(255, 255, 255, 0.55)',
-                    boxShadow:
-                      '0 4px 14px rgba(45, 24, 92, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.45)',
-                  }}
-                >
-                  <Crown className="w-3.5 h-3.5 fill-[#F6D781] text-[#F6D781] shrink-0" />
-                  <span className="text-xs sm:text-sm font-black tracking-tight truncate drop-shadow-sm">
-                    {activeWorld.worldName}
-                  </span>
-                </div>
-
-                {/* Progress Pill (X/24 · ★ Y) */}
-                <div
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold text-white shrink-0"
-                  style={{
-                    background: 'rgba(45, 38, 84, 0.56)',
-                    border: '1.5px solid rgba(255, 255, 255, 0.28)',
-                  }}
-                >
-                  <span className="text-[#78C681]">
-                    {instrumentStats.completedCount}/{instrumentStats.totalCount}
-                  </span>
-                  <span className="text-white/35">·</span>
-                  <span className="flex items-center gap-0.5 text-[#F6D781]">
-                    <Star className="w-3 h-3 fill-[#F6D781] text-[#F6D781]" />
-                    {instrumentStats.totalStars}
-                  </span>
-                </div>
-              </div>
-
-              {/* Row 2: 4 Glossy Rounded Instrument Selector Tabs */}
-              <div
-                className="grid grid-cols-4 gap-1.5"
-                role="tablist"
-                aria-label="Select Instrument World"
-              >
-                {WORLDS.map((world) => {
-                  const isActive = world.id === activeInstrument;
-                  return (
-                    <button
-                      key={world.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => handleSelectInstrument(world.id)}
-                      className={`flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-full text-[11px] font-black transition-all duration-200 min-w-0 cursor-pointer ${
-                        isActive
-                          ? 'text-white scale-[1.02]'
-                          : 'text-white/85 hover:text-white hover:bg-white/15'
-                      }`}
-                      style={
-                        isActive
-                          ? {
-                              background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-                              boxShadow:
-                                '0 4px 12px rgba(244, 96, 123, 0.52), inset 0 1.5px 0 rgba(255, 255, 255, 0.55)',
-                              border: '1.5px solid rgba(255, 255, 255, 0.65)',
-                            }
-                          : {
-                              background: 'rgba(255, 255, 255, 0.14)',
-                              border: '1px solid rgba(255, 255, 255, 0.22)',
-                            }
-                      }
-                    >
-                      <span className="text-xs leading-none shrink-0" aria-hidden="true">
-                        {world.icon}
-                      </span>
-                      <span className="truncate">{world.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <Crown className="w-3 h-3 fill-[#F6D781] text-[#F6D781] shrink-0" />
+              <span className="text-[11px] sm:text-xs font-black tracking-tight whitespace-nowrap drop-shadow-sm">
+                {activeWorld.worldName}
+              </span>
             </div>
 
             {/* ── FLOATING STATUS / LOCKED TOAST ── */}
@@ -1379,7 +1399,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               <div
                 data-map-hud="true"
                 role="status"
-                className="pointer-events-none absolute top-[104px] left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-full flex items-center gap-2 shadow-xl max-w-[90%] animate-in fade-in zoom-in-95 duration-200"
+                className="pointer-events-none absolute top-11 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full flex items-center gap-2 shadow-xl max-w-[90%] animate-in fade-in zoom-in-95 duration-200"
                 style={{
                   background: 'rgba(45, 38, 84, 0.92)',
                   backdropFilter: 'blur(12px)',
@@ -1392,66 +1412,12 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               </div>
             )}
 
-            {/* ── BOTTOM-LEFT: FLOATING REALM ACT SWITCHER PILL (Acts I / II / III) ── */}
+            {/* ── BOTTOM-RIGHT: SLEEK COMPACT CAMERA CONTROLS (+ / - / Reset to 1.0x Full Vista) ── */}
             <div
               data-map-hud="true"
-              className="absolute bottom-3 left-2.5 z-30 flex items-center gap-0.5 p-1 rounded-full shadow-xl"
+              className="absolute bottom-2.5 right-2.5 z-30 flex flex-col gap-0.5 p-1 rounded-full shadow-lg"
               style={{
-                background: 'rgba(45, 38, 84, 0.76)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                border: '1.5px solid rgba(255, 255, 255, 0.26)',
-              }}
-              role="tablist"
-              aria-label="Realm Acts"
-            >
-              {actSummaries.map((act) => {
-                const isSelectedAct = act.index === activeActIndex;
-                return (
-                  <button
-                    key={act.roman}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelectedAct}
-                    onClick={() => setActiveActIndex(act.index)}
-                    className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10px] sm:text-[11px] font-black transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                      isSelectedAct
-                        ? 'text-white shadow-md'
-                        : 'text-white/80 hover:text-white hover:bg-white/10'
-                    }`}
-                    style={
-                      isSelectedAct
-                        ? {
-                            background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-                            border: '1px solid rgba(255, 255, 255, 0.55)',
-                          }
-                        : undefined
-                    }
-                    title={`${act.roman}: Lessons ${act.rangeLabel} (${act.completed}/${act.total} completed)`}
-                  >
-                    <span>{act.roman}</span>
-                    <span
-                      className={`text-[9px] font-mono px-1.5 py-0.5 rounded-full ${
-                        isSelectedAct
-                          ? 'bg-white/25 text-white'
-                          : act.completed === act.total && act.total > 0
-                          ? 'bg-[#78C681]/30 text-[#78C681]'
-                          : 'bg-white/10 text-[#F6D781]'
-                      }`}
-                    >
-                      {act.completed}/{act.total}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* ── BOTTOM-RIGHT: FLOATING CAMERA CONTROLS (+ / - / Reset Focus) ── */}
-            <div
-              data-map-hud="true"
-              className="absolute bottom-3 right-2.5 z-30 flex flex-col gap-1 p-1 rounded-full shadow-xl"
-              style={{
-                background: 'rgba(45, 38, 84, 0.76)',
+                background: 'rgba(45, 38, 84, 0.72)',
                 backdropFilter: 'blur(12px)',
                 WebkitBackdropFilter: 'blur(12px)',
                 border: '1.5px solid rgba(255, 255, 255, 0.26)',
@@ -1460,37 +1426,44 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
             >
               <button
                 type="button"
-                onClick={() => handleStepZoom(0.28)}
+                onClick={() => handleStepZoom(0.3)}
                 disabled={camera.scale >= MAX_SCALE - 0.02}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-all hover:bg-white/20 active:scale-90 disabled:opacity-40 cursor-pointer"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-white transition-all hover:bg-white/20 active:scale-90 disabled:opacity-35 cursor-pointer"
                 aria-label="Zoom in"
                 title="Zoom in"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
-                onClick={() => handleStepZoom(-0.28)}
+                onClick={() => handleStepZoom(-0.3)}
                 disabled={camera.scale <= MIN_SCALE + 0.02}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-all hover:bg-white/20 active:scale-90 disabled:opacity-40 cursor-pointer"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-white transition-all hover:bg-white/20 active:scale-90 disabled:opacity-35 cursor-pointer"
                 aria-label="Zoom out"
                 title="Zoom out"
               >
-                <Minus className="w-4 h-4" />
+                <Minus className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
-                onClick={handleResetAndFocusCurrent}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-transform hover:scale-105 active:scale-90 cursor-pointer"
-                style={{
-                  background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-                  boxShadow: '0 3px 10px rgba(244, 96, 123, 0.5)',
-                  border: '1px solid rgba(255, 255, 255, 0.6)',
-                }}
-                aria-label="Reset camera and focus current lesson"
-                title="Focus current lesson"
+                onClick={handleResetCamera}
+                className="w-7 h-7 rounded-full flex items-center justify-center text-white transition-transform hover:scale-105 active:scale-90 cursor-pointer"
+                style={
+                  isZoomed
+                    ? {
+                        background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                        boxShadow: '0 3px 8px rgba(244, 96, 123, 0.5)',
+                        border: '1px solid rgba(255, 255, 255, 0.6)',
+                      }
+                    : {
+                        background: 'rgba(255, 255, 255, 0.14)',
+                        border: '1px solid rgba(255, 255, 255, 0.28)',
+                      }
+                }
+                aria-label="Reset zoom to full world view"
+                title="Reset to full view"
               >
-                <Compass className="w-4 h-4" />
+                <RotateCcw className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -1501,7 +1474,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               keeping the 9:16 world painting pristine & undistorted.
              ═════════════════════════════════════════════════════════════ */}
           <aside
-            className="hidden xl:flex xl:flex-1 flex-col gap-4 rounded-[28px] p-5 min-w-0 max-h-[880px]"
+            className="vibex-world-aside hidden xl:flex xl:flex-1 flex-col gap-3.5 rounded-[26px] p-4 min-w-0"
             style={{
               background: 'rgba(45, 36, 94, 0.58)',
               backdropFilter: 'blur(20px)',
