@@ -97,7 +97,36 @@ export const DEFAULT_CANVAS_WIDTH = 1000;
 export const DEFAULT_NODE_SPACING_Y = 148;
 export const DEFAULT_TOP_HEADROOM = 460;
 export const DEFAULT_BOTTOM_FOOTER = 240;
+export const MOBILE_NODE_SPACING_Y = 108;
+export const MOBILE_TOP_HEADROOM = 290;
+export const MOBILE_BOTTOM_FOOTER = 210;
 export const LESSONS_PER_ACT = 12;
+
+export interface ContinuousWorldLayoutOptions {
+  nodeSpacingY?: number;
+  topHeadroom?: number;
+  bottomFooter?: number;
+}
+
+export type PaintedBiomeTier = 'act1' | 'act2' | 'act3';
+export type PaintedBiomePosition = 'top' | 'middle' | 'bottom';
+
+export interface PaintedBiomeBand {
+  id: string;
+  bandIndex: number;
+  tier: PaintedBiomeTier;
+  position: PaintedBiomePosition;
+  mirrorX: boolean;
+  topY: number;
+  bottomY: number;
+  height: number;
+  topPct: number;
+  heightPct: number;
+  rawTopY: number;
+  rawBottomY: number;
+  zIndex: number;
+  maskImage: string;
+}
 
 interface InstrumentCurveProfile {
   seed: number;
@@ -327,12 +356,22 @@ function evaluateRiverX(
 export function generateContinuousWorldLayout(
   instrument: InstrumentType,
   lessons: KingdomLesson[],
-  canvasWidth: number = DEFAULT_CANVAS_WIDTH
+  canvasWidth: number = DEFAULT_CANVAS_WIDTH,
+  options?: ContinuousWorldLayoutOptions
 ): ContinuousWorldLayout {
   const profile = INSTRUMENT_PROFILES[instrument] || INSTRUMENT_PROFILES.keyboard;
-  const nodeSpacingY = DEFAULT_NODE_SPACING_Y;
-  const topHeadroom = DEFAULT_TOP_HEADROOM;
-  const bottomFooter = DEFAULT_BOTTOM_FOOTER;
+  const nodeSpacingY =
+    typeof options?.nodeSpacingY === 'number' && options.nodeSpacingY > 0
+      ? options.nodeSpacingY
+      : DEFAULT_NODE_SPACING_Y;
+  const topHeadroom =
+    typeof options?.topHeadroom === 'number' && options.topHeadroom >= 0
+      ? options.topHeadroom
+      : DEFAULT_TOP_HEADROOM;
+  const bottomFooter =
+    typeof options?.bottomFooter === 'number' && options.bottomFooter >= 0
+      ? options.bottomFooter
+      : DEFAULT_BOTTOM_FOOTER;
 
   const sortedLessons = [...lessons].sort((a, b) => a.lessonNumber - b.lessonNumber);
   const totalLessons = sortedLessons.length;
@@ -379,7 +418,7 @@ export function generateContinuousWorldLayout(
     const first = nodes[0];
     roadWaypoints.push({
       x: Math.round(clamp(first.x + (first.x < canvasWidth * 0.5 ? -55 : 55), canvasWidth * 0.18, canvasWidth * 0.82)),
-      y: Math.min(totalHeight - 28, first.y + 150),
+      y: Math.min(totalHeight - 28, first.y + Math.min(150, Math.round(nodeSpacingY * 1.02))),
     });
     for (const n of nodes) {
       roadWaypoints.push({ x: n.x, y: n.y });
@@ -586,4 +625,111 @@ export function generateContinuousWorldLayout(
     landmarks,
     summitPoint,
   };
+}
+
+/**
+ * Computes the seamless vertically stacked painted 3D multi-biome bands for ANY
+ * curriculum length (`Math.max(3, Math.ceil(totalLessons / 12))`).
+ *
+ * - Top Summit band ALWAYS crowns the top with Act III artwork (`act3`).
+ * - Bottom Entrance band ALWAYS anchors the bottom meadow with Act I artwork (`act1`).
+ * - Middle bands seamlessly alternate Act II / Act I with gentle horizontal mirror
+ *   variation so curricula with 36, 48, 60, or 100+ lessons scale infinitely.
+ * - Each band overlaps adjacent bands (~12–20% feathered overlap) with exact CSS
+ *   vertical feather masks and top-over-bottom z-index stacking for 100% opaque,
+ *   zero-seam transitions right across every Act Transition Gateway.
+ */
+export function computePaintedBiomeBands(
+  layout: ContinuousWorldLayout
+): PaintedBiomeBand[] {
+  const totalHeight = Math.max(1, layout.totalHeight);
+  const bandCount = Math.max(3, Math.ceil(layout.totalLessons / LESSONS_PER_ACT));
+
+  const rawSpans: Array<{ rawTopY: number; rawBottomY: number }> = [];
+
+  if (layout.biomeZones.length >= 3 && layout.biomeZones.length === bandCount) {
+    // Sort top-to-bottom (highest actNumber at top -> Act I at bottom)
+    const zonesTopToBottom = [...layout.biomeZones].sort(
+      (a, b) => b.actNumber - a.actNumber
+    );
+    for (let i = 0; i < zonesTopToBottom.length; i++) {
+      const zone = zonesTopToBottom[i];
+      rawSpans.push({
+        rawTopY: i === 0 ? 0 : zone.topY,
+        rawBottomY: i === zonesTopToBottom.length - 1 ? totalHeight : zone.bottomY,
+      });
+    }
+  } else {
+    // Curricula with < 3 acts (e.g. 24 lessons) still get all 3 painted biome bands
+    const topSplit = Math.round(totalHeight * 0.36);
+    const bottomSplit = Math.round(totalHeight * 0.68);
+    rawSpans.push(
+      { rawTopY: 0, rawBottomY: topSplit },
+      { rawTopY: topSplit, rawBottomY: bottomSplit },
+      { rawTopY: bottomSplit, rawBottomY: totalHeight }
+    );
+  }
+
+  return rawSpans.map((span, idx) => {
+    const rawH = Math.max(1, span.rawBottomY - span.rawTopY);
+    const isTop = idx === 0;
+    const isBottom = idx === rawSpans.length - 1;
+
+    let position: PaintedBiomePosition;
+    let tier: PaintedBiomeTier;
+    let mirrorX = false;
+    let overlapUp = 0;
+    let overlapDown = 0;
+    let maskImage: string;
+
+    if (isTop) {
+      position = 'top';
+      tier = 'act3';
+      mirrorX = false;
+      overlapUp = 0;
+      overlapDown = Math.round(rawH * 0.16);
+      maskImage = 'linear-gradient(to bottom, black 0%, black 84%, transparent 100%)';
+    } else if (isBottom) {
+      position = 'bottom';
+      tier = 'act1';
+      mirrorX = false;
+      overlapUp = Math.round(rawH * 0.2);
+      overlapDown = 0;
+      maskImage = 'linear-gradient(to bottom, transparent 0%, black 14%, black 100%)';
+    } else {
+      position = 'middle';
+      const midIdx = idx - 1;
+      tier = midIdx % 2 === 0 ? 'act2' : 'act1';
+      // Gently alternate horizontal mirror on expanded bands (> 36 lessons)
+      mirrorX =
+        midIdx > 0 &&
+        (Math.floor(midIdx / 2) % 2 === 1 ||
+          (idx === rawSpans.length - 2 && tier === 'act1'));
+      overlapUp = Math.round(rawH * 0.19);
+      overlapDown = Math.round(rawH * 0.16);
+      maskImage =
+        'linear-gradient(to bottom, transparent 0%, black 12%, black 86%, transparent 100%)';
+    }
+
+    const topY = Math.max(0, span.rawTopY - overlapUp);
+    const bottomY = Math.min(totalHeight, span.rawBottomY + overlapDown);
+    const height = Math.max(1, bottomY - topY);
+
+    return {
+      id: `biome-band-${idx}-${tier}`,
+      bandIndex: idx,
+      tier,
+      position,
+      mirrorX,
+      topY,
+      bottomY,
+      height,
+      topPct: Number(((topY / totalHeight) * 100).toFixed(4)),
+      heightPct: Number(((height / totalHeight) * 100).toFixed(4)),
+      rawTopY: span.rawTopY,
+      rawBottomY: span.rawBottomY,
+      zIndex: rawSpans.length - idx,
+      maskImage,
+    };
+  });
 }

@@ -2,13 +2,17 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * VibexUnityWorldExplorer — Full-Screen Continuous Candy Crush-Style Adventure Map
- * 100% full-bleed vertically scrollable illustrated fantasy world (ZERO right-hand panel!)
- * powered by the data-driven continuous layout engine (supports 24, 36, 60, 100+ lessons
- * seamlessly), with bespoke 3D painted Summit Crown artwork, flowing turquoise Blue Lagoon
- * river, instrument-themed bridges, Act Transition Gateways, raised 3D sculpted nodes,
- * official Vibe/Echo portrait medallion, transparent PixiJS atmospheric FX overlay,
- * drag-to-scroll + zoom (0.85x–1.4x) + persisted scroll position, and compact lesson popup.
+ * VibexUnityWorldExplorer — Full-Screen Continuous 12-Biome 3D-Illustrated
+ * Candy Crush Adventure Map (Zero Flat Vector Backgrounds / Zero Right-Hand Panel!)
+ *
+ * Stacks 3 bespoke 9:16 3D-illustrated fantasy biome paintings per instrument
+ * (Act I bottom village -> Act II middle river & bridges -> Act III top castle summit),
+ * dynamically expanding for 48, 60, 100+ lessons with seamless CSS vertical feathering,
+ * dreamy pastel mist transitions & ornate Act Gateways, edge-to-edge blurred painted
+ * desktop wings, refined golden-cream cobblestone stepping-stone trail, raised 3D
+ * sculpted stone/enamel lesson platforms, official Vibe/Echo mentor medallion,
+ * transparent PixiJS atmospheric FX overlay, drag-to-scroll + zoom (0.85x–1.4x),
+ * persisted scroll position, and compact lesson preview popup / mobile bottom sheet.
  *
  * Official 6-Colour VIBEX Palette:
  * Dusty Red #F4607B | Dreamcicle #F99E85 | Dandelion #F6D781
@@ -26,8 +30,15 @@ import {
 } from '../../services/mapLessonResolver';
 import {
   ActGatewayLandmark,
-  WorldDecorativeLandmark,
+  DEFAULT_CANVAS_WIDTH,
+  MOBILE_BOTTOM_FOOTER,
+  MOBILE_NODE_SPACING_Y,
+  MOBILE_TOP_HEADROOM,
+  PaintedBiomeBand,
+  PaintedBiomeTier,
   buildSmoothCubicRoadPath,
+  computePaintedBiomeBands,
+  generateContinuousWorldLayout,
 } from '../../services/mapLayoutEngine';
 import { MapLessonExperienceView } from './MapLessonExperienceView';
 import {
@@ -68,17 +79,15 @@ interface WorldVisualTheme {
   shortLabel: string;
   worldName: string;
   summitTitle: string;
-  mapImage: string;
+  biomeImages: Record<PaintedBiomeTier, string>;
+  biomeTitles: Record<PaintedBiomeTier, string>;
   mentorId: OfficialMentorId;
   mentorName: 'Vibe' | 'Echo';
   mentorCheer: string;
   icon: string;
   ribbonGradient: string;
-  biomeGradient: string;
-  hillColors: [string, string, string];
-  treePalette: [string, string, string];
-  roofColor: string;
-  blossomColor: string;
+  mistTint: string;
+  fallbackBackdrop: string;
 }
 
 const WORLDS: WorldVisualTheme[] = [
@@ -87,76 +96,96 @@ const WORLDS: WorldVisualTheme[] = [
     worldKey: 'piano',
     shortLabel: 'Piano',
     worldName: 'Piano Kingdom',
-    summitTitle: 'Piano Castle Summit',
-    mapImage: '/assets/maps/piano-kingdom-world.jpg',
+    summitTitle: 'Grand Piano Castle Summit',
+    biomeImages: {
+      act1: '/assets/maps/piano-kingdom-act1.jpg',
+      act2: '/assets/maps/piano-kingdom-act2.jpg',
+      act3: '/assets/maps/piano-kingdom-world.jpg',
+    },
+    biomeTitles: {
+      act1: 'Sunny Garden Village',
+      act2: 'Melody River & Keyboard Bridges',
+      act3: 'Grand Piano Castle Summit',
+    },
     mentorId: 'vibe',
     mentorName: 'Vibe',
     mentorCheer: "Let's play!",
     icon: '🎹',
     ribbonGradient: 'linear-gradient(135deg, #F4607B 0%, #594EAD 100%)',
-    biomeGradient:
-      'linear-gradient(180deg, #594EAD 0%, #6D62C2 9%, #5A9AD6 20%, #7CC4A4 36%, #78C681 58%, #9AD489 80%, #BFE19A 93%, #F6D781 100%)',
-    hillColors: ['#66BA72', '#78C681', '#95D68F'],
-    treePalette: ['#52A862', '#F4607B', '#F99E85'],
-    roofColor: '#F4607B',
-    blossomColor: '#F4607B',
+    mistTint: 'rgba(255, 241, 228, 0.56)',
+    fallbackBackdrop: '#4E5B8C',
   },
   {
     id: 'guitar',
     worldKey: 'guitar',
     shortLabel: 'Guitar',
     worldName: 'Guitar Grove',
-    summitTitle: 'Treehouse Palace Summit',
-    mapImage: '/assets/maps/guitar-grove-world.jpg',
+    summitTitle: 'Guitar Treehouse Palace Summit',
+    biomeImages: {
+      act1: '/assets/maps/guitar-grove-act1.jpg',
+      act2: '/assets/maps/guitar-grove-act2.jpg',
+      act3: '/assets/maps/guitar-grove-world.jpg',
+    },
+    biomeTitles: {
+      act1: 'Woodland Starter Glade',
+      act2: 'Acoustic Canyon & String Bridges',
+      act3: 'Guitar Treehouse Palace Summit',
+    },
     mentorId: 'vibe',
     mentorName: 'Vibe',
     mentorCheer: 'Your turn!',
     icon: '🎸',
     ribbonGradient: 'linear-gradient(135deg, #78C681 0%, #5A9AD6 100%)',
-    biomeGradient:
-      'linear-gradient(180deg, #4B7EB8 0%, #5A9AD6 11%, #68B99B 26%, #78C681 48%, #8FD07E 72%, #B9DE8A 89%, #F6D781 100%)',
-    hillColors: ['#57AD66', '#78C681', '#A5DA88'],
-    treePalette: ['#4E9E5D', '#78C681', '#F6D781'],
-    roofColor: '#F99E85',
-    blossomColor: '#F6D781',
+    mistTint: 'rgba(255, 246, 218, 0.54)',
+    fallbackBackdrop: '#3D6B59',
   },
   {
     id: 'violin',
     worldKey: 'violin',
     shortLabel: 'Violin',
     worldName: 'Violin Valley',
-    summitTitle: 'Alpine Conservatory Summit',
-    mapImage: '/assets/maps/violin-valley-world.jpg',
+    summitTitle: 'Violin Conservatory Castle Summit',
+    biomeImages: {
+      act1: '/assets/maps/violin-valley-act1.jpg',
+      act2: '/assets/maps/violin-valley-act2.jpg',
+      act3: '/assets/maps/violin-valley-world.jpg',
+    },
+    biomeTitles: {
+      act1: 'Alpine Blossom Meadow',
+      act2: 'Orchestral Gardens & Bow Bridges',
+      act3: 'Violin Conservatory Castle Summit',
+    },
     mentorId: 'echo',
     mentorName: 'Echo',
     mentorCheer: "Let's play!",
     icon: '🎻',
     ribbonGradient: 'linear-gradient(135deg, #594EAD 0%, #5A9AD6 100%)',
-    biomeGradient:
-      'linear-gradient(180deg, #4B4196 0%, #594EAD 10%, #5A9AD6 24%, #75B8BE 42%, #78C681 65%, #99D198 85%, #E7D9A1 100%)',
-    hillColors: ['#5E9E8C', '#78C681', '#9BD39A'],
-    treePalette: ['#4A8E68', '#594EAD', '#F4607B'],
-    roofColor: '#594EAD',
-    blossomColor: '#F99E85',
+    mistTint: 'rgba(244, 236, 255, 0.56)',
+    fallbackBackdrop: '#4B4C86',
   },
   {
     id: 'bansuri',
     worldKey: 'bansuri',
     shortLabel: 'Bansuri',
     worldName: 'Bansuri Bay',
-    summitTitle: 'Pagoda Sanctuary Summit',
-    mapImage: '/assets/maps/bansuri-bay-world.jpg',
+    summitTitle: 'Golden Pagoda Sanctuary Summit',
+    biomeImages: {
+      act1: '/assets/maps/bansuri-bay-act1.jpg',
+      act2: '/assets/maps/bansuri-bay-act2.jpg',
+      act3: '/assets/maps/bansuri-bay-world.jpg',
+    },
+    biomeTitles: {
+      act1: 'Peaceful Bamboo Cove',
+      act2: 'Emerald Lotus Cascades',
+      act3: 'Golden Pagoda Sanctuary Summit',
+    },
     mentorId: 'echo',
     mentorName: 'Echo',
     mentorCheer: 'Your turn!',
     icon: '🪈',
     ribbonGradient: 'linear-gradient(135deg, #5A9AD6 0%, #78C681 100%)',
-    biomeGradient:
-      'linear-gradient(180deg, #467BB8 0%, #5A9AD6 12%, #6BC2B0 28%, #78C681 52%, #8FD196 76%, #C8DC9B 90%, #F99E85 100%)',
-    hillColors: ['#51AE88', '#78C681', '#9CD8A0'],
-    treePalette: ['#4D9E6C', '#78C681', '#5A9AD6'],
-    roofColor: '#F4607B',
-    blossomColor: '#F4607B',
+    mistTint: 'rgba(232, 250, 248, 0.56)',
+    fallbackBackdrop: '#3B6F82',
   },
 ];
 
@@ -209,232 +238,142 @@ type EnrichedPreviewLesson = KingdomLesson & {
 };
 
 /* ──────────────────────────────────────────────────────────────────────────
- * Crisp Aspect-Preserving Illustrated Fantasy Landmark Decorations
- * Rendered at exact off-path / river-bridge anchor coordinates so trees,
- * cottages, gazebos, bridges, gardens, and waterfalls stay razor-sharp and
- * unstretched across mobile, tablet, and desktop.
+ * Seamless Stacked 3D-Illustrated Painted Multi-Biome Layer
+ * Used both for the crisp foreground adventure column AND for the full-width
+ * softly-blurred ambient painted wings on wide desktop screens (zero gutters!).
  * ────────────────────────────────────────────────────────────────────────── */
 
-const ScenicLandmarkArtwork: React.FC<{
-  landmark: WorldDecorativeLandmark;
+const PaintedBiomeStack: React.FC<{
+  bands: PaintedBiomeBand[];
   world: WorldVisualTheme;
-  totalHeight: number;
-}> = React.memo(({ landmark, world, totalHeight }) => {
-  const topPct = (landmark.y / totalHeight) * 100;
-
+  isAmbientBackdrop?: boolean;
+}> = React.memo(({ bands, world, isAmbientBackdrop = false }) => {
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute select-none"
-      style={{
-        left: `${landmark.xPct}%`,
-        top: `${topPct}%`,
-        transform: `translate(-50%, -50%) scale(${landmark.scale}) rotate(${landmark.rotation}deg)`,
-        zIndex: landmark.kind === 'bridge' ? 6 : 4,
-      }}
-    >
-      {landmark.kind === 'bridge' && (
-        <svg width="116" height="58" viewBox="0 0 116 58" fill="none">
-          {/* Contact water shadow */}
-          <ellipse cx="58" cy="48" rx="48" ry="8" fill="rgba(45,38,84,0.28)" />
-          {/* Curved bridge deck */}
-          <path
-            d="M10 38 Q58 14 106 38 L100 47 Q58 26 16 47 Z"
-            fill={world.id === 'keyboard' ? '#FFFDF7' : world.id === 'bansuri' ? '#F6D781' : '#F99E85'}
-            stroke="#594EAD"
-            strokeWidth="2.4"
-          />
-          {/* Instrument-themed bridge inlay */}
-          {world.id === 'keyboard' ? (
-            <>
-              {[28, 38, 48, 60, 70, 80].map((kx) => (
-                <rect
-                  key={kx}
-                  x={kx}
-                  y="24"
-                  width="5"
-                  height="11"
-                  rx="1.5"
-                  fill="#2D2654"
-                />
-              ))}
-            </>
-          ) : world.id === 'guitar' ? (
-            <>
-              <path d="M16 36 Q58 18 100 36" stroke="#F6D781" strokeWidth="1.6" />
-              <path d="M18 40 Q58 22 98 40" stroke="#FFFDF5" strokeWidth="1.2" />
-            </>
-          ) : world.id === 'violin' ? (
-            <>
-              <path d="M14 30 Q58 8 102 30" stroke="#F6D781" strokeWidth="3" strokeLinecap="round" />
-              <path d="M16 33 Q58 12 100 33" stroke="#FFFDF5" strokeWidth="1.3" />
-            </>
-          ) : (
-            <>
-              {[24, 38, 52, 66, 80, 92].map((bx) => (
-                <line
-                  key={bx}
-                  x1={bx}
-                  y1="23"
-                  x2={bx}
-                  y2="41"
-                  stroke="#5E8F5B"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
-              ))}
-            </>
-          )}
-          {/* Stone pillars */}
-          <circle cx="14" cy="36" r="5" fill="#F6D781" stroke="#594EAD" strokeWidth="2" />
-          <circle cx="102" cy="36" r="5" fill="#F6D781" stroke="#594EAD" strokeWidth="2" />
-        </svg>
-      )}
+    <>
+      {bands.map((band) => {
+        const src = world.biomeImages[band.tier];
+        const objectPosClass = band.position === 'top' ? 'object-top' : 'object-center';
+        const mirrorClass = band.mirrorX ? '-scale-x-100' : '';
+        const eagerLoad = band.bandIndex <= 3;
 
-      {landmark.kind === 'cottage' && (
-        <svg width="86" height="82" viewBox="0 0 86 82" fill="none">
-          <ellipse cx="43" cy="72" rx="34" ry="8" fill="rgba(45,38,84,0.22)" />
-          <rect x="20" y="38" width="46" height="32" rx="8" fill="#FFF7EC" stroke="#594EAD" strokeWidth="2.2" />
-          <path d="M12 42 L43 12 L74 42 Z" fill={world.roofColor} stroke="#594EAD" strokeWidth="2.2" strokeLinejoin="round" />
-          <path d="M18 40 L43 17 L68 40" stroke="rgba(255,255,255,0.45)" strokeWidth="2.5" strokeLinecap="round" />
-          <rect x="37" y="51" width="12" height="19" rx="6" fill="#594EAD" />
-          <circle cx="29" cy="50" r="4.5" fill="#F6D781" stroke="#594EAD" strokeWidth="1.5" />
-          <circle cx="57" cy="50" r="4.5" fill="#F6D781" stroke="#594EAD" strokeWidth="1.5" />
-        </svg>
-      )}
-
-      {landmark.kind === 'gazebo' && (
-        <svg width="82" height="82" viewBox="0 0 82 82" fill="none">
-          <ellipse cx="41" cy="72" rx="30" ry="7" fill="rgba(45,38,84,0.22)" />
-          <rect x="18" y="64" width="46" height="8" rx="4" fill="#FFF5E4" stroke="#594EAD" strokeWidth="2" />
-          <line x1="25" y1="36" x2="25" y2="64" stroke="#FFFDF8" strokeWidth="4" />
-          <line x1="57" y1="36" x2="57" y2="64" stroke="#FFFDF8" strokeWidth="4" />
-          <line x1="41" y1="36" x2="41" y2="64" stroke="#FFFDF8" strokeWidth="3" opacity="0.7" />
-          <path d="M12 38 Q41 6 70 38 Z" fill="#F99E85" stroke="#594EAD" strokeWidth="2.2" />
-          <circle cx="41" cy="14" r="4.5" fill="#F6D781" stroke="#594EAD" strokeWidth="1.6" />
-        </svg>
-      )}
-
-      {landmark.kind === 'tree_cluster' && (
-        <svg width="86" height="84" viewBox="0 0 86 84" fill="none">
-          <ellipse cx="43" cy="74" rx="30" ry="7" fill="rgba(45,38,84,0.2)" />
-          <rect x="38" y="48" width="10" height="24" rx="4" fill="#7D584B" />
-          <rect x="20" y="54" width="7" height="18" rx="3" fill="#7D584B" />
-          <circle cx="24" cy="46" r="15" fill={world.treePalette[0]} stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" />
-          <circle cx="60" cy="49" r="14" fill={world.treePalette[landmark.variant % 3]} stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" />
-          <circle cx="43" cy="34" r="22" fill={world.treePalette[(landmark.variant + 1) % 3]} stroke="rgba(255,255,255,0.5)" strokeWidth="2" />
-          <circle cx="36" cy="26" r="7" fill="rgba(255,255,255,0.28)" />
-        </svg>
-      )}
-
-      {landmark.kind === 'flower_garden' && (
-        <svg width="74" height="52" viewBox="0 0 74 52" fill="none">
-          <ellipse cx="37" cy="38" rx="30" ry="11" fill="#68BC72" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
-          {[
-            { cx: 20, cy: 33, c: world.blossomColor },
-            { cx: 34, cy: 28, c: '#F6D781' },
-            { cx: 48, cy: 33, c: '#F99E85' },
-            { cx: 28, cy: 40, c: '#FFFDF7' },
-            { cx: 56, cy: 39, c: '#F4607B' },
-          ].map((fl, idx) => (
-            <g key={idx}>
-              <circle cx={fl.cx} cy={fl.cy} r="5.2" fill={fl.c} />
-              <circle cx={fl.cx} cy={fl.cy} r="2" fill="#FFFDF5" />
-            </g>
-          ))}
-        </svg>
-      )}
-
-      {landmark.kind === 'mushroom_ring' && (
-        <svg width="68" height="54" viewBox="0 0 68 54" fill="none">
-          <ellipse cx="34" cy="44" rx="25" ry="7" fill="rgba(45,38,84,0.18)" />
-          <rect x="19" y="29" width="7" height="14" rx="3" fill="#FFF8EE" />
-          <path d="M10 31 Q22.5 14 35 31 Z" fill="#F4607B" stroke="#594EAD" strokeWidth="1.6" />
-          <circle cx="20" cy="24" r="2.2" fill="#FFFDF7" />
-          <circle cx="27" cy="26" r="1.8" fill="#FFFDF7" />
-          <rect x="42" y="33" width="6" height="11" rx="3" fill="#FFF8EE" />
-          <path d="M35 35 Q45 22 55 35 Z" fill="#F6D781" stroke="#594EAD" strokeWidth="1.5" />
-          <circle cx="45" cy="29" r="1.8" fill="#FFFDF7" />
-        </svg>
-      )}
-
-      {landmark.kind === 'waterfall' && (
-        <svg width="76" height="84" viewBox="0 0 76 84" fill="none">
-          <path d="M12 72 Q20 20 38 14 Q56 20 64 72 Z" fill="#594EAD" opacity="0.55" />
-          <path d="M26 20 Q38 16 50 20 L54 70 Q38 76 22 70 Z" fill="#5A9AD6" />
-          <path d="M32 22 L30 68 M40 20 L40 70 M46 23 L48 68" stroke="#7EE8FA" strokeWidth="2.8" strokeLinecap="round" opacity="0.85" />
-          <ellipse cx="38" cy="72" rx="24" ry="7" fill="#FFFFFF" opacity="0.72" />
-        </svg>
-      )}
-
-      {landmark.kind === 'lantern' && (
-        <svg width="46" height="66" viewBox="0 0 46 66" fill="none">
-          <ellipse cx="23" cy="60" rx="12" ry="4" fill="rgba(45,38,84,0.22)" />
-          <rect x="20.5" y="24" width="5" height="34" rx="2.5" fill="#594EAD" />
-          <circle cx="23" cy="20" r="14" fill="rgba(246,215,129,0.34)" />
-          <rect x="16" y="13" width="14" height="14" rx="5" fill="#F6D781" stroke="#594EAD" strokeWidth="2" />
-          <circle cx="23" cy="20" r="3.5" fill="#FFFFFF" />
-        </svg>
-      )}
-
-      {landmark.kind === 'pond' && (
-        <svg width="88" height="54" viewBox="0 0 88 54" fill="none">
-          <ellipse cx="44" cy="30" rx="38" ry="18" fill="#5A9AD6" stroke="#7EE8FA" strokeWidth="3" />
-          <ellipse cx="42" cy="28" rx="24" ry="9" fill="#7EE8FA" opacity="0.45" />
-          <circle cx="28" cy="29" r="6" fill="#78C681" />
-          <circle cx="58" cy="33" r="5.5" fill="#78C681" />
-          <circle cx="58" cy="32" r="2.8" fill="#F4607B" />
-        </svg>
-      )}
-    </div>
+        return (
+          <div
+            key={`${isAmbientBackdrop ? 'bg' : 'fg'}-${band.id}`}
+            aria-hidden="true"
+            data-biome-band={isAmbientBackdrop ? undefined : band.tier}
+            data-biome-position={isAmbientBackdrop ? undefined : band.position}
+            className="pointer-events-none absolute inset-x-0 overflow-hidden select-none"
+            style={{
+              top: `${band.topPct}%`,
+              height: `${band.heightPct}%`,
+              zIndex: band.zIndex,
+              maskImage: band.maskImage,
+              WebkitMaskImage: band.maskImage,
+            }}
+          >
+            <img
+              src={src}
+              alt={
+                isAmbientBackdrop
+                  ? ''
+                  : `${world.worldName} — ${world.biomeTitles[band.tier]}`
+              }
+              draggable={false}
+              loading={eagerLoad ? 'eager' : 'lazy'}
+              decoding="async"
+              className={`w-full h-full object-cover ${objectPosClass} ${mirrorClass} select-none`}
+            />
+          </div>
+        );
+      })}
+    </>
   );
 });
 
-ScenicLandmarkArtwork.displayName = 'ScenicLandmarkArtwork';
+PaintedBiomeStack.displayName = 'PaintedBiomeStack';
 
 /* ──────────────────────────────────────────────────────────────────────────
- * Glowing Act Transition Gateway Arch (Act II · Intermediate, Act III · Advanced, etc.)
+ * Dreamy Pastel Mist Transition Glow + Ornate Floating Act Gateway Ribbon
+ * Placed directly over each feathered vertical biome seam (Act I->II, II->III+)
  * ────────────────────────────────────────────────────────────────────────── */
 
 const ActTransitionGateway: React.FC<{
   gateway: ActGatewayLandmark;
   totalHeight: number;
-}> = React.memo(({ gateway, totalHeight }) => {
+  totalActs: number;
+  world: WorldVisualTheme;
+}> = React.memo(({ gateway, totalHeight, totalActs, world }) => {
   const topPct = (gateway.y / totalHeight) * 100;
+  const isSummitGateway = gateway.actNumber === totalActs && gateway.actNumber >= 3;
+  const displayTitle = isSummitGateway ? `${gateway.title} — Summit` : gateway.title;
 
   return (
     <div
       data-act-gateway={gateway.actNumber}
-      className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-[520px] flex flex-col items-center z-[11]"
+      className="pointer-events-none absolute left-0 right-0 -translate-y-1/2 flex flex-col items-center justify-center z-[11]"
       style={{ top: `${topPct}%` }}
     >
-      {/* Glowing ornamental arch line spanning across the valley */}
+      {/* Dreamy Pastel Mist / Cloud Atmospheric Transition Glow across the biome seam */}
       <div
-        className="w-full h-[2px] rounded-full opacity-75"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-[-4%] h-[150px] sm:h-[190px] -z-10"
         style={{
-          background: `linear-gradient(90deg, transparent 0%, ${gateway.accentColor} 22%, #F6D781 50%, ${gateway.accentColor} 78%, transparent 100%)`,
-          boxShadow: `0 0 14px ${gateway.accentColor}`,
+          background: `radial-gradient(ellipse 64% 48% at 50% 50%, ${world.mistTint} 0%, rgba(255, 248, 236, 0.28) 44%, rgba(255, 248, 236, 0) 78%)`,
+          filter: 'blur(12px)',
         }}
       />
-      {/* Sculpted Gateway Crest Pill */}
       <div
-        className="-mt-4 px-4 py-1.5 rounded-full flex items-center gap-2 shadow-xl"
+        aria-hidden="true"
+        className="pointer-events-none absolute left-[8%] top-1/2 -translate-y-1/2 w-[38%] h-[76px] rounded-full opacity-55 -z-10"
         style={{
-          background: 'linear-gradient(135deg, rgba(45, 34, 96, 0.92) 0%, rgba(89, 78, 173, 0.9) 100%)',
+          background:
+            'radial-gradient(ellipse at center, rgba(255, 251, 245, 0.72) 0%, rgba(246, 215, 129, 0.16) 52%, transparent 78%)',
+          filter: 'blur(14px)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[8%] top-1/2 -translate-y-1/2 w-[38%] h-[76px] rounded-full opacity-55 -z-10"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(255, 251, 245, 0.72) 0%, rgba(90, 154, 214, 0.18) 52%, transparent 78%)',
+          filter: 'blur(14px)',
+        }}
+      />
+
+      {/* Ornate Glowing Filigree Seam Ribbon Line */}
+      <div
+        className="w-[90%] max-w-[560px] h-[2px] rounded-full opacity-85"
+        style={{
+          background: `linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.65) 18%, #F6D781 50%, rgba(255,255,255,0.65) 82%, transparent 100%)`,
+          boxShadow: `0 0 16px ${gateway.accentColor}, 0 0 8px rgba(246, 215, 129, 0.75)`,
+        }}
+      />
+
+      {/* Ornate Floating Act Transition Gateway Ribbon Crest */}
+      <div
+        className="-mt-4 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full flex items-center gap-2 shadow-2xl max-w-[92%]"
+        style={{
+          background:
+            'linear-gradient(135deg, rgba(45, 34, 96, 0.90) 0%, rgba(89, 78, 173, 0.90) 55%, rgba(62, 46, 122, 0.92) 100%)',
           border: '2px solid #F6D781',
-          boxShadow: '0 8px 24px rgba(34, 22, 78, 0.42), inset 0 1px 0 rgba(255,255,255,0.4)',
+          boxShadow:
+            '0 10px 28px rgba(28, 18, 68, 0.45), 0 0 20px rgba(246, 215, 129, 0.34), inset 0 1.5px 0 rgba(255,255,255,0.45)',
+          backdropFilter: 'blur(10px)',
+          WebkitBackdropFilter: 'blur(10px)',
         }}
       >
-        <Crown className="w-3.5 h-3.5 fill-[#F6D781] text-[#F6D781] shrink-0" />
-        <div className="flex items-center gap-2 text-white">
+        <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#F6D781] text-[#F6D781] shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]" />
+        <div className="flex items-center gap-1.5 sm:gap-2 text-white min-w-0">
           <span className="text-[11px] sm:text-xs font-black tracking-tight whitespace-nowrap">
-            {gateway.title}
+            {displayTitle}
           </span>
-          <span className="text-white/40 text-xs">·</span>
-          <span className="text-[10px] sm:text-[11px] font-bold text-[#F6D781] whitespace-nowrap">
+          <span className="hidden sm:inline text-white/40 text-xs">·</span>
+          <span className="hidden sm:inline text-[11px] font-bold text-[#F6D781] whitespace-nowrap truncate">
             {gateway.subtitle}
           </span>
         </div>
+        <Sparkles className="w-3 h-3 text-[#F6D781] shrink-0 opacity-90" />
       </div>
     </div>
   );
@@ -444,9 +383,10 @@ ActTransitionGateway.displayName = 'ActTransitionGateway';
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Raised 3D Sculpted Stone/Enamel Lesson Platform (min 56px touch target)
- * Physically seated onto the cream-gold cobblestone road with ground shadow,
- * 3D extruded cylinder lip, specular dome shine, arched star crown,
- * and circular Vibe / Echo portrait medallion beside the active lesson!
+ * Physically seated onto the luminous golden-cream cobblestone stepping-stone
+ * trail with elliptical ground shadow, 3D bevelled cylinder rim, glossy dome
+ * shine, arched star crown, pulsing #F4607B beacon, and circular Vibe / Echo
+ * portrait medallion beside the active lesson!
  * ────────────────────────────────────────────────────────────────────────── */
 
 interface SculptedLessonPlatformProps {
@@ -483,8 +423,8 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           borderRight: '2.5px solid #F9AE8B',
           borderBottom: '7px solid #B86B2B',
           boxShadow: isSelected
-            ? '0 0 0 4px rgba(255,255,255,0.8), 0 10px 22px rgba(184,107,43,0.58), inset 0 2px 4px rgba(255,255,255,0.85)'
-            : '0 7px 16px rgba(45,26,88,0.42), 0 0 16px rgba(246,215,129,0.52), inset 0 2px 4px rgba(255,255,255,0.75)',
+            ? '0 0 0 4px rgba(255,255,255,0.85), 0 10px 24px rgba(184,107,43,0.6), inset 0 2px 4px rgba(255,255,255,0.85)'
+            : '0 8px 18px rgba(32,18,68,0.48), 0 0 18px rgba(246,215,129,0.58), inset 0 2px 4px rgba(255,255,255,0.78)',
         }
       : isInProgress
       ? {
@@ -494,8 +434,8 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           borderRight: '2.5px solid #8D84DA',
           borderBottom: '8px solid #365E99',
           boxShadow: isSelected
-            ? '0 0 0 4px rgba(126,232,250,0.9), 0 10px 26px rgba(54,94,153,0.68), inset 0 2px 5px rgba(255,255,255,0.78)'
-            : '0 7px 20px rgba(42,30,96,0.52), 0 0 20px rgba(90,154,214,0.7), inset 0 2px 5px rgba(255,255,255,0.74)',
+            ? '0 0 0 4px rgba(126,232,250,0.92), 0 10px 26px rgba(54,94,153,0.7), inset 0 2px 5px rgba(255,255,255,0.78)'
+            : '0 8px 20px rgba(32,22,78,0.54), 0 0 22px rgba(90,154,214,0.72), inset 0 2px 5px rgba(255,255,255,0.74)',
         }
       : isAvailable
       ? {
@@ -505,17 +445,17 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           borderRight: '2.5px solid #FFBDA8',
           borderBottom: '8px solid #B8294A',
           boxShadow: isSelected
-            ? '0 0 0 4px rgba(255,255,255,0.85), 0 10px 26px rgba(244,96,123,0.78), inset 0 2px 5px rgba(255,255,255,0.8)'
-            : '0 8px 20px rgba(45,22,78,0.48), 0 0 24px rgba(244,96,123,0.72), inset 0 2px 5px rgba(255,255,255,0.75)',
+            ? '0 0 0 4px rgba(255,255,255,0.88), 0 10px 26px rgba(244,96,123,0.82), inset 0 2px 5px rgba(255,255,255,0.82)'
+            : '0 8px 22px rgba(36,16,66,0.52), 0 0 26px rgba(244,96,123,0.78), inset 0 2px 5px rgba(255,255,255,0.78)',
         }
       : {
-          background: 'linear-gradient(160deg, #C6BAEF 0%, #A99BD6 42%, #7C6DB8 100%)',
-          borderTop: '2.5px solid rgba(235, 228, 255, 0.88)',
-          borderLeft: '2px solid rgba(212, 200, 248, 0.68)',
-          borderRight: '2px solid rgba(132, 118, 196, 0.72)',
-          borderBottom: '7px solid #4E4287',
+          background: 'linear-gradient(160deg, #C8BCEF 0%, #A99BD6 44%, #7A6BB6 100%)',
+          borderTop: '2.5px solid rgba(238, 232, 255, 0.9)',
+          borderLeft: '2px solid rgba(214, 202, 250, 0.7)',
+          borderRight: '2px solid rgba(132, 118, 196, 0.74)',
+          borderBottom: '7px solid #4C4084',
           boxShadow:
-            '0 6px 14px rgba(36,24,78,0.42), inset 0 2px 4px rgba(255,255,255,0.48)',
+            '0 7px 16px rgba(28,18,64,0.48), inset 0 2px 4px rgba(255,255,255,0.5)',
         };
 
     const placeMentorOnLeft = node.xPct > 52;
@@ -536,12 +476,12 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
                 background: '#FFFBF7',
                 color: '#2D2654',
                 border: '1.5px solid #F6D781',
-                boxShadow: '0 4px 12px rgba(36, 24, 78, 0.32)',
+                boxShadow: '0 4px 12px rgba(36, 24, 78, 0.36)',
               }}
             >
               {world.mentorCheer}
             </span>
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-[3px] border-white shadow-[0_8px_18px_rgba(36,24,78,0.46)] bg-[#FFF9FD] flex items-center justify-center vibex-mentor-float">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-[3px] border-white shadow-[0_8px_18px_rgba(36,24,78,0.5)] bg-[#FFF9FD] flex items-center justify-center vibex-mentor-float">
               <OfficialMentorSprite
                 mentor={world.mentorId}
                 variant="portrait"
@@ -586,8 +526,8 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
                     key={s}
                     className={`w-4 h-4 transition-transform ${archClass} ${
                       earned
-                        ? 'fill-[#F6D781] text-[#D9822B] drop-shadow-[0_2px_4px_rgba(45,28,88,0.55)]'
-                        : 'fill-[#2D2654]/45 text-white/55'
+                        ? 'fill-[#F6D781] text-[#D9822B] drop-shadow-[0_2px_4px_rgba(45,28,88,0.6)]'
+                        : 'fill-[#2D2654]/50 text-white/60'
                     }`}
                     strokeWidth={2}
                   />
@@ -596,7 +536,7 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
             </div>
           ) : node.isBoss ? (
             <span
-              className="pointer-events-none absolute -top-[14px] left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_2px_4px_rgba(36,24,78,0.6)]"
+              className="pointer-events-none absolute -top-[14px] left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_2px_4px_rgba(36,24,78,0.65)]"
               aria-hidden="true"
             >
               <Crown className="w-5 h-5 fill-[#F6D781] text-[#B86B2B]" />
@@ -606,18 +546,23 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           {/* Perspective Elliptical Ground Contact Shadow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[0px] w-[62px] h-[18px] rounded-full blur-[4px]"
-            style={{ background: 'rgba(36, 24, 78, 0.42)' }}
+            className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[0px] w-[64px] h-[18px] rounded-full blur-[4px]"
+            style={{ background: 'rgba(30, 18, 58, 0.50)' }}
           />
 
-          {/* Soft Breathing Golden-Pink / Blue Lagoon Road Beacon Ring */}
-          {isAvailable && (
+          {/* Pulsing #F4607B Active Beacon Ring / Blue Lagoon In-Progress Halo */}
+          {(isAvailable || isHero) && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[46%] w-[82px] h-[64px] rounded-full border-[3px] border-[#F6D781]/95 vibex-beacon-ring"
+              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[46%] w-[86px] h-[68px] rounded-full border-[3.5px] border-[#F4607B] vibex-beacon-ring"
+              style={{
+                background: 'rgba(244, 96, 123, 0.16)',
+                boxShadow:
+                  '0 0 18px rgba(244, 96, 123, 0.78), inset 0 0 10px rgba(246, 215, 129, 0.55)',
+              }}
             />
           )}
-          {isInProgress && (
+          {isInProgress && !isHero && (
             <span
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[46%] w-[84px] h-[66px] rounded-full border-[3px] border-[#7EE8FA]/95 vibex-beacon-ring"
@@ -645,16 +590,16 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
               className="pointer-events-none absolute top-[3px] left-[10px] right-[10px] h-[13px] rounded-full"
               style={{
                 background: isLocked
-                  ? 'linear-gradient(180deg, rgba(255,255,255,0.44) 0%, rgba(255,255,255,0) 100%)'
-                  : 'linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0) 100%)',
+                  ? 'linear-gradient(180deg, rgba(255,255,255,0.46) 0%, rgba(255,255,255,0) 100%)'
+                  : 'linear-gradient(180deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 100%)',
               }}
             />
 
-            {/* Embossed Lesson Number or Raised White Padlock + Subtle Number */}
+            {/* Embossed Lesson Number or Sculpted White Padlock + Subtle Number */}
             {isLocked ? (
               <div className="flex flex-col items-center justify-center leading-none">
                 <Lock
-                  className="w-[17px] h-[17px] text-white/95 drop-shadow-[0_2px_2px_rgba(52,38,108,0.55)]"
+                  className="w-[17px] h-[17px] text-white/95 drop-shadow-[0_2px_2px_rgba(52,38,108,0.58)]"
                   strokeWidth={2.6}
                 />
                 <span className="text-[10px] font-black text-white/90 mt-0.5 leading-none select-none">
@@ -666,7 +611,7 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
                 className={`text-lg sm:text-xl font-black tracking-tight leading-none select-none ${
                   isCompleted
                     ? 'text-[#2D2654] drop-shadow-[0_1px_0_rgba(255,255,255,0.68)]'
-                    : 'text-white drop-shadow-[0_2px_2px_rgba(72,20,56,0.5)]'
+                    : 'text-white drop-shadow-[0_2px_2px_rgba(72,20,56,0.52)]'
                 }`}
               >
                 {node.lessonNumber}
@@ -676,7 +621,7 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
 
           {/* Compact Title Pill — Always visible on Active/Boss nodes, revealed on hover/focus otherwise */}
           <span
-            className={`pointer-events-none absolute top-full mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap max-w-[160px] truncate transition-all duration-150 z-30 ${
+            className={`pointer-events-none absolute top-full mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap max-w-[165px] truncate transition-all duration-150 z-30 ${
               isHero || node.isBoss
                 ? 'opacity-100 scale-100'
                 : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100'
@@ -685,14 +630,14 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
               background: isInProgress
                 ? 'rgba(54, 94, 153, 0.92)'
                 : node.isBoss && !isHero
-                ? 'rgba(89, 78, 173, 0.88)'
-                : 'rgba(45, 38, 84, 0.88)',
+                ? 'rgba(89, 78, 173, 0.90)'
+                : 'rgba(45, 38, 84, 0.90)',
               color: '#FFFFFF',
               border:
                 isHero || node.isBoss
-                  ? '1px solid rgba(246, 215, 129, 0.78)'
+                  ? '1px solid rgba(246, 215, 129, 0.82)'
                   : '1px solid rgba(255, 255, 255, 0.28)',
-              boxShadow: '0 4px 12px rgba(24, 16, 56, 0.42)',
+              boxShadow: '0 4px 12px rgba(24, 16, 56, 0.48)',
               backdropFilter: 'blur(8px)',
             }}
           >
@@ -707,7 +652,7 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
 SculptedLessonPlatform.displayName = 'SculptedLessonPlatform';
 
 /* ──────────────────────────────────────────────────────────────────────────
- * Main Component: VibexUnityWorldExplorer (100% Full-Screen Continuous Map)
+ * Main Component: VibexUnityWorldExplorer (100% Full-Screen 12-Biome Map)
  * ────────────────────────────────────────────────────────────────────────── */
 
 export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = ({
@@ -726,6 +671,9 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const [shakingLessonId, setShakingLessonId] = useState<string | null>(null);
   const [zoom, setZoom] = useState<number>(1.0);
   const [isDraggingScroll, setIsDraggingScroll] = useState<boolean>(false);
+  const [viewportWidth, setViewportWidth] = useState<number>(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1280
+  );
   const [scrollState, setScrollState] = useState<{
     scrollTop: number;
     viewportHeight: number;
@@ -742,14 +690,59 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const shakeTimeoutRef = useRef<number | null>(null);
   const scrollRafRef = useRef<number | null>(null);
 
+  // Track responsive viewport width cleanly for mobile (<640px) vs tablet/desktop (>=640px)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => setViewportWidth(window.innerWidth);
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const isMobileViewport = viewportWidth < 640;
   const activeWorld = WORLD_MAP[activeInstrument] || WORLD_MAP.keyboard;
   const pixiWorldKey = instrumentToWorldKey(activeInstrument);
 
-  // Dynamic continuous world layout & resolved curriculum nodes (ZERO hardcoded limit!)
-  const { layout, nodes: sortedLessonNodes } = useMemo(
+  // Authoritative curriculum resolution (zero hardcoded lesson caps!)
+  const resolvedWorld = useMemo(
     () => resolveContinuousWorldMap(activeInstrument, progressService.current),
     [activeInstrument, progressTick]
   );
+
+  // Responsive vertical density:
+  // Mobile (<640px): ~108px per node (36 nodes ≈ 4,280px) so 9:16 painted cottages/bridges/castle stay crisp
+  // Tablet/Desktop (>=640px): 148px per node (36 nodes = 5,880px) matching 3 × ~1960px natural 9:16 scale
+  const { layout, nodes: sortedLessonNodes } = useMemo(() => {
+    if (!isMobileViewport) {
+      return resolvedWorld;
+    }
+    const mobileLayout = generateContinuousWorldLayout(
+      activeInstrument,
+      resolvedWorld.nodes.map((n) => n.lesson),
+      DEFAULT_CANVAS_WIDTH,
+      {
+        nodeSpacingY: MOBILE_NODE_SPACING_Y,
+        topHeadroom: MOBILE_TOP_HEADROOM,
+        bottomFooter: MOBILE_BOTTOM_FOOTER,
+      }
+    );
+    const byId = new Map(mobileLayout.nodes.map((ln) => [ln.lessonId, ln]));
+    const mobileNodes: ResolvedMapLessonNode[] = resolvedWorld.nodes.map((node, idx) => {
+      const ln = byId.get(node.lesson.id) || mobileLayout.nodes[idx];
+      if (!ln) return node;
+      return {
+        ...node,
+        x: ln.x,
+        y: ln.y,
+        xPct: ln.xPct,
+        yPct: ln.yPct,
+      };
+    });
+    return { layout: mobileLayout, nodes: mobileNodes };
+  }, [resolvedWorld, isMobileViewport, activeInstrument]);
+
+  // Dynamic stacked painted 3D biome bands (`Math.max(3, Math.ceil(totalLessons / 12))`)
+  const paintedBiomeBands = useMemo(() => computePaintedBiomeBands(layout), [layout]);
 
   const instrumentStats = useMemo(
     () => progressService.current.getInstrumentStats(activeInstrument),
@@ -786,116 +779,11 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   }, [sortedLessonNodes]);
 
   const worldScaledHeight = Math.round(layout.totalHeight * zoom);
+  const totalActs = Math.max(1, layout.biomeZones.length);
 
-  // Deterministic multi-layer scenic bands & feathered painted bank vignettes spanning all Acts
-  const scenicBackdropLayers = useMemo(() => {
-    const startY = layout.topHeadroom + 60;
-    const usableHeight = Math.max(400, layout.totalHeight - startY - 60);
-    const bandCount = Math.max(8, Math.round(usableHeight / 390));
-    const stepY = usableHeight / bandCount;
-
-    const paletteCycle = [
-      '#78C681',
-      '#5A9AD6',
-      '#F6D781',
-      '#F99E85',
-      '#F4607B',
-      '#594EAD',
-    ] as const;
-
-    const hills: Array<{
-      id: string;
-      bandIdx: number;
-      baseY: number;
-      actNumber: number;
-      flip: boolean;
-      primaryColor: string;
-      secondaryColor: string;
-      flowerAccentA: string;
-      flowerAccentB: string;
-      flowerAccentC: string;
-    }> = [];
-
-    for (let i = 0; i < bandCount; i++) {
-      const baseY = Math.round(startY + (i + 0.5) * stepY);
-      const matchedZone =
-        layout.biomeZones.find((z) => baseY >= z.topY && baseY <= z.bottomY) ||
-        layout.biomeZones[0];
-      const actNumber = matchedZone?.actNumber || 1;
-      const flip = i % 2 === 1;
-
-      const primaryColor =
-        actNumber >= 3
-          ? i % 2 === 0
-            ? '#5A9AD6'
-            : '#594EAD'
-          : actNumber === 2
-          ? i % 2 === 0
-            ? activeWorld.hillColors[0]
-            : '#5A9AD6'
-          : activeWorld.hillColors[i % activeWorld.hillColors.length];
-
-      const secondaryColor =
-        actNumber >= 3
-          ? '#F99E85'
-          : actNumber === 2
-          ? '#78C681'
-          : activeWorld.hillColors[(i + 1) % activeWorld.hillColors.length];
-
-      hills.push({
-        id: `scenic-hill-${i}`,
-        bandIdx: i,
-        baseY,
-        actNumber,
-        flip,
-        primaryColor,
-        secondaryColor,
-        flowerAccentA: paletteCycle[(i * 2) % paletteCycle.length],
-        flowerAccentB: paletteCycle[(i * 2 + 2) % paletteCycle.length],
-        flowerAccentC: paletteCycle[(i * 2 + 4) % paletteCycle.length],
-      });
-    }
-
-    // Feathered low-opacity painted texture vignettes staggered along left & right scenic banks
-    const vignetteStartY = layout.topHeadroom + 90;
-    const vignetteEndY = Math.max(vignetteStartY + 300, layout.totalHeight - 260);
-    const vignetteCount = Math.max(6, Math.round((vignetteEndY - vignetteStartY) / 500));
-    const vignetteStep = (vignetteEndY - vignetteStartY) / Math.max(1, vignetteCount - 1);
-
-    const objectPositions = [
-      '18% 42%',
-      '82% 58%',
-      '26% 74%',
-      '76% 34%',
-      '48% 82%',
-      '16% 64%',
-      '84% 44%',
-      '38% 55%',
-    ];
-
-    const vignettes = Array.from({ length: vignetteCount }, (_, idx) => {
-      const centerY = Math.round(vignetteStartY + idx * vignetteStep);
-      const side: 'left' | 'right' = idx % 2 === 0 ? 'left' : 'right';
-      const topPct = ((centerY - 210) / layout.totalHeight) * 100;
-      const tintColor = paletteCycle[(idx + 1) % paletteCycle.length];
-      return {
-        id: `painted-bank-vignette-${idx}`,
-        side,
-        topPct,
-        objectPosition: objectPositions[idx % objectPositions.length],
-        mirrorX: idx % 3 === 1,
-        tintColor,
-      };
-    });
-
-    return { hills, vignettes };
-  }, [layout.topHeadroom, layout.totalHeight, layout.biomeZones, activeWorld.hillColors]);
-
-  // River & road summit fade coordinates so the painted Castle/Treehouse/Conservatory/Pagoda stays 100% clean
-  const riverFadeStartY = Math.max(0, layout.topHeadroom - 20);
-  const riverFadeEndY = layout.topHeadroom + 140;
-  const roadSummitFadeStartY = Math.max(0, layout.summitPoint.y - 10);
-  const roadSummitFadeEndY = Math.min(layout.topHeadroom - 24, layout.summitPoint.y + 88);
+  // Gentle summit top-tip fade so the golden cobblestone trail arrives cleanly at the painted Castle/Palace Gate
+  const roadSummitFadeStartY = Math.max(0, layout.summitPoint.y - 8);
+  const roadSummitFadeEndY = Math.min(layout.topHeadroom - 18, layout.summitPoint.y + 84);
 
   // Determine which Act/Biome zone is currently centered in the viewport
   const visibleActLabel = useMemo(() => {
@@ -909,14 +797,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     return activeNode?.actLabel || 'Act I · Beginner';
   }, [scrollState.scrollTop, scrollState.viewportHeight, zoom, layout.biomeZones, activeNode]);
 
-  // Viewport-aware landmark culling (and node windowing when totalLessons > 48 for 100+ scalability)
-  const visibleLandmarks = useMemo(() => {
-    const overscan = 750;
-    const minY = (scrollState.scrollTop - overscan) / zoom;
-    const maxY = (scrollState.scrollTop + scrollState.viewportHeight + overscan) / zoom;
-    return layout.landmarks.filter((lm) => lm.y >= minY && lm.y <= maxY);
-  }, [layout.landmarks, scrollState.scrollTop, scrollState.viewportHeight, zoom]);
-
+  // Node windowing when totalLessons > 48 for smooth 60fps 100+ lesson scalability
   const renderedLessonNodes = useMemo(() => {
     if (sortedLessonNodes.length <= 48) {
       return sortedLessonNodes;
@@ -1249,28 +1130,34 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       data-adventure-map-mode="full-screen-continuous"
       data-adventure-viewport={pixiWorldKey}
     >
-      {/* Scoped smooth game animations & subtle scrollbar styling */}
+      {/* Scoped smooth game animations, cross-browser feathered desktop column & subtle scrollbar */}
       <style>{`
         .vibex-candy-scroll::-webkit-scrollbar {
           width: 8px;
         }
         .vibex-candy-scroll::-webkit-scrollbar-track {
-          background: rgba(45, 34, 92, 0.22);
+          background: rgba(34, 24, 72, 0.28);
         }
         .vibex-candy-scroll::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.38);
+          background: rgba(255, 255, 255, 0.42);
           border-radius: 9999px;
         }
         .vibex-candy-scroll::-webkit-scrollbar-thumb:hover {
-          background: rgba(246, 215, 129, 0.72);
+          background: rgba(246, 215, 129, 0.78);
+        }
+        @media (min-width: 1024px) {
+          .vibex-world-column-feather {
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+          }
         }
         @keyframes vibexBeaconRing {
           0%, 100% {
             transform: translate(-50%, -46%) scale(0.92);
-            opacity: 0.88;
+            opacity: 0.9;
           }
           50% {
-            transform: translate(-50%, -46%) scale(1.18);
+            transform: translate(-50%, -46%) scale(1.2);
             opacity: 0.25;
           }
         }
@@ -1285,10 +1172,6 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           60% { transform: translateX(-3px); }
           80% { transform: translateX(3px); }
         }
-        @keyframes vibexRiverShimmer {
-          0% { stroke-dashoffset: 0; }
-          100% { stroke-dashoffset: -72; }
-        }
         .vibex-beacon-ring {
           animation: vibexBeaconRing 2.1s ease-in-out infinite;
         }
@@ -1298,14 +1181,10 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         .vibex-node-shake {
           animation: vibexNodeShake 0.42s ease-in-out;
         }
-        .vibex-river-flow {
-          animation: vibexRiverShimmer 4.5s linear infinite;
-        }
         @media (prefers-reduced-motion: reduce) {
           .vibex-beacon-ring,
           .vibex-mentor-float,
-          .vibex-node-shake,
-          .vibex-river-flow {
+          .vibex-node-shake {
             animation: none;
           }
         }
@@ -1314,7 +1193,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       {/* ═══════════════════════════════════════════════════════════════
           FLOATING COMPACT INSTRUMENT SELECTOR PILL (TOP CENTER)
           Translucent plum-glass capsule — ZERO side panels or giant headers!
-          Responsive 2-row compact stack on mobile (< sm) with ZERO overlap!
+          Responsive 2-row compact stack on mobile (390px) with ZERO overlap!
          ═══════════════════════════════════════════════════════════════ */}
       <div
         data-map-hud="true"
@@ -1323,12 +1202,12 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         <div
           className="rounded-2xl sm:rounded-full px-2 py-1.5 sm:px-3 sm:py-1.5 flex flex-wrap sm:flex-nowrap items-center justify-center gap-1 sm:gap-2 max-w-full shadow-2xl"
           style={{
-            background: 'rgba(54, 42, 118, 0.82)',
+            background: 'rgba(54, 42, 118, 0.84)',
             backdropFilter: 'blur(16px)',
             WebkitBackdropFilter: 'blur(16px)',
-            border: '1.5px solid rgba(255, 255, 255, 0.34)',
+            border: '1.5px solid rgba(255, 255, 255, 0.36)',
             boxShadow:
-              '0 10px 28px rgba(28, 16, 68, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.36)',
+              '0 10px 28px rgba(28, 16, 68, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.38)',
           }}
         >
           {/* Row 1: 4 Instrument World Pills */}
@@ -1356,7 +1235,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                       ? {
                           background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
                           boxShadow:
-                            '0 3px 12px rgba(244, 96, 123, 0.5), inset 0 1.5px 0 rgba(255, 255, 255, 0.55)',
+                            '0 3px 12px rgba(244, 96, 123, 0.52), inset 0 1.5px 0 rgba(255, 255, 255, 0.55)',
                           border: '1.5px solid rgba(255, 255, 255, 0.72)',
                         }
                       : {
@@ -1379,7 +1258,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           <div
             className="flex sm:hidden items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold text-white shrink-0"
             style={{
-              background: 'rgba(34, 24, 72, 0.68)',
+              background: 'rgba(34, 24, 72, 0.7)',
               border: '1px solid rgba(246, 215, 129, 0.36)',
             }}
             aria-label={`${visibleActLabel}, ${instrumentStats.completedCount} of ${instrumentStats.totalCount} lessons completed, ${instrumentStats.totalStars} stars earned`}
@@ -1402,8 +1281,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           <span
             className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black text-[#F6D781] whitespace-nowrap shrink-0"
             style={{
-              background: 'rgba(34, 24, 72, 0.56)',
-              border: '1px solid rgba(246, 215, 129, 0.35)',
+              background: 'rgba(34, 24, 72, 0.58)',
+              border: '1px solid rgba(246, 215, 129, 0.36)',
             }}
           >
             {visibleActLabel}
@@ -1413,7 +1292,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           <div
             className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold text-white shrink-0"
             style={{
-              background: 'rgba(34, 24, 72, 0.62)',
+              background: 'rgba(34, 24, 72, 0.64)',
               border: '1.5px solid rgba(255, 255, 255, 0.28)',
             }}
             aria-label={`${instrumentStats.completedCount} of ${instrumentStats.totalCount} lessons completed, ${instrumentStats.totalStars} stars earned`}
@@ -1449,593 +1328,307 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       )}
 
       {/* ═══════════════════════════════════════════════════════════════
-          FULL-SCREEN CONTINUOUS VERTICALLY SCROLLABLE WORLD VIEWPORT
+          FULL-SCREEN CONTINUOUS 100% PAINTED 3D MULTI-BIOME VIEWPORT
           Occupies 100% of available viewport on Mobile, Tablet & Desktop!
+          Clicking the painted background closes any open popup and NEVER opens a lesson.
          ═══════════════════════════════════════════════════════════════ */}
       <div
         ref={scrollViewportRef}
         onScroll={handleScroll}
         onMouseDown={handleMouseDown}
+        onClick={() => {
+          if (previewNode) setPreviewNode(null);
+        }}
         className={`vibex-candy-scroll relative w-full h-full overflow-y-auto overflow-x-hidden ${
           isDraggingScroll ? 'cursor-grabbing' : 'cursor-grab'
         }`}
         style={{
           WebkitOverflowScrolling: 'touch',
+          backgroundColor: activeWorld.fallbackBackdrop,
         }}
         data-continuous-world-scroll="true"
       >
-        {/* Full-Bleed Continuous Multi-Biome Terrain Canvas + Extra Bottom Meadow Clearance */}
         <div
-          className="relative w-full overflow-hidden pb-36 sm:pb-12"
+          className="relative w-full overflow-hidden"
           style={{
-            background: activeWorld.biomeGradient,
+            height: `${worldScaledHeight}px`,
+            backgroundColor: activeWorld.fallbackBackdrop,
           }}
         >
+          {/* ── LAYER A: FULL-WIDTH SOFTLY-BLURRED MATCHING STACKED BIOME BACKDROP ──
+              Bathes ultra-wide desktop wings (1440px+) in lush matching fantasy colours
+              with ZERO empty grey or purple gutters! */}
           <div
-            className="relative w-full"
-            style={{
-              height: `${worldScaledHeight}px`,
-            }}
+            aria-hidden="true"
+            data-painted-backdrop="ambient-wings"
+            className="pointer-events-none absolute inset-0 w-full h-full overflow-hidden"
           >
-            {/* Full-Bleed Layered Storybook Pastel Hills, Terraces & Wildflower Beds (Official 6-Colour Palette) */}
-            <svg
-              aria-hidden="true"
-              viewBox={`0 0 1440 ${layout.totalHeight}`}
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 w-full h-full"
-            >
-              <defs>
-                <linearGradient id="vibexMeadowSunGlow" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#F6D781" stopOpacity="0.34" />
-                  <stop offset="55%" stopColor="#F99E85" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#78C681" stopOpacity="0.06" />
-                </linearGradient>
-                <linearGradient id="vibexAlpineMistGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#594EAD" stopOpacity="0.22" />
-                  <stop offset="55%" stopColor="#5A9AD6" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#78C681" stopOpacity="0.05" />
-                </linearGradient>
-              </defs>
-
-              {/* Soft regional biome atmospheric hill basins */}
-              {layout.biomeZones.map((zone, idx) => {
-                const midY = (zone.topY + zone.bottomY) / 2;
-                const hillColor = activeWorld.hillColors[idx % activeWorld.hillColors.length];
-                const accentFill =
-                  zone.actNumber >= 3
-                    ? 'url(#vibexAlpineMistGrad)'
-                    : 'url(#vibexMeadowSunGlow)';
-                return (
-                  <g key={`biome-basin-${zone.actNumber}`}>
-                    <ellipse
-                      cx={idx % 2 === 0 ? 190 : 1250}
-                      cy={midY}
-                      rx="520"
-                      ry={Math.max(280, (zone.bottomY - zone.topY) * 0.46)}
-                      fill={hillColor}
-                      opacity="0.34"
-                    />
-                    <ellipse
-                      cx={idx % 2 === 0 ? 1260 : 180}
-                      cy={zone.topY + 300}
-                      rx="460"
-                      ry="290"
-                      fill={accentFill}
-                    />
-                  </g>
-                );
-              })}
-
-              {/* Dense Continuous Layered Pastel Rolling Hills & Wildflower Terraces across all Acts */}
-              {scenicBackdropLayers.hills.map((band) => {
-                const y = band.baseY;
-                const leftBankX = band.flip ? 240 : 170;
-                const rightBankX = band.flip ? 1270 : 1200;
-                const wavePath = band.flip
-                  ? `M -40 ${y + 165} C 260 ${y - 60}, 620 ${y + 110}, 980 ${y - 45} C 1180 ${y - 115}, 1360 ${y + 20}, 1480 ${y + 115} L 1480 ${y + 250} L -40 ${y + 250} Z`
-                  : `M -40 ${y + 120} C 220 ${y - 100}, 560 ${y + 45}, 920 ${y - 70} C 1160 ${y - 125}, 1350 ${y + 45}, 1480 ${y + 150} L 1480 ${y + 250} L -40 ${y + 250} Z`;
-                const crestHighlight = band.flip
-                  ? `M -40 ${y + 165} C 260 ${y - 60}, 620 ${y + 110}, 980 ${y - 45} C 1180 ${y - 115}, 1360 ${y + 20}, 1480 ${y + 115}`
-                  : `M -40 ${y + 120} C 220 ${y - 100}, 560 ${y + 45}, 920 ${y - 70} C 1160 ${y - 125}, 1350 ${y + 45}, 1480 ${y + 150}`;
-
-                return (
-                  <g key={band.id}>
-                    {/* Back misty rolling hill contour */}
-                    <path d={wavePath} fill={band.primaryColor} opacity="0.24" />
-                    {/* Sunlit crest rim stroke */}
-                    <path
-                      d={crestHighlight}
-                      fill="none"
-                      stroke="rgba(255, 253, 244, 0.30)"
-                      strokeWidth="3.5"
-                    />
-                    {/* Foreground sculpted meadow mounds along left & right scenic banks */}
-                    <ellipse
-                      cx={leftBankX}
-                      cy={y + 45}
-                      rx="270"
-                      ry="125"
-                      fill={band.secondaryColor}
-                      opacity="0.28"
-                    />
-                    <ellipse
-                      cx={rightBankX}
-                      cy={y + 72}
-                      rx="260"
-                      ry="120"
-                      fill={band.primaryColor}
-                      opacity="0.26"
-                    />
-                    {/* Warm dandelion sunlit valley glade */}
-                    <ellipse
-                      cx={band.flip ? 340 : 1100}
-                      cy={y + 12}
-                      rx="185"
-                      ry="72"
-                      fill="#F6D781"
-                      opacity="0.16"
-                    />
-
-                    {/* Storybook Wildflower Bed Cluster — Left Bank */}
-                    <g opacity="0.72">
-                      <ellipse
-                        cx={leftBankX - 35}
-                        cy={y + 38}
-                        rx="86"
-                        ry="26"
-                        fill="#78C681"
-                        opacity="0.42"
-                      />
-                      <circle cx={leftBankX - 74} cy={y + 30} r="8" fill={band.flowerAccentA} />
-                      <circle cx={leftBankX - 74} cy={y + 30} r="3" fill="#FFFDF5" />
-                      <circle cx={leftBankX - 42} cy={y + 22} r="9.5" fill="#F6D781" />
-                      <circle cx={leftBankX - 42} cy={y + 22} r="3.2" fill="#FFFDF5" />
-                      <circle cx={leftBankX - 8} cy={y + 34} r="8.5" fill={band.flowerAccentB} />
-                      <circle cx={leftBankX - 8} cy={y + 34} r="3" fill="#FFFDF5" />
-                      <circle cx={leftBankX + 20} cy={y + 44} r="7" fill="#F4607B" />
-                      <circle cx={leftBankX + 20} cy={y + 44} r="2.5" fill="#FFFDF5" />
-                    </g>
-
-                    {/* Storybook Wildflower Bed Cluster — Right Bank */}
-                    <g opacity="0.72">
-                      <ellipse
-                        cx={rightBankX + 28}
-                        cy={y + 62}
-                        rx="88"
-                        ry="26"
-                        fill="#78C681"
-                        opacity="0.40"
-                      />
-                      <circle cx={rightBankX - 18} cy={y + 56} r="8.5" fill={band.flowerAccentC} />
-                      <circle cx={rightBankX - 18} cy={y + 56} r="3" fill="#FFFDF5" />
-                      <circle cx={rightBankX + 16} cy={y + 46} r="9" fill="#F99E85" />
-                      <circle cx={rightBankX + 16} cy={y + 46} r="3.2" fill="#FFFDF5" />
-                      <circle cx={rightBankX + 52} cy={y + 58} r="8" fill="#F6D781" />
-                      <circle cx={rightBankX + 52} cy={y + 58} r="2.8" fill="#FFFDF5" />
-                      <circle cx={rightBankX + 78} cy={y + 68} r="7.5" fill={band.flowerAccentA} />
-                      <circle cx={rightBankX + 78} cy={y + 68} r="2.6" fill="#FFFDF5" />
-                    </g>
-                  </g>
-                );
-              })}
-            </svg>
-
-            {/* Soft Full-Bleed Summit Sky Painted Glow Backdrop (Edge-to-Edge Harmony) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-0 right-0 overflow-hidden"
-              style={{
-                height: `${Math.round(580 * zoom)}px`,
-                maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.82) 45%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.82) 45%, transparent 100%)',
-              }}
-            >
-              <img
-                src={activeWorld.mapImage}
-                alt=""
-                draggable={false}
-                className="w-full h-full object-cover object-top blur-xl scale-110 opacity-55"
+            <div className="relative w-full h-full blur-[22px] scale-105 brightness-95 saturate-110">
+              <PaintedBiomeStack
+                bands={paintedBiomeBands}
+                world={activeWorld}
+                isAmbientBackdrop
               />
-            </div>
-
-            {/* ── CENTERED SCENIC WORLD COLUMN (Zoomable 0.85x–1.4x) ── */}
-            <div
-              className="relative mx-auto h-full transition-[max-width] duration-200 ease-out"
-              style={{
-                width: '100%',
-                maxWidth: `${Math.round(1040 * zoom)}px`,
-              }}
-            >
-              {/* 1. BESPOKE 3D PAINTED SUMMIT CROWN ARTWORK (Top of World — Act III Finale) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[920px] overflow-hidden z-[2]"
-                style={{
-                  height: `${Math.round(540 * zoom)}px`,
-                  maskImage:
-                    'radial-gradient(ellipse 88% 92% at 50% 34%, black 52%, transparent 98%)',
-                  WebkitMaskImage:
-                    'radial-gradient(ellipse 88% 92% at 50% 34%, black 52%, transparent 98%)',
-                }}
-              >
-                <img
-                  src={activeWorld.mapImage}
-                  alt={`${activeWorld.worldName} painted fantasy summit`}
-                  draggable={false}
-                  className="w-full h-full object-cover object-top select-none"
-                />
-              </div>
-
-              {/* Feathered Low-Opacity Regional Painted Texture Vignettes along Left & Right Scenic Banks (Acts I, II & III) */}
-              {scenicBackdropLayers.vignettes.map((vig) => (
-                <div
-                  key={vig.id}
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute overflow-hidden z-[1] ${
-                    vig.side === 'left'
-                      ? '-left-[6%] w-[72%] sm:w-[66%]'
-                      : '-right-[6%] w-[72%] sm:w-[66%]'
-                  }`}
-                  style={{
-                    top: `${vig.topPct}%`,
-                    height: `${Math.round(440 * zoom)}px`,
-                    maskImage:
-                      'radial-gradient(ellipse 68% 64% at 50% 50%, black 20%, rgba(0,0,0,0.52) 56%, transparent 94%)',
-                    WebkitMaskImage:
-                      'radial-gradient(ellipse 68% 64% at 50% 50%, black 20%, rgba(0,0,0,0.52) 56%, transparent 94%)',
-                  }}
-                >
-                  {/* Soft ambient palette glow under the painted texture */}
-                  <div
-                    className="absolute inset-0 opacity-20"
-                    style={{
-                      background: `radial-gradient(circle at 50% 50%, ${vig.tintColor} 0%, transparent 72%)`,
-                    }}
-                  />
-                  {/* Feathered painterly soft-light texture from active world artwork */}
-                  <img
-                    src={activeWorld.mapImage}
-                    alt=""
-                    draggable={false}
-                    className={`w-full h-full object-cover select-none opacity-[0.26] mix-blend-soft-light scale-110 ${
-                      vig.mirrorX ? '-scale-x-110' : ''
-                    }`}
-                    style={{ objectPosition: vig.objectPosition }}
-                  />
-                  {/* Subtle normal-blend depth glaze so painted brushstrokes enrich lower meadows */}
-                  <img
-                    src={activeWorld.mapImage}
-                    alt=""
-                    draggable={false}
-                    className={`absolute inset-0 w-full h-full object-cover select-none opacity-[0.14] scale-105 ${
-                      vig.mirrorX ? '-scale-x-105' : ''
-                    }`}
-                    style={{ objectPosition: vig.objectPosition }}
-                  />
-                </div>
-              ))}
-
-              {/* Summit Crown Medallion Banner */}
-              <div
-                className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-[12] flex flex-col items-center"
-                style={{
-                  top: `${Math.max(96, Math.round((layout.summitPoint.y - 120) * zoom))}px`,
-                }}
-              >
-                <div
-                  className="px-4 py-1.5 rounded-full flex items-center gap-2 text-white shadow-xl"
-                  style={{
-                    background: activeWorld.ribbonGradient,
-                    border: '2px solid rgba(255, 255, 255, 0.78)',
-                    boxShadow:
-                      '0 8px 24px rgba(36, 22, 82, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.5)',
-                  }}
-                >
-                  <Crown className="w-4 h-4 fill-[#F6D781] text-[#F6D781]" />
-                  <span className="text-xs sm:text-sm font-black tracking-tight whitespace-nowrap">
-                    {activeWorld.summitTitle}
-                  </span>
-                </div>
-              </div>
-
-              {/* 2. CONTINUOUS WINDING TURQUOISE RIVER + CREAM-GOLD COBBLESTONE ROAD SVG */}
-              <svg
-                aria-hidden="true"
-                viewBox={`0 0 ${layout.canvasWidth} ${layout.totalHeight}`}
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-0 w-full h-full z-[5]"
-              >
-                <defs>
-                  <linearGradient id="vibexRiverGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7EE8FA" />
-                    <stop offset="35%" stopColor="#5A9AD6" />
-                    <stop offset="75%" stopColor="#4F8ED0" />
-                    <stop offset="100%" stopColor="#5A9AD6" />
-                  </linearGradient>
-                  <linearGradient id="vibexRoadGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#FFF7DF" />
-                    <stop offset="50%" stopColor="#FDEEC7" />
-                    <stop offset="100%" stopColor="#FFF5D6" />
-                  </linearGradient>
-
-                  {/* Smooth Summit Waterfall Fade Mask: opacity 0 at topHeadroom - 20 -> 0.9 at topHeadroom + 140 */}
-                  <linearGradient
-                    id="vibexRiverSummitFadeGrad"
-                    gradientUnits="userSpaceOnUse"
-                    x1="0"
-                    y1={riverFadeStartY}
-                    x2="0"
-                    y2={riverFadeEndY}
-                  >
-                    <stop offset="0%" stopColor="#000000" />
-                    <stop offset="28%" stopColor="#3D3D3D" />
-                    <stop offset="68%" stopColor="#C2C2C2" />
-                    <stop offset="100%" stopColor="#E6E6E6" />
-                  </linearGradient>
-                  <mask
-                    id="vibexRiverSummitMask"
-                    maskUnits="userSpaceOnUse"
-                    x="0"
-                    y="0"
-                    width={layout.canvasWidth}
-                    height={layout.totalHeight}
-                  >
-                    <rect
-                      x="0"
-                      y={riverFadeStartY}
-                      width={layout.canvasWidth}
-                      height={Math.max(1, riverFadeEndY - riverFadeStartY)}
-                      fill="url(#vibexRiverSummitFadeGrad)"
-                    />
-                    <rect
-                      x="0"
-                      y={riverFadeEndY}
-                      width={layout.canvasWidth}
-                      height={Math.max(1, layout.totalHeight - riverFadeEndY)}
-                      fill="#E8E8E8"
-                    />
-                  </mask>
-
-                  {/* Gentle top-tip fade so cobblestone road flows cleanly into the painted summit gate */}
-                  <linearGradient
-                    id="vibexRoadSummitFadeGrad"
-                    gradientUnits="userSpaceOnUse"
-                    x1="0"
-                    y1={roadSummitFadeStartY}
-                    x2="0"
-                    y2={roadSummitFadeEndY}
-                  >
-                    <stop offset="0%" stopColor="#000000" />
-                    <stop offset="45%" stopColor="#A6A6A6" />
-                    <stop offset="100%" stopColor="#FFFFFF" />
-                  </linearGradient>
-                  <mask
-                    id="vibexRoadSummitMask"
-                    maskUnits="userSpaceOnUse"
-                    x="0"
-                    y="0"
-                    width={layout.canvasWidth}
-                    height={layout.totalHeight}
-                  >
-                    <rect
-                      x="0"
-                      y={roadSummitFadeStartY}
-                      width={layout.canvasWidth}
-                      height={Math.max(1, roadSummitFadeEndY - roadSummitFadeStartY)}
-                      fill="url(#vibexRoadSummitFadeGrad)"
-                    />
-                    <rect
-                      x="0"
-                      y={roadSummitFadeEndY}
-                      width={layout.canvasWidth}
-                      height={Math.max(1, layout.totalHeight - roadSummitFadeEndY)}
-                      fill="#FFFFFF"
-                    />
-                  </mask>
-                </defs>
-
-                {/* Continuous Flowing Blue Lagoon River (Masked cleanly below the painted Summit Castle/Palace) */}
-                {layout.riverPathD && (
-                  <g mask="url(#vibexRiverSummitMask)">
-                    {/* River grassy shore bank */}
-                    <path
-                      d={layout.riverPathD}
-                      fill="none"
-                      stroke="rgba(45, 92, 92, 0.24)"
-                      strokeWidth="62"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    {/* Deep turquoise water edge */}
-                    <path
-                      d={layout.riverPathD}
-                      fill="none"
-                      stroke="#3E82C4"
-                      strokeWidth="48"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    {/* Bright Blue Lagoon current */}
-                    <path
-                      d={layout.riverPathD}
-                      fill="none"
-                      stroke="url(#vibexRiverGrad)"
-                      strokeWidth="38"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    {/* Shimmering animated water foam highlights */}
-                    <path
-                      d={layout.riverPathD}
-                      fill="none"
-                      stroke="rgba(255, 255, 255, 0.55)"
-                      strokeWidth="7"
-                      strokeDasharray="16 24"
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                      className="vibex-river-flow"
-                    />
-                  </g>
-                )}
-
-                {/* Continuous Wide Cream-Gold Cobblestone Adventure Road */}
-                {layout.roadPathD && (
-                  <g mask="url(#vibexRoadSummitMask)">
-                    {/* Soft warm valley road shadow */}
-                    <path
-                      d={layout.roadPathD}
-                      fill="none"
-                      stroke="rgba(45, 34, 92, 0.28)"
-                      strokeWidth="68"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    {/* Sculpted warm sandstone curb */}
-                    <path
-                      d={layout.roadPathD}
-                      fill="none"
-                      stroke="#DFAF70"
-                      strokeWidth="56"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    {/* Sunlit cream-gold cobblestone surface */}
-                    <path
-                      d={layout.roadPathD}
-                      fill="none"
-                      stroke="url(#vibexRoadGrad)"
-                      strokeWidth="44"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    {/* Paving stone texture dashes */}
-                    <path
-                      d={layout.roadPathD}
-                      fill="none"
-                      stroke="rgba(218, 168, 98, 0.48)"
-                      strokeWidth="28"
-                      strokeDasharray="4 14"
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  </g>
-                )}
-
-                {/* Glowing Golden Completed Progress Trail */}
-                {unlockedTrailD && (
-                  <g>
-                    <path
-                      d={unlockedTrailD}
-                      fill="none"
-                      stroke="rgba(246, 215, 129, 0.45)"
-                      strokeWidth="22"
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    <path
-                      d={unlockedTrailD}
-                      fill="none"
-                      stroke="#F4607B"
-                      strokeWidth="5"
-                      strokeDasharray="8 12"
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                      opacity="0.82"
-                    />
-                  </g>
-                )}
-              </svg>
-
-              {/* 3. DETERMINISTIC DECORATIVE LANDMARKS & THEMED BRIDGES */}
-              {visibleLandmarks.map((landmark) => (
-                <ScenicLandmarkArtwork
-                  key={landmark.id}
-                  landmark={landmark}
-                  world={activeWorld}
-                  totalHeight={layout.totalHeight}
-                />
-              ))}
-
-              {/* 4. DYNAMIC ACT TRANSITION GATEWAYS (Act II · Intermediate, Act III · Advanced, Act IV+...) */}
-              {layout.actGateways.map((gateway) => (
-                <ActTransitionGateway
-                  key={`act-gateway-${gateway.actNumber}`}
-                  gateway={gateway}
-                  totalHeight={layout.totalHeight}
-                />
-              ))}
-
-              {/* Inviting Act I Starting Meadow Banner cleanly centered below Lesson 1 & clear of mobile zoom controls */}
-              <div
-                className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-[11] flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-2xl sm:rounded-full shadow-lg w-max max-w-[240px] sm:max-w-md text-center"
-                style={{
-                  bottom: `${Math.round(132 * zoom)}px`,
-                  background: 'rgba(45, 34, 96, 0.86)',
-                  border: '1.5px solid rgba(120, 198, 129, 0.78)',
-                  color: '#FFFFFF',
-                  boxShadow: '0 8px 20px rgba(34, 22, 78, 0.34)',
-                }}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#78C681] shrink-0" />
-                <span className="text-[10px] sm:text-[11px] font-black tracking-tight leading-snug">
-                  Act I · Beginner Meadow — Start Your {activeWorld.shortLabel} Journey
-                </span>
-              </div>
-
-              {/* 5. ALL DYNAMIC RAISED 3D SCULPTED LESSON NODES ALONG THE S-CURVE */}
-              <div className="absolute inset-0 z-[15]">
-                {renderedLessonNodes.map((node) => {
-                  const isCurrent = node.lessonNumber === currentActiveLessonNum;
-                  const topPct = (node.y / layout.totalHeight) * 100;
-                  return (
-                    <div
-                      key={node.lesson.id}
-                      className="absolute"
-                      style={{
-                        left: `${node.xPct}%`,
-                        top: `${topPct}%`,
-                        transform: 'translate(-50%, -50%)',
-                        zIndex: isCurrent ? 25 : 16,
-                      }}
-                    >
-                      <SculptedLessonPlatform
-                        node={node}
-                        world={activeWorld}
-                        isCurrentActive={isCurrent}
-                        isSelected={previewNode?.lesson.id === node.lesson.id}
-                        isShaking={shakingLessonId === node.lesson.id}
-                        onSelect={() => handleNodeTap(node)}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
             </div>
           </div>
 
-          {/* Soft Sunlit Meadow Bottom Apron Trim inside the extra mobile bottomFooter clearance */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1440 120"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute bottom-0 left-0 right-0 w-full h-24 sm:h-12 opacity-40"
+          {/* ── LAYER B: FOREGROUND CRISP PAINTED 3D ADVENTURE WORLD COLUMN ──
+              Responsive w-full max-w-[920px] (zoomable 0.85x–1.4x) with feathered horizontal
+              blend into ambient wings on desktop (>= lg) & 100% full-bleed on mobile/tablet! */}
+          <div
+            className="relative mx-auto w-full h-full transition-[max-width] duration-200 ease-out"
+            style={{
+              maxWidth: `${Math.round(920 * zoom)}px`,
+            }}
           >
-            <path
-              d="M0 70 Q 360 15 720 65 T 1440 55 L 1440 120 L 0 120 Z"
-              fill="#78C681"
-            />
-            <path
-              d="M0 90 Q 420 42 840 84 T 1440 76 L 1440 120 L 0 120 Z"
-              fill="#F6D781"
-              opacity="0.45"
-            />
-          </svg>
+            {/* 1. CRISP STACKED 3D PAINTED BIOMES (Act III Summit -> Act II River/Bridges -> Act I Village) */}
+            <div
+              data-painted-biomes="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden z-[1] vibex-world-column-feather lg:[mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]"
+            >
+              <PaintedBiomeStack bands={paintedBiomeBands} world={activeWorld} />
+            </div>
+
+            {/* 2. REFINED LUMINOUS GOLDEN-CREAM COBBLESTONE STEPPING-STONE TRAIL SVG
+                Guides the eye from Lesson 1 to Lesson N without overpowering painted bridges, rivers & gardens! */}
+            <svg
+              aria-hidden="true"
+              viewBox={`0 0 ${layout.canvasWidth} ${layout.totalHeight}`}
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 w-full h-full z-[9]"
+            >
+              <defs>
+                {/* Warm translucent golden-cream stone gradient */}
+                <linearGradient id="vibexSteppingTrailGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#FFF8E2" stopOpacity="0.72" />
+                  <stop offset="50%" stopColor="#FDECC2" stopOpacity="0.68" />
+                  <stop offset="100%" stopColor="#FFF6DA" stopOpacity="0.74" />
+                </linearGradient>
+
+                {/* Gentle top-tip fade so cobblestone trail arrives seamlessly at the painted Summit Castle Gate */}
+                <linearGradient
+                  id="vibexRoadSummitFadeGrad"
+                  gradientUnits="userSpaceOnUse"
+                  x1="0"
+                  y1={roadSummitFadeStartY}
+                  x2="0"
+                  y2={roadSummitFadeEndY}
+                >
+                  <stop offset="0%" stopColor="#000000" />
+                  <stop offset="45%" stopColor="#A6A6A6" />
+                  <stop offset="100%" stopColor="#FFFFFF" />
+                </linearGradient>
+                <mask
+                  id="vibexRoadSummitMask"
+                  maskUnits="userSpaceOnUse"
+                  x="0"
+                  y="0"
+                  width={layout.canvasWidth}
+                  height={layout.totalHeight}
+                >
+                  <rect
+                    x="0"
+                    y={roadSummitFadeStartY}
+                    width={layout.canvasWidth}
+                    height={Math.max(1, roadSummitFadeEndY - roadSummitFadeStartY)}
+                    fill="url(#vibexRoadSummitFadeGrad)"
+                  />
+                  <rect
+                    x="0"
+                    y={roadSummitFadeEndY}
+                    width={layout.canvasWidth}
+                    height={Math.max(1, layout.totalHeight - roadSummitFadeEndY)}
+                    fill="#FFFFFF"
+                  />
+                </mask>
+              </defs>
+
+              {layout.roadPathD && (
+                <g mask="url(#vibexRoadSummitMask)">
+                  {/* Soft plum-brown outer ambient shadow */}
+                  <path
+                    d={layout.roadPathD}
+                    fill="none"
+                    stroke="rgba(45, 28, 66, 0.18)"
+                    strokeWidth="40"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  {/* Grounded plum-brown contact shadow */}
+                  <path
+                    d={layout.roadPathD}
+                    fill="none"
+                    stroke="rgba(54, 34, 62, 0.30)"
+                    strokeWidth="31"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  {/* Warm translucent sandstone curb */}
+                  <path
+                    d={layout.roadPathD}
+                    fill="none"
+                    stroke="rgba(218, 168, 96, 0.56)"
+                    strokeWidth="25"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  {/* Luminous warm golden-cream stone base */}
+                  <path
+                    d={layout.roadPathD}
+                    fill="none"
+                    stroke="url(#vibexSteppingTrailGrad)"
+                    strokeWidth="18"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  {/* Delicate cream cobblestone stepping stones */}
+                  <path
+                    d={layout.roadPathD}
+                    fill="none"
+                    stroke="rgba(255, 253, 245, 0.88)"
+                    strokeWidth="10"
+                    strokeDasharray="2 18"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  {/* Glowing warm golden stepping dots */}
+                  <path
+                    d={layout.roadPathD}
+                    fill="none"
+                    stroke="rgba(246, 215, 129, 0.96)"
+                    strokeWidth="4.8"
+                    strokeDasharray="1 19"
+                    strokeDashoffset="10"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </g>
+              )}
+
+              {/* Illuminated Completed / Unlocked Golden-Rose Progress Trail */}
+              {unlockedTrailD && (
+                <g>
+                  <path
+                    d={unlockedTrailD}
+                    fill="none"
+                    stroke="rgba(246, 215, 129, 0.48)"
+                    strokeWidth="20"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <path
+                    d={unlockedTrailD}
+                    fill="none"
+                    stroke="#F4607B"
+                    strokeWidth="5.5"
+                    strokeDasharray="3 15"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    opacity="0.88"
+                  />
+                  <path
+                    d={unlockedTrailD}
+                    fill="none"
+                    stroke="#FFF7D6"
+                    strokeWidth="2.4"
+                    strokeDasharray="1 17"
+                    strokeDashoffset="9"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    opacity="0.95"
+                  />
+                </g>
+              )}
+            </svg>
+
+            {/* 3. SUMMIT CROWN MEDALLION BANNER (Top of Painted Castle/Palace/Conservatory/Pagoda) */}
+            <div
+              className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-[12] flex flex-col items-center"
+              style={{
+                top: `${Math.max(
+                  isMobileViewport ? 104 : 84,
+                  Math.round((layout.summitPoint.y - (isMobileViewport ? 72 : 120)) * zoom)
+                )}px`,
+              }}
+            >
+              <div
+                className="px-4 py-1.5 rounded-full flex items-center gap-2 text-white shadow-xl"
+                style={{
+                  background: activeWorld.ribbonGradient,
+                  border: '2px solid rgba(255, 255, 255, 0.8)',
+                  boxShadow:
+                    '0 8px 24px rgba(36, 22, 82, 0.48), inset 0 1.5px 0 rgba(255, 255, 255, 0.5)',
+                }}
+              >
+                <Crown className="w-4 h-4 fill-[#F6D781] text-[#F6D781] shrink-0" />
+                <span className="text-[11px] sm:text-sm font-black tracking-tight whitespace-nowrap">
+                  {activeWorld.summitTitle}
+                </span>
+              </div>
+            </div>
+
+            {/* 4. DYNAMIC DREAMY MIST + ORNATE ACT TRANSITION GATEWAYS (Act II · Intermediate, Act III · Advanced — Summit, Act IV+...) */}
+            {layout.actGateways.map((gateway) => (
+              <ActTransitionGateway
+                key={`act-gateway-${gateway.actNumber}`}
+                gateway={gateway}
+                totalHeight={layout.totalHeight}
+                totalActs={totalActs}
+                world={activeWorld}
+              />
+            ))}
+
+            {/* Inviting Act I Starting Village Banner cleanly centered below Lesson 1 & clear of mobile BottomNav */}
+            <div
+              className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-[12] flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-2xl sm:rounded-full shadow-lg w-max max-w-[260px] sm:max-w-md text-center"
+              style={{
+                bottom: `${Math.round((isMobileViewport ? 96 : 86) * zoom)}px`,
+                background: 'rgba(45, 34, 96, 0.88)',
+                border: '1.5px solid rgba(246, 215, 129, 0.72)',
+                color: '#FFFFFF',
+                boxShadow: '0 8px 22px rgba(24, 16, 64, 0.42)',
+                backdropFilter: 'blur(8px)',
+              }}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#F6D781] shrink-0" />
+              <span className="text-[10px] sm:text-[11px] font-black tracking-tight leading-snug">
+                Act I · {activeWorld.biomeTitles.act1} — Start Your {activeWorld.shortLabel} Journey
+              </span>
+            </div>
+
+            {/* 5. ALL DYNAMIC RAISED 3D SCULPTED LESSON PLATFORMS ALONG THE S-CURVE */}
+            <div className="absolute inset-0 z-[15]">
+              {renderedLessonNodes.map((node) => {
+                const isCurrent = node.lessonNumber === currentActiveLessonNum;
+                const topPct = (node.y / layout.totalHeight) * 100;
+                return (
+                  <div
+                    key={node.lesson.id}
+                    className="absolute"
+                    style={{
+                      left: `${node.xPct}%`,
+                      top: `${topPct}%`,
+                      transform: 'translate(-50%, -50%)',
+                      zIndex: isCurrent ? 25 : 16,
+                    }}
+                  >
+                    <SculptedLessonPlatform
+                      node={node}
+                      world={activeWorld}
+                      isCurrentActive={isCurrent}
+                      isSelected={previewNode?.lesson.id === node.lesson.id}
+                      isShaking={shakingLessonId === node.lesson.id}
+                      onSelect={() => handleNodeTap(node)}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2081,7 +1674,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         <div
           className="flex items-center gap-0.5 p-0.5 sm:p-1 rounded-full shadow-lg"
           style={{
-            background: 'rgba(45, 38, 84, 0.80)',
+            background: 'rgba(45, 38, 84, 0.82)',
             backdropFilter: 'blur(12px)',
             WebkitBackdropFilter: 'blur(12px)',
             border: '1.5px solid rgba(255, 255, 255, 0.28)',
