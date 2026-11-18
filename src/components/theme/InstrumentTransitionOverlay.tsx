@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { useInstrument } from '../../contexts/InstrumentContext';
+import { VIBEX_SIX_COLOR_SWATCHES } from '../../theme/instrumentThemes';
 import { Sparkles } from 'lucide-react';
 
 export const InstrumentTransitionOverlay: React.FC = () => {
@@ -18,36 +19,34 @@ export const InstrumentTransitionOverlay: React.FC = () => {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md animate-in fade-in duration-200"
       style={{
-        backgroundColor: `${currentTheme.palette.bgMain}E6`, // 90% opacity
+        backgroundColor: `${currentTheme.palette.bgMain}EB`,
       }}
     >
       <div
-        className="relative max-w-sm w-full p-8 rounded-3xl border flex flex-col items-center text-center gap-4 shadow-2xl animate-in zoom-in-95 duration-300"
+        className="clay-card relative max-w-sm w-full p-8 rounded-3xl border flex flex-col items-center text-center gap-4 shadow-2xl animate-in zoom-in-95 duration-300"
         style={{
           backgroundColor: currentTheme.palette.bgCard,
           borderColor: currentTheme.palette.borderMedium,
-          boxShadow: `0 20px 50px -10px ${currentTheme.palette.glow}`,
         }}
       >
-        {/* Glow orb */}
         <div
-          className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-40 pointer-events-none"
+          className="absolute -top-10 -right-10 w-32 h-32 rounded-full blur-3xl opacity-30 pointer-events-none"
           style={{ backgroundColor: currentTheme.palette.primary }}
         />
 
-        {/* Instrument Icon & Avatar */}
+        {/* Instrument Icon & Mentor Chip */}
         <div className="relative">
           <div
-            className="w-20 h-20 rounded-2xl flex items-center justify-center text-4xl shadow-lg border"
+            className="clay-pill w-20 h-20 rounded-2xl flex items-center justify-center text-4xl border"
             style={{
               backgroundColor: currentTheme.palette.bgSurface,
-              borderColor: currentTheme.palette.borderFocus,
+              borderColor: currentTheme.palette.borderMedium,
             }}
           >
             {currentTheme.icon}
           </div>
           <span
-            className="absolute -bottom-2 -right-2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold shadow-md"
+            className="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold shadow-md"
             style={{
               backgroundColor: currentTheme.palette.primary,
               color: currentTheme.palette.textInverse,
@@ -65,29 +64,31 @@ export const InstrumentTransitionOverlay: React.FC = () => {
               className="text-xs font-mono font-bold uppercase tracking-widest"
               style={{ color: currentTheme.palette.primary }}
             >
-              Entering World
+              Entering Musical World
             </span>
           </div>
-          <h2 className="text-2xl font-black text-white tracking-tight">
+          <h2
+            className="text-2xl font-black tracking-tight"
+            style={{ color: currentTheme.palette.textPrimary }}
+          >
             {currentTheme.kingdomName}
           </h2>
-          <p className="text-xs mt-1 leading-relaxed" style={{ color: currentTheme.palette.textMuted }}>
+          <p
+            className="text-xs mt-1 leading-relaxed font-medium"
+            style={{ color: currentTheme.palette.textMuted }}
+          >
             {currentTheme.tagline}
           </p>
         </div>
 
-        {/* Palette preview stripe */}
+        {/* Official 6-Colour VIBEX Brand Palette Stripe */}
         <div className="flex items-center gap-1.5 pt-2">
-          {Object.entries({
-            p: currentTheme.palette.primary,
-            s: currentTheme.palette.secondary,
-            a1: currentTheme.palette.blue || currentTheme.palette.accentPink || currentTheme.palette.accentBlue || currentTheme.palette.salmon || '#FFF',
-            a2: currentTheme.palette.natureGreen || currentTheme.palette.teal || currentTheme.palette.mauve || currentTheme.palette.earthBrown || '#AAA',
-          }).map(([k, hex]) => (
+          {VIBEX_SIX_COLOR_SWATCHES.map((swatch) => (
             <span
-              key={k}
+              key={swatch.name}
               className="w-4 h-1.5 rounded-full"
-              style={{ backgroundColor: hex }}
+              style={{ backgroundColor: swatch.hex }}
+              title={swatch.name}
             />
           ))}
         </div>

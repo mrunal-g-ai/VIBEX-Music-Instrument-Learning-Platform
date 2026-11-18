@@ -2,164 +2,364 @@
 
 @layer base {
   :root {
-    /* Official VIBEX Brand Tokens */
-    --vibex-pink: #EC8EB0;
-    --vibex-magenta: #CA2D64;
-    --vibex-lime: #76773D;
-    --vibex-plum: #71286D;
-    --vibex-peach: #CB696A;
-    --vibex-warm-white: #FFF5F6;
-    --vibex-soft-blush: #FCE7ED;
-    --vibex-light-lavender: #F5E9F1;
-    --vibex-warm-cream: #F7EBDD;
-    --vibex-deep-neutral: #493947;
+    /* Official VIBEX 6-Colour Brand Tokens */
+    --vibex-dusty-red: #F4607B;
+    --vibex-dreamcicle: #F99E85;
+    --vibex-dandelion: #F6D781;
+    --vibex-spring-green: #78C681;
+    --vibex-blue-lagoon: #5A9AD6;
+    --vibex-plum-purple: #594EAD;
+
+    /* Supporting Neutrals */
+    --vibex-warm-white: #FFFBF7;
+    --vibex-soft-cloud: #F6F4FC;
+    --vibex-pure-surface: #FFFFFF;
+    --vibex-deep-text: #2D2654;
+    --vibex-deep-text-muted: #625B84;
 
     /* Semantic Defaults */
-    --bg-main: #FFF5F6;
-    --surface-navy: #FCE7ED;
-    --surface-slate: #F5E9F1;
-    --brand-violet: #CA2D64;
-    --highlight-lavender: #EC8EB0;
-    --accent-coral: #CB696A;
-    --accent-mint: #76773D;
-    --accent-green: #76773D;
-    --accent-amber: #CB696A;
-    --text-white: #71286D;
-    --text-muted: #7E687A;
-    --border-slate: rgba(236, 142, 176, 0.35);
+    --bg-main: #FFFBF7;
+    --surface-navy: #F6F4FC;
+    --surface-slate: #FFFFFF;
+    --brand-violet: #F4607B;
+    --highlight-lavender: #594EAD;
+    --accent-coral: #F99E85;
+    --accent-mint: #78C681;
+    --accent-green: #78C681;
+    --accent-amber: #F6D781;
+    --text-white: #2D2654;
+    --text-muted: #625B84;
+    --border-slate: rgba(89, 78, 173, 0.16);
 
     /* Clay Shadows */
-    --clay-shadow-card: 8px 8px 18px rgba(113, 40, 109, 0.08), -6px -6px 14px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.9);
-    --clay-shadow-btn-primary: 0 5px 0 #9E1F4C, 0 10px 18px rgba(202, 45, 100, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45);
-    --clay-shadow-btn-secondary: 0 4px 0 #A84D4E, 0 8px 16px rgba(203, 105, 106, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.4);
-    --clay-shadow-btn-neutral: 4px 4px 10px rgba(113, 40, 109, 0.07), -3px -3px 8px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.85);
-    --clay-shadow-inset: inset 3px 3px 6px rgba(73, 57, 71, 0.14), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
-    --clay-shadow-pill: 3px 3px 8px rgba(113, 40, 109, 0.08), -2px -2px 6px rgba(255, 255, 255, 0.95), inset 1px 1px 1px rgba(255, 255, 255, 0.9);
+    --clay-shadow-card: 8px 12px 24px rgba(89, 78, 173, 0.08), -6px -6px 16px rgba(255, 255, 255, 0.96), inset 1px 1px 2px rgba(255, 255, 255, 0.92);
+    --clay-shadow-card-hover: 12px 18px 30px rgba(89, 78, 173, 0.14), -8px -8px 20px rgba(255, 255, 255, 1.0), inset 1px 1px 2px rgba(255, 255, 255, 0.96);
+    --clay-shadow-btn-primary: 0 5px 0 #C83E59, 0 10px 20px rgba(244, 96, 123, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.52);
+    --clay-shadow-btn-secondary: 0 4px 0 #42388C, 0 8px 18px rgba(89, 78, 173, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    --clay-shadow-btn-lagoon: 0 4px 0 #3E7AB3, 0 8px 18px rgba(90, 154, 214, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+    --clay-shadow-btn-dreamcicle: 0 4px 0 #D6775D, 0 8px 18px rgba(249, 158, 133, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+    --clay-shadow-btn-neutral: 4px 6px 14px rgba(89, 78, 173, 0.08), -3px -3px 10px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.88);
+    --clay-shadow-inset: inset 3px 3px 6px rgba(45, 38, 84, 0.10), inset -2px -2px 5px rgba(255, 255, 255, 0.88);
+    --clay-shadow-pill: 3px 4px 10px rgba(89, 78, 173, 0.08), -2px -2px 8px rgba(255, 255, 255, 0.95), inset 1px 1px 1px rgba(255, 255, 255, 0.92);
   }
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #FFF5F6;
-    color: #71286D;
+    background-color: #FFFBF7;
+    color: #2D2654;
     overflow-x: hidden;
   }
 }
 
-/* Claymorphism Utility Classes */
+/* Premium Claymorphism Utility Classes */
 .clay-card {
-  background-color: #FCE7ED;
+  background-color: #F6F4FC;
   border-radius: 1.5rem;
-  border: 1px solid rgba(236, 142, 176, 0.35);
-  box-shadow: 8px 8px 18px rgba(113, 40, 109, 0.08), -6px -6px 14px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(89, 78, 173, 0.16);
+  box-shadow: var(--clay-shadow-card);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
+}
+
+.clay-card:hover {
+  box-shadow: var(--clay-shadow-card-hover);
 }
 
 .clay-card-white {
-  background-color: #FFF5F6;
+  background-color: #FFFBF7;
   border-radius: 1.5rem;
-  border: 1px solid rgba(236, 142, 176, 0.30);
-  box-shadow: 8px 8px 20px rgba(113, 40, 109, 0.07), -6px -6px 16px rgba(255, 255, 255, 1), inset 1px 1px 2px rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(89, 78, 173, 0.14);
+  box-shadow: 8px 12px 24px rgba(89, 78, 173, 0.06), -6px -6px 18px rgba(255, 255, 255, 1), inset 1px 1px 2px rgba(255, 255, 255, 0.92);
 }
 
+/* Primary Sculpted Button — Dusty Red (#F4607B) */
 .clay-btn-primary {
-  background-color: #CA2D64;
-  color: #FFF5F6;
+  background-color: #F4607B;
+  color: #FFFFFF;
   font-weight: 800;
   border-radius: 1rem;
-  box-shadow: 0 5px 0 #9E1F4C, 0 10px 18px rgba(202, 45, 100, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+  box-shadow: var(--clay-shadow-btn-primary);
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .clay-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 0 #9E1F4C, 0 12px 22px rgba(202, 45, 100, 0.38), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+  box-shadow: 0 7px 0 #C83E59, 0 14px 26px rgba(244, 96, 123, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.62);
 }
 
 .clay-btn-primary:active {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 #9E1F4C, 0 4px 8px rgba(202, 45, 100, 0.25), inset 0 3px 5px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 0 #C83E59, 0 4px 10px rgba(244, 96, 123, 0.24), inset 0 3px 5px rgba(0, 0, 0, 0.18);
 }
 
+/* Secondary Sculpted Button — Plum Purple (#594EAD) */
 .clay-btn-secondary {
-  background-color: #CB696A;
-  color: #FFF5F6;
+  background-color: #594EAD;
+  color: #FFFFFF;
   font-weight: 800;
   border-radius: 1rem;
-  box-shadow: 0 4px 0 #A84D4E, 0 8px 16px rgba(203, 105, 106, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+  box-shadow: var(--clay-shadow-btn-secondary);
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .clay-btn-secondary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 0 #A84D4E, 0 10px 20px rgba(203, 105, 106, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+  box-shadow: 0 6px 0 #42388C, 0 12px 22px rgba(89, 78, 173, 0.36), inset 0 2px 3px rgba(255, 255, 255, 0.55);
 }
 
 .clay-btn-secondary:active {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 #A84D4E, 0 4px 8px rgba(203, 105, 106, 0.2), inset 0 3px 5px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 0 #42388C, 0 4px 8px rgba(89, 78, 173, 0.2), inset 0 3px 5px rgba(0, 0, 0, 0.18);
+}
+
+/* Lagoon Sculpted Button — Blue Lagoon (#5A9AD6) */
+.clay-btn-cyan,
+.clay-btn-lagoon {
+  background-color: #5A9AD6;
+  color: #FFFFFF;
+  font-weight: 800;
+  border-radius: 1rem;
+  box-shadow: var(--clay-shadow-btn-lagoon);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.clay-btn-cyan:hover,
+.clay-btn-lagoon:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #3E7AB3, 0 12px 22px rgba(90, 154, 214, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+}
+
+/* Dreamcicle Sculpted Button — Dreamcicle (#F99E85) */
+.clay-btn-orange,
+.clay-btn-dreamcicle {
+  background-color: #F99E85;
+  color: #FFFFFF;
+  font-weight: 800;
+  border-radius: 1rem;
+  box-shadow: var(--clay-shadow-btn-dreamcicle);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .clay-btn-neutral {
-  background-color: #FCE7ED;
-  color: #71286D;
+  background-color: #F6F4FC;
+  color: #2D2654;
   font-weight: 700;
   border-radius: 1rem;
-  border: 1px solid rgba(236, 142, 176, 0.40);
-  box-shadow: 4px 4px 10px rgba(113, 40, 109, 0.07), -3px -3px 8px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(89, 78, 173, 0.2);
+  box-shadow: var(--clay-shadow-btn-neutral);
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .clay-btn-neutral:hover {
   transform: translateY(-1px);
-  background-color: #F8DFE7;
+  background-color: #ECE7FA;
 }
 
 .clay-pill {
-  background-color: #F5E9F1;
+  background-color: #F6F4FC;
   border-radius: 9999px;
-  box-shadow: 3px 3px 8px rgba(113, 40, 109, 0.08), -2px -2px 6px rgba(255, 255, 255, 0.95), inset 1px 1px 1px rgba(255, 255, 255, 0.9);
+  box-shadow: var(--clay-shadow-pill);
 }
 
 .clay-inset {
-  box-shadow: inset 3px 3px 6px rgba(73, 57, 71, 0.14), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+  box-shadow: var(--clay-shadow-inset);
   border-radius: 1rem;
 }
 
 .clay-node {
-  box-shadow: 0 6px 14px rgba(113, 40, 109, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.75), inset 0 -3px 4px rgba(113, 40, 109, 0.12);
+  box-shadow: 0 8px 18px rgba(89, 78, 173, 0.18), inset 0 2px 5px rgba(255, 255, 255, 0.82), inset 0 -3px 4px rgba(89, 78, 173, 0.15);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Custom sleek scrollbar harmonized with VIBEX Brand */
+/* Playful Environmental & Magical Animations */
+@keyframes float-note {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-85px) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+@keyframes star-twinkle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    filter: drop-shadow(0 0 4px rgba(246, 215, 129, 0.6));
+  }
+  50% {
+    transform: scale(1.14) rotate(5deg);
+    filter: drop-shadow(0 0 10px rgba(246, 215, 129, 0.92));
+  }
+}
+
+@keyframes world-sway {
+  0%, 100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes world-water-flow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes world-waterfall {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -80;
+  }
+}
+
+@keyframes world-pulse-glow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes world-string-vibrate {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-2.5px); }
+  40% { transform: translateX(2.5px); }
+  60% { transform: translateX(-1.5px); }
+  80% { transform: translateX(1.5px); }
+}
+
+@keyframes world-bow-glide {
+  0% { transform: translate(-18px, 6px) rotate(-6deg); }
+  50% { transform: translate(22px, -6px) rotate(4deg); }
+  100% { transform: translate(-18px, 6px) rotate(-6deg); }
+}
+
+@keyframes world-wind-swirl {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -180;
+    opacity: 0;
+  }
+}
+
+.star-shimmer {
+  animation: star-twinkle 3.2s infinite ease-in-out;
+}
+
+.anim-sway {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: world-sway 4.8s infinite ease-in-out;
+}
+
+.anim-water-flow {
+  animation: world-water-flow 5.5s infinite linear;
+}
+
+.anim-waterfall {
+  animation: world-waterfall 2.2s infinite linear;
+}
+
+.anim-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: world-pulse-glow 3.4s infinite ease-in-out;
+}
+
+.anim-string-vibrate {
+  animation: world-string-vibrate 0.25s ease-in-out 4;
+}
+
+.anim-bow-glide {
+  animation: world-bow-glide 1.8s ease-in-out 2;
+}
+
+.anim-wind-swirl {
+  animation: world-wind-swirl 2.4s ease-out 1;
+}
+
+/* Reduced Motion Accessibility Support */
+@media (prefers-reduced-motion: reduce) {
+  .anim-sway,
+  .anim-water-flow,
+  .anim-waterfall,
+  .anim-glow,
+  .star-shimmer,
+  .anim-string-vibrate,
+  .anim-bow-glide,
+  .anim-wind-swirl {
+    animation: none !important;
+  }
+}
+
+.reduced-motion .anim-sway,
+.reduced-motion .anim-water-flow,
+.reduced-motion .anim-waterfall,
+.reduced-motion .anim-glow,
+.reduced-motion .star-shimmer {
+  animation: none !important;
+}
+
+/* Safe-area support for mobile viewports */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Custom sleek scrollbar harmonized with VIBEX 6-Colour Palette */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #FFF5F6;
+  background: #FFFBF7;
 }
 ::-webkit-scrollbar-thumb {
-  background: #EC8EB0;
+  background: #594EAD;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #CA2D64;
+  background: #F4607B;
 }
 
-/* Unified Brand Harmonization Bridges for Legacy Hardcoded Hexes */
+/* Unified Brand Harmonization Bridges for Legacy Hexes */
 .text-\[\#F6F4FF\] {
-  color: #71286D !important;
+  color: #2D2654 !important;
 }
 .text-\[\#A9A8BA\] {
-  color: #7E687A !important;
+  color: #625B84 !important;
 }
 .bg-\[\#0D0E17\] {
-  background-color: #FFF5F6 !important;
+  background-color: #FFFBF7 !important;
 }
 .bg-\[\#151725\] {
-  background-color: #FCE7ED !important;
+  background-color: #F6F4FC !important;
 }
 .bg-\[\#1D2032\] {
-  background-color: #F5E9F1 !important;
+  background-color: #FFFFFF !important;
 }
 .border-\[\#303348\], .border-\[\#25273B\] {
-  border-color: rgba(236, 142, 176, 0.35) !important;
+  border-color: rgba(89, 78, 173, 0.16) !important;
 }

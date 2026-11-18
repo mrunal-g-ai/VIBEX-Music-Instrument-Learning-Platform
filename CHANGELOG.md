@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Official Six-Colour VIBEX Brand Redesign & Four Empty Interactive Musical Worlds with Unity C# Architecture (Batch 6.0)**:
+  - Replaced all previous colour palettes application-wide with the unified official 6-colour VIBEX design-token system (`src/theme/vibexBrandTheme.ts`, `src/theme/themeEngine.ts`, `src/index.css`):
+    - **Dusty Red (`#F4607B`)**, **Dreamcicle (`#F99E85`)**, **Dandelion (`#F6D781`)**, **Spring Green (`#78C681`)**, **Blue Lagoon (`#5A9AD6`)**, and **Plum Purple (`#594EAD`)** plus supporting neutrals (`#FFFBF7`, `#F6F4FC`, `#2D2654`).
+  - Applied the unified 6-colour claymorphic palette across Home, Navigation, Instrument Selection, Transition Overlay, Learn, Practice, Profile, Songs, and all four worlds.
+  - Created dedicated Unity 2.5D URP C# module (`unity-vibex-worlds/`) with:
+    - Core C# architecture (`VibexPalette.cs`, `WorldDefinition.cs`, `WorldCameraMath.cs`, `VibexWorldManager.cs` with Addressables single-world residency & unloading).
+    - Cinemachine + touch/mouse camera controller (`AdventureCameraController.cs`), environmental animator (`AmbientEnvironmentAnimator.cs`), and strictly decorative landmark interaction system (`LandmarkInteractionController.cs`).
+    - Four procedural 2.5D URP world assemblers (`MusicalWorldBuilders.cs`) for Piano Kingdom, Guitar Grove, Violin Valley, and Bansuri Bay.
+    - Bidirectional React <-> Unity WebGL bridge (`VibexWebGLBridge.cs`, `VibexBridge.jslib`, `src/services/unityWorldBridge.ts`) and native Android Unity-as-a-Library bridge (`VibexAndroidBridge.cs`), plus one-click Unity Editor exporter (`VibexBuildPipeline.cs`).
+  - Built four strictly **EMPTY** interactive 2.5D musical environments (`EmptyPianoKingdomWorld.tsx`, `EmptyGuitarGroveWorld.tsx`, `EmptyViolinValleyWorld.tsx`, `EmptyBansuriBayWorld.tsx`) hosted inside `VibexUnityWorldExplorer.tsx`:
+    - Zero lesson numbers, zero nodes, zero XP/stars/progress bars, zero educational modals.
+    - Full desktop mouse pan/wheel zoom, mobile touch pan/pinch-to-zoom, reduced-motion support, and purely decorative landmark musical animations + gentle Web Audio chimes.
+  - Added automated test suite `tests/emptyMusicalWorlds.test.ts` (6 tests passing; 154 total automated tests passing across frontend & backend) and verified live via browser QA on desktop (1280x800) and mobile portrait (375x667).
 - **Master Application Redesign & Unified Claymorphism Brand Experience (Batch 5.1)**:
   - Implemented the official unified VIBEX brand palette across the entire platform:
     - Soft Pink (`#EC8EB0`), Berry Magenta (`#CA2D64`), Muted Lime (`#76773D`), Royal Plum (`#71286D`), Warm Peach (`#CB696A`).

@@ -163,38 +163,38 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
         </div>
 
         {/* Gamified Node Meta Chips */}
-        <div className="flex items-center gap-3 text-xs font-mono font-bold">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-mono font-bold">
           <div
             className="clay-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border"
             style={{
-              color: p.secondary,
-              borderColor: p.borderSubtle,
+              color: p.textPrimary,
+              borderColor: 'rgba(246, 215, 129, 0.55)',
               backgroundColor: p.bgSurface,
             }}
           >
-            <Star className="w-4 h-4 fill-current text-[#CA2D64]" />
+            <Star className="w-4 h-4 fill-current text-[#F6D781] star-shimmer" />
             <span>{stats.totalStars}/72 Stars</span>
           </div>
           <div
             className="clay-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border"
             style={{
-              color: p.natureGreen,
-              borderColor: p.borderSubtle,
+              color: p.textPrimary,
+              borderColor: 'rgba(120, 198, 129, 0.5)',
               backgroundColor: p.bgSurface,
             }}
           >
-            <Sparkles className="w-4 h-4 fill-current text-[#76773D]" />
+            <Sparkles className="w-4 h-4 fill-current text-[#78C681]" />
             <span>{stats.totalXp} XP</span>
           </div>
           <div
             className="clay-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border"
             style={{
-              color: p.primary,
-              borderColor: p.borderSubtle,
+              color: p.textPrimary,
+              borderColor: 'rgba(249, 158, 133, 0.5)',
               backgroundColor: p.bgSurface,
             }}
           >
-            <Flame className="w-4 h-4 fill-current text-[#CB696A]" />
+            <Flame className="w-4 h-4 fill-current text-[#F99E85]" />
             <span>{stats.streakDays}d Streak</span>
           </div>
         </div>
@@ -206,7 +206,7 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
             className="clay-btn-primary px-8 py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-3 transition-transform"
           >
             <Compass className="w-4 h-4" />
-            <span>Open {theme.kingdomName} Map</span>
+            <span>Explore {theme.kingdomName} World</span>
             <ArrowRight className="w-4 h-4 opacity-80 group-hover:translate-x-1 transition-transform" />
           </button>
 
@@ -214,7 +214,7 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
             onClick={onNavigateToPractice}
             className="clay-btn-secondary px-6 py-4 rounded-2xl font-bold text-sm flex items-center gap-2 transition-transform"
           >
-            <Zap className="w-4 h-4" />
+            <Zap className="w-4 h-4 text-[#F6D781]" />
             <span>Practice Studio</span>
           </button>
 
@@ -223,7 +223,7 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
               onClick={onNavigateToSongs}
               className="clay-btn-neutral px-6 py-4 rounded-2xl font-bold text-sm flex items-center gap-2 transition-transform"
             >
-              <Music className="w-4 h-4" style={{ color: p.primary }} />
+              <Music className="w-4 h-4 text-[#5A9AD6]" />
               <span>Repertoire Songs</span>
             </button>
           )}

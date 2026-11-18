@@ -7,103 +7,130 @@ import { InstrumentType } from '../types/vibex';
 import { InstrumentTheme, PaletteTokens } from '../types/theme';
 
 /**
- * OFFICIAL VIBEX UNIFIED BRAND PALETTE
- * Uploaded reference: pink, magenta, lime, purple, and peach
+ * OFFICIAL VIBEX SIX-COLOUR BRAND PALETTE
+ * Centralized design-token source of truth for the COMPLETE VIBEX application
+ * and all four musical fantasy environments (Piano, Guitar, Violin, Bansuri).
  */
 export const VIBEX_OFFICIAL_COLORS = {
-  softPink: '#EC8EB0',      // Brand surfaces & soft highlights
-  berryMagenta: '#CA2D64',  // Primary actions, active states, important highlights
-  mutedLime: '#76773D',     // Progress indicators, positive feedback & nature elements
-  royalPlum: '#71286D',     // Headings, typography & visual depth
-  warmPeach: '#CB696A',     // Secondary actions, illustrations & supporting accents
+  dustyRed: '#F4607B',    // Primary vibrant action, active states, floral highlights
+  dreamcicle: '#F99E85',  // Warm sunset accent, cottages, secondary warmth
+  dandelion: '#F6D781',   // Magical golden sunlight, sparkles, warm pathways
+  springGreen: '#78C681', // Lush hills, foliage, positive feedback & harmony
+  blueLagoon: '#5A9AD6',  // Enchanted rivers, waterfalls, info & secondary action
+  plumPurple: '#594EAD',  // Brand depth, royal architecture, headings & structure
 
-  // Supporting Neutrals
-  warmWhite: '#FFF5F6',
-  softBlush: '#FCE7ED',
-  lightLavender: '#F5E9F1',
-  warmCream: '#F7EBDD',
-  deepNeutral: '#493947',
+  // Supporting Neutrals for Readability, Shadows, Highlights & Depth
+  warmWhite: '#FFFBF7',
+  softCloud: '#F6F4FC',
+  pureSurface: '#FFFFFF',
+  deepText: '#2D2654',
+  deepTextMuted: '#625B84',
+  softBorder: 'rgba(89, 78, 173, 0.16)',
 } as const;
 
+export const VIBEX_SIX_COLOR_SWATCHES = [
+  { name: 'Dusty Red', hex: VIBEX_OFFICIAL_COLORS.dustyRed },
+  { name: 'Dreamcicle', hex: VIBEX_OFFICIAL_COLORS.dreamcicle },
+  { name: 'Dandelion', hex: VIBEX_OFFICIAL_COLORS.dandelion },
+  { name: 'Spring Green', hex: VIBEX_OFFICIAL_COLORS.springGreen },
+  { name: 'Blue Lagoon', hex: VIBEX_OFFICIAL_COLORS.blueLagoon },
+  { name: 'Plum Purple', hex: VIBEX_OFFICIAL_COLORS.plumPurple },
+] as const;
+
 /**
- * Unified Claymorphism Design Tokens & Shadows
+ * Unified Premium Claymorphism Design Tokens & Ambient 3D Shadows
  */
 export const CLAY_SHADOWS = {
-  card: '8px 8px 18px rgba(113, 40, 109, 0.08), -6px -6px 14px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.9)',
-  cardHover: '12px 12px 24px rgba(113, 40, 109, 0.12), -8px -8px 18px rgba(255, 255, 255, 1.0), inset 1px 1px 2px rgba(255, 255, 255, 0.95)',
-  btnPrimary: '0 5px 0 #9E1F4C, 0 10px 18px rgba(202, 45, 100, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45)',
-  btnPrimaryHover: '0 6px 0 #9E1F4C, 0 12px 22px rgba(202, 45, 100, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.55)',
-  btnPrimaryActive: '0 2px 0 #9E1F4C, 0 4px 8px rgba(202, 45, 100, 0.25), inset 0 3px 5px rgba(0, 0, 0, 0.25)',
-  btnSecondary: '0 4px 0 #A84D4E, 0 8px 16px rgba(203, 105, 106, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.4)',
-  btnNeutral: '4px 4px 10px rgba(113, 40, 109, 0.07), -3px -3px 8px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.85)',
-  inset: 'inset 3px 3px 6px rgba(73, 57, 71, 0.14), inset -2px -2px 5px rgba(255, 255, 255, 0.85)',
-  pill: '3px 3px 8px rgba(113, 40, 109, 0.08), -2px -2px 6px rgba(255, 255, 255, 0.95), inset 1px 1px 1px rgba(255, 255, 255, 0.9)',
-  node: '0 6px 14px rgba(113, 40, 109, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.75), inset 0 -3px 4px rgba(113, 40, 109, 0.12)',
+  card: '8px 12px 24px rgba(89, 78, 173, 0.08), -6px -6px 16px rgba(255, 255, 255, 0.96), inset 1px 1px 2px rgba(255, 255, 255, 0.92)',
+  cardHover: '12px 18px 30px rgba(89, 78, 173, 0.14), -8px -8px 20px rgba(255, 255, 255, 1.0), inset 1px 1px 2px rgba(255, 255, 255, 0.96)',
+  btnPrimary: '0 5px 0 #C83E59, 0 10px 20px rgba(244, 96, 123, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.52)',
+  btnPrimaryHover: '0 7px 0 #C83E59, 0 14px 26px rgba(244, 96, 123, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.62)',
+  btnPrimaryActive: '0 2px 0 #C83E59, 0 4px 10px rgba(244, 96, 123, 0.24), inset 0 3px 5px rgba(0, 0, 0, 0.18)',
+  btnSecondary: '0 4px 0 #42388C, 0 8px 18px rgba(89, 78, 173, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.45)',
+  btnLagoon: '0 4px 0 #3E7AB3, 0 8px 18px rgba(90, 154, 214, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55)',
+  btnDreamcicle: '0 4px 0 #D6775D, 0 8px 18px rgba(249, 158, 133, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55)',
+  btnNeutral: '4px 6px 14px rgba(89, 78, 173, 0.08), -3px -3px 10px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.88)',
+  inset: 'inset 3px 3px 6px rgba(45, 38, 84, 0.10), inset -2px -2px 5px rgba(255, 255, 255, 0.88)',
+  pill: '3px 4px 10px rgba(89, 78, 173, 0.08), -2px -2px 8px rgba(255, 255, 255, 0.95), inset 1px 1px 1px rgba(255, 255, 255, 0.92)',
+  node: '0 8px 18px rgba(89, 78, 173, 0.18), inset 0 2px 5px rgba(255, 255, 255, 0.82), inset 0 -3px 4px rgba(89, 78, 173, 0.15)',
+  nodeActive: '0 0 22px rgba(90, 154, 214, 0.55), 0 8px 18px rgba(244, 96, 123, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.92)',
 } as const;
 
 /**
  * Universal Unified VIBEX Palette Tokens
- * Used across ALL 4 instruments
+ * Identical brand identity across ALL 4 instruments (Piano, Guitar, Violin, Bansuri)
  */
 export const VIBEX_UNIFIED_PALETTE: PaletteTokens = {
-  primary: VIBEX_OFFICIAL_COLORS.berryMagenta, // #CA2D64
-  secondary: VIBEX_OFFICIAL_COLORS.warmPeach,   // #CB696A
-  accentPink: VIBEX_OFFICIAL_COLORS.softPink,   // #EC8EB0
-  deepPurple: VIBEX_OFFICIAL_COLORS.royalPlum,  // #71286D
-  natureGreen: VIBEX_OFFICIAL_COLORS.mutedLime, // #76773D
-  wheat: VIBEX_OFFICIAL_COLORS.warmCream,       // #F7EBDD
+  // Primary semantic slots mapped to Official 6 Colours
+  primary: VIBEX_OFFICIAL_COLORS.dustyRed,        // #F4607B
+  secondary: VIBEX_OFFICIAL_COLORS.plumPurple,    // #594EAD
+  accentPink: VIBEX_OFFICIAL_COLORS.dreamcicle,   // #F99E85
+  deepPurple: VIBEX_OFFICIAL_COLORS.plumPurple,   // #594EAD
+  natureGreen: VIBEX_OFFICIAL_COLORS.springGreen, // #78C681
+  wheat: VIBEX_OFFICIAL_COLORS.dandelion,         // #F6D781
+  cyan: VIBEX_OFFICIAL_COLORS.blueLagoon,         // #5A9AD6
+  orange: VIBEX_OFFICIAL_COLORS.dreamcicle,       // #F99E85
+  blue: VIBEX_OFFICIAL_COLORS.blueLagoon,         // #5A9AD6
+
+  // Named Official 6-Colour Tokens
+  dustyRed: VIBEX_OFFICIAL_COLORS.dustyRed,       // #F4607B
+  dreamcicle: VIBEX_OFFICIAL_COLORS.dreamcicle,   // #F99E85
+  dandelion: VIBEX_OFFICIAL_COLORS.dandelion,     // #F6D781
+  springGreen: VIBEX_OFFICIAL_COLORS.springGreen, // #78C681
+  blueLagoon: VIBEX_OFFICIAL_COLORS.blueLagoon,   // #5A9AD6
+  plumPurple: VIBEX_OFFICIAL_COLORS.plumPurple,   // #594EAD
 
   // Surfaces & backgrounds
-  bgMain: VIBEX_OFFICIAL_COLORS.warmWhite,       // #FFF5F6 (soft warm clay base)
-  bgCard: VIBEX_OFFICIAL_COLORS.softBlush,       // #FCE7ED (soft clay card)
-  bgSurface: VIBEX_OFFICIAL_COLORS.lightLavender, // #F5E9F1
-  bgSurfaceHover: '#EEDCE9',
-  bgSurfaceActive: '#E5CDDD',
+  bgMain: VIBEX_OFFICIAL_COLORS.warmWhite,        // #FFFBF7
+  bgCard: VIBEX_OFFICIAL_COLORS.softCloud,        // #F6F4FC
+  bgSurface: VIBEX_OFFICIAL_COLORS.pureSurface,   // #FFFFFF
+  bgSurfaceHover: '#EFEBFB',
+  bgSurfaceActive: '#E6E1F8',
 
   // Typography
-  textPrimary: VIBEX_OFFICIAL_COLORS.royalPlum,   // #71286D
-  textSecondary: VIBEX_OFFICIAL_COLORS.deepNeutral, // #493947
-  textMuted: '#7E687A',
-  textInverse: VIBEX_OFFICIAL_COLORS.warmWhite,   // #FFF5F6
+  textPrimary: VIBEX_OFFICIAL_COLORS.deepText,       // #2D2654
+  textSecondary: VIBEX_OFFICIAL_COLORS.deepTextMuted,// #625B84
+  textMuted: '#736D94',
+  textInverse: '#FFFFFF',
 
   // Borders & Dividers
-  borderSubtle: 'rgba(236, 142, 176, 0.35)',
-  borderMedium: 'rgba(202, 45, 100, 0.30)',
-  borderFocus: VIBEX_OFFICIAL_COLORS.berryMagenta,
+  borderSubtle: 'rgba(89, 78, 173, 0.16)',
+  borderMedium: 'rgba(244, 96, 123, 0.28)',
+  borderFocus: VIBEX_OFFICIAL_COLORS.dustyRed,
 
   // Feedback
-  success: VIBEX_OFFICIAL_COLORS.mutedLime,       // #76773D
-  warning: VIBEX_OFFICIAL_COLORS.warmPeach,       // #CB696A
-  error: VIBEX_OFFICIAL_COLORS.berryMagenta,      // #CA2D64
-  info: VIBEX_OFFICIAL_COLORS.royalPlum,          // #71286D
+  success: VIBEX_OFFICIAL_COLORS.springGreen,     // #78C681
+  warning: VIBEX_OFFICIAL_COLORS.dandelion,       // #F6D781
+  error: VIBEX_OFFICIAL_COLORS.dustyRed,          // #F4607B
+  info: VIBEX_OFFICIAL_COLORS.blueLagoon,         // #5A9AD6
 
   // Visual effects
-  glow: 'rgba(202, 45, 100, 0.22)',
-  accentGradient: 'linear-gradient(135deg, #CA2D64 0%, #EC8EB0 50%, #CB696A 100%)',
-  cardGradient: 'linear-gradient(145deg, #FFF5F6 0%, #FCE7ED 100%)',
+  glow: 'rgba(244, 96, 123, 0.26)',
+  accentGradient: 'linear-gradient(135deg, #F4607B 0%, #F99E85 35%, #5A9AD6 70%, #594EAD 100%)',
+  cardGradient: 'linear-gradient(145deg, #FFFBF7 0%, #F6F4FC 100%)',
 };
 
 /**
  * Common Clay Buttons Theme
  */
 const VIBEX_CLAY_BUTTONS = {
-  primaryBg: VIBEX_OFFICIAL_COLORS.berryMagenta,
-  primaryText: VIBEX_OFFICIAL_COLORS.warmWhite,
-  primaryHoverBg: '#B32456',
+  primaryBg: VIBEX_OFFICIAL_COLORS.dustyRed,
+  primaryText: '#FFFFFF',
+  primaryHoverBg: '#E44E6A',
   primaryShadow: CLAY_SHADOWS.btnPrimary,
-  secondaryBg: VIBEX_OFFICIAL_COLORS.warmPeach,
-  secondaryText: VIBEX_OFFICIAL_COLORS.warmWhite,
-  secondaryBorder: 'rgba(203, 105, 106, 0.4)',
-  secondaryHoverBg: '#BC5C5D',
+  secondaryBg: VIBEX_OFFICIAL_COLORS.plumPurple,
+  secondaryText: '#FFFFFF',
+  secondaryBorder: 'rgba(89, 78, 173, 0.35)',
+  secondaryHoverBg: '#4C4299',
 };
 
 /**
  * Common Clay Cards Theme
  */
 const VIBEX_CLAY_CARDS = {
-  bg: VIBEX_OFFICIAL_COLORS.softBlush,
-  border: 'rgba(236, 142, 176, 0.35)',
-  hoverBorder: VIBEX_OFFICIAL_COLORS.berryMagenta,
+  bg: VIBEX_OFFICIAL_COLORS.softCloud,
+  border: 'rgba(89, 78, 173, 0.16)',
+  hoverBorder: VIBEX_OFFICIAL_COLORS.dustyRed,
   shadow: CLAY_SHADOWS.card,
 };
 
@@ -111,16 +138,15 @@ const VIBEX_CLAY_CARDS = {
  * Common Clay Navigation Theme
  */
 const VIBEX_CLAY_NAVIGATION = {
-  bg: 'rgba(255, 245, 246, 0.94)',
-  border: 'rgba(236, 142, 176, 0.40)',
-  activeColor: VIBEX_OFFICIAL_COLORS.berryMagenta,
-  inactiveColor: '#7E687A',
+  bg: 'rgba(255, 251, 247, 0.94)',
+  border: 'rgba(89, 78, 173, 0.16)',
+  activeColor: VIBEX_OFFICIAL_COLORS.dustyRed,
+  inactiveColor: VIBEX_OFFICIAL_COLORS.deepTextMuted,
 };
 
 /**
- * PIANO KINGDOM THEME
- * Palette: Official Unified VIBEX Palette
- * Mentor: Vibe (Female AI Mentor)
+ * MAP 1 — PIANO KINGDOM
+ * Instructor: Vibe
  */
 export const PIANO_THEME: InstrumentTheme = {
   id: 'keyboard',
@@ -128,7 +154,7 @@ export const PIANO_THEME: InstrumentTheme = {
   icon: '🎹',
   kingdomId: 'piano_kingdom',
   kingdomName: 'Piano Kingdom',
-  tagline: 'Step across enchanted piano-key bridges to the Grand Piano Castle',
+  tagline: 'A magical piano-inspired garden of castles, keyboard bridges, and waterfalls',
   mentor: 'vibe',
   mentorName: 'Vibe',
   mentorRole: 'Your AI Piano Mentor',
@@ -139,14 +165,13 @@ export const PIANO_THEME: InstrumentTheme = {
   buttons: VIBEX_CLAY_BUTTONS,
   cards: VIBEX_CLAY_CARDS,
   navigation: VIBEX_CLAY_NAVIGATION,
-  environmentName: 'Floral Waterfalls & Grand Piano Castle',
-  environmentDescription: 'A lush fantasy kingdom of blossoming musical flora, piano-key bridges, and water lilies.',
+  environmentName: 'Magical Musical Garden & Grand Piano Castle',
+  environmentDescription: 'Giant piano-inspired castle, colourful flower gardens, keyboard-shaped bridges, musical waterfalls, flowing streams, and magical cottages.',
 };
 
 /**
- * GUITAR GROVE THEME
- * Palette: Official Unified VIBEX Palette
- * Mentor: Vibe (Female AI Mentor)
+ * MAP 2 — GUITAR GROVE
+ * Instructor: Vibe
  */
 export const GUITAR_THEME: InstrumentTheme = {
   id: 'guitar',
@@ -154,7 +179,7 @@ export const GUITAR_THEME: InstrumentTheme = {
   icon: '🎸',
   kingdomId: 'guitar_grove',
   kingdomName: 'Guitar Grove',
-  tagline: 'Strum through enchanted woodlands to the Concert Stage',
+  tagline: 'An enchanted musical forest of acoustic landmarks, string bridges, and woodland stages',
   mentor: 'vibe',
   mentorName: 'Vibe',
   mentorRole: 'Your AI Guitar Mentor',
@@ -165,14 +190,13 @@ export const GUITAR_THEME: InstrumentTheme = {
   buttons: VIBEX_CLAY_BUTTONS,
   cards: VIBEX_CLAY_CARDS,
   navigation: VIBEX_CLAY_NAVIGATION,
-  environmentName: 'Acoustic Canopies & Festival Concert Stage',
-  environmentDescription: 'An enchanted forest with guitar-shaped trees, string bridges, and fretboard pathways.',
+  environmentName: 'Enchanted Guitar Forest & Distant Concert Stage',
+  environmentDescription: 'Guitar-inspired trees, acoustic guitar landmarks, musical string bridges, fretboard pathways, glowing mushrooms, and a distant performance stage.',
 };
 
 /**
- * VIOLIN VALLEY THEME
- * Palette: Official Unified VIBEX Palette
- * Mentor: Echo (Male AI Mentor)
+ * MAP 3 — VIOLIN VALLEY
+ * Instructor: Echo
  */
 export const VIOLIN_THEME: InstrumentTheme = {
   id: 'violin',
@@ -180,7 +204,7 @@ export const VIOLIN_THEME: InstrumentTheme = {
   icon: '🎻',
   kingdomId: 'violin_valley',
   kingdomName: 'Violin Valley',
-  tagline: 'Ascend the cantabile staves to the Philharmonic Hall',
+  tagline: 'A graceful orchestral valley of mountain peaks, bow bridges, and reflective rivers',
   mentor: 'echo',
   mentorName: 'Echo',
   mentorRole: 'Your AI Violin Mentor',
@@ -191,14 +215,13 @@ export const VIOLIN_THEME: InstrumentTheme = {
   buttons: VIBEX_CLAY_BUTTONS,
   cards: VIBEX_CLAY_CARDS,
   navigation: VIBEX_CLAY_NAVIGATION,
-  environmentName: 'Twilight Musical Forest & Orchestral Hall',
-  environmentDescription: 'An atmospheric alpine valley with violin-inspired architecture and arched bow bridges.',
+  environmentName: 'Orchestral Mountain Valley & Performance Hall',
+  environmentDescription: 'Purple and colourful mountain scenery, violin-inspired architecture, bow-shaped bridges, staff-inspired pathways, reflective rivers, and a distant performance hall.',
 };
 
 /**
- * BANSURI BAY THEME
- * Palette: Official Unified VIBEX Palette
- * Mentor: Echo (Male AI Mentor)
+ * MAP 4 — BANSURI BAY
+ * Instructor: Echo
  */
 export const BANSURI_THEME: InstrumentTheme = {
   id: 'bansuri',
@@ -206,7 +229,7 @@ export const BANSURI_THEME: InstrumentTheme = {
   icon: '🎋',
   kingdomId: 'bansuri_bay',
   kingdomName: 'Bansuri Bay',
-  tagline: 'Flow along the sacred river to the Sunset Sangeet Mandap',
+  tagline: 'A peaceful Indian musical sanctuary of bamboo forests, lotus ponds, and riverside pavilions',
   mentor: 'echo',
   mentorName: 'Echo',
   mentorRole: 'Your AI Bansuri Mentor',
@@ -217,8 +240,8 @@ export const BANSURI_THEME: InstrumentTheme = {
   buttons: VIBEX_CLAY_BUTTONS,
   cards: VIBEX_CLAY_CARDS,
   navigation: VIBEX_CLAY_NAVIGATION,
-  environmentName: 'Bamboo Estuaries & Sunset Sangeet Mandap',
-  environmentDescription: 'A tranquil Indian musical landscape of sacred golden waters, bamboo groves, and ancient stone ghats.',
+  environmentName: 'Bamboo Forests, Lotus Gardens & Riverside Pavilion',
+  environmentDescription: 'Bamboo forests, serene lotus ponds, flowing rivers, bansuri-inspired architecture, bamboo bridges, Indian garden pavilions, and waterfalls.',
 };
 
 export const INSTRUMENT_THEMES: Record<InstrumentType, InstrumentTheme> = {

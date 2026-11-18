@@ -17,23 +17,18 @@ import { Lesson1_1Player } from './components/lessons/Lesson1_1Player';
 import { GuitarLesson } from './types/guitarLessons';
 import { useAuth } from './contexts/AuthContext';
 import { useInstrument } from './contexts/InstrumentContext';
-import { MusicalKingdomAdventureView } from './components/kingdoms/MusicalKingdomAdventureView';
+import { VibexUnityWorldExplorer } from './components/worlds/VibexUnityWorldExplorer';
 import { InstrumentTransitionOverlay } from './components/theme/InstrumentTransitionOverlay';
-import { PianoLearnView } from './components/piano/PianoLearnView';
-import { PianoPracticeStudio } from './components/piano/PianoPracticeStudio';
-import { PianoLesson } from './types/pianoKingdom';
-import { getPianoKingdomLessonById, getAllPianoKingdomLessons } from './data/pianoKingdomCurriculum';
+import { MagicalFloatingNotes } from './components/common/MagicalFloatingNotes';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<string>('home');
   const [streakCount, setStreakCount] = useState<number>(7);
   const [activeFullScreenLesson, setActiveFullScreenLesson] = useState<GuitarLesson | null>(null);
   const [activeLessonInitialStep, setActiveLessonInitialStep] = useState<number>(0);
-  const [pianoLearnLesson, setPianoLearnLesson] = useState<PianoLesson | null>(null);
-  const [pianoPracticeLesson, setPianoPracticeLesson] = useState<PianoLesson | null>(null);
 
   const { isAuthenticated } = useAuth();
-  const { activeInstrument, setActiveInstrument, theme } = useInstrument();
+  const { activeInstrument, theme } = useInstrument();
 
   if (!isAuthenticated) {
     return <OnboardingView />;
@@ -49,6 +44,9 @@ export default function App() {
     >
       {/* Global Instrument Transition Overlay */}
       <InstrumentTransitionOverlay />
+
+      {/* Ambient Magical Floating Musical Notes */}
+      <MagicalFloatingNotes count={16} />
 
       {/* Top Navbar */}
       <Navbar
@@ -79,57 +77,13 @@ export default function App() {
 
           {currentTab === 'practice' && (
             <PracticeView
-              onNavigateToLearn={() => setCurrentTab('map')}
+              onNavigateToLearn={() => setCurrentTab('learn')}
               onNavigateToSongs={() => setCurrentTab('songs')}
             />
           )}
 
           {currentTab === 'map' && (
-            pianoLearnLesson ? (
-              <PianoLearnView
-                lesson={pianoLearnLesson}
-                onStartPractice={(l) => {
-                  setPianoLearnLesson(null);
-                  setPianoPracticeLesson(l);
-                }}
-                onBackToMap={() => setPianoLearnLesson(null)}
-              />
-            ) : pianoPracticeLesson ? (
-              <PianoPracticeStudio
-                lesson={pianoPracticeLesson}
-                onBackToMap={() => setPianoPracticeLesson(null)}
-                onOpenLearn={(l) => {
-                  setPianoPracticeLesson(null);
-                  setPianoLearnLesson(l);
-                }}
-                onSelectNextLesson={(next) => setPianoPracticeLesson(next)}
-              />
-            ) : (
-              <MusicalKingdomAdventureView
-                activeInstrument={activeInstrument}
-                onSelectInstrument={setActiveInstrument}
-                onSelectLearn={(lesson) => {
-                  if (lesson.instrument === 'keyboard') {
-                    const pkLesson =
-                      getPianoKingdomLessonById(lesson.id) ||
-                      getAllPianoKingdomLessons()[0];
-                    setPianoLearnLesson(pkLesson);
-                  } else {
-                    setCurrentTab('practice');
-                  }
-                }}
-                onSelectPractice={(lesson) => {
-                  if (lesson.instrument === 'keyboard') {
-                    const pkLesson =
-                      getPianoKingdomLessonById(lesson.id) ||
-                      getAllPianoKingdomLessons()[0];
-                    setPianoPracticeLesson(pkLesson);
-                  } else {
-                    setCurrentTab('practice');
-                  }
-                }}
-              />
-            )
+            <VibexUnityWorldExplorer activeInstrument={activeInstrument} />
           )}
 
           {currentTab === 'songs' && <SongsView />}

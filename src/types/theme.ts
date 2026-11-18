@@ -29,6 +29,15 @@ export interface PaletteTokens {
   wheat?: string;
   salmon?: string;
   earthBrown?: string;
+  cyan?: string;
+  orange?: string;
+  // Official 6-colour VIBEX tokens
+  dustyRed?: string;
+  dreamcicle?: string;
+  dandelion?: string;
+  springGreen?: string;
+  blueLagoon?: string;
+  plumPurple?: string;
 
   // Semantic surfaces & backgrounds
   bgMain: string;

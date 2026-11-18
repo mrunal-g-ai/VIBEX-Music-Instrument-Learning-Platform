@@ -14,23 +14,28 @@ export function getCssVariablesForTheme(theme: InstrumentTheme): Record<string, 
   const n = theme.navigation;
 
   return {
-    // Official VIBEX Brand Tokens
-    '--vibex-pink': VIBEX_OFFICIAL_COLORS.softPink,
-    '--vibex-magenta': VIBEX_OFFICIAL_COLORS.berryMagenta,
-    '--vibex-lime': VIBEX_OFFICIAL_COLORS.mutedLime,
-    '--vibex-plum': VIBEX_OFFICIAL_COLORS.royalPlum,
-    '--vibex-peach': VIBEX_OFFICIAL_COLORS.warmPeach,
+    // Official VIBEX 6-Colour Brand Tokens
+    '--vibex-dusty-red': VIBEX_OFFICIAL_COLORS.dustyRed,
+    '--vibex-dreamcicle': VIBEX_OFFICIAL_COLORS.dreamcicle,
+    '--vibex-dandelion': VIBEX_OFFICIAL_COLORS.dandelion,
+    '--vibex-spring-green': VIBEX_OFFICIAL_COLORS.springGreen,
+    '--vibex-blue-lagoon': VIBEX_OFFICIAL_COLORS.blueLagoon,
+    '--vibex-plum-purple': VIBEX_OFFICIAL_COLORS.plumPurple,
+
+    // Supporting Neutrals
     '--vibex-warm-white': VIBEX_OFFICIAL_COLORS.warmWhite,
-    '--vibex-soft-blush': VIBEX_OFFICIAL_COLORS.softBlush,
-    '--vibex-light-lavender': VIBEX_OFFICIAL_COLORS.lightLavender,
-    '--vibex-warm-cream': VIBEX_OFFICIAL_COLORS.warmCream,
-    '--vibex-deep-neutral': VIBEX_OFFICIAL_COLORS.deepNeutral,
+    '--vibex-soft-cloud': VIBEX_OFFICIAL_COLORS.softCloud,
+    '--vibex-pure-surface': VIBEX_OFFICIAL_COLORS.pureSurface,
+    '--vibex-deep-text': VIBEX_OFFICIAL_COLORS.deepText,
+    '--vibex-deep-text-muted': VIBEX_OFFICIAL_COLORS.deepTextMuted,
 
     // Claymorphism Shadow Tokens
     '--clay-shadow-card': CLAY_SHADOWS.card,
     '--clay-shadow-card-hover': CLAY_SHADOWS.cardHover,
     '--clay-shadow-btn-primary': CLAY_SHADOWS.btnPrimary,
     '--clay-shadow-btn-secondary': CLAY_SHADOWS.btnSecondary,
+    '--clay-shadow-btn-lagoon': CLAY_SHADOWS.btnLagoon,
+    '--clay-shadow-btn-dreamcicle': CLAY_SHADOWS.btnDreamcicle,
     '--clay-shadow-btn-neutral': CLAY_SHADOWS.btnNeutral,
     '--clay-shadow-inset': CLAY_SHADOWS.inset,
     '--clay-shadow-pill': CLAY_SHADOWS.pill,
@@ -39,7 +44,7 @@ export function getCssVariablesForTheme(theme: InstrumentTheme): Record<string, 
     // Standard Theme Semantic Tokens
     '--theme-primary': p.primary,
     '--theme-secondary': p.secondary,
-    '--theme-accent': p.accentPink || VIBEX_OFFICIAL_COLORS.softPink,
+    '--theme-accent': p.accentPink || VIBEX_OFFICIAL_COLORS.dreamcicle,
     '--theme-bg-main': p.bgMain,
     '--theme-bg-card': p.bgCard,
     '--theme-bg-surface': p.bgSurface,
@@ -79,9 +84,9 @@ export function getCssVariablesForTheme(theme: InstrumentTheme): Record<string, 
     '--text-white': p.textPrimary,
     '--text-muted': p.textMuted,
     '--brand-violet': b.primaryBg,
-    '--highlight-lavender': p.accentPink || VIBEX_OFFICIAL_COLORS.softPink,
-    '--accent-coral': p.secondary,
-    '--accent-mint': p.success,
+    '--highlight-lavender': VIBEX_OFFICIAL_COLORS.plumPurple,
+    '--accent-coral': VIBEX_OFFICIAL_COLORS.dreamcicle,
+    '--accent-mint': VIBEX_OFFICIAL_COLORS.springGreen,
   };
 }
 
@@ -95,24 +100,18 @@ export function applyThemeToDom(instrument: InstrumentType): InstrumentTheme {
   const root = document.documentElement;
   const variables = getCssVariablesForTheme(theme);
 
-  // Set all CSS variables on root
   Object.entries(variables).forEach(([key, value]) => {
     root.style.setProperty(key, value);
   });
 
-  // Set theme data attributes and classes
   root.setAttribute('data-instrument', instrument);
-  root.setAttribute('data-theme', 'vibex_unified');
+  root.setAttribute('data-kingdom', theme.kingdomId);
+  root.setAttribute('data-mentor', theme.mentor);
 
-  // Remove existing instrument class names and add current
-  ['theme-keyboard', 'theme-guitar', 'theme-violin', 'theme-bansuri'].forEach((cls) => {
-    root.classList.remove(cls);
-  });
-  root.classList.add(`theme-${instrument}`);
-
-  // Apply root background color and text
-  document.body.style.backgroundColor = theme.palette.bgMain;
-  document.body.style.color = theme.palette.textPrimary;
+  if (document.body) {
+    document.body.style.backgroundColor = theme.palette.bgMain;
+    document.body.style.color = theme.palette.textPrimary;
+  }
 
   return theme;
 }

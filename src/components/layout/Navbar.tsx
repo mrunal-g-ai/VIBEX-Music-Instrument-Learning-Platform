@@ -180,12 +180,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={`relative px-4 py-2 rounded-full text-xs font-bold transition-all ${
                   isActive
                     ? 'shadow-md scale-105'
-                    : 'hover:bg-[#FCE7ED]/70'
+                    : 'hover:bg-[#F6F4FC]'
                 }`}
                 style={{
                   backgroundColor: isActive ? theme.palette.primary : 'transparent',
                   color: isActive ? theme.palette.textInverse : theme.palette.textPrimary,
-                  boxShadow: isActive ? '0 4px 10px rgba(202, 45, 100, 0.35)' : undefined,
+                  boxShadow: isActive ? '0 4px 12px rgba(244, 96, 123, 0.36)' : undefined,
                 }}
               >
                 <span>{item.label}</span>
@@ -225,12 +225,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono font-bold clay-pill"
             style={{
-              backgroundColor: `${theme.palette.secondary}22`,
-              borderColor: theme.palette.secondary,
+              backgroundColor: 'rgba(249, 158, 133, 0.16)',
+              borderColor: 'rgba(249, 158, 133, 0.45)',
               color: theme.palette.textPrimary,
             }}
           >
-            <Flame className="w-4 h-4 fill-current text-[#CB696A]" />
+            <Flame className="w-4 h-4 fill-current text-[#F99E85]" />
             <span>{streakCount}d Streak</span>
           </div>
         </div>

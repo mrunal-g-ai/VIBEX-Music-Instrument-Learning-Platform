@@ -304,11 +304,11 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
             className="clay-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-mono font-black"
             style={{
               backgroundColor: theme.palette.bgSurface,
-              borderColor: theme.palette.secondary,
+              borderColor: 'rgba(255, 198, 83, 0.4)',
               color: theme.palette.textPrimary,
             }}
           >
-            <Star className="w-3.5 h-3.5 fill-current text-[#CA2D64]" />
+            <Star className="w-3.5 h-3.5 fill-current text-[#FFC653] star-shimmer" />
             <span>{stats.totalStars}/72</span>
           </div>
 
@@ -317,11 +317,11 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
             className="clay-pill hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-mono font-black"
             style={{
               backgroundColor: theme.palette.bgSurface,
-              borderColor: theme.palette.natureGreen,
+              borderColor: 'rgba(53, 208, 208, 0.4)',
               color: theme.palette.textPrimary,
             }}
           >
-            <Sparkles className="w-3.5 h-3.5 fill-current text-[#76773D]" />
+            <Sparkles className="w-3.5 h-3.5 fill-current text-[#35D0D0]" />
             <span>{stats.totalXp} XP</span>
           </div>
 
@@ -330,11 +330,11 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
             className="clay-pill flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-mono font-black"
             style={{
               backgroundColor: theme.palette.bgSurface,
-              borderColor: theme.palette.secondary,
+              borderColor: 'rgba(255, 153, 92, 0.4)',
               color: theme.palette.textPrimary,
             }}
           >
-            <Flame className="w-3.5 h-3.5 fill-current text-[#CB696A]" />
+            <Flame className="w-3.5 h-3.5 fill-current text-[#FF995C]" />
             <span>{stats.streakDays}d</span>
           </div>
         </div>
@@ -435,7 +435,7 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
                   borderColor: theme.palette.borderSubtle,
                 }}
               >
-                <Clock className="w-4 h-4" style={{ color: theme.palette.primary }} />
+                <Clock className="w-4 h-4 text-[#28C9F2]" />
                 <span
                   className="font-mono text-[11px] font-bold"
                   style={{ color: theme.palette.textPrimary }}
@@ -450,7 +450,7 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
                   borderColor: theme.palette.borderSubtle,
                 }}
               >
-                <Sparkles className="w-4 h-4 text-[#76773D]" />
+                <Sparkles className="w-4 h-4 text-[#35D0D0]" />
                 <span
                   className="font-mono text-[11px] font-bold"
                   style={{ color: theme.palette.textPrimary }}
@@ -465,7 +465,7 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
                   borderColor: theme.palette.borderSubtle,
                 }}
               >
-                <Star className="w-4 h-4 fill-current text-[#CA2D64]" />
+                <Star className="w-4 h-4 fill-current text-[#FFC653] star-shimmer" />
                 <span
                   className="font-mono text-[11px] font-bold"
                   style={{ color: theme.palette.textPrimary }}
