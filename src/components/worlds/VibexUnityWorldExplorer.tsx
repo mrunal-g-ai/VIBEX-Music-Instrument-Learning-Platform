@@ -3,16 +3,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { InstrumentType } from '../../types/vibex';
 import { useInstrument } from '../../contexts/InstrumentContext';
 import { VibexMentorAvatar } from '../common/VibexMentorAvatar';
 import { InstrumentSwitcherModal } from '../theme/InstrumentSwitcherModal';
+import { UnifiedKingdomProgressService } from '../../services/unifiedKingdomProgressService';
+import {
+  resolveMapLessonNodes,
+  ResolvedMapLessonNode,
+} from '../../services/mapLessonResolver';
 import {
   VibexUnityWorldBridge,
   WorldCameraState,
   WORLD_CAMERA_BOUNDS,
-  clampCameraState,
   getEmptyWorldByInstrument,
   LandmarkEffectType,
   WorldRuntimeMode,
@@ -22,6 +26,8 @@ import { EmptyPianoKingdomWorld } from './environments/EmptyPianoKingdomWorld';
 import { EmptyGuitarGroveWorld } from './environments/EmptyGuitarGroveWorld';
 import { EmptyViolinValleyWorld } from './environments/EmptyViolinValleyWorld';
 import { EmptyBansuriBayWorld } from './environments/EmptyBansuriBayWorld';
+import { MapLessonNodesOverlay } from './MapLessonNodesOverlay';
+import { MapLessonExperienceView } from './MapLessonExperienceView';
 import {
   ZoomIn,
   ZoomOut,
@@ -31,28 +37,36 @@ import {
   PauseCircle,
   PlayCircle,
   Hand,
+  Star,
+  Lock,
+  Play,
+  BookOpen,
+  Clock,
+  X,
+  Zap,
+  CheckCircle2,
 } from 'lucide-react';
 
 interface VibexUnityWorldExplorerProps {
   activeInstrument: InstrumentType;
+  onNavigateToPractice?: () => void;
 }
 
 const UNITY_BUILD_BASE = '/unity-worlds/Build';
 
 /**
- * Dedicated Empty Magical Adventure World Module.
- * Automatically mounts the compiled Unity WebGL engine when exported to
- * /unity-worlds/Build/vibex-worlds.loader.js, and gracefully falls back to the
- * interactive React 2.5D SVG/CSS renderer when Unity WebGL is not yet built or
- * unavailable. Always clearly identifies which renderer is active.
- *
- * STRICTLY EMPTY: Zero lesson numbers, zero nodes, zero stars, zero XP, zero educational cards.
+ * Primary Structured Learning Map Destination.
+ * Combines the four 6-colour illustrated musical worlds (Piano Kingdom, Guitar Grove,
+ * Violin Valley, Bansuri Bay) with authoritative real curriculum lesson nodes,
+ * saved progress states, Unity WebGL bridge, and in-map lesson playback.
  */
 export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = ({
   activeInstrument,
+  onNavigateToPractice,
 }) => {
   const { theme } = useInstrument();
   const bridge = useRef(VibexUnityWorldBridge.getInstance());
+  const progressService = useRef(UnifiedKingdomProgressService.getInstance());
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const unityCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const unityInstanceRef = useRef<UnityInstanceLike | null>(null);
@@ -62,6 +76,12 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const [runtimeMode, setRuntimeMode] = useState<WorldRuntimeMode>('interactive_25d_engine');
   const [unityLoadProgress, setUnityLoadProgress] = useState<number>(0);
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
+  const [progressTick, setProgressTick] = useState(0);
+
+  // Selected preview node vs open full-screen lesson inside Map
+  const [previewNode, setPreviewNode] = useState<ResolvedMapLessonNode | null>(null);
+  const [activeLessonNode, setActiveLessonNode] = useState<ResolvedMapLessonNode | null>(null);
+
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
     if (typeof window !== 'undefined' && window.matchMedia) {
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -69,10 +89,64 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     return false;
   });
 
-  // Interactive camera state (pan X, pan Y, zoom)
+  // Authoritative 24 real curriculum nodes for the active instrument
+  const lessonNodes = useMemo(
+    () => resolveMapLessonNodes(activeInstrument, progressService.current),
+    [activeInstrument, progressTick]
+  );
+
+  const instrumentStats = useMemo(
+    () => progressService.current.getInstrumentStats(activeInstrument),
+    [activeInstrument, progressTick]
+  );
+
+  // Computes tight visual pan bounds so the illustrated 900x1600 world ALWAYS fills the viewport edge-to-edge
+  const clampCameraToRenderedWorld = useCallback(
+    (next: WorldCameraState): WorldCameraState => {
+      const viewportW = viewportRef.current?.clientWidth || 420;
+      const viewportH = viewportRef.current?.clientHeight || 420;
+      const baseWidth = Math.min(viewportW, 680);
+      const baseHeight = (baseWidth * worldSpec.worldHeight) / worldSpec.worldWidth;
+
+      const zoom = Math.max(
+        WORLD_CAMERA_BOUNDS.MIN_ZOOM,
+        Math.min(WORLD_CAMERA_BOUNDS.MAX_ZOOM, next.zoom)
+      );
+      const scaledW = baseWidth * zoom;
+      const scaledH = baseHeight * zoom;
+
+      const maxX = Math.max(0, (scaledW - viewportW) * 0.5);
+      const minY = Math.min(0, viewportH - scaledH);
+
+      return {
+        x: Math.max(-maxX, Math.min(maxX, next.x)),
+        y: Math.max(minY, Math.min(0, next.y)),
+        zoom,
+      };
+    },
+    [worldSpec.worldHeight, worldSpec.worldWidth]
+  );
+
+  // Initial camera focuses smoothly near the active lesson while staying tightly inside world bounds
+  const computeInitialCamera = useCallback((): WorldCameraState => {
+    const activeLessonNum = progressService.current.getCurrentLessonNumber(activeInstrument);
+    const activeNode =
+      lessonNodes.find((n) => n.lessonNumber === activeLessonNum) || lessonNodes[0];
+    const viewportH = viewportRef.current?.clientHeight || 420;
+    const viewportW = viewportRef.current?.clientWidth || 420;
+    const scaleFactor = Math.min(viewportW, 680) / worldSpec.worldWidth;
+    const renderedNodeY = activeNode ? activeNode.y * scaleFactor : 750;
+    const desiredY = Math.round(viewportH * 0.55 - renderedNodeY);
+    return clampCameraToRenderedWorld({
+      x: 0,
+      y: desiredY,
+      zoom: WORLD_CAMERA_BOUNDS.DEFAULT_ZOOM,
+    });
+  }, [activeInstrument, clampCameraToRenderedWorld, lessonNodes, worldSpec.worldWidth]);
+
   const [camera, setCamera] = useState<WorldCameraState>({
     x: 0,
-    y: 0,
+    y: -180,
     zoom: WORLD_CAMERA_BOUNDS.DEFAULT_ZOOM,
   });
 
@@ -81,10 +155,21 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const lastPointer = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const pinchDistance = useRef<number | null>(null);
 
-  // Decorative landmark animation reaction state (never opens lessons)
+  // Decorative landmark animation reaction state
   const [activeEffectLandmarkId, setActiveEffectLandmarkId] = useState<string | null>(null);
-  const [decorativeToast, setDecorativeToast] = useState<string | null>(null);
+  const [statusToast, setStatusToast] = useState<string | null>(null);
   const effectTimeoutRef = useRef<number | null>(null);
+
+  const showToast = useCallback((message: string) => {
+    setStatusToast(message);
+    if (effectTimeoutRef.current) {
+      window.clearTimeout(effectTimeoutRef.current);
+    }
+    effectTimeoutRef.current = window.setTimeout(() => {
+      setActiveEffectLandmarkId(null);
+      setStatusToast(null);
+    }, 2600);
+  }, []);
 
   // Detect Unity WebGL build availability once on mount
   useEffect(() => {
@@ -97,7 +182,23 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     };
   }, []);
 
-  // Mount & cleanly dispose actual Unity WebGL instance when available
+  // Sync authoritative lesson-node metadata to Unity WebGL whenever world or progress updates
+  useEffect(() => {
+    bridge.current.syncLessonNodes(
+      lessonNodes.map((n) => ({
+        id: n.lesson.id,
+        lessonNumber: n.lessonNumber,
+        title: n.lesson.title,
+        status: n.status,
+        stars: n.stars,
+        isBoss: n.isBoss,
+        x: n.x,
+        y: n.y,
+      }))
+    );
+  }, [lessonNodes]);
+
+  // Mount & cleanly dispose actual Unity WebGL instance when exported binary is available
   useEffect(() => {
     if (runtimeMode !== 'unity_webgl' || !unityCanvasRef.current) return;
 
@@ -123,19 +224,19 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           });
         }
 
-        if (cancelled || !window.createUnityInstance || !unityCanvasRef.current) {
-          return;
-        }
+        if (cancelled || !window.createUnityInstance || !unityCanvasRef.current) return;
 
         window.vibexUnityCallbacks = {
           onLandmarkInteracted: (landmarkId: string, effectType: string) => {
             const matched = worldSpec.landmarks.find((l) => l.id === landmarkId);
             setActiveEffectLandmarkId(landmarkId);
-            setDecorativeToast(matched ? matched.name : landmarkId);
+            showToast(matched ? matched.name : landmarkId);
             bridge.current.playDecorativeLandmarkSound(effectType as LandmarkEffectType);
           },
-          onCameraChanged: (nextCam: WorldCameraState) => {
-            setCamera(nextCam);
+          onCameraChanged: (nextCam: WorldCameraState) => setCamera(nextCam),
+          onLessonNodeSelected: (lessonId: string) => {
+            const matched = lessonNodes.find((n) => n.lesson.id === lessonId);
+            if (matched) setPreviewNode(matched);
           },
         };
 
@@ -164,10 +265,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         bridge.current.loadWorld(activeInstrument);
         bridge.current.sendReducedMotion(reducedMotion);
       } catch {
-        // Graceful fallback to interactive 2.5D renderer if WebGL initialization fails
-        if (!cancelled) {
-          setRuntimeMode('interactive_25d_engine');
-        }
+        if (!cancelled) setRuntimeMode('interactive_25d_engine');
       }
     };
 
@@ -184,45 +282,39 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     };
   }, [runtimeMode]);
 
-  // Enforce single-world residency: load ONLY active instrument world, unload previous on change/unmount
+  // Single-world residency: load ONLY active instrument world & center on active lesson node
   useEffect(() => {
     bridge.current.loadWorld(activeInstrument);
     setActiveEffectLandmarkId(null);
-    setDecorativeToast(null);
-    setCamera({ x: 0, y: 0, zoom: WORLD_CAMERA_BOUNDS.DEFAULT_ZOOM });
+    setPreviewNode(null);
+    setActiveLessonNode(null);
+    setCamera(computeInitialCamera());
 
     return () => {
-      if (effectTimeoutRef.current) {
-        window.clearTimeout(effectTimeoutRef.current);
-      }
+      if (effectTimeoutRef.current) window.clearTimeout(effectTimeoutRef.current);
       bridge.current.unloadActiveWorld();
     };
   }, [activeInstrument]);
 
-  // Sync reduced motion to Unity bridge
   useEffect(() => {
     bridge.current.sendReducedMotion(reducedMotion);
   }, [reducedMotion]);
 
-  const getViewportDims = useCallback(() => {
-    const el = viewportRef.current;
-    return {
-      w: el ? el.clientWidth : 420,
-      h: el ? el.clientHeight : 680,
-    };
-  }, []);
+  // Re-clamp camera cleanly on viewport resize (desktop <-> tablet <-> mobile)
+  useEffect(() => {
+    const onResize = () => setCamera((prev) => clampCameraToRenderedWorld(prev));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [clampCameraToRenderedWorld]);
 
   const updateCameraSafe = useCallback(
     (updater: (prev: WorldCameraState) => WorldCameraState) => {
-      const { w, h } = getViewportDims();
-      setCamera((prev) =>
-        clampCameraState(updater(prev), worldSpec.worldWidth, worldSpec.worldHeight, w, h)
-      );
+      setCamera((prev) => clampCameraToRenderedWorld(updater(prev)));
     },
-    [getViewportDims, worldSpec.worldHeight, worldSpec.worldWidth]
+    [clampCameraToRenderedWorld]
   );
 
-  // Camera HUD Controls
+  // Camera Controls
   const handleZoomIn = () => {
     bridge.current.sendCameraCommand('ZoomIn');
     updateCameraSafe((c) => ({ ...c, zoom: c.zoom + 0.25 }));
@@ -235,10 +327,10 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 
   const handleResetCamera = () => {
     bridge.current.sendCameraCommand('ResetCamera');
-    setCamera({ x: 0, y: 0, zoom: WORLD_CAMERA_BOUNDS.DEFAULT_ZOOM });
+    setCamera(computeInitialCamera());
   };
 
-  // Desktop Mouse Pan & Wheel Zoom
+  // Mouse Pan & Wheel Zoom
   const handleMouseDown = (e: React.MouseEvent) => {
     isPointerDragging.current = true;
     lastPointer.current = { x: e.clientX, y: e.clientY };
@@ -261,14 +353,11 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     updateCameraSafe((c) => ({ ...c, zoom: c.zoom + delta }));
   };
 
-  // Mobile Touch Pan & Pinch-to-Zoom
+  // Touch Pan & Pinch Zoom
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length === 1) {
       isPointerDragging.current = true;
-      lastPointer.current = {
-        x: e.touches[0].clientX,
-        y: e.touches[0].clientY,
-      };
+      lastPointer.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       pinchDistance.current = null;
     } else if (e.touches.length === 2) {
       isPointerDragging.current = false;
@@ -282,10 +371,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     if (e.touches.length === 1 && isPointerDragging.current) {
       const dx = e.touches[0].clientX - lastPointer.current.x;
       const dy = e.touches[0].clientY - lastPointer.current.y;
-      lastPointer.current = {
-        x: e.touches[0].clientX,
-        y: e.touches[0].clientY,
-      };
+      lastPointer.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       updateCameraSafe((c) => ({ ...c, x: c.x + dx, y: c.y + dy }));
     } else if (e.touches.length === 2 && pinchDistance.current !== null) {
       const dx = e.touches[0].clientX - e.touches[1].clientX;
@@ -302,42 +388,109 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     pinchDistance.current = null;
   };
 
-  // Purely decorative landmark interaction handler (NO lessons, NO educational pages)
+  // Decorative Landmark Resonance Handler
   const handleTapLandmark = useCallback(
     (landmarkId: string, name: string, effectType: LandmarkEffectType) => {
       setActiveEffectLandmarkId(landmarkId);
-      setDecorativeToast(name);
+      showToast(name);
       bridge.current.playDecorativeLandmarkSound(effectType);
-
-      if (effectTimeoutRef.current) {
-        window.clearTimeout(effectTimeoutRef.current);
-      }
-      effectTimeoutRef.current = window.setTimeout(() => {
-        setActiveEffectLandmarkId(null);
-        setDecorativeToast(null);
-      }, 2400);
     },
-    []
+    [showToast]
   );
 
-  // Render ONLY the active instrument's empty musical world
-  const renderActiveEmptyWorld = () => {
-    const props = {
+  // Start / Resume / Revisit an unlocked lesson directly inside Map
+  const handleOpenLesson = (node: ResolvedMapLessonNode) => {
+    if (node.status === 'locked') return;
+    progressService.current.markLessonStarted(activeInstrument, node.lesson.id);
+    bridge.current.updateNodeProgress(
+      node.lesson.id,
+      node.status === 'completed' ? 'completed' : 'in_progress',
+      node.stars
+    );
+    setProgressTick((t) => t + 1);
+    setPreviewNode(null);
+    setActiveLessonNode(node);
+  };
+
+  // Save real completion + stars, unlock next node, and return cleanly to the Map
+  const handleCompleteLesson = (lessonId: string, accuracyScore: number) => {
+    const result = progressService.current.recordLessonCompletion(
+      activeInstrument,
+      lessonId,
+      accuracyScore,
+      activeLessonNode?.lesson.xpReward || 50
+    );
+    bridge.current.updateNodeProgress(lessonId, 'completed', result.stars);
+    setActiveLessonNode(null);
+    setProgressTick((t) => t + 1);
+    showToast(
+      `Lesson Completed! +${result.stars} ★${
+        result.unlockedNextLessonId ? ' · Next Lesson Unlocked!' : ''
+      }`
+    );
+  };
+
+  // If learner opened a lesson from a map node, render the full-screen Map Lesson Experience
+  if (activeLessonNode) {
+    return (
+      <MapLessonExperienceView
+        node={activeLessonNode}
+        onCompleteLesson={handleCompleteLesson}
+        onBackToMap={() => {
+          setActiveLessonNode(null);
+          setProgressTick((t) => t + 1);
+        }}
+        onNavigateToPractice={() => {
+          setActiveLessonNode(null);
+          if (onNavigateToPractice) onNavigateToPractice();
+        }}
+      />
+    );
+  }
+
+  // Render ONLY the active instrument's adventure map + its authoritative 24 curriculum nodes
+  const renderActiveAdventureWorld = () => {
+    const worldProps = {
       activeEffectLandmarkId,
       reducedMotion,
       onTapLandmark: handleTapLandmark,
     };
 
+    const nodesLayer = (
+      <MapLessonNodesOverlay
+        nodes={lessonNodes}
+        selectedLessonId={previewNode?.lesson.id || null}
+        reducedMotion={reducedMotion}
+        onSelectNode={(node) => setPreviewNode(node)}
+      />
+    );
+
     switch (activeInstrument) {
       case 'guitar':
-        return <EmptyGuitarGroveWorld key="guitar_grove" {...props} />;
+        return (
+          <EmptyGuitarGroveWorld key="guitar_grove" {...worldProps}>
+            {nodesLayer}
+          </EmptyGuitarGroveWorld>
+        );
       case 'violin':
-        return <EmptyViolinValleyWorld key="violin_valley" {...props} />;
+        return (
+          <EmptyViolinValleyWorld key="violin_valley" {...worldProps}>
+            {nodesLayer}
+          </EmptyViolinValleyWorld>
+        );
       case 'bansuri':
-        return <EmptyBansuriBayWorld key="bansuri_bay" {...props} />;
+        return (
+          <EmptyBansuriBayWorld key="bansuri_bay" {...worldProps}>
+            {nodesLayer}
+          </EmptyBansuriBayWorld>
+        );
       case 'keyboard':
       default:
-        return <EmptyPianoKingdomWorld key="piano_kingdom" {...props} />;
+        return (
+          <EmptyPianoKingdomWorld key="piano_kingdom" {...worldProps}>
+            {nodesLayer}
+          </EmptyPianoKingdomWorld>
+        );
     }
   };
 
@@ -346,9 +499,9 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   return (
     <section
       className="relative w-full max-w-4xl mx-auto flex flex-col gap-3 pb-24 safe-area-bottom select-none animate-in fade-in duration-300"
-      aria-label={`${worldSpec.displayName} Interactive World`}
+      aria-label={`${worldSpec.displayName} Learning Adventure Map`}
     >
-      {/* Minimalist Top Claymorphic World Bar (Strictly NO XP, NO Stars, NO Progress Bars) */}
+      {/* Top World Bar: Active World, Mentor, Real Saved Progress & Active Renderer Transparency */}
       <div
         className="clay-card px-4 py-3 rounded-3xl border flex items-center justify-between gap-3"
         style={{
@@ -374,20 +527,15 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               >
                 {worldSpec.displayName}
               </h1>
-              {/* Explicit Active Renderer Identifier (Never mislabels React fallback as Unity) */}
+              {/* Explicit Active Renderer Identifier */}
               <span
-                className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5"
+                className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider flex items-center gap-1"
                 style={{
                   backgroundColor: isUnityActive
                     ? 'rgba(120, 198, 129, 0.2)'
                     : 'rgba(90, 154, 214, 0.16)',
                   color: isUnityActive ? '#3D8C47' : '#3E7AB3',
                 }}
-                title={
-                  isUnityActive
-                    ? 'Compiled Unity WebGL renderer active'
-                    : 'Running interactive React 2.5D fallback renderer (export Unity WebGL to public/unity-worlds/Build/ to activate Unity WebGL)'
-                }
                 data-active-renderer={runtimeMode}
               >
                 <span
@@ -397,12 +545,18 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                 <span>{isUnityActive ? 'Unity WebGL' : 'React 2.5D Fallback'}</span>
               </span>
             </div>
-            <p
-              className="text-[11px] font-medium truncate"
-              style={{ color: theme.palette.textMuted }}
-            >
-              {worldSpec.atmosphereTagline}
-            </p>
+
+            {/* Real Saved Progress Summary */}
+            <div className="flex items-center gap-2.5 mt-0.5 text-[11px] font-mono font-bold">
+              <span style={{ color: '#78C681' }}>
+                {instrumentStats.completedCount}/{instrumentStats.totalCount} Lessons
+              </span>
+              <span style={{ color: theme.palette.textMuted }}>·</span>
+              <span className="flex items-center gap-1" style={{ color: '#594EAD' }}>
+                <Star className="w-3 h-3 fill-current text-[#F6D781]" />
+                {instrumentStats.totalStars}/{instrumentStats.totalPossibleStars}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -427,7 +581,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           <button
             onClick={() => setIsSwitcherOpen(true)}
             className="clay-btn-secondary px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5"
-            title="Switch Musical World"
+            title="Switch Instrument Map"
           >
             <Repeat className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Switch World</span>
@@ -435,7 +589,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         </div>
       </div>
 
-      {/* Main Interactive 2.5D / Unity WebGL World Viewport */}
+      {/* Interactive Adventure Map Viewport */}
       <div
         ref={viewportRef}
         className="clay-card relative w-full rounded-3xl overflow-hidden border"
@@ -482,36 +636,36 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
-            <div className="w-full max-w-[680px]">{renderActiveEmptyWorld()}</div>
+            <div className="w-full max-w-[680px]">{renderActiveAdventureWorld()}</div>
           </div>
         )}
 
-        {/* Decorative Landmark Resonance Pill (Purely atmospheric, fades out automatically) */}
-        {decorativeToast && (
+        {/* Toast Notification (Landmark Chime / Lesson Completion Unlock) */}
+        {statusToast && (
           <div
             className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full border backdrop-blur-md flex items-center gap-2 shadow-lg animate-in fade-in zoom-in-95 duration-200"
             style={{
-              backgroundColor: 'rgba(255, 251, 247, 0.92)',
+              backgroundColor: 'rgba(255, 251, 247, 0.94)',
               borderColor: 'rgba(244, 96, 123, 0.35)',
               color: theme.palette.textPrimary,
             }}
           >
             <Sparkles className="w-4 h-4 text-[#F4607B]" />
-            <span className="text-xs font-black whitespace-nowrap">{decorativeToast}</span>
+            <span className="text-xs font-black whitespace-nowrap">{statusToast}</span>
           </div>
         )}
 
         {/* Subtle Bottom-Left Interaction Hint */}
         <div
-          className="pointer-events-none absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full border backdrop-blur-md flex items-center gap-1.5 text-[11px] font-bold max-w-[70%]"
+          className="pointer-events-none absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full border backdrop-blur-md flex items-center gap-1.5 text-[11px] font-bold max-w-[72%]"
           style={{
-            backgroundColor: 'rgba(255, 251, 247, 0.88)',
+            backgroundColor: 'rgba(255, 251, 247, 0.9)',
             borderColor: theme.palette.borderSubtle,
             color: theme.palette.textSecondary,
           }}
         >
           <Hand className="w-3.5 h-3.5 text-[#5A9AD6] shrink-0" />
-          <span className="truncate">Drag · Zoom · Tap landmarks</span>
+          <span className="truncate">Tap a lesson node · Drag & zoom map</span>
         </div>
 
         {/* Floating Claymorphic Camera & Motion Controls (Bottom-Right) */}
@@ -552,8 +706,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               borderColor: theme.palette.borderSubtle,
               color: '#F4607B',
             }}
-            aria-label="Reset camera view"
-            title="Reset camera view"
+            aria-label="Center on active lesson"
+            title="Center on active lesson"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -579,6 +733,196 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           </button>
         </div>
       </div>
+
+      {/* Claymorphic Lesson Preview Modal (Appears when tapping any curriculum node) */}
+      {previewNode && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D2654]/45 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setPreviewNode(null)}
+        >
+          <div
+            className="clay-card relative w-full max-w-md rounded-3xl border p-6 flex flex-col gap-4 shadow-2xl animate-in zoom-in-95 duration-200"
+            style={{
+              backgroundColor: theme.palette.bgMain,
+              borderColor: theme.palette.borderMedium,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setPreviewNode(null)}
+              className="clay-pill absolute top-4 right-4 p-2 rounded-full border"
+              style={{
+                backgroundColor: theme.palette.bgCard,
+                borderColor: theme.palette.borderSubtle,
+                color: theme.palette.textPrimary,
+              }}
+              aria-label="Close lesson preview"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            {/* Node Header */}
+            <div className="flex items-center gap-3.5 pr-8">
+              <div
+                className="clay-node w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-black shrink-0"
+                style={{
+                  backgroundColor:
+                    previewNode.status === 'locked'
+                      ? '#DFDBEE'
+                      : previewNode.status === 'completed'
+                      ? '#78C681'
+                      : previewNode.status === 'in_progress'
+                      ? '#F99E85'
+                      : previewNode.isBoss
+                      ? '#594EAD'
+                      : '#F4607B',
+                  color: previewNode.status === 'locked' ? '#625B84' : '#FFFFFF',
+                }}
+              >
+                {previewNode.status === 'locked' ? (
+                  <Lock className="w-5 h-5" />
+                ) : (
+                  previewNode.lessonNumber
+                )}
+              </div>
+
+              <div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#F6F4FC] text-[#594EAD]">
+                    Lesson {previewNode.lessonNumber} · {worldSpec.displayName}
+                  </span>
+                  {previewNode.status === 'completed' && (
+                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#78C681]/25 text-[#2D2654] flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3 text-[#78C681]" />
+                      Completed
+                    </span>
+                  )}
+                  {previewNode.status === 'in_progress' && (
+                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#F99E85]/30 text-[#2D2654]">
+                      In Progress
+                    </span>
+                  )}
+                  {previewNode.isBoss && (
+                    <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#594EAD] text-white">
+                      ★ Milestone
+                    </span>
+                  )}
+                </div>
+                <h2
+                  className="text-lg font-black mt-1 leading-snug"
+                  style={{ color: theme.palette.textPrimary }}
+                >
+                  {previewNode.lesson.title}
+                </h2>
+              </div>
+            </div>
+
+            <p className="text-xs font-medium leading-relaxed" style={{ color: theme.palette.textMuted }}>
+              {previewNode.lesson.subtitle}
+            </p>
+
+            {/* Metadata Pills */}
+            <div className="grid grid-cols-3 gap-2 text-center text-xs">
+              <div
+                className="clay-pill p-2.5 rounded-2xl border flex flex-col items-center gap-1"
+                style={{ backgroundColor: theme.palette.bgCard, borderColor: theme.palette.borderSubtle }}
+              >
+                <Clock className="w-4 h-4 text-[#5A9AD6]" />
+                <span className="font-mono text-[11px] font-bold" style={{ color: theme.palette.textPrimary }}>
+                  {previewNode.lesson.durationMinutes} min
+                </span>
+              </div>
+              <div
+                className="clay-pill p-2.5 rounded-2xl border flex flex-col items-center gap-1"
+                style={{ backgroundColor: theme.palette.bgCard, borderColor: theme.palette.borderSubtle }}
+              >
+                <Sparkles className="w-4 h-4 text-[#78C681]" />
+                <span className="font-mono text-[11px] font-bold" style={{ color: theme.palette.textPrimary }}>
+                  +{previewNode.lesson.xpReward} XP
+                </span>
+              </div>
+              <div
+                className="clay-pill p-2.5 rounded-2xl border flex flex-col items-center gap-1"
+                style={{ backgroundColor: theme.palette.bgCard, borderColor: theme.palette.borderSubtle }}
+              >
+                <Star className="w-4 h-4 fill-current text-[#F6D781]" />
+                <span className="font-mono text-[11px] font-bold" style={{ color: theme.palette.textPrimary }}>
+                  {previewNode.stars}/3 Stars
+                </span>
+              </div>
+            </div>
+
+            {/* Mentor Tip */}
+            <div
+              className="clay-inset p-3.5 rounded-2xl flex items-start gap-3"
+              style={{ backgroundColor: theme.palette.bgCard }}
+            >
+              <VibexMentorAvatar size="sm" expression="encouraging" />
+              <div className="text-xs leading-relaxed">
+                <span className="font-black block" style={{ color: theme.palette.textPrimary }}>
+                  {worldSpec.mentorName} ({theme.name} Mentor)
+                </span>
+                <span style={{ color: theme.palette.textSecondary }}>
+                  {previewNode.lesson.mentorDialogue ||
+                    `Focus on ${previewNode.lesson.concept} at a relaxed tempo.`}
+                </span>
+              </div>
+            </div>
+
+            {/* Action Area: Strictly Locked vs Start / Resume / Revisit */}
+            {previewNode.status === 'locked' ? (
+              <div
+                className="clay-inset p-3.5 rounded-2xl flex items-center gap-2.5 text-xs font-bold"
+                style={{ backgroundColor: '#EFEBFB', color: '#594EAD' }}
+                data-locked-notice="true"
+              >
+                <Lock className="w-4 h-4 shrink-0 text-[#594EAD]" />
+                <span>
+                  Complete Lesson {previewNode.lessonNumber - 1} first to unlock this lesson.
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2.5 pt-1">
+                <button
+                  onClick={() => handleOpenLesson(previewNode)}
+                  className="clay-btn-primary flex-1 py-3.5 px-4 rounded-2xl font-black text-xs flex items-center justify-center gap-2"
+                >
+                  {previewNode.status === 'completed' ? (
+                    <>
+                      <BookOpen className="w-4 h-4" />
+                      <span>Revisit Lesson</span>
+                    </>
+                  ) : previewNode.status === 'in_progress' ? (
+                    <>
+                      <Play className="w-4 h-4 fill-current" />
+                      <span>Resume Lesson</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-4 h-4 fill-current" />
+                      <span>Start Lesson</span>
+                    </>
+                  )}
+                </button>
+
+                {onNavigateToPractice && (
+                  <button
+                    onClick={() => {
+                      setPreviewNode(null);
+                      onNavigateToPractice();
+                    }}
+                    className="clay-btn-secondary py-3.5 px-4 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5"
+                    title="Practice independently in Practice Studio"
+                  >
+                    <Zap className="w-4 h-4 text-[#F6D781]" />
+                    <span>Practice</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Global Instrument World Switcher Modal */}
       <InstrumentSwitcherModal

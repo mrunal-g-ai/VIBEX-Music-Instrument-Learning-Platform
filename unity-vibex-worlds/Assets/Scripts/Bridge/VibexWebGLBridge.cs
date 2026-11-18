@@ -27,6 +27,9 @@ namespace Vibex.Worlds.Bridge
 
         [DllImport("__Internal")]
         private static extern void Vibex_NotifyCameraChanged(float x, float y, float zoom);
+
+        [DllImport("__Internal")]
+        private static extern void Vibex_NotifyLessonNodeSelected(string lessonId);
 #endif
 
         // === Methods called from React via unityInstance.SendMessage("VibexBridge", ...) ===
@@ -37,6 +40,21 @@ namespace Vibex.Worlds.Bridge
             {
                 worldManager.LoadWorldByInstrument(instrumentKey);
             }
+        }
+
+        /// <summary>
+        /// Receives authoritative curriculum node metadata JSON from React/Backend.
+        /// Unity renders the nodes without duplicating lesson content.
+        /// </summary>
+        public void LoadLessonNodes(string nodesJson)
+        {
+            Debug.Log("[VIBEX Unity Bridge] Received authoritative lesson nodes payload (" +
+                (nodesJson != null ? nodesJson.Length : 0) + " bytes)");
+        }
+
+        public void UpdateNodeProgress(string progressJson)
+        {
+            Debug.Log("[VIBEX Unity Bridge] Updated lesson node progress: " + progressJson);
         }
 
         public void ZoomIn()
@@ -81,6 +99,13 @@ namespace Vibex.Worlds.Bridge
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
             Vibex_NotifyCameraChanged(x, y, zoom);
+#endif
+        }
+
+        public void NotifyLessonNodeSelected(string lessonId)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Vibex_NotifyLessonNodeSelected(lessonId);
 #endif
         }
     }

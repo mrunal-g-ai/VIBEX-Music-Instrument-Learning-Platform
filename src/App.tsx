@@ -3,11 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { BottomNav } from './components/layout/BottomNav';
 import { HomeView } from './views/HomeView';
-import { LearnView } from './views/LearnView';
 import { PracticeView } from './views/PracticeView';
 import { SongsView } from './views/SongsView';
 import { ProfileView } from './views/ProfileView';
@@ -23,12 +22,21 @@ import { MagicalFloatingNotes } from './components/common/MagicalFloatingNotes';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<string>('home');
-  const [streakCount, setStreakCount] = useState<number>(7);
+  const [streakCount] = useState<number>(7);
   const [activeFullScreenLesson, setActiveFullScreenLesson] = useState<GuitarLesson | null>(null);
   const [activeLessonInitialStep, setActiveLessonInitialStep] = useState<number>(0);
 
   const { isAuthenticated } = useAuth();
   const { activeInstrument, theme } = useInstrument();
+
+  // Backward compatibility: redirect any obsolete 'learn' route directly to the Adventure Map
+  const handleSelectTab = useCallback((tab: string) => {
+    if (tab === 'learn') {
+      setCurrentTab('map');
+      return;
+    }
+    setCurrentTab(tab);
+  }, []);
 
   if (!isAuthenticated) {
     return <OnboardingView />;
@@ -48,10 +56,10 @@ export default function App() {
       {/* Ambient Magical Floating Musical Notes */}
       <MagicalFloatingNotes count={16} />
 
-      {/* Top Navbar */}
+      {/* Top Navbar (HOME | MAP | PRACTICE | PROFILE) */}
       <Navbar
-        currentTab={currentTab}
-        onSelectTab={setCurrentTab}
+        currentTab={currentTab === 'songs' ? 'practice' : currentTab}
+        onSelectTab={handleSelectTab}
         streakCount={streakCount}
       />
 
@@ -60,9 +68,9 @@ export default function App() {
         <div className="w-full max-w-7xl">
           {currentTab === 'home' && (
             <HomeView
-              onNavigateToLearn={() => setCurrentTab('map')}
-              onNavigateToPractice={() => setCurrentTab('practice')}
-              onNavigateToSongs={() => setCurrentTab('songs')}
+              onNavigateToLearn={() => handleSelectTab('map')}
+              onNavigateToPractice={() => handleSelectTab('practice')}
+              onNavigateToSongs={() => handleSelectTab('songs')}
               onStartLesson={(lesson, initialStepIndex = 0) => {
                 setActiveLessonInitialStep(initialStepIndex);
                 setActiveFullScreenLesson(lesson);
@@ -71,19 +79,18 @@ export default function App() {
             />
           )}
 
-          {currentTab === 'learn' && (
-            <LearnView onNavigateToPractice={() => setCurrentTab('practice')} />
+          {currentTab === 'map' && (
+            <VibexUnityWorldExplorer
+              activeInstrument={activeInstrument}
+              onNavigateToPractice={() => handleSelectTab('practice')}
+            />
           )}
 
           {currentTab === 'practice' && (
             <PracticeView
-              onNavigateToLearn={() => setCurrentTab('learn')}
-              onNavigateToSongs={() => setCurrentTab('songs')}
+              onNavigateToLearn={() => handleSelectTab('map')}
+              onNavigateToSongs={() => handleSelectTab('songs')}
             />
-          )}
-
-          {currentTab === 'map' && (
-            <VibexUnityWorldExplorer activeInstrument={activeInstrument} />
           )}
 
           {currentTab === 'songs' && <SongsView />}
@@ -92,7 +99,7 @@ export default function App() {
         </div>
       </main>
 
-      {/* Full-Screen Lesson View (When opened from Home or Learn) */}
+      {/* Preserved Full-Screen Interactive Lesson Players */}
       {activeFullScreenLesson && activeFullScreenLesson.id === 'lesson_1_1' ? (
         <Lesson1_1Player
           initialStageIndex={activeLessonInitialStep}
@@ -100,9 +107,9 @@ export default function App() {
           onComplete={() => {
             setActiveFullScreenLesson(null);
           }}
-          onNavigateToPractice={(skill) => {
+          onNavigateToPractice={() => {
             setActiveFullScreenLesson(null);
-            setCurrentTab('practice');
+            handleSelectTab('practice');
           }}
         />
       ) : activeFullScreenLesson ? (
@@ -110,25 +117,25 @@ export default function App() {
           lesson={activeFullScreenLesson}
           initialStepIndex={activeLessonInitialStep}
           onClose={() => setActiveFullScreenLesson(null)}
-          onLessonCompleted={(lessonId) => {
+          onLessonCompleted={() => {
             setActiveFullScreenLesson(null);
           }}
-          onNavigateToPractice={(skill) => {
+          onNavigateToPractice={() => {
             setActiveFullScreenLesson(null);
-            setCurrentTab('practice');
+            handleSelectTab('practice');
           }}
           onNavigateToLearn={() => {
             setActiveFullScreenLesson(null);
-            setCurrentTab('learn');
+            handleSelectTab('map');
           }}
         />
       ) : null}
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Bottom Navigation (HOME | MAP | PRACTICE | PROFILE) */}
       <div className="block md:hidden">
         <BottomNav
-          currentTab={currentTab}
-          onSelectTab={setCurrentTab}
+          currentTab={currentTab === 'songs' ? 'practice' : currentTab}
+          onSelectTab={handleSelectTab}
         />
       </div>
     </div>

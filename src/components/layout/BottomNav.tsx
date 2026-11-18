@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Home, BookOpen, Zap, User, MapPin } from 'lucide-react';
+import { Home, Zap, User, MapPin } from 'lucide-react';
 import { useInstrument } from '../../contexts/InstrumentContext';
 
 interface BottomNavProps {
@@ -17,9 +17,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
 
   const items = [
     { id: 'home', label: 'Home', icon: Home },
-    { id: 'learn', label: 'Learn', icon: BookOpen },
-    { id: 'practice', label: 'Practice', icon: Zap },
     { id: 'map', label: 'Map', icon: MapPin },
+    { id: 'practice', label: 'Practice', icon: Zap },
     { id: 'profile', label: 'Profile', icon: User },
   ];
 

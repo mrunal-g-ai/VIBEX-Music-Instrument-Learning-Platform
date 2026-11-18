@@ -17,6 +17,7 @@ export const EmptyViolinValleyWorld: React.FC<EmptyWorldCanvasProps> = ({
   activeEffectLandmarkId,
   reducedMotion,
   onTapLandmark,
+  children,
 }) => {
   const hallActive = activeEffectLandmarkId === 'vv_hall';
   const bowBridgeActive = activeEffectLandmarkId === 'vv_bow_bridge';
@@ -276,6 +277,8 @@ export const EmptyViolinValleyWorld: React.FC<EmptyWorldCanvasProps> = ({
           <circle cx="0" cy="0" r="4" fill="#F6D781" />
         </g>
       ))}
+      {/* Interactive Curriculum Lesson Nodes Layer */}
+      {children}
     </svg>
   );
 };

@@ -55,6 +55,17 @@ export interface WorldCameraState {
   zoom: number;
 }
 
+export interface UnityLessonNodePayload {
+  id: string;
+  lessonNumber: number;
+  title: string;
+  status: 'locked' | 'unlocked' | 'in_progress' | 'completed';
+  stars: number;
+  isBoss: boolean;
+  x: number;
+  y: number;
+}
+
 export const WORLD_CAMERA_BOUNDS = {
   MIN_ZOOM: 0.85,
   MAX_ZOOM: 2.35,
@@ -195,6 +206,7 @@ declare global {
       onWorldLoaded?: (worldId: string, instrument: string) => void;
       onLandmarkInteracted?: (landmarkId: string, effectType: string) => void;
       onCameraChanged?: (camera: WorldCameraState) => void;
+      onLessonNodeSelected?: (lessonId: string) => void;
     };
   }
 }
@@ -293,6 +305,30 @@ export class VibexUnityWorldBridge {
   public sendReducedMotion(enabled: boolean): void {
     if (this.unityInstance) {
       this.unityInstance.SendMessage('VibexBridge', 'SetReducedMotion', enabled ? 'true' : 'false');
+    }
+  }
+
+  /**
+   * Authoritative lesson-node metadata sync from React/Backend -> Unity.
+   * Unity never duplicates or owns curriculum content; it renders nodes supplied by React.
+   */
+  public syncLessonNodes(nodes: UnityLessonNodePayload[]): void {
+    if (this.unityInstance) {
+      this.unityInstance.SendMessage('VibexBridge', 'LoadLessonNodes', JSON.stringify({ nodes }));
+    }
+  }
+
+  public updateNodeProgress(
+    lessonId: string,
+    status: 'locked' | 'unlocked' | 'in_progress' | 'completed',
+    stars: number
+  ): void {
+    if (this.unityInstance) {
+      this.unityInstance.SendMessage(
+        'VibexBridge',
+        'UpdateNodeProgress',
+        JSON.stringify({ lessonId, status, stars })
+      );
     }
   }
 

@@ -10,19 +10,20 @@ export interface EmptyWorldCanvasProps {
   activeEffectLandmarkId: string | null;
   reducedMotion: boolean;
   onTapLandmark: (landmarkId: string, name: string, effectType: LandmarkEffectType) => void;
+  children?: React.ReactNode;
 }
 
 /**
- * MAP 1 — PIANO KINGDOM (Empty Interactive 2.5D Magical Environment)
+ * MAP 1 — PIANO KINGDOM (Interactive 2.5D Magical Environment)
  * Official VIBEX 6-Colour Palette:
  * Dusty Red #F4607B | Dreamcicle #F99E85 | Dandelion #F6D781
  * Spring Green #78C681 | Blue Lagoon #5A9AD6 | Plum Purple #594EAD
- * Strictly ZERO lessons, ZERO numbers, ZERO progress nodes.
  */
 export const EmptyPianoKingdomWorld: React.FC<EmptyWorldCanvasProps> = ({
   activeEffectLandmarkId,
   reducedMotion,
   onTapLandmark,
+  children,
 }) => {
   const castleActive = activeEffectLandmarkId === 'pk_castle';
   const waterfallActive = activeEffectLandmarkId === 'pk_waterfall';
@@ -408,6 +409,8 @@ export const EmptyPianoKingdomWorld: React.FC<EmptyWorldCanvasProps> = ({
           {n.sym}
         </text>
       ))}
+      {/* Interactive Curriculum Lesson Nodes Layer */}
+      {children}
     </svg>
   );
 };

@@ -18,6 +18,7 @@ export const EmptyBansuriBayWorld: React.FC<EmptyWorldCanvasProps> = ({
   activeEffectLandmarkId,
   reducedMotion,
   onTapLandmark,
+  children,
 }) => {
   const pavilionActive = activeEffectLandmarkId === 'bb_pavilion';
   const waterfallActive = activeEffectLandmarkId === 'bb_waterfall';
@@ -304,6 +305,8 @@ export const EmptyBansuriBayWorld: React.FC<EmptyWorldCanvasProps> = ({
           {n.sym}
         </text>
       ))}
+      {/* Interactive Curriculum Lesson Nodes Layer */}
+      {children}
     </svg>
   );
 };

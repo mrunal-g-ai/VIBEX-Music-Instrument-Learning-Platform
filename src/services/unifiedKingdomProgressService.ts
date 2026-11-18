@@ -28,32 +28,17 @@ export class UnifiedKingdomProgressService {
 
   private getDefaultState(): KingdomProgressState {
     return {
-      completedLessons: {
-        // First lesson of piano is completed as starter demo
-        pk_01: {
-          stars: 3,
-          bestAccuracy: 98,
-          completedAt: new Date().toISOString(),
-          attempts: 2,
-        },
-      },
+      completedLessons: {},
+      inProgressLessons: {},
       activeLessonId: {
-        keyboard: 'pk_02',
+        keyboard: 'pk_01',
         guitar: 'gg_01',
         violin: 'vv_01',
         bansuri: 'bb_01',
       },
-      totalXp: 180,
-      streakDays: 7,
-      earnedBadges: [
-        {
-          id: 'badge_welcome',
-          kingdomId: 'piano_kingdom',
-          name: 'Musical Kingdom Traveler',
-          icon: '👑',
-          unlockedAt: new Date().toISOString(),
-        },
-      ],
+      totalXp: 0,
+      streakDays: 1,
+      earnedBadges: [],
     };
   }
 
@@ -68,8 +53,10 @@ export class UnifiedKingdomProgressService {
           ...this.getDefaultState(),
           ...parsed,
           completedLessons: {
-            ...this.getDefaultState().completedLessons,
             ...(parsed.completedLessons || {}),
+          },
+          inProgressLessons: {
+            ...(parsed.inProgressLessons || {}),
           },
           activeLessonId: {
             ...this.getDefaultState().activeLessonId,
@@ -78,7 +65,7 @@ export class UnifiedKingdomProgressService {
         };
       }
 
-      // Check legacy Piano Kingdom storage to import existing progress
+      // Check legacy Piano Kingdom storage to import existing progress safely
       const legacyPianoRaw = localStorage.getItem(LEGACY_PIANO_KEY);
       const state = this.getDefaultState();
 
@@ -101,7 +88,7 @@ export class UnifiedKingdomProgressService {
             state.streakDays = legacyPiano.streakDays;
           }
         } catch {
-          // ignore
+          // ignore corrupted legacy entry
         }
       }
 
@@ -120,6 +107,19 @@ export class UnifiedKingdomProgressService {
     }
   }
 
+  public markLessonStarted(instrument: InstrumentType, lessonId: string): boolean {
+    if (!this.isLessonUnlocked(instrument, lessonId)) {
+      return false;
+    }
+    if (!this.state.completedLessons[lessonId]) {
+      this.state.inProgressLessons = this.state.inProgressLessons || {};
+      this.state.inProgressLessons[lessonId] = true;
+    }
+    this.state.activeLessonId[instrument] = lessonId;
+    this.saveState();
+    return true;
+  }
+
   public getLessonStatus(
     instrument: InstrumentType,
     lessonId: string
@@ -133,17 +133,19 @@ export class UnifiedKingdomProgressService {
     if (!lesson) return 'locked';
 
     // First lesson of any instrument is always unlocked
-    if (lesson.lessonNumber === 1) {
-      return 'unlocked';
+    let unlocked = lesson.lessonNumber === 1;
+    if (!unlocked) {
+      const prevLesson = kingdom.lessons[lesson.lessonNumber - 2];
+      unlocked = Boolean(prevLesson && this.state.completedLessons[prevLesson.id]);
     }
 
-    // Previous lesson must be completed
-    const prevLesson = kingdom.lessons[lesson.lessonNumber - 2];
-    if (prevLesson && this.state.completedLessons[prevLesson.id]) {
-      return 'unlocked';
+    if (!unlocked) return 'locked';
+
+    if (this.state.inProgressLessons && this.state.inProgressLessons[lessonId]) {
+      return 'in_progress';
     }
 
-    return 'locked';
+    return 'unlocked';
   }
 
   public isLessonUnlocked(instrument: InstrumentType, lessonId: string): boolean {
@@ -247,6 +249,10 @@ export class UnifiedKingdomProgressService {
     let isNewCompletion = false;
     let xpAwarded = 0;
     let unlockedNextLessonId: string | undefined;
+
+    if (this.state.inProgressLessons && this.state.inProgressLessons[lessonId]) {
+      delete this.state.inProgressLessons[lessonId];
+    }
 
     if (!existing) {
       isNewCompletion = true;

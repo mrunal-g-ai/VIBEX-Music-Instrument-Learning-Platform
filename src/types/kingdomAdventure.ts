@@ -100,6 +100,7 @@ export interface KingdomProgressState {
       attempts: number;
     }
   >;
+  inProgressLessons?: Record<string, boolean>;
   activeLessonId: Record<InstrumentType, string>;
   totalXp: number;
   streakDays: number;

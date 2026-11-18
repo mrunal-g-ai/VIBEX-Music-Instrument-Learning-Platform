@@ -17,6 +17,7 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
   activeEffectLandmarkId,
   reducedMotion,
   onTapLandmark,
+  children,
 }) => {
   const stageActive = activeEffectLandmarkId === 'gg_stage';
   const acousticActive = activeEffectLandmarkId === 'gg_acoustic';
@@ -329,6 +330,8 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
           {n.sym}
         </text>
       ))}
+      {/* Interactive Curriculum Lesson Nodes Layer */}
+      {children}
     </svg>
   );
 };

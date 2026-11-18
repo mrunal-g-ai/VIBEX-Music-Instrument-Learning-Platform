@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Final Application Restructure — Global 6-Colour Design System + Map-Based Structured Learning (Batch 7.0)**:
+  - Removed `Learn` from all main navigation (`Navbar.tsx`, `BottomNav.tsx`) — standardized main navigation to **`HOME | MAP | PRACTICE | PROFILE`**, with safe backward-compatible redirect (`learn` -> `map`) in `App.tsx`.
+  - Transformed **Map** (`VibexUnityWorldExplorer.tsx`) into the primary structured learning destination across all four 6-colour illustrated adventure worlds (**Piano Kingdom**, **Guitar Grove**, **Violin Valley**, **Bansuri Bay**):
+    - Built authoritative lesson-node resolver (`src/services/mapLessonResolver.ts`) linking all 24 real curriculum records per instrument (96 total) to existing Piano 8-scene video lessons, Guitar 10-step animated demonstrations, and 14-point Guitar/Violin/Bansuri curriculum & assessments without duplicating records.
+    - Rendered interactive 3D clay lesson platforms (`src/components/worlds/MapLessonNodesOverlay.tsx`) supporting **Locked** (non-startable), **Available**, **In Progress** (pulsing), **Completed** (Spring Green + actual earned Dandelion stars), and **Milestone/Boss** states.
+    - Removed hardcoded fake demo completions from `UnifiedKingdomProgressService.ts` while preserving 100% of existing saved `localStorage` user progress and adding honest `in_progress` tracking (`markLessonStarted`).
+    - Built unified 6-colour in-map lesson experience (`src/components/worlds/MapLessonExperienceView.tsx`) reusing `PianoLearnView` (harmonized to 6-colour claymorphism) and `AnimatedLessonFramework` with Vibe (Piano & Guitar) and Echo (Violin & Bansuri), saving completion & unlocking the next node on return to Map.
+    - Extended React <-> Unity WebGL communication bridge (`unityWorldBridge.ts`, `VibexWebGLBridge.cs`, `VibexBridge.jslib`) with authoritative `LoadLessonNodes`, `UpdateNodeProgress`, and `onLessonNodeSelected` sync while keeping curriculum/progress authoritative in React/backend.
+    - Preserved **Practice** as an independent performance section (virtual instruments, exercises, songs, audio feedback, metronome, pitch detection).
+    - Added `tests/mapBasedLearning.test.ts` and verified end-to-end across Desktop (1280×800) and Mobile Portrait (375×667) with tight viewport camera clamping.
 - **Official Six-Colour VIBEX Brand Redesign & Four Empty Interactive Musical Worlds with Unity C# Architecture (Batch 6.0)**:
   - Replaced all previous colour palettes application-wide with the unified official 6-colour VIBEX design-token system (`src/theme/vibexBrandTheme.ts`, `src/theme/themeEngine.ts`, `src/index.css`):
     - **Dusty Red (`#F4607B`)**, **Dreamcicle (`#F99E85`)**, **Dandelion (`#F6D781`)**, **Spring Green (`#78C681`)**, **Blue Lagoon (`#5A9AD6`)**, and **Plum Purple (`#594EAD`)** plus supporting neutrals (`#FFFBF7`, `#F6F4FC`, `#2D2654`).

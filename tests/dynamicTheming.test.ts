@@ -148,9 +148,10 @@ describe('VIBEX – Complete Application-Wide Dynamic Instrument Theming', () =>
     const guitarStars = service.getLessonStars('gg_01');
     assert.strictEqual(guitarStars, 3, 'Guitar lesson 1 should have 3 stars');
 
-    // Verify piano progress is unaffected
-    const pianoStars = service.getLessonStars('pk_01');
-    assert.ok(pianoStars >= 1, 'Piano lesson 1 should maintain its independent stars');
+    // Verify piano progress is unaffected (no fake hardcoded completion)
+    const pianoStatus = service.getLessonStatus('keyboard', 'pk_01');
+    assert.strictEqual(pianoStatus, 'unlocked', 'Piano lesson 1 must be unlocked cleanly without fake completion');
+    assert.strictEqual(service.getLessonStars('pk_01'), 0, 'Piano lesson 1 starts with 0 earned stars until completed');
 
     // Verify stats separation
     const guitarStats = service.getInstrumentStats('guitar');

@@ -19,5 +19,12 @@ mergeInto(LibraryManager.library, {
     if (window.vibexUnityCallbacks && typeof window.vibexUnityCallbacks.onCameraChanged === 'function') {
       window.vibexUnityCallbacks.onCameraChanged({ x: x, y: y, zoom: zoom });
     }
+  },
+
+  Vibex_NotifyLessonNodeSelected: function (lessonIdPtr) {
+    var lessonId = UTF8ToString(lessonIdPtr);
+    if (window.vibexUnityCallbacks && typeof window.vibexUnityCallbacks.onLessonNodeSelected === 'function') {
+      window.vibexUnityCallbacks.onLessonNodeSelected(lessonId);
+    }
   }
 });

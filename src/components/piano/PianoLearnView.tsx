@@ -203,64 +203,62 @@ export const PianoLearnView: React.FC<PianoLearnViewProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950/40 text-slate-100 pb-28 pt-4 px-4 sm:px-6 max-w-6xl mx-auto">
+    <div className="min-h-screen bg-[#FFFBF7] text-[#2D2654] rounded-3xl pb-24 pt-4 px-3 sm:px-6 max-w-6xl mx-auto">
       {/* 1. TOP HEADER & BREADCRUMBS */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
           <button
             onClick={onBackToMap}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 text-xs font-medium text-slate-300 transition-all hover:text-white"
+            className="clay-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F6F4FC] border border-[#594EAD]/20 text-xs font-bold text-[#2D2654] transition-all hover:scale-105"
           >
-            <MapPin className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Kingdom Map</span>
+            <MapPin className="w-3.5 h-3.5 text-[#F4607B]" />
+            <span>Piano Kingdom Map</span>
           </button>
-          <div className="h-4 w-[1px] bg-slate-800" />
-          <span className="text-xs uppercase tracking-wider font-semibold text-indigo-400/90 flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            Learn Section (No Graded Drills)
+          <span className="text-xs uppercase tracking-wider font-black text-[#594EAD] flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#78C681] animate-pulse" />
+            Guided Lesson Experience
           </span>
         </div>
 
         {/* World Badge */}
         {world && (
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-900/40 border border-indigo-500/30 text-xs text-indigo-200">
+          <div className="clay-pill flex items-center gap-2 px-3 py-1 rounded-full bg-[#F6F4FC] border border-[#594EAD]/20 text-xs text-[#2D2654]">
             <span>{world.icon}</span>
-            <span className="font-semibold">{world.name}</span>
-            <span className="text-indigo-400">• Lesson {lesson.lessonNumber} of 24</span>
+            <span className="font-bold">{world.name}</span>
+            <span className="text-[#5A9AD6] font-mono font-bold">• Lesson {lesson.lessonNumber} of 24</span>
           </div>
         )}
       </div>
 
       {/* 2. LESSON HERO TITLE */}
-      <div className="mb-6 bg-gradient-to-r from-slate-900/90 via-indigo-950/40 to-slate-900/90 border border-indigo-500/20 rounded-2xl p-5 sm:p-6 backdrop-blur-md shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="clay-card mb-6 bg-[#F6F4FC] border border-[#594EAD]/20 rounded-3xl p-5 sm:p-6 relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold tracking-wider uppercase bg-amber-400/20 text-amber-300 border border-amber-400/30">
+              <span className="px-3 py-0.5 rounded-full text-[11px] font-black tracking-wider uppercase bg-[#F4607B] text-white">
                 Lesson {lesson.lessonNumber}
               </span>
               {lesson.isBoss && (
-                <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold tracking-wider uppercase bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1">
-                  <Award className="w-3 h-3" /> Boss Masterclass
+                <span className="px-3 py-0.5 rounded-full text-[11px] font-black tracking-wider uppercase bg-[#594EAD] text-white flex items-center gap-1">
+                  <Award className="w-3 h-3 text-[#F6D781]" /> Milestone Masterclass
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-black text-[#2D2654] tracking-tight">
               {lesson.title}
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 mt-1 max-w-2xl font-light">
+            <p className="text-sm sm:text-base text-[#625B84] mt-1 max-w-2xl font-medium">
               {lesson.subtitle}
             </p>
           </div>
 
-          <div className="flex items-center gap-4 shrink-0">
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <Clock className="w-4 h-4 text-indigo-400" />
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="clay-pill flex items-center gap-1.5 text-xs font-mono font-bold text-[#2D2654] bg-white px-3 py-1.5 rounded-full border border-[#5A9AD6]/30">
+              <Clock className="w-4 h-4 text-[#5A9AD6]" />
               <span>{lesson.estimatedMinutes} mins</span>
             </div>
-            <div className="flex items-center gap-1.5 text-xs text-amber-300 font-semibold bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20">
-              <Zap className="w-4 h-4 text-amber-400" />
+            <div className="clay-pill flex items-center gap-1.5 text-xs font-mono font-bold text-[#2D2654] bg-white px-3 py-1.5 rounded-full border border-[#78C681]/40">
+              <Zap className="w-4 h-4 text-[#78C681]" />
               <span>+{lesson.xpReward} XP</span>
             </div>
           </div>
