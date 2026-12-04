@@ -14,6 +14,8 @@ interface PerformanceFeedbackProps {
   isListeningMic: boolean;
   isPlaying: boolean;
   lastDetectedNote?: string | null;
+  /** Suppresses redundant mic instruction copy once mic is already enabled (Guitar UI refinement) */
+  conciseMicStatus?: boolean;
 }
 
 export const PerformanceFeedback: React.FC<PerformanceFeedbackProps> = ({
@@ -22,6 +24,7 @@ export const PerformanceFeedback: React.FC<PerformanceFeedbackProps> = ({
   isListeningMic,
   isPlaying,
   lastDetectedNote,
+  conciseMicStatus = false,
 }) => {
   const { latestFeedbackColor, latestFeedbackLabel, accuracyPct, hasRealInput } = evaluation;
 
@@ -39,9 +42,13 @@ export const PerformanceFeedback: React.FC<PerformanceFeedbackProps> = ({
     if (isListeningMic) {
       borderColor = 'border-[#5A9AD6]/70 bg-[#231954]/92';
       iconBg = 'bg-[#5A9AD6] text-white';
-      label = lastDetectedNote
-        ? `Heard ${lastDetectedNote} · Match upcoming note`
-        : 'Listening via mic...';
+      if (conciseMicStatus) {
+        label = lastDetectedNote ? `Heard ${lastDetectedNote}` : 'Mic active';
+      } else {
+        label = lastDetectedNote
+          ? `Heard ${lastDetectedNote} · Match upcoming note`
+          : 'Listening via mic...';
+      }
       icon = <Mic className="w-3.5 h-3.5 animate-pulse" />;
     } else if (mode === 'learn') {
       borderColor = 'border-[#78C681]/65 bg-[#231954]/92';

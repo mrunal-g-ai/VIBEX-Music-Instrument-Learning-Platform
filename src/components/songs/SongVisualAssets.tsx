@@ -129,7 +129,8 @@ export const SongCoverThumb: React.FC<{
 /**
  * Twilight Dreamscape Cloud + Star + Floating Musical Note Edge Decoration matching the VIBEX reference.
  */
-export const DreamyCloudBackdrop: React.FC = React.memo(() => {
+export const DreamyCloudBackdrop: React.FC<{ hideFloatingNotes?: boolean }> = React.memo(
+  ({ hideFloatingNotes = false }) => {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       {/* Subtle radial top twilight horizon glow */}
@@ -187,25 +188,29 @@ export const DreamyCloudBackdrop: React.FC = React.memo(() => {
         />
       </svg>
 
-      {/* Crisp subtle edge musical note sparkles (kept far from tablature center) */}
-      <svg
-        viewBox="0 0 48 48"
-        className="hidden md:block absolute top-16 left-5 w-7 h-7 text-[#F99E85] opacity-65 motion-reduce:animate-none"
-      >
-        <path
-          d="M19 34a5 5 0 1 1-4-4.9V13l18-3.5v19.4a5 5 0 1 1-4-4.9V15.5l-10 2V34z"
-          fill="currentColor"
-        />
-      </svg>
-      <svg
-        viewBox="0 0 48 48"
-        className="hidden md:block absolute top-20 right-6 w-6 h-6 text-[#F6D781] opacity-60 motion-reduce:animate-none"
-      >
-        <path
-          d="M19 34a5 5 0 1 1-4-4.9V13l18-3.5v19.4a5 5 0 1 1-4-4.9V15.5l-10 2V34z"
-          fill="currentColor"
-        />
-      </svg>
+      {/* Crisp subtle edge musical note sparkles (omitted in minimal Guitar view when hideFloatingNotes is true) */}
+      {!hideFloatingNotes && (
+        <>
+          <svg
+            viewBox="0 0 48 48"
+            className="hidden md:block absolute top-16 left-5 w-7 h-7 text-[#F99E85] opacity-65 motion-reduce:animate-none"
+          >
+            <path
+              d="M19 34a5 5 0 1 1-4-4.9V13l18-3.5v19.4a5 5 0 1 1-4-4.9V15.5l-10 2V34z"
+              fill="currentColor"
+            />
+          </svg>
+          <svg
+            viewBox="0 0 48 48"
+            className="hidden md:block absolute top-20 right-6 w-6 h-6 text-[#F6D781] opacity-60 motion-reduce:animate-none"
+          >
+            <path
+              d="M19 34a5 5 0 1 1-4-4.9V13l18-3.5v19.4a5 5 0 1 1-4-4.9V15.5l-10 2V34z"
+              fill="currentColor"
+            />
+          </svg>
+        </>
+      )}
     </div>
   );
 });

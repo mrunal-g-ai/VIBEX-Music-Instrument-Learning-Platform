@@ -34,6 +34,8 @@ interface PlaybackControlsProps {
   onToggleMic: () => void;
   /** Compact variant hides extra labels for mobile landscape single-row bottom bar */
   compact?: boolean;
+  /** Hides loop button from the main bar when moved to settings (used exclusively for simplified Guitar UI) */
+  hideLoopButton?: boolean;
 }
 
 const SPEEDS = [0.5, 0.75, 1, 1.25];
@@ -55,6 +57,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
   onToggleMute,
   onToggleMic,
   compact = false,
+  hideLoopButton = false,
 }) => {
   const safeDuration = Math.max(durationSec, 1);
   const clampedTime = Math.max(0, Math.min(safeDuration, currentTimeSec));
@@ -123,19 +126,21 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={onToggleLoop}
-          title={loopSection ? 'Section Loop On' : 'Loop Current Section'}
-          aria-label="Toggle section loop"
-          className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all ${
-            loopSection
-              ? 'bg-[#F4607B] border-pink-300 text-white shadow'
-              : 'bg-white/10 border-white/15 text-white/80 hover:bg-white/20'
-          }`}
-        >
-          <Repeat className="w-3.5 h-3.5" />
-        </button>
+        {!hideLoopButton && (
+          <button
+            type="button"
+            onClick={onToggleLoop}
+            title={loopSection ? 'Section Loop On' : 'Loop Current Section'}
+            aria-label="Toggle section loop"
+            className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all ${
+              loopSection
+                ? 'bg-[#F4607B] border-pink-300 text-white shadow'
+                : 'bg-white/10 border-white/15 text-white/80 hover:bg-white/20'
+            }`}
+          >
+            <Repeat className="w-3.5 h-3.5" />
+          </button>
+        )}
 
         {!compact && (
           <button
