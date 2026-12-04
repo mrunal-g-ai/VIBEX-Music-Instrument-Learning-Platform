@@ -764,6 +764,126 @@ class TestVibexBackendAPI(unittest.TestCase):
             finally:
                 mig_engine.dispose()
 
+    def test_songs_multi_instrument_arrangements_and_sections(self):
+        res = self.client.get("/api/songs/detail/song_tum_hi_ho")
+        self.assertEqual(res.status_code, 200, msg=res.text)
+        detail = res.json()
+        self.assertEqual(detail["title"], "Tum Hi Ho")
+        self.assertEqual(detail["artist"], "Arijit Singh")
+        self.assertFalse(detail["has_licensed_recording"])
+        self.assertTrue(detail["is_playable"])
+        self.assertEqual(
+            set(detail["available_instruments"]),
+            {"guitar", "keyboard", "violin", "bansuri"},
+        )
+        arr = detail["arrangements"]
+        # Ensure arrangements are genuinely instrument-specific (not identical copies)
+        self.assertNotEqual(arr["guitar"]["notes"][0], arr["keyboard"]["notes"][0])
+        self.assertIn("fret", arr["guitar"]["notes"][0])
+        self.assertIn("stringNumber", arr["guitar"]["notes"][0])
+        self.assertIn("hand", arr["keyboard"]["notes"][0])
+        self.assertIn("bowDirection", arr["violin"]["notes"][0])
+        self.assertIn("swara", arr["bansuri"]["notes"][0])
+        self.assertIn("holes", arr["bansuri"]["notes"][0])
+
+        sec_names = [s["name"] for s in arr["guitar"]["sections"]]
+        self.assertEqual(sec_names, ["Intro", "Verse", "Chorus", "Bridge", "Outro"])
+
+    def test_song_learning_progress_and_performance_persistence(self):
+        auth = self._register_and_get_token(
+            "song_learner@vibex.music",
+            username="SongLearner",
+            instrument="guitar",
+        )
+        headers = {"Authorization": f"Bearer {auth['access_token']}"}
+
+        # 1. Fresh user has empty recent songs
+        recent_empty = self.client.get("/api/songs/recent", headers=headers)
+        self.assertEqual(recent_empty.status_code, 200)
+        self.assertEqual(recent_empty.json(), [])
+
+        # 2. Save learning progress on Guitar Verse
+        prog_res = self.client.post(
+            "/api/songs/song_tum_hi_ho/progress",
+            headers=headers,
+            json={
+                "instrument_slug": "guitar",
+                "last_mode": "practice",
+                "completed_sections": ["Intro"],
+                "current_section_name": "Verse",
+                "current_time_sec": 7.2,
+                "best_accuracy": 86.5,
+            },
+        )
+        self.assertEqual(prog_res.status_code, 200, msg=prog_res.text)
+        self.assertEqual(prog_res.json()["completed_sections"], ["Intro"])
+        self.assertEqual(prog_res.json()["current_section_name"], "Verse")
+
+        # 3. Record performance result
+        perf_res = self.client.post(
+            "/api/songs/song_tum_hi_ho/performance",
+            headers=headers,
+            json={
+                "instrument_slug": "guitar",
+                "mode": "performance",
+                "section_name": "Verse",
+                "accuracy_pct": 91.2,
+                "correct_notes": 9,
+                "timing_issues": 1,
+                "missed_notes": 0,
+                "duration_seconds": 45,
+                "used_microphone": True,
+            },
+        )
+        self.assertEqual(perf_res.status_code, 201, msg=perf_res.text)
+
+        # 4. Verify persistence in detail & recent endpoints
+        detail_res = self.client.get("/api/songs/detail/song_tum_hi_ho", headers=headers)
+        self.assertEqual(detail_res.status_code, 200)
+        detail = detail_res.json()
+        guitar_prog = detail["learning_progress"]["guitar"]
+        self.assertEqual(set(guitar_prog["completed_sections"]), {"Intro", "Verse"})
+        self.assertAlmostEqual(guitar_prog["best_accuracy"], 91.2, places=1)
+        self.assertEqual(len(detail["recent_performances"]), 1)
+
+        recent_res = self.client.get("/api/songs/recent", headers=headers)
+        self.assertEqual(recent_res.status_code, 200)
+        self.assertEqual(len(recent_res.json()), 1)
+        self.assertEqual(recent_res.json()[0]["slug"], "song_tum_hi_ho")
+
+    def test_alembic_migration_0003_songs_tables(self):
+        new_tables = {
+            "song_arrangements",
+            "song_sections",
+            "song_learning_progress",
+            "song_performance_results",
+        }
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mig_db = Path(tmpdir) / "alembic_0003.db"
+            mig_url = f"sqlite:///{mig_db.as_posix()}"
+            alembic_cfg = Config(str(ALEMBIC_INI))
+            alembic_cfg.set_main_option("sqlalchemy.url", mig_url)
+
+            with patch.dict(os.environ, {"DATABASE_URL": mig_url}):
+                command.upgrade(alembic_cfg, "head")
+
+            mig_engine = create_engine(mig_url)
+            try:
+                tables = set(inspect(mig_engine).get_table_names())
+                self.assertTrue(new_tables.issubset(tables))
+            finally:
+                mig_engine.dispose()
+
+            with patch.dict(os.environ, {"DATABASE_URL": mig_url}):
+                command.downgrade(alembic_cfg, "0002_curriculum_144_columns")
+
+            mig_engine = create_engine(mig_url)
+            try:
+                tables_after = set(inspect(mig_engine).get_table_names())
+                self.assertTrue(new_tables.isdisjoint(tables_after))
+            finally:
+                mig_engine.dispose()
+
 
 if __name__ == "__main__":
     unittest.main()

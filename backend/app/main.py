@@ -18,6 +18,7 @@ from .routers import (
 from .services.cache import cache
 from .services.curriculum_catalog import sync_curriculum_to_db
 from .services.seed import seed_catalog
+from .services.song_catalog import sync_songs_to_db
 
 
 def _parse_cors_origins() -> List[str]:
@@ -40,6 +41,7 @@ def _bootstrap_database() -> None:
     try:
         seed_catalog(db)
         sync_curriculum_to_db(db)
+        sync_songs_to_db(db)
     finally:
         db.close()
 

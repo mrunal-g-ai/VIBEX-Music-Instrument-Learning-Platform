@@ -4,6 +4,12 @@
  */
 
 import { InstrumentType } from '../types/vibex';
+import type {
+  SongArrangement,
+  SongLearningProgressRecord,
+  SongPerformanceSummary,
+  SongRecord,
+} from '../types/songs';
 
 const DEFAULT_API_BASE = 'http://localhost:8000';
 
@@ -27,6 +33,8 @@ const LEGACY_AUTH_KEY = 'vibex_auth';
 const FAVORITE_SONGS_KEY = 'vibex_favorite_songs_v1';
 const PRACTICE_SESSIONS_KEY = 'vibex_practice_sessions_v1';
 const USER_AVATAR_KEY = 'vibex_profile_avatar_v1';
+const SONG_LEARNING_PROGRESS_KEY = 'vibex_song_learning_progress_v1';
+const SONG_RECENT_PLAYED_KEY = 'vibex_song_recent_played_v1';
 
 export interface ApiResult<T> {
   ok: boolean;
@@ -44,11 +52,19 @@ export interface SongMelodyNoteDto {
 
 export interface SongCatalogDto {
   id: string;
+  backendId?: number;
+  slug?: string;
   title: string;
   artist: string;
   instrument: InstrumentType | string;
   difficulty: string;
   category?: string;
+  mood?: string;
+  musicalKey?: string;
+  featured?: boolean;
+  hasLicensedRecording?: boolean;
+  isPlayable?: boolean;
+  availableInstruments?: InstrumentType[];
   durationSeconds?: number;
   tempoBpm?: number;
   audioUrl?: string | null;
@@ -57,6 +73,9 @@ export interface SongCatalogDto {
   isFavorite?: boolean;
   description?: string;
   melodyNotes?: SongMelodyNoteDto[];
+  arrangements?: Partial<Record<InstrumentType, SongArrangement>>;
+  learningProgress?: Partial<Record<InstrumentType, SongLearningProgressRecord>>;
+  recentPerformances?: SongPerformanceSummary[];
 }
 
 export interface PracticeSessionPayload {
@@ -389,6 +408,9 @@ export async function fetchSongs(params?: {
   instrument?: string;
   difficulty?: string;
   category?: string;
+  mood?: string;
+  featured?: boolean;
+  playableOnly?: boolean;
   q?: string;
 }): Promise<ApiResult<SongCatalogDto[]>> {
   const search = new URLSearchParams();
@@ -400,6 +422,15 @@ export async function fetchSongs(params?: {
   }
   if (params?.category && params.category !== 'All') {
     search.set('category', params.category);
+  }
+  if (params?.mood && params.mood !== 'All') {
+    search.set('mood', params.mood);
+  }
+  if (params?.featured) {
+    search.set('featured', 'true');
+  }
+  if (params?.playableOnly) {
+    search.set('playable_only', 'true');
   }
   if (params?.q && params.q.trim()) {
     search.set('q', params.q.trim());
@@ -423,48 +454,68 @@ export async function fetchSongs(params?: {
     ? ((res.data as { songs: Array<Record<string, unknown>> }).songs)
     : [];
 
-  const normalized: SongCatalogDto[] = rawList.map((item) => ({
-    id: String(item.id ?? item.slug ?? ''),
-    title: String(item.title ?? 'Untitled Song'),
-    artist: String(item.artist ?? item.composer ?? 'Traditional'),
-    instrument: normalizeInstrumentSlug(
-      String(item.instrument_slug ?? item.instrument ?? 'keyboard')
-    ),
-    difficulty: String(item.difficulty ?? 'Easy'),
-    category: item.category ? String(item.category) : item.genre ? String(item.genre) : 'Practice',
-    durationSeconds:
-      typeof item.duration_seconds === 'number'
-        ? item.duration_seconds
-        : typeof item.durationSeconds === 'number'
-        ? item.durationSeconds
+  const normalized: SongCatalogDto[] = rawList.map((item) => {
+    const rawAvail = Array.isArray(item.available_instruments)
+      ? (item.available_instruments as string[]).map((s) => normalizeInstrumentSlug(s))
+      : [normalizeInstrumentSlug(String(item.instrument_slug ?? item.instrument ?? 'keyboard'))];
+    const uniqueAvail = Array.from(new Set(rawAvail));
+    const numericId = typeof item.id === 'number' ? item.id : undefined;
+
+    return {
+      id: String(item.slug ?? item.id ?? ''),
+      backendId: numericId,
+      slug: item.slug ? String(item.slug) : String(item.id ?? ''),
+      title: String(item.title ?? 'Untitled Song'),
+      artist: String(item.artist ?? item.composer ?? 'Traditional'),
+      instrument: normalizeInstrumentSlug(
+        String(item.instrument_slug ?? item.instrument ?? 'keyboard')
+      ),
+      difficulty: String(item.difficulty ?? 'Easy'),
+      category: item.category ? String(item.category) : item.genre ? String(item.genre) : 'Practice',
+      mood: item.mood ? String(item.mood) : undefined,
+      musicalKey: item.musicalKey ? String(item.musicalKey) : item.musical_key ? String(item.musical_key) : undefined,
+      featured: Boolean(item.featured),
+      hasLicensedRecording: Boolean(item.has_licensed_recording ?? item.audio_url),
+      isPlayable: typeof item.is_playable === 'boolean' ? item.is_playable : true,
+      availableInstruments: uniqueAvail,
+      durationSeconds:
+        typeof item.duration_sec === 'number'
+          ? item.duration_sec
+          : typeof item.duration_seconds === 'number'
+          ? item.duration_seconds
+          : typeof item.durationSeconds === 'number'
+          ? item.durationSeconds
+          : undefined,
+      tempoBpm:
+        typeof item.bpm === 'number'
+          ? item.bpm
+          : typeof item.tempo_bpm === 'number'
+          ? item.tempo_bpm
+          : typeof item.tempoBpm === 'number'
+          ? item.tempoBpm
+          : 90,
+      audioUrl:
+        typeof item.audio_url === 'string' && item.audio_url.trim()
+          ? item.audio_url.trim()
+          : typeof item.audioUrl === 'string' && item.audioUrl.trim()
+          ? item.audioUrl.trim()
+          : null,
+      artworkUrl:
+        typeof item.artwork_url === 'string' && item.artwork_url.trim()
+          ? item.artwork_url.trim()
+          : typeof item.artworkUrl === 'string' && item.artworkUrl.trim()
+          ? item.artworkUrl.trim()
+          : null,
+      stars: typeof item.stars === 'number' ? item.stars : undefined,
+      isFavorite: Boolean(item.is_favorite ?? item.isFavorite ?? false),
+      description: item.description ? String(item.description) : undefined,
+      melodyNotes: Array.isArray(item.melody_notes)
+        ? (item.melody_notes as SongMelodyNoteDto[])
+        : Array.isArray(item.melodyNotes)
+        ? (item.melodyNotes as SongMelodyNoteDto[])
         : undefined,
-    tempoBpm:
-      typeof item.tempo_bpm === 'number'
-        ? item.tempo_bpm
-        : typeof item.tempoBpm === 'number'
-        ? item.tempoBpm
-        : 90,
-    audioUrl:
-      typeof item.audio_url === 'string' && item.audio_url.trim()
-        ? item.audio_url.trim()
-        : typeof item.audioUrl === 'string' && item.audioUrl.trim()
-        ? item.audioUrl.trim()
-        : null,
-    artworkUrl:
-      typeof item.artwork_url === 'string' && item.artwork_url.trim()
-        ? item.artwork_url.trim()
-        : typeof item.artworkUrl === 'string' && item.artworkUrl.trim()
-        ? item.artworkUrl.trim()
-        : null,
-    stars: typeof item.stars === 'number' ? item.stars : undefined,
-    isFavorite: Boolean(item.is_favorite ?? item.isFavorite ?? false),
-    description: item.description ? String(item.description) : undefined,
-    melodyNotes: Array.isArray(item.melody_notes)
-      ? (item.melody_notes as SongMelodyNoteDto[])
-      : Array.isArray(item.melodyNotes)
-      ? (item.melodyNotes as SongMelodyNoteDto[])
-      : undefined,
-  }));
+    };
+  });
 
   return {
     ok: true,
@@ -678,6 +729,270 @@ export async function saveLessonProgress(
   );
 }
 
+export function getLocalSongProgressMap(): Record<string, SongLearningProgressRecord> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(SONG_LEARNING_PROGRESS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return typeof parsed === 'object' && parsed !== null ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveLocalSongProgress(
+  songId: string,
+  instrument: InstrumentType,
+  record: SongLearningProgressRecord
+): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const map = getLocalSongProgressMap();
+    const key = `${songId}:${instrument}`;
+    const prev = map[key];
+    const completedSections = Array.from(
+      new Set([...(prev?.completed_sections ?? []), ...(record.completed_sections ?? [])])
+    );
+    map[key] = {
+      ...prev,
+      ...record,
+      completed_sections: completedSections,
+      best_accuracy: Math.max(prev?.best_accuracy ?? 0, record.best_accuracy ?? 0),
+      attempts: (prev?.attempts ?? 0) + 1,
+      last_played_at: new Date().toISOString(),
+    };
+    localStorage.setItem(SONG_LEARNING_PROGRESS_KEY, JSON.stringify(map));
+
+    // Also update local recent list (most recent first, max 10)
+    const recentRaw = localStorage.getItem(SONG_RECENT_PLAYED_KEY);
+    const recent: string[] = recentRaw ? JSON.parse(recentRaw) : [];
+    const nextRecent = [songId, ...recent.filter((id) => id !== songId)].slice(0, 10);
+    localStorage.setItem(SONG_RECENT_PLAYED_KEY, JSON.stringify(nextRecent));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getLocalRecentSongIds(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(SONG_RECENT_PLAYED_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function normalizeArrangementMap(
+  rawMap: unknown
+): Partial<Record<InstrumentType, SongArrangement>> {
+  if (!rawMap || typeof rawMap !== 'object') return {};
+  const result: Partial<Record<InstrumentType, SongArrangement>> = {};
+  for (const [key, val] of Object.entries(rawMap as Record<string, Record<string, unknown>>)) {
+    if (!val || typeof val !== 'object') continue;
+    const inst = normalizeInstrumentSlug(key);
+    result[inst] = {
+      ...(val as unknown as SongArrangement),
+      instrument_slug: inst,
+    };
+  }
+  return result;
+}
+
+function normalizeProgressMap(
+  rawMap: unknown
+): Partial<Record<InstrumentType, SongLearningProgressRecord>> {
+  if (!rawMap || typeof rawMap !== 'object') return {};
+  const result: Partial<Record<InstrumentType, SongLearningProgressRecord>> = {};
+  for (const [key, val] of Object.entries(rawMap as Record<string, SongLearningProgressRecord>)) {
+    if (!val || typeof val !== 'object') continue;
+    const inst = normalizeInstrumentSlug(key);
+    result[inst] = { ...val, instrument_slug: inst };
+  }
+  return result;
+}
+
+export async function fetchSongDetail(
+  songRef: string
+): Promise<ApiResult<SongCatalogDto>> {
+  const res = await requestJson<Record<string, unknown>>(
+    `/api/songs/detail/${encodeURIComponent(songRef)}`
+  );
+  if (!res.ok || !res.data) {
+    return {
+      ok: false,
+      status: res.status,
+      offline: res.offline,
+      error: res.error,
+    };
+  }
+  const item = res.data;
+  const rawAvail = Array.isArray(item.available_instruments)
+    ? (item.available_instruments as string[]).map((s) => normalizeInstrumentSlug(s))
+    : [normalizeInstrumentSlug(String(item.instrument_slug ?? item.instrument ?? 'keyboard'))];
+
+  return {
+    ok: true,
+    status: res.status,
+    data: {
+      id: String(item.slug ?? item.id ?? songRef),
+      backendId: typeof item.id === 'number' ? item.id : undefined,
+      slug: item.slug ? String(item.slug) : String(item.id ?? songRef),
+      title: String(item.title ?? 'Untitled Song'),
+      artist: String(item.artist ?? 'Traditional'),
+      instrument: normalizeInstrumentSlug(String(item.instrument_slug ?? item.instrument ?? 'keyboard')),
+      difficulty: String(item.difficulty ?? 'Intermediate'),
+      category: item.category ? String(item.category) : 'Practice',
+      mood: item.mood ? String(item.mood) : undefined,
+      musicalKey: item.musicalKey ? String(item.musicalKey) : undefined,
+      featured: Boolean(item.featured),
+      hasLicensedRecording: Boolean(item.has_licensed_recording ?? item.audio_url),
+      isPlayable: typeof item.is_playable === 'boolean' ? item.is_playable : true,
+      availableInstruments: Array.from(new Set(rawAvail)),
+      durationSeconds: typeof item.duration_sec === 'number' ? item.duration_sec : 90,
+      tempoBpm: typeof item.bpm === 'number' ? item.bpm : 90,
+      audioUrl: typeof item.audio_url === 'string' ? item.audio_url : null,
+      artworkUrl: typeof item.artwork_url === 'string' ? item.artwork_url : null,
+      isFavorite: Boolean(item.is_favorite),
+      description: item.description ? String(item.description) : undefined,
+      arrangements: normalizeArrangementMap(item.arrangements),
+      learningProgress: normalizeProgressMap(item.learning_progress),
+      recentPerformances: Array.isArray(item.recent_performances)
+        ? (item.recent_performances as SongPerformanceSummary[])
+        : [],
+    },
+  };
+}
+
+export async function fetchRecentSongs(
+  limit = 6
+): Promise<ApiResult<SongCatalogDto[]>> {
+  if (!getAuthToken()) {
+    return { ok: true, status: 200, data: [] };
+  }
+  const res = await requestJson<Array<Record<string, unknown>>>(
+    `/api/songs/recent?limit=${limit}`
+  );
+  if (!res.ok || !Array.isArray(res.data)) {
+    return {
+      ok: false,
+      status: res.status,
+      offline: res.offline,
+      error: res.error,
+      data: [],
+    };
+  }
+  const normalized: SongCatalogDto[] = res.data.map((item) => ({
+    id: String(item.slug ?? item.id ?? ''),
+    backendId: typeof item.id === 'number' ? item.id : undefined,
+    slug: item.slug ? String(item.slug) : String(item.id ?? ''),
+    title: String(item.title ?? 'Untitled Song'),
+    artist: String(item.artist ?? 'Traditional'),
+    instrument: normalizeInstrumentSlug(String(item.last_instrument ?? item.instrument_slug ?? 'guitar')),
+    difficulty: String(item.difficulty ?? 'Intermediate'),
+    category: item.category ? String(item.category) : 'Practice',
+    mood: item.mood ? String(item.mood) : undefined,
+    featured: Boolean(item.featured),
+    hasLicensedRecording: Boolean(item.has_licensed_recording ?? item.audio_url),
+    isPlayable: typeof item.is_playable === 'boolean' ? item.is_playable : true,
+    availableInstruments: Array.isArray(item.available_instruments)
+      ? Array.from(new Set((item.available_instruments as string[]).map((s) => normalizeInstrumentSlug(s))))
+      : ['guitar'],
+    durationSeconds: typeof item.duration_sec === 'number' ? item.duration_sec : 90,
+    tempoBpm: typeof item.bpm === 'number' ? item.bpm : 90,
+    audioUrl: typeof item.audio_url === 'string' ? item.audio_url : null,
+    artworkUrl: typeof item.artwork_url === 'string' ? item.artwork_url : null,
+    isFavorite: Boolean(item.is_favorite),
+  }));
+  return { ok: true, status: res.status, data: normalized };
+}
+
+export async function saveSongProgress(
+  songRef: string,
+  payload: {
+    instrument: InstrumentType;
+    lastMode: 'learn' | 'practice' | 'performance';
+    completedSections: string[];
+    currentSectionName?: string | null;
+    currentTimeSec: number;
+    bestAccuracy?: number;
+  }
+): Promise<ApiResult<SongLearningProgressRecord>> {
+  const localRecord: SongLearningProgressRecord = {
+    song_id: songRef,
+    instrument_slug: payload.instrument,
+    last_mode: payload.lastMode,
+    completed_sections: payload.completedSections,
+    current_section_name: payload.currentSectionName ?? null,
+    current_time_sec: payload.currentTimeSec,
+    best_accuracy: payload.bestAccuracy ?? 0,
+    attempts: 1,
+  };
+  saveLocalSongProgress(songRef, payload.instrument, localRecord);
+
+  if (!getAuthToken()) {
+    return { ok: true, status: 200, data: localRecord };
+  }
+
+  const res = await requestJson<SongLearningProgressRecord>(
+    `/api/songs/${encodeURIComponent(songRef)}/progress`,
+    {
+      method: 'POST',
+      body: {
+        instrument_slug: toBackendInstrumentSlug(payload.instrument),
+        last_mode: payload.lastMode,
+        completed_sections: payload.completedSections,
+        current_section_name: payload.currentSectionName ?? null,
+        current_time_sec: payload.currentTimeSec,
+        best_accuracy: payload.bestAccuracy ?? 0,
+      },
+    }
+  );
+  return res.ok && res.data
+    ? { ok: true, status: res.status, data: res.data }
+    : { ok: false, status: res.status, offline: res.offline, error: res.error, data: localRecord };
+}
+
+export async function recordSongPerformance(
+  songRef: string,
+  payload: {
+    instrument: InstrumentType;
+    mode: 'learn' | 'practice' | 'performance';
+    sectionName?: string | null;
+    accuracyPct: number;
+    correctNotes: number;
+    timingIssues: number;
+    missedNotes: number;
+    durationSeconds: number;
+    usedMicrophone: boolean;
+  }
+): Promise<ApiResult<SongPerformanceSummary>> {
+  if (!getAuthToken()) {
+    return { ok: false, status: 401, error: 'Guest session stored locally' };
+  }
+  const res = await requestJson<SongPerformanceSummary>(
+    `/api/songs/${encodeURIComponent(songRef)}/performance`,
+    {
+      method: 'POST',
+      body: {
+        instrument_slug: toBackendInstrumentSlug(payload.instrument),
+        mode: payload.mode,
+        section_name: payload.sectionName ?? null,
+        accuracy_pct: Math.round(payload.accuracyPct * 10) / 10,
+        correct_notes: payload.correctNotes,
+        timing_issues: payload.timingIssues,
+        missed_notes: payload.missedNotes,
+        duration_seconds: Math.max(0, Math.round(payload.durationSeconds)),
+        used_microphone: payload.usedMicrophone,
+      },
+    }
+  );
+  return res;
+}
+
 export async function adminCreateLesson(
   payload: AdminCreateLessonPayload
 ): Promise<ApiResult<Record<string, unknown>>> {
@@ -711,7 +1026,14 @@ export const vibexApiClient = {
   setAuthToken,
   loginBackendAccount,
   fetchSongs,
+  fetchSongDetail,
+  fetchRecentSongs,
   toggleSongFavorite,
+  saveSongProgress,
+  recordSongPerformance,
+  getLocalSongProgressMap,
+  saveLocalSongProgress,
+  getLocalRecentSongIds,
   logPracticeSession,
   fetchProfileSummary,
   updateUserProfile,

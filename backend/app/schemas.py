@@ -238,12 +238,41 @@ class SongOut(BaseModel):
     instrument: str
     difficulty: str
     category: str
+    mood: Optional[str] = None
+    bpm: Optional[int] = None
+    musical_key: Optional[str] = None
+    featured: bool = False
+    description: Optional[str] = None
+    has_licensed_recording: bool = False
+    is_playable: bool = True
+    available_instruments: List[str] = []
     duration_sec: int
     audio_url: Optional[str] = None
     artwork_url: Optional[str] = None
     notes: Optional[Dict[str, Any]] = None
     is_favorite: bool = False
     created_at: Optional[datetime.datetime] = None
+
+
+class SongProgressUpsert(BaseModel):
+    instrument_slug: str = Field(..., min_length=2, max_length=50)
+    last_mode: Literal["learn", "practice", "performance"] = "learn"
+    completed_sections: List[str] = []
+    current_section_name: Optional[str] = Field(default=None, max_length=64)
+    current_time_sec: float = Field(default=0.0, ge=0.0)
+    best_accuracy: Optional[float] = Field(default=None, ge=0.0, le=100.0)
+
+
+class SongPerformanceCreate(BaseModel):
+    instrument_slug: str = Field(..., min_length=2, max_length=50)
+    mode: Literal["learn", "practice", "performance"] = "performance"
+    section_name: Optional[str] = Field(default=None, max_length=64)
+    accuracy_pct: float = Field(..., ge=0.0, le=100.0)
+    correct_notes: int = Field(default=0, ge=0)
+    timing_issues: int = Field(default=0, ge=0)
+    missed_notes: int = Field(default=0, ge=0)
+    duration_seconds: int = Field(default=0, ge=0)
+    used_microphone: bool = False
 
 
 class FavoriteToggleResponse(BaseModel):

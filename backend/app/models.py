@@ -1,5 +1,6 @@
 import datetime
 from sqlalchemy import (
+    Boolean,
     Column,
     DateTime,
     Float,
@@ -47,6 +48,12 @@ class User(Base):
     )
     achievements = relationship(
         "UserAchievement", back_populates="user", cascade="all, delete-orphan"
+    )
+    song_progress = relationship(
+        "SongLearningProgress", back_populates="user", cascade="all, delete-orphan"
+    )
+    song_performances = relationship(
+        "SongPerformanceResult", back_populates="user", cascade="all, delete-orphan"
     )
     uploaded_media = relationship("MediaAsset", back_populates="uploader")
 
@@ -166,6 +173,13 @@ class Song(Base):
     )
     difficulty = Column(String(64), index=True, default="Beginner", nullable=False)
     category = Column(String(100), index=True, default="General", nullable=False)
+    mood = Column(String(64), index=True, default="Inspiring", nullable=False)
+    bpm = Column(Integer, default=90, nullable=False)
+    time_signature = Column(String(16), default="4/4", nullable=False)
+    musical_key = Column(String(32), default="C Major", nullable=False)
+    featured = Column(Boolean, default=False, nullable=False)
+    description = Column(Text, nullable=True)
+    has_licensed_recording = Column(Boolean, default=False, nullable=False)
     duration_sec = Column(Integer, default=180, nullable=False)
     audio_url = Column(String(512), nullable=True)
     artwork_url = Column(String(512), nullable=True)
@@ -173,9 +187,136 @@ class Song(Base):
     created_at = Column(DateTime, default=utcnow, nullable=False)
 
     instrument = relationship("Instrument", back_populates="songs")
+    arrangements = relationship(
+        "SongArrangement", back_populates="song", cascade="all, delete-orphan"
+    )
     favorites = relationship(
         "FavoriteSong", back_populates="song", cascade="all, delete-orphan"
     )
+    learning_progress = relationship(
+        "SongLearningProgress", back_populates="song", cascade="all, delete-orphan"
+    )
+    performance_results = relationship(
+        "SongPerformanceResult", back_populates="song", cascade="all, delete-orphan"
+    )
+
+
+class SongArrangement(Base):
+    __tablename__ = "song_arrangements"
+    __table_args__ = (
+        UniqueConstraint("song_id", "instrument_slug", name="uq_song_instrument_arrangement"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    song_id = Column(
+        Integer, ForeignKey("songs.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    instrument_slug = Column(
+        String(50),
+        ForeignKey("instruments.slug", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    difficulty = Column(String(64), default="Beginner", nullable=False)
+    tempo_bpm = Column(Integer, default=90, nullable=False)
+    time_signature = Column(String(16), default="4/4", nullable=False)
+    musical_key = Column(String(32), default="C Major", nullable=False)
+    tuning_json = Column(Text, nullable=True)
+    chords_json = Column(Text, nullable=True)
+    strumming_pattern = Column(String(120), nullable=True)
+    playback_source = Column(String(32), default="arrangement_synth", nullable=False)
+    audio_asset_id = Column(
+        Integer, ForeignKey("media_assets.id", ondelete="SET NULL"), nullable=True
+    )
+    sections_json = Column(Text, nullable=True)
+    notes_json = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
+
+    song = relationship("Song", back_populates="arrangements")
+    sections = relationship(
+        "SongSection",
+        back_populates="arrangement",
+        cascade="all, delete-orphan",
+        order_by="SongSection.section_order.asc()",
+    )
+
+
+class SongSection(Base):
+    __tablename__ = "song_sections"
+
+    id = Column(Integer, primary_key=True, index=True)
+    arrangement_id = Column(
+        Integer,
+        ForeignKey("song_arrangements.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    section_order = Column(Integer, default=1, nullable=False)
+    name = Column(String(64), nullable=False)
+    start_time_sec = Column(Float, default=0.0, nullable=False)
+    end_time_sec = Column(Float, default=10.0, nullable=False)
+    chords_json = Column(Text, nullable=True)
+    notes_json = Column(Text, nullable=True)
+    description = Column(Text, nullable=True)
+
+    arrangement = relationship("SongArrangement", back_populates="sections")
+
+
+class SongLearningProgress(Base):
+    __tablename__ = "song_learning_progress"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "song_id",
+            "instrument_slug",
+            name="uq_user_song_inst_progress",
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    song_id = Column(
+        Integer, ForeignKey("songs.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    instrument_slug = Column(String(50), index=True, nullable=False)
+    last_mode = Column(String(32), default="learn", nullable=False)
+    completed_sections_json = Column(Text, default="[]", nullable=False)
+    current_section_name = Column(String(64), nullable=True)
+    current_time_sec = Column(Float, default=0.0, nullable=False)
+    best_accuracy = Column(Float, default=0.0, nullable=False)
+    attempts = Column(Integer, default=0, nullable=False)
+    last_played_at = Column(DateTime, default=utcnow, nullable=False)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+
+    user = relationship("User", back_populates="song_progress")
+    song = relationship("Song", back_populates="learning_progress")
+
+
+class SongPerformanceResult(Base):
+    __tablename__ = "song_performance_results"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    song_id = Column(
+        Integer, ForeignKey("songs.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    instrument_slug = Column(String(50), index=True, nullable=False)
+    mode = Column(String(32), default="performance", nullable=False)
+    section_name = Column(String(64), nullable=True)
+    accuracy_pct = Column(Float, default=0.0, nullable=False)
+    correct_notes = Column(Integer, default=0, nullable=False)
+    timing_issues = Column(Integer, default=0, nullable=False)
+    missed_notes = Column(Integer, default=0, nullable=False)
+    duration_seconds = Column(Integer, default=0, nullable=False)
+    used_microphone = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
+
+    user = relationship("User", back_populates="song_performances")
+    song = relationship("Song", back_populates="performance_results")
 
 
 class FavoriteSong(Base):
