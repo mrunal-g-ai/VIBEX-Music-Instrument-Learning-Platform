@@ -18,7 +18,6 @@ import {
 import { InstrumentType } from '../../types/vibex';
 import { SongArrangement, SongLearningMode, SongRecord } from '../../types/songs';
 import { OfficialMentorSprite } from '../common/OfficialMentorSprite';
-import { InstrumentSelector } from './InstrumentSelector';
 import {
   INSTRUMENT_UI_META,
   formatSongDuration,
@@ -28,14 +27,13 @@ import {
 
 interface SongDetailsProps {
   song: SongRecord;
-  selectedInstrument: InstrumentType;
+  activeInstrument: InstrumentType;
   selectedMode: SongLearningMode;
   loadingDetail: boolean;
-  onSelectInstrument: (inst: InstrumentType) => void;
   onSelectMode: (mode: SongLearningMode) => void;
   onBack: () => void;
   onToggleFavorite: (songId: string) => void;
-  onLaunchLearning: (instrument: InstrumentType, mode: SongLearningMode) => void;
+  onLaunchLearning: (mode: SongLearningMode) => void;
 }
 
 const MODE_OPTIONS: Array<{
@@ -66,18 +64,17 @@ const MODE_OPTIONS: Array<{
 
 export const SongDetails: React.FC<SongDetailsProps> = ({
   song,
-  selectedInstrument,
+  activeInstrument,
   selectedMode,
   loadingDetail,
-  onSelectInstrument,
   onSelectMode,
   onBack,
   onToggleFavorite,
   onLaunchLearning,
 }) => {
   const diffStyle = getDifficultyBadgeStyle(song.difficulty);
-  const instMeta = INSTRUMENT_UI_META[selectedInstrument];
-  const activeArr: SongArrangement | undefined = song.arrangements?.[selectedInstrument];
+  const instMeta = INSTRUMENT_UI_META[activeInstrument];
+  const activeArr: SongArrangement | undefined = song.arrangements?.[activeInstrument];
   const hasRealAudioFile = Boolean(song.hasLicensedRecording && song.audioUrl);
 
   return (
@@ -114,7 +111,7 @@ export const SongDetails: React.FC<SongDetailsProps> = ({
           {/* Artwork */}
           <div
             className="w-24 h-24 sm:w-32 sm:h-32 shrink-0 rounded-3xl flex items-center justify-center shadow-xl overflow-hidden border border-white/25"
-            style={{ background: song.gradient || getSongGradient(song.slug, selectedInstrument) }}
+            style={{ background: song.gradient || getSongGradient(song.slug, activeInstrument) }}
           >
             {song.artworkUrl ? (
               <img src={song.artworkUrl} alt={song.title} className="w-full h-full object-cover" />
@@ -188,9 +185,9 @@ export const SongDetails: React.FC<SongDetailsProps> = ({
             <button
               type="button"
               data-testid="start-song-learning-btn"
-              onClick={() => onLaunchLearning(selectedInstrument, selectedMode)}
+              onClick={() => onLaunchLearning(selectedMode)}
               disabled={loadingDetail && !activeArr}
-              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#F4607B] via-[#F0516E] to-[#F99E85] text-white font-black text-sm shadow-[0_10px_28px_rgba(244,96,123,0.45)] hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#F4607B] via-[#F0516E] to-[#F99E85] text-white font-black text-sm shadow-[0_10px_28px_rgba(244,96,123,0.45)] hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-60 cursor-pointer"
             >
               <Play className="w-4 h-4 fill-white" />
               <span>Start {instMeta.label} {MODE_OPTIONS.find((m) => m.id === selectedMode)?.label.split(' ')[0]}</span>
@@ -251,13 +248,28 @@ export const SongDetails: React.FC<SongDetailsProps> = ({
         </div>
       </div>
 
-      {/* Multi-Instrument Selector */}
-      <InstrumentSelector
-        song={song}
-        selectedInstrument={selectedInstrument}
-        onSelectInstrument={onSelectInstrument}
-        onLaunchInstrument={(inst) => onLaunchLearning(inst, selectedMode)}
-      />
+      {/* Single Active Instrument Summary (No inline switching; controlled globally via Profile) */}
+      <div className="rounded-[22px] bg-white/95 border border-purple-200/75 p-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div
+            className="w-11 h-11 rounded-2xl flex items-center justify-center text-xl text-white shadow-sm shrink-0"
+            style={{ background: instMeta.bgGradient }}
+          >
+            {instMeta.emoji}
+          </div>
+          <div>
+            <div className="text-xs font-black uppercase tracking-wider text-[#594EAD]/75">
+              Active Learning Instrument
+            </div>
+            <div className="text-sm sm:text-base font-black text-[#231B4D]">
+              {instMeta.label} Arrangement · Coach {instMeta.mentorName}
+            </div>
+          </div>
+        </div>
+        <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-purple-50 text-[#594EAD] border border-purple-200/70">
+          {activeArr?.notes?.length || 0} notes
+        </span>
+      </div>
 
       {/* Sections Breakdown + Recent Performances */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -278,7 +290,7 @@ export const SongDetails: React.FC<SongDetailsProps> = ({
           {activeArr?.sections && activeArr.sections.length > 0 ? (
             <div className="space-y-2">
               {activeArr.sections.map((sec) => {
-                const done = song.learningProgress?.[selectedInstrument]?.completed_sections?.includes(sec.name);
+                const done = song.learningProgress?.[activeInstrument]?.completed_sections?.includes(sec.name);
                 return (
                   <div
                     key={sec.name}

@@ -3,11 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 import {
   Flame,
-  ChevronDown,
-  Check,
   Home,
   MapPinned,
   Music,
@@ -16,13 +14,11 @@ import {
 } from 'lucide-react';
 import { useInstrument } from '../../contexts/InstrumentContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { getAllInstrumentThemes } from '../../theme/instrumentThemes';
 import {
   OfficialMentorSprite,
   getMentorForInstrument,
 } from '../common/OfficialMentorSprite';
 import { BrandLogo } from '../common/BrandLogo';
-import { InstrumentSwitcherModal } from '../theme/InstrumentSwitcherModal';
 
 interface NavbarProps {
   currentTab: string;
@@ -43,29 +39,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectTab,
   streakCount,
 }) => {
-  const { activeInstrument, setActiveInstrument, theme } = useInstrument();
+  const { activeInstrument, theme } = useInstrument();
   const { onboardingData } = useAuth();
-  const allThemes = getAllInstrumentThemes();
-  const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const activeMentor = getMentorForInstrument(activeInstrument);
   const userName = onboardingData?.name?.trim() || 'Learner';
   const userInitial = userName[0]?.toUpperCase() || 'L';
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
-        setIsSwitcherOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   return (
     <header
@@ -79,8 +58,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        {/* Left: Locked VIBEX BrandLogo + Active Instrument Chip */}
-        <div className="relative flex items-center gap-2.5 sm:gap-3" ref={dropdownRef}>
+        {/* Left: Locked VIBEX BrandLogo + Read-Only Active Instrument Chip */}
+        <div className="relative flex items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => onSelectTab('home')}
@@ -90,105 +69,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             <BrandLogo layout="horizontal" size="sm" tone="light" />
           </button>
 
-          {/* Active Instrument Chip */}
-          <button
-            type="button"
-            onClick={() => setIsSwitcherOpen(!isSwitcherOpen)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold text-white transition-all hover:bg-white/25 active:scale-95 cursor-pointer"
+          {/* Read-only Active Instrument Indicator (Switching occurs exclusively in Profile) */}
+          <div
+            data-testid="navbar-active-instrument-badge"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold text-white"
             style={{
               background: 'rgba(255, 255, 255, 0.16)',
               borderColor: 'rgba(255, 255, 255, 0.30)',
               boxShadow:
                 '0 4px 12px rgba(34, 24, 80, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
             }}
-            title="Switch learning instrument"
+            title="Active learning instrument (change in Profile)"
           >
             <span className="text-sm leading-none">{theme.icon}</span>
             <span className="whitespace-nowrap">{theme.name}</span>
-            <ChevronDown
-              className={`w-3.5 h-3.5 text-white/85 transition-transform duration-200 ${
-                isSwitcherOpen ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
-
-          {/* Instrument Switcher Dropdown */}
-          {isSwitcherOpen && (
-            <div
-              className="absolute top-full left-0 mt-2.5 w-64 rounded-[24px] p-3 z-50 border"
-              style={{
-                background: 'rgba(255, 249, 253, 0.98)',
-                backdropFilter: 'blur(20px)',
-                borderColor: 'rgba(255, 255, 255, 0.92)',
-                boxShadow:
-                  '0 18px 42px rgba(42, 28, 96, 0.36), inset 0 2px 0 rgba(255, 255, 255, 1)',
-              }}
-            >
-              <div className="flex items-center justify-between px-2.5 py-1 mb-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#625B84]">
-                  Switch Instrument
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSwitcherOpen(false);
-                    setIsModalOpen(true);
-                  }}
-                  className="text-[11px] font-extrabold text-[#F4607B] hover:underline cursor-pointer"
-                >
-                  View All
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                {allThemes.map((instTheme) => {
-                  const isSelected = instTheme.id === activeInstrument;
-
-                  return (
-                    <button
-                      key={instTheme.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveInstrument(instTheme.id);
-                        setIsSwitcherOpen(false);
-                      }}
-                      className={`flex items-center justify-between p-2.5 rounded-2xl border transition-all text-left cursor-pointer ${
-                        isSelected
-                          ? 'bg-[#F4607B]/12 border-[#F4607B] shadow-sm'
-                          : 'bg-transparent border-transparent hover:bg-[#594EAD]/8'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-xl leading-none">
-                          {instTheme.icon}
-                        </span>
-                        <div>
-                          <span className="font-extrabold text-xs block text-[#2D2654]">
-                            {instTheme.name}
-                          </span>
-                          <span className="text-[10px] font-semibold text-[#625B84]">
-                            {instTheme.kingdomName}
-                          </span>
-                        </div>
-                      </div>
-
-                      {isSelected && (
-                        <span
-                          className="w-5 h-5 rounded-full flex items-center justify-center text-white"
-                          style={{
-                            background:
-                              'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-                          }}
-                        >
-                          <Check className="w-3 h-3" strokeWidth={3} />
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          </div>
         </div>
 
         {/* Center: Hidden on mobile & tablet (bottom dock handles nav); kept consistent if reused */}
@@ -278,11 +173,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
       </div>
-
-      <InstrumentSwitcherModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
     </header>
   );
 };

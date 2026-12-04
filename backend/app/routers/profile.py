@@ -24,22 +24,12 @@ router = APIRouter(prefix="/api/profile", tags=["Profile"])
 
 
 def _build_profile_response(user: User, db: Session) -> ProfileResponse:
-    lessons_completed = (
-        db.query(LessonProgress)
-        .filter(LessonProgress.user_id == user.id, LessonProgress.status == "completed")
-        .count()
+    all_progress = (
+        db.query(LessonProgress).filter(LessonProgress.user_id == user.id).all()
     )
-    lessons_in_progress = (
-        db.query(LessonProgress)
-        .filter(LessonProgress.user_id == user.id, LessonProgress.status == "in_progress")
-        .count()
-    )
-    total_stars = (
-        db.query(func.coalesce(func.sum(LessonProgress.stars), 0))
-        .filter(LessonProgress.user_id == user.id)
-        .scalar()
-        or 0
-    )
+    lessons_completed = sum(1 for r in all_progress if r.status == "completed")
+    lessons_in_progress = sum(1 for r in all_progress if r.status == "in_progress")
+    total_stars = sum(r.stars or 0 for r in all_progress)
 
     practice_sessions = (
         db.query(PracticeSession).filter(PracticeSession.user_id == user.id).all()
@@ -51,6 +41,25 @@ def _build_profile_response(user: User, db: Session) -> ProfileResponse:
     average_accuracy = (
         round(sum(accuracy_values) / len(accuracy_values), 1) if accuracy_values else 0.0
     )
+
+    per_instrument = {}
+    for slug in ("keyboard", "guitar", "violin", "bansuri"):
+        inst_prog = [
+            r for r in all_progress
+            if (r.instrument_slug == "piano" and slug == "keyboard") or r.instrument_slug == slug
+        ]
+        inst_sess = [
+            s for s in practice_sessions
+            if (s.instrument_slug == "piano" and slug == "keyboard") or s.instrument_slug == slug
+        ]
+        inst_sec = sum(s.duration_seconds or 0 for s in inst_sess)
+        per_instrument[slug] = {
+            "lessons_completed": sum(1 for r in inst_prog if r.status == "completed"),
+            "lessons_in_progress": sum(1 for r in inst_prog if r.status == "in_progress"),
+            "total_stars": sum(r.stars or 0 for r in inst_prog),
+            "practice_sessions_count": len(inst_sess),
+            "practice_minutes": round(inst_sec / 60),
+        }
 
     favorite_songs_count = (
         db.query(FavoriteSong).filter(FavoriteSong.user_id == user.id).count()
@@ -86,6 +95,8 @@ def _build_profile_response(user: User, db: Session) -> ProfileResponse:
         total_notes_played=int(total_notes_played),
         favorite_songs_count=favorite_songs_count,
         achievements_unlocked=len(achievements_list),
+        selected_instrument=user.selected_instrument,
+        per_instrument=per_instrument,
     )
 
     return ProfileResponse(

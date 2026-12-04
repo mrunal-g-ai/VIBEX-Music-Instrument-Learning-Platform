@@ -16,6 +16,7 @@ import { InstrumentType } from '../../types/vibex';
 
 export interface RecentlyPlayedProps {
   onSeeAllSongs: () => void;
+  activeInstrument?: InstrumentType;
 }
 
 const INSTRUMENT_LABEL_MAP: Record<string, string> = {
@@ -137,23 +138,36 @@ function getMelodyForSong(item: RecentlyPlayedItem): MelodyStep[] {
 
 export const RecentlyPlayed: React.FC<RecentlyPlayedProps> = ({
   onSeeAllSongs,
+  activeInstrument,
 }) => {
+  const filterByInstrument = useCallback(
+    (list: RecentlyPlayedItem[]): RecentlyPlayedItem[] => {
+      if (!activeInstrument) return list.slice(0, 3);
+      return list
+        .filter((entry) => normalizeInstrumentType(String(entry.instrument)) === activeInstrument)
+        .slice(0, 3);
+    },
+    [activeInstrument]
+  );
+
   const [items, setItems] = useState<RecentlyPlayedItem[]>(() =>
-    getRecentlyPlayed(3)
+    filterByInstrument(getRecentlyPlayed())
   );
   const [playingId, setPlayingId] = useState<string | null>(null);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
-    const refresh = () => setItems(getRecentlyPlayed(3));
+    const refresh = () => setItems(filterByInstrument(getRecentlyPlayed()));
     refresh();
     window.addEventListener(HISTORY_UPDATED_EVENT, refresh);
+    window.addEventListener('vibex:instrument-changed', refresh);
     window.addEventListener('storage', refresh);
     return () => {
       window.removeEventListener(HISTORY_UPDATED_EVENT, refresh);
+      window.removeEventListener('vibex:instrument-changed', refresh);
       window.removeEventListener('storage', refresh);
     };
-  }, []);
+  }, [filterByInstrument]);
 
   const stopPreview = useCallback(() => {
     timersRef.current.forEach((timerId) => window.clearTimeout(timerId));

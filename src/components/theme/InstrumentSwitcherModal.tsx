@@ -17,7 +17,7 @@ export const InstrumentSwitcherModal: React.FC<InstrumentSwitcherModalProps> = (
   isOpen,
   onClose,
 }) => {
-  const { activeInstrument, setActiveInstrument, theme } = useInstrument();
+  const { activeInstrument, changeInstrumentFromProfile, theme } = useInstrument();
   const allThemes = getAllInstrumentThemes();
 
   if (!isOpen) return null;
@@ -74,7 +74,7 @@ export const InstrumentSwitcherModal: React.FC<InstrumentSwitcherModalProps> = (
               <button
                 key={instTheme.id}
                 onClick={() => {
-                  setActiveInstrument(instTheme.id);
+                  void changeInstrumentFromProfile(instTheme.id);
                   onClose();
                 }}
                 className={`clay-card relative p-4 rounded-2xl border text-left flex flex-col gap-3 transition-all hover:scale-[1.02] cursor-pointer ${

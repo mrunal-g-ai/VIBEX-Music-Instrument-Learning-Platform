@@ -51,7 +51,6 @@ interface SongLearningShellProps {
   initialInstrument: InstrumentType;
   initialMode: SongLearningMode;
   onExit: () => void;
-  onSwitchInstrument?: (inst: InstrumentType) => void;
 }
 
 const SPEED_STEPS = [0.5, 0.75, 1, 1.25];
@@ -81,9 +80,8 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
   initialInstrument,
   initialMode,
   onExit,
-  onSwitchInstrument,
 }) => {
-  const [instrument, setInstrument] = useState<InstrumentType>(initialInstrument);
+  const instrument = initialInstrument;
   const [mode, setMode] = useState<SongLearningMode>(initialMode);
   const [speed, setSpeed] = useState<number>(initialMode === 'learn' ? 0.75 : 1);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -485,12 +483,6 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
     [notes, currentTimeSec]
   );
 
-  const handleInstrumentChange = (nextInst: InstrumentType) => {
-    syncRef.current?.pause();
-    setInstrument(nextInst);
-    onSwitchInstrument?.(nextInst);
-  };
-
   return (
     <div
       ref={containerRef}
@@ -762,34 +754,15 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
               </button>
             </div>
 
-            {/* Switch Instrument */}
-            <div className="space-y-2">
-              <label className="text-xs font-extrabold uppercase tracking-wider text-white/70">
-                Instrument Interface
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                {song.availableInstruments.map((inst) => {
-                  const meta = INSTRUMENT_UI_META[inst];
-                  return (
-                    <button
-                      key={inst}
-                      type="button"
-                      onClick={() => {
-                        handleInstrumentChange(inst);
-                        setShowSettings(false);
-                      }}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border ${
-                        instrument === inst
-                          ? 'bg-[#F4607B] border-white text-white'
-                          : 'bg-white/10 border-white/15 text-white/85 hover:bg-white/20'
-                      }`}
-                    >
-                      <span>{meta.emoji}</span>
-                      <span>{meta.label}</span>
-                    </button>
-                  );
-                })}
+            {/* Read-only Active Instrument Info (Global preference changed only in Profile) */}
+            <div className="rounded-2xl bg-white/8 border border-white/15 px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold">
+                <span className="text-base">{instMeta.emoji}</span>
+                <span>{instMeta.label} Play-Along</span>
               </div>
+              <span className="text-[10px] font-semibold text-white/65">
+                Change in Profile
+              </span>
             </div>
 
             {/* Mode Switcher */}

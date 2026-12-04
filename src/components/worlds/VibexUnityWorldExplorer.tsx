@@ -662,7 +662,6 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   activeInstrument,
   onNavigateToPractice,
 }) => {
-  const { setActiveInstrument } = useInstrument();
   const progressService = useRef(UnifiedKingdomProgressService.getInstance());
   const outerFrameRef = useRef<HTMLDivElement | null>(null);
   const scrollViewportRef = useRef<HTMLDivElement | null>(null);
@@ -1026,12 +1025,6 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     setActiveLessonNode(null);
   }, [activeInstrument]);
 
-  const handleSelectInstrument = (nextInstrument: InstrumentType) => {
-    if (nextInstrument !== activeInstrument) {
-      setActiveInstrument(nextInstrument);
-    }
-  };
-
   const handleNodeTap = useCallback(
     (node: ResolvedMapLessonNode) => {
       if (suppressNextClickRef.current) {
@@ -1213,48 +1206,24 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               '0 10px 28px rgba(28, 16, 68, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.38)',
           }}
         >
-          {/* Row 1: 4 Instrument World Pills */}
+          {/* Row 1: Read-Only Active Kingdom Badge (Single Primary Instrument) */}
           <div
-            className="w-full sm:w-auto flex items-center justify-center gap-1 shrink-0"
-            role="tablist"
-            aria-label="Select Instrument World"
+            data-testid="map-active-kingdom-badge"
+            className="flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full font-black text-white text-xs sm:text-sm shrink-0"
+            style={{
+              background: activeWorld.ribbonGradient,
+              boxShadow:
+                '0 3px 12px rgba(244, 96, 123, 0.48), inset 0 1.5px 0 rgba(255, 255, 255, 0.55)',
+              border: '1.5px solid rgba(255, 255, 255, 0.72)',
+            }}
           >
-            {WORLDS.map((world) => {
-              const isActive = world.id === activeInstrument;
-              return (
-                <button
-                  key={world.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleSelectInstrument(world.id)}
-                  className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 py-1 text-[11px] sm:text-xs sm:px-3 sm:py-1.5 rounded-full font-black transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'text-white scale-[1.02]'
-                      : 'text-white/85 hover:text-white hover:bg-white/15'
-                  }`}
-                  style={
-                    isActive
-                      ? {
-                          background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-                          boxShadow:
-                            '0 3px 12px rgba(244, 96, 123, 0.52), inset 0 1.5px 0 rgba(255, 255, 255, 0.55)',
-                          border: '1.5px solid rgba(255, 255, 255, 0.72)',
-                        }
-                      : {
-                          background: 'rgba(255, 255, 255, 0.12)',
-                          border: '1px solid rgba(255, 255, 255, 0.2)',
-                        }
-                  }
-                >
-                  <span className="text-[11px] sm:text-xs leading-none shrink-0" aria-hidden="true">
-                    {world.icon}
-                  </span>
-                  <span className="hidden lg:inline">{world.worldName}</span>
-                  <span className="lg:hidden">{world.shortLabel}</span>
-                </button>
-              );
-            })}
+            <span className="text-sm leading-none shrink-0" aria-hidden="true">
+              {activeWorld.icon}
+            </span>
+            <span>{activeWorld.worldName}</span>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20">
+              {activeWorld.mentorName}
+            </span>
           </div>
 
           {/* Mobile (< sm) Compact Sub-Pill: Act · X/36 · ★ Y (Clean Row 2, ZERO overlap!) */}

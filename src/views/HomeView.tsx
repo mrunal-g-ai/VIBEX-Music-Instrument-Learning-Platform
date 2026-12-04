@@ -66,7 +66,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     };
   }, []);
 
-  // Optional non-blocking backend /api/profile sync when authenticated (zero fabricated fallback)
+  // Optional non-blocking backend /api/profile sync when authenticated (scoped to activeInstrument)
   useEffect(() => {
     let active = true;
     const token = vibexApiClient.getAuthToken();
@@ -74,10 +74,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
     vibexApiClient.fetchProfileSummary().then((res) => {
       if (!active || !res.ok || !res.data) return;
-      if (typeof res.data.totalPracticeMinutes === 'number' && res.data.totalPracticeMinutes > 0) {
-        setServerPracticeMinutes(res.data.totalPracticeMinutes);
-      }
-      if (typeof res.data.streakDays === 'number' && res.data.streakDays > 0) {
+      const instBreakdown = res.data.perInstrument?.[activeInstrument];
+      const mins =
+        instBreakdown !== undefined
+          ? instBreakdown.practiceMinutes
+          : res.data.totalPracticeMinutes || 0;
+      setServerPracticeMinutes(mins);
+      if (typeof res.data.streakDays === 'number') {
         setServerStreakDays(res.data.streakDays);
       }
     });
@@ -85,28 +88,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
     return () => {
       active = false;
     };
-  }, []);
+  }, [activeInstrument, refreshTick]);
 
   const progressService = UnifiedKingdomProgressService.getInstance();
 
   const progressMetrics = useMemo(() => {
-    const byInstrument = ALL_INSTRUMENTS.reduce((acc, inst) => {
-      acc[inst] = progressService.getInstrumentStats(inst);
-      return acc;
-    }, {} as Record<InstrumentType, ReturnType<typeof progressService.getInstrumentStats>>);
-
-    const overallCompleted = ALL_INSTRUMENTS.reduce(
-      (sum, inst) => sum + byInstrument[inst].completedCount,
-      0
-    );
-    const overallTotal = ALL_INSTRUMENTS.reduce(
-      (sum, inst) => sum + byInstrument[inst].totalCount,
-      0
-    );
-    const overallPercent =
-      overallTotal > 0 ? Math.round((overallCompleted / overallTotal) * 100) : 0;
-
-    const activeStats = byInstrument[activeInstrument];
+    // Strictly isolate progress & metrics to the user's selected_instrument
+    const activeStats = progressService.getInstrumentStats(activeInstrument);
     const currentLessonNumber = progressService.getCurrentLessonNumber(activeInstrument);
     const activeLessonStatus = progressService.getLessonStatus(
       activeInstrument,
@@ -115,20 +103,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
     const hasStartedOrCompleted =
       activeStats.completedCount > 0 || activeLessonStatus === 'in_progress';
 
-    const localPracticeMinutes = getTotalPracticeMinutes();
-    const sessionDurationSeconds = vibexApiClient
+    const instSessions = vibexApiClient
       .getLocalPracticeSessions()
-      .reduce((sum, s) => sum + (Number.isFinite(s.durationSeconds) ? s.durationSeconds : 0), 0);
+      .filter((s) => {
+        const norm = (s.instrument || '').toLowerCase();
+        if (activeInstrument === 'keyboard') return norm === 'keyboard' || norm === 'piano';
+        return norm === activeInstrument;
+      });
+    const sessionDurationSeconds = instSessions.reduce(
+      (sum, s) => sum + (Number.isFinite(s.durationSeconds) ? s.durationSeconds : 0),
+      0
+    );
     const sessionMinutes = sessionDurationSeconds > 0 ? Math.round(sessionDurationSeconds / 60) : 0;
 
     return {
       activeStats,
       currentLessonNumber,
       hasStartedOrCompleted,
-      overallCompleted,
-      overallTotal,
-      overallPercent,
-      localPracticeMinutes: Math.max(localPracticeMinutes, sessionMinutes),
+      overallCompleted: activeStats.completedCount,
+      overallTotal: activeStats.totalCount,
+      overallPercent: activeStats.progressPercent,
+      localPracticeMinutes: sessionMinutes,
     };
   }, [progressService, activeInstrument, refreshTick]);
 
@@ -166,7 +161,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {
         id: 'practice-summary',
         title: `${effectiveStreak}-Day Streak · ${effectivePracticeMinutes} min`,
-        body: `${progressMetrics.overallCompleted} lessons completed across all VIBEX worlds.`,
+        body: `${progressMetrics.overallCompleted} of ${progressMetrics.overallTotal} lessons completed in ${activeKingdom.name}.`,
         accent: '#F6D781',
       },
     ],
@@ -228,8 +223,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </div>
 
-        {/* SECTION D: Recently Played Songs (Max 3 Real Persisted Items or Honest Empty State) */}
-        <RecentlyPlayed onSeeAllSongs={onNavigateToSongs} />
+        {/* SECTION D: Recently Played Songs (Scoped to user's selected_instrument) */}
+        <RecentlyPlayed
+          onSeeAllSongs={onNavigateToSongs}
+          activeInstrument={activeInstrument}
+        />
       </div>
     </div>
   );

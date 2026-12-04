@@ -189,20 +189,15 @@ export const MusicalKingdomAdventureView: React.FC<MusicalKingdomAdventureViewPr
           </div>
         </div>
 
-        {/* Discrete Instrument Switcher button - Clay Pill */}
-        <button
-          onClick={() => setIsSwitcherModalOpen(true)}
-          className="clay-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono font-bold transition-transform hover:scale-105 shrink-0"
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-mono font-bold shrink-0"
           style={{
             backgroundColor: theme.palette.bgSurface,
             borderColor: theme.palette.borderMedium,
             color: theme.palette.primary,
           }}
-          title="Switch to another musical kingdom"
         >
-          <Repeat className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Switch Instrument</span>
-        </button>
+          <span>{currentKingdom.name}</span>
+        </div>
       </div>
 
       {/* 2. STICKY TOP CLAYMORPHIC HUD */}

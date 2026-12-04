@@ -17,6 +17,11 @@ import {
   ProfileSummaryDto,
   PracticeSessionRecord,
 } from '../services/vibexApiClient';
+import {
+  INSTRUMENT_PREFERENCE_LIST,
+  getInstrumentPreferenceMeta,
+} from '../services/instrumentPreferenceService';
+import { OfficialMentorSprite } from '../components/common/OfficialMentorSprite';
 import { AdminContentModal } from '../components/admin/AdminContentModal';
 import {
   Settings,
@@ -35,6 +40,10 @@ import {
   Sparkles,
   Lock,
   User as UserIcon,
+  ArrowRight,
+  AlertCircle,
+  RefreshCw,
+  X,
 } from 'lucide-react';
 
 interface ProfileViewProps {
@@ -78,9 +87,18 @@ const FEATURED_SONG_LOOKUP: Record<string, { title: string; artist: string; inst
 
 export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
   const { onboardingData, login, logout } = useAuth();
-  const { activeInstrument, setActiveInstrument, theme } = useInstrument();
+  const {
+    activeInstrument,
+    changeInstrumentFromProfile,
+    isSwitchingInstrument,
+    switchError,
+    theme,
+  } = useInstrument();
 
   const [showSettings, setShowSettings] = useState<boolean>(false);
+  const [showChangeInstrumentModal, setShowChangeInstrumentModal] = useState<boolean>(false);
+  const [pendingInstrument, setPendingInstrument] = useState<InstrumentType | null>(null);
+  const [instrumentSwitchNotice, setInstrumentSwitchNotice] = useState<string | null>(null);
   const [showAdminModal, setShowAdminModal] = useState<boolean>(false);
   const [backendProfile, setBackendProfile] = useState<ProfileSummaryDto | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
@@ -321,7 +339,26 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
     : theme.kingdomName;
 
   const isAdminUser = backendProfile?.role === 'admin';
-  const allThemes = getAllInstrumentThemes();
+  const activeMeta = getInstrumentPreferenceMeta(activeInstrument);
+
+  const handleConfirmInstrumentSwitch = async () => {
+    if (!pendingInstrument || pendingInstrument === activeInstrument) return;
+    const prevLabel = activeMeta.label;
+    const nextMeta = getInstrumentPreferenceMeta(pendingInstrument);
+    const res = await changeInstrumentFromProfile(pendingInstrument);
+    if (res.ok) {
+      setShowChangeInstrumentModal(false);
+      setPendingInstrument(null);
+      setInstrumentSwitchNotice(
+        `Switched primary instrument to ${nextMeta.label} (${nextMeta.mentorName}). Your ${prevLabel} progress remains saved.`
+      );
+      const refreshed = await vibexApiClient.fetchProfileSummary();
+      if (refreshed.ok && refreshed.data) {
+        setBackendProfile(refreshed.data);
+      }
+      window.setTimeout(() => setInstrumentSwitchNotice(null), 5000);
+    }
+  };
 
   const handleSaveProfileName = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -496,7 +533,78 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
         ))}
       </div>
 
-      {/* 3. Account Settings Drawer (Edit Display Name, Avatar, Active Instrument, Sign Out) */}
+      {/* 2B. Learning Preferences Card (Authoritative Instrument Switcher) */}
+      <div
+        style={CREAM_CARD_STYLE}
+        data-testid="profile-learning-preferences"
+        className="p-5 flex flex-col gap-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div
+              className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-md text-white shrink-0"
+              style={{
+                background: `linear-gradient(135deg, ${activeMeta.accentHex} 0%, #594EAD 100%)`,
+              }}
+            >
+              {activeMeta.emoji}
+            </div>
+            <div>
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#594EAD]/75">
+                Learning Preferences · Primary Instrument
+              </div>
+              <h2
+                data-testid="profile-current-instrument-label"
+                className="text-xl font-black text-[#2D2654] leading-tight mt-0.5"
+              >
+                {activeMeta.label}
+              </h2>
+              <div className="flex items-center gap-2 text-xs font-bold text-[#6A5D9C] mt-1">
+                <span>{activeMeta.kingdomName}</span>
+                <span>·</span>
+                <span className="inline-flex items-center gap-1">
+                  <OfficialMentorSprite
+                    mentor={activeMeta.mentorId}
+                    variant="chibi"
+                    expression="encouraging"
+                    size={18}
+                    shape="circle"
+                  />
+                  Mentor: {activeMeta.mentorName}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            data-testid="profile-change-instrument-btn"
+            onClick={() => {
+              setPendingInstrument(null);
+              setShowChangeInstrumentModal(true);
+            }}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black text-white shadow-md hover:brightness-105 active:scale-95 transition-all cursor-pointer shrink-0"
+            style={{
+              background: 'linear-gradient(135deg, #594EAD 0%, #F4607B 100%)',
+            }}
+          >
+            <RefreshCw className="w-4 h-4" />
+            <span>Change Instrument</span>
+          </button>
+        </div>
+
+        {instrumentSwitchNotice && (
+          <div
+            data-testid="instrument-switch-success-banner"
+            className="rounded-2xl bg-[#EBF8EE] border border-[#78C681] px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-[#1F6A2D]"
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{instrumentSwitchNotice}</span>
+          </div>
+        )}
+      </div>
+
+      {/* 3. Account Settings Drawer (Edit Display Name, Avatar, Sign Out) */}
       {showSettings && (
         <div style={CREAM_CARD_STYLE} className="p-5 flex flex-col gap-5 animate-in fade-in duration-150">
           <div className="flex items-center justify-between border-b border-[#594EAD]/15 pb-3">
@@ -576,31 +684,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             </div>
           </div>
 
-          {/* Switch Active Instrument */}
-          <div>
-            <p className="text-xs font-extrabold text-[#4B3F84] mb-2">Active Instrument Kingdom</p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {allThemes.map((t) => {
-                const isSelected = t.id === activeInstrument;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setActiveInstrument(t.id)}
-                    className="p-2.5 rounded-2xl text-left flex items-center gap-2 transition-all cursor-pointer"
-                    style={{
-                      background: isSelected ? '#594EAD' : '#F4F0FA',
-                      color: isSelected ? '#FFFFFF' : '#2D2654',
-                    }}
-                  >
-                    <span className="text-lg">{t.icon}</span>
-                    <span className="text-xs font-extrabold truncate">{t.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Sign Out */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#594EAD]/15">
             <div className="flex items-center gap-1.5">
@@ -634,11 +717,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
         </div>
       )}
 
-      {/* 4. My Instruments Colour-Coded Progress Bars */}
+      {/* 4. Historical Progress Across Instruments (Isolated Per Instrument) */}
       <div style={CREAM_CARD_STYLE} className="p-5 flex flex-col gap-3.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-black text-[#2D2654]">My Instruments</h2>
-          <span className="text-xs font-bold text-[#6A5D9C]">Tap to switch active world</span>
+          <h2 className="text-base font-black text-[#2D2654]">Instrument Progress History</h2>
+          <span className="text-xs font-bold text-[#6A5D9C]">Preserved independently per instrument</span>
         </div>
 
         <div className="flex flex-col gap-3">
@@ -646,11 +729,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             const instStats = statsByInstrument[item.id];
             const isSelected = activeInstrument === item.id;
             return (
-              <button
+              <div
                 key={item.id}
-                type="button"
-                onClick={() => setActiveInstrument(item.id)}
-                className="w-full text-left flex flex-col gap-1.5 p-3 rounded-2xl transition-all cursor-pointer"
+                data-testid={`profile-progress-row-${item.id}`}
+                className="w-full text-left flex flex-col gap-1.5 p-3 rounded-2xl transition-all"
                 style={{
                   background: isSelected ? '#F3EEFB' : '#FAF7FD',
                   border: isSelected
@@ -684,11 +766,159 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                     }}
                   />
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>
       </div>
+
+      {/* Dedicated Sign Out Bar for quick session access */}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          data-testid="profile-signout-btn"
+          onClick={() => {
+            vibexApiClient.setAuthToken(null);
+            logout();
+          }}
+          className="px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-sm"
+          style={{
+            background: '#FFF0F3',
+            color: '#C93B58',
+            border: '1px solid #F4607B',
+          }}
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          <span>Sign Out</span>
+        </button>
+      </div>
+
+      {/* Change Instrument Modal with Explicit Confirmation */}
+      {showChangeInstrumentModal && (
+        <div
+          data-testid="change-instrument-modal"
+          className="fixed inset-0 z-[75] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            style={CREAM_CARD_STYLE}
+            className="w-full max-w-lg p-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-black text-[#2D2654]">
+                {pendingInstrument ? 'Confirm Instrument Switch' : 'Change Primary Instrument'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowChangeInstrumentModal(false);
+                  setPendingInstrument(null);
+                }}
+                className="w-8 h-8 rounded-full bg-[#F4F0FA] text-[#594EAD] flex items-center justify-center hover:bg-[#E7E0F6] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {switchError && (
+              <div className="rounded-2xl bg-[#FFF0F3] border border-[#F4607B] p-3 flex items-center gap-2 text-xs font-bold text-[#A6233E]">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{switchError}</span>
+              </div>
+            )}
+
+            {!pendingInstrument ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {INSTRUMENT_PREFERENCE_LIST.map((inst) => {
+                  const isCurrent = inst.id === activeInstrument;
+                  const instStats = statsByInstrument[inst.id];
+                  return (
+                    <button
+                      key={inst.id}
+                      type="button"
+                      disabled={isCurrent}
+                      data-testid={`choose-instrument-${inst.id}`}
+                      onClick={() => setPendingInstrument(inst.id)}
+                      className={`p-4 rounded-2xl border-2 text-left flex flex-col gap-2 transition-all ${
+                        isCurrent
+                          ? 'bg-[#F4F0FA] border-[#594EAD]/35 opacity-75 cursor-default'
+                          : 'bg-white border-[#594EAD]/20 hover:border-[#F4607B] hover:shadow-md cursor-pointer'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-3xl">{inst.emoji}</span>
+                        {isCurrent ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#594EAD] text-white">
+                            Current
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-bold text-[#6A5D9C]">
+                            {instStats.progressPercent}% saved
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <div className="font-black text-sm text-[#2D2654]">{inst.label}</div>
+                        <div className="text-[11px] font-semibold text-[#6A5D9C]">
+                          Mentor: {inst.mentorName} · {inst.kingdomName}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              (() => {
+                const targetMeta = getInstrumentPreferenceMeta(pendingInstrument);
+                const currentStats = statsByInstrument[activeInstrument];
+                const targetStats = statsByInstrument[pendingInstrument];
+                return (
+                  <div className="space-y-4">
+                    <div className="rounded-2xl bg-[#F4F0FA] border border-[#594EAD]/20 p-4 space-y-2.5 text-xs text-[#2D2654]">
+                      <div className="flex items-center justify-center gap-3 text-base font-black">
+                        <span>
+                          {activeMeta.emoji} {activeMeta.label}
+                        </span>
+                        <ArrowRight className="w-4 h-4 text-[#F4607B]" />
+                        <span style={{ color: targetMeta.accentHex }}>
+                          {targetMeta.emoji} {targetMeta.label}
+                        </span>
+                      </div>
+                      <p className="leading-relaxed">
+                        Your entire VIBEX learning experience—<strong>Home, Map, Lessons, Practice, and Songs</strong>—will switch to <strong>{targetMeta.label}</strong> with mentor <strong>{targetMeta.mentorName}</strong>.
+                      </p>
+                      <p className="leading-relaxed text-[#2E8540] font-bold">
+                        Your existing {activeMeta.label} progress ({currentStats.completedCount} lessons · {currentStats.progressPercent}%) stays safely saved ({targetMeta.label} currently {targetStats.progressPercent}%).
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setPendingInstrument(null)}
+                        disabled={isSwitchingInstrument}
+                        className="flex-1 py-2.5 px-4 rounded-xl bg-[#F4F0FA] text-[#594EAD] font-bold text-xs hover:bg-[#E7E0F6] cursor-pointer"
+                      >
+                        Back
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="confirm-instrument-switch-btn"
+                        disabled={isSwitchingInstrument}
+                        onClick={() => void handleConfirmInstrumentSwitch()}
+                        className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F4607B] to-[#594EAD] text-white font-black text-xs shadow-md hover:brightness-105 disabled:opacity-60 cursor-pointer"
+                      >
+                        {isSwitchingInstrument
+                          ? 'Switching...'
+                          : `Confirm Switch to ${targetMeta.label}`}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 5. Two-Column Grid: Recently Completed Lessons & Favourite Songs */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

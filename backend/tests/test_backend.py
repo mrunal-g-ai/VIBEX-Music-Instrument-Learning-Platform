@@ -884,6 +884,86 @@ class TestVibexBackendAPI(unittest.TestCase):
             finally:
                 mig_engine.dispose()
 
+    def test_global_single_instrument_lifecycle_and_progress_isolation(self):
+        # 1. New user selects Guitar during onboarding registration
+        auth = self._register_and_get_token(
+            "single_inst@vibex.music",
+            username="Global Learner",
+            password="Password123!",
+            instrument="guitar",
+        )
+        self.assertEqual(auth["selected_instrument"], "guitar")
+        headers = {"Authorization": f"Bearer {auth['access_token']}"}
+
+        # 2. Complete a Guitar lesson
+        g_prog = self.client.post(
+            "/api/progress/lessons/guitar-m1-l1",
+            headers=headers,
+            json={"status": "completed", "stars": 3, "score": 95.0},
+        )
+        self.assertEqual(g_prog.status_code, 200)
+
+        # 3. Save song progress on Piano - MUST NOT silently overwrite user's selected_instrument
+        s_prog = self.client.post(
+            "/api/songs/song_tum_hi_ho/progress",
+            headers=headers,
+            json={
+                "instrument_slug": "piano",
+                "last_mode": "practice",
+                "completed_sections": ["Intro"],
+                "current_time_sec": 3.2,
+            },
+        )
+        self.assertEqual(s_prog.status_code, 200)
+        me_after_song = self.client.get("/api/auth/me", headers=headers).json()
+        self.assertEqual(me_after_song["selected_instrument"], "guitar")
+
+        # 4. Switch to Piano ('piano' normalizes to 'keyboard') via Profile endpoint
+        switch_res = self.client.patch(
+            "/api/profile",
+            headers=headers,
+            json={"selected_instrument": "piano"},
+        )
+        self.assertEqual(switch_res.status_code, 200, msg=switch_res.text)
+        self.assertEqual(switch_res.json()["user"]["selected_instrument"], "keyboard")
+
+        # Complete a Piano lesson while Guitar remains saved separately
+        k_prog = self.client.post(
+            "/api/progress/lessons/keyboard-m1-l1",
+            headers=headers,
+            json={"status": "completed", "stars": 2, "score": 88.0},
+        )
+        self.assertEqual(k_prog.status_code, 200)
+
+        # 5. Re-login and verify selected_instrument + isolated per-instrument progress both persist
+        relogin = self.client.post(
+            "/api/auth/login",
+            json={"email": "single_inst@vibex.music", "password": "Password123!"},
+        )
+        self.assertEqual(relogin.status_code, 200)
+        re_data = relogin.json()
+        self.assertEqual(re_data["selected_instrument"], "keyboard")
+
+        prof = self.client.get(
+            "/api/profile",
+            headers={"Authorization": f"Bearer {re_data['access_token']}"},
+        ).json()
+        per_inst = prof["stats"]["per_instrument"]
+        self.assertEqual(per_inst["guitar"]["lessons_completed"], 1)
+        self.assertEqual(per_inst["keyboard"]["lessons_completed"], 1)
+        self.assertEqual(per_inst["violin"]["lessons_completed"], 0)
+        self.assertEqual(per_inst["bansuri"]["lessons_completed"], 0)
+
+        # 6. Cycle Violin & Bansuri cleanly via Profile
+        for target in ("violin", "bansuri"):
+            sw = self.client.patch(
+                "/api/profile",
+                headers=headers,
+                json={"selected_instrument": target},
+            )
+            self.assertEqual(sw.status_code, 200)
+            self.assertEqual(sw.json()["user"]["selected_instrument"], target)
+
 
 if __name__ == "__main__":
     unittest.main()

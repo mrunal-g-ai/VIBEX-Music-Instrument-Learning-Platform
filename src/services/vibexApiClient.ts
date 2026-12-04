@@ -103,13 +103,23 @@ export interface PracticeSessionRecord {
   synced: boolean;
 }
 
+export interface ProfileInstrumentBreakdown {
+  lessonsCompleted: number;
+  lessonsInProgress: number;
+  totalStars: number;
+  practiceSessionsCount: number;
+  practiceMinutes: number;
+}
+
 export interface ProfileSummaryDto {
   id?: number;
   name: string;
   email?: string;
   role: 'learner' | 'admin';
   avatar?: string;
-  activeInstrument?: string;
+  activeInstrument?: InstrumentType;
+  selectedInstrument?: InstrumentType;
+  experienceLevel?: string;
   level: number;
   totalXp: number;
   lessonsCompleted: number;
@@ -119,6 +129,7 @@ export interface ProfileSummaryDto {
   favoriteSongIds: string[];
   practiceSessionsCount: number;
   totalPracticeMinutes: number;
+  perInstrument?: Partial<Record<InstrumentType, ProfileInstrumentBreakdown>>;
   achievements: Array<{
     id: string;
     title: string;
@@ -129,9 +140,32 @@ export interface ProfileSummaryDto {
 
 export interface UpdateProfilePayload {
   name?: string;
+  username?: string;
+  selected_instrument?: string;
   active_instrument?: string;
   avatar?: string;
+  avatar_url?: string;
   experience_level?: string;
+}
+
+export interface RegisterBackendPayload {
+  name: string;
+  email: string;
+  password: string;
+  selected_instrument: InstrumentType | string;
+  experience_level?: string;
+  avatar_url?: string;
+}
+
+export interface AuthUserSummary {
+  id?: number;
+  email?: string;
+  name?: string;
+  username?: string;
+  role?: 'learner' | 'admin';
+  selected_instrument?: InstrumentType;
+  experience_level?: string;
+  avatar_url?: string | null;
 }
 
 export interface LessonProgressPayload {
@@ -373,26 +407,94 @@ async function requestJson<T>(
   }
 }
 
-export async function loginBackendAccount(
-  payload: AdminLoginPayload
-): Promise<ApiResult<{ access_token: string; user?: { role?: string; name?: string; email?: string } }>> {
-  const res = await requestJson<{
-    access_token?: string;
-    token?: string;
-    user?: { role?: string; name?: string; email?: string };
-  }>('/api/auth/login', {
+export async function registerBackendAccount(
+  payload: RegisterBackendPayload
+): Promise<ApiResult<{ access_token: string; user: AuthUserSummary }>> {
+  const res = await requestJson<Record<string, unknown>>('/api/auth/register', {
     method: 'POST',
-    body: payload,
+    body: {
+      email: payload.email,
+      password: payload.password,
+      username: payload.name,
+      name: payload.name,
+      selected_instrument: toBackendInstrumentSlug(String(payload.selected_instrument)),
+      experience_level: payload.experience_level || 'Beginner',
+      avatar_url: payload.avatar_url,
+    },
   });
 
   if (res.ok && res.data) {
-    const token = res.data.access_token || res.data.token;
+    const token = String(res.data.access_token || res.data.token || '');
     if (token) {
       setAuthToken(token);
       return {
         ok: true,
         status: res.status,
-        data: { access_token: token, user: res.data.user },
+        data: {
+          access_token: token,
+          user: {
+            id: typeof res.data.id === 'number' ? res.data.id : undefined,
+            email: res.data.email ? String(res.data.email) : payload.email,
+            name: String(res.data.name || res.data.username || payload.name),
+            username: String(res.data.username || res.data.name || payload.name),
+            role: String(res.data.role || '').toLowerCase() === 'admin' ? 'admin' : 'learner',
+            selected_instrument: normalizeInstrumentSlug(
+              String(res.data.selected_instrument || res.data.active_instrument || payload.selected_instrument)
+            ),
+            experience_level: res.data.experience_level ? String(res.data.experience_level) : payload.experience_level,
+          },
+        },
+      };
+    }
+  }
+  return {
+    ok: false,
+    status: res.status,
+    offline: res.offline,
+    error: res.error || 'Registration failed',
+  };
+}
+
+export async function loginBackendAccount(
+  payload: AdminLoginPayload
+): Promise<ApiResult<{ access_token: string; user?: AuthUserSummary }>> {
+  const res = await requestJson<Record<string, unknown>>('/api/auth/login', {
+    method: 'POST',
+    body: payload,
+  });
+
+  if (res.ok && res.data) {
+    const token = String(res.data.access_token || res.data.token || '');
+    if (token) {
+      setAuthToken(token);
+      const nestedUser =
+        res.data.user && typeof res.data.user === 'object'
+          ? (res.data.user as Record<string, unknown>)
+          : res.data;
+      return {
+        ok: true,
+        status: res.status,
+        data: {
+          access_token: token,
+          user: {
+            id: typeof nestedUser.id === 'number' ? nestedUser.id : undefined,
+            email: nestedUser.email ? String(nestedUser.email) : payload.email,
+            name: nestedUser.name
+              ? String(nestedUser.name)
+              : nestedUser.username
+              ? String(nestedUser.username)
+              : undefined,
+            username: nestedUser.username ? String(nestedUser.username) : undefined,
+            role: String(nestedUser.role || '').toLowerCase() === 'admin' ? 'admin' : 'learner',
+            selected_instrument: normalizeInstrumentSlug(
+              String(nestedUser.selected_instrument || nestedUser.active_instrument || 'guitar')
+            ),
+            experience_level: nestedUser.experience_level
+              ? String(nestedUser.experience_level)
+              : undefined,
+            avatar_url: nestedUser.avatar_url ? String(nestedUser.avatar_url) : null,
+          },
+        },
       };
     }
   }
@@ -401,6 +503,38 @@ export async function loginBackendAccount(
     status: res.status,
     offline: res.offline,
     error: res.error || 'Login failed',
+  };
+}
+
+export async function fetchCurrentAuthUser(): Promise<ApiResult<AuthUserSummary>> {
+  if (!getAuthToken()) {
+    return { ok: false, status: 401, error: 'Not authenticated' };
+  }
+  const res = await requestJson<Record<string, unknown>>('/api/auth/me');
+  if (!res.ok || !res.data) {
+    return {
+      ok: false,
+      status: res.status,
+      offline: res.offline,
+      error: res.error,
+    };
+  }
+  const u = res.data;
+  return {
+    ok: true,
+    status: res.status,
+    data: {
+      id: typeof u.id === 'number' ? u.id : undefined,
+      email: u.email ? String(u.email) : undefined,
+      name: String(u.name ?? u.username ?? 'Musician'),
+      username: String(u.username ?? u.name ?? 'Musician'),
+      role: String(u.role ?? '').toLowerCase() === 'admin' ? 'admin' : 'learner',
+      selected_instrument: normalizeInstrumentSlug(
+        String(u.selected_instrument ?? u.active_instrument ?? 'guitar')
+      ),
+      experience_level: u.experience_level ? String(u.experience_level) : 'Beginner',
+      avatar_url: u.avatar_url ? String(u.avatar_url) : null,
+    },
   };
 }
 
@@ -619,7 +753,102 @@ export async function logPracticeSession(
   };
 }
 
+function normalizeProfilePayload(raw: Record<string, unknown>): ProfileSummaryDto {
+  const userObj =
+    raw.user && typeof raw.user === 'object'
+      ? (raw.user as Record<string, unknown>)
+      : raw;
+  const statsObj =
+    raw.stats && typeof raw.stats === 'object'
+      ? (raw.stats as Record<string, unknown>)
+      : raw;
+
+  const favIds = Array.isArray(raw.favorite_song_ids)
+    ? raw.favorite_song_ids.map(String)
+    : Array.isArray(raw.favoriteSongIds)
+    ? raw.favoriteSongIds.map(String)
+    : getLocalFavoriteSongIds();
+
+  if (favIds.length > 0) {
+    setLocalFavoriteSongIds(favIds);
+  }
+
+  const rawRole = String(userObj.role ?? raw.role ?? 'learner').toLowerCase();
+  const instRaw =
+    userObj.selected_instrument ??
+    userObj.active_instrument ??
+    raw.selected_instrument ??
+    raw.active_instrument;
+  const normalizedInst = instRaw ? normalizeInstrumentSlug(String(instRaw)) : undefined;
+
+  const rawPerInst =
+    statsObj.per_instrument && typeof statsObj.per_instrument === 'object'
+      ? (statsObj.per_instrument as Record<string, Record<string, unknown>>)
+      : undefined;
+
+  let perInstrument: ProfileSummaryDto['perInstrument'];
+  if (rawPerInst) {
+    perInstrument = {};
+    for (const [k, v] of Object.entries(rawPerInst)) {
+      if (!v || typeof v !== 'object') continue;
+      perInstrument[normalizeInstrumentSlug(k)] = {
+        lessonsCompleted: Number(v.lessons_completed ?? 0),
+        lessonsInProgress: Number(v.lessons_in_progress ?? 0),
+        totalStars: Number(v.total_stars ?? 0),
+        practiceSessionsCount: Number(v.practice_sessions_count ?? 0),
+        practiceMinutes: Number(v.practice_minutes ?? 0),
+      };
+    }
+  }
+
+  const achList = Array.isArray(raw.achievements)
+    ? (raw.achievements as Array<Record<string, unknown>>).map((a) => ({
+        id: String(a.id ?? a.slug ?? ''),
+        title: String(a.title ?? ''),
+        description: a.description ? String(a.description) : undefined,
+        unlockedAt: a.unlocked_at
+          ? String(a.unlocked_at)
+          : a.unlockedAt
+          ? String(a.unlockedAt)
+          : undefined,
+      }))
+    : [];
+
+  return {
+    id: typeof userObj.id === 'number' ? userObj.id : undefined,
+    name: String(userObj.username ?? userObj.name ?? raw.name ?? 'Music Explorer'),
+    email: userObj.email ? String(userObj.email) : undefined,
+    role: rawRole === 'admin' ? 'admin' : 'learner',
+    avatar: userObj.avatar_url
+      ? String(userObj.avatar_url)
+      : raw.avatar
+      ? String(raw.avatar)
+      : undefined,
+    activeInstrument: normalizedInst,
+    selectedInstrument: normalizedInst,
+    experienceLevel: userObj.experience_level ? String(userObj.experience_level) : undefined,
+    level: typeof userObj.level === 'number' ? userObj.level : 1,
+    totalXp: typeof userObj.xp === 'number' ? userObj.xp : Number(raw.total_xp ?? 0),
+    lessonsCompleted: Number(statsObj.lessons_completed ?? 0),
+    starsEarned: Number(statsObj.total_stars ?? statsObj.stars_earned ?? 0),
+    streakDays: Number(userObj.streak_days ?? raw.streak_days ?? 0),
+    instrumentsExplored: Number(raw.instruments_explored ?? 1),
+    favoriteSongIds: favIds,
+    practiceSessionsCount: Number(statsObj.practice_sessions_count ?? 0),
+    totalPracticeMinutes: Number(statsObj.total_practice_minutes ?? 0),
+    perInstrument,
+    achievements: achList,
+  };
+}
+
 export async function fetchProfileSummary(): Promise<ApiResult<ProfileSummaryDto>> {
+  if (!getAuthToken()) {
+    return {
+      ok: false,
+      status: 401,
+      error: 'Not authenticated',
+    };
+  }
   const res = await requestJson<Record<string, unknown>>('/api/profile');
   if (!res.ok || !res.data) {
     return {
@@ -630,55 +859,46 @@ export async function fetchProfileSummary(): Promise<ApiResult<ProfileSummaryDto
     };
   }
 
-  const d = res.data;
-  const favIds = Array.isArray(d.favorite_song_ids)
-    ? d.favorite_song_ids.map(String)
-    : Array.isArray(d.favoriteSongIds)
-    ? d.favoriteSongIds.map(String)
-    : getLocalFavoriteSongIds();
-
-  if (favIds.length > 0) {
-    setLocalFavoriteSongIds(favIds);
-  }
-
-  const rawRole = String(d.role ?? 'learner').toLowerCase();
-
   return {
     ok: true,
     status: res.status,
-    data: {
-      id: typeof d.id === 'number' ? d.id : undefined,
-      name: String(d.name ?? d.display_name ?? 'Music Explorer'),
-      email: d.email ? String(d.email) : undefined,
-      role: rawRole === 'admin' ? 'admin' : 'learner',
-      avatar: d.avatar ? String(d.avatar) : undefined,
-      activeInstrument: d.active_instrument ? String(d.active_instrument) : undefined,
-      level: typeof d.level === 'number' ? d.level : 1,
-      totalXp: typeof d.total_xp === 'number' ? d.total_xp : 0,
-      lessonsCompleted: typeof d.lessons_completed === 'number' ? d.lessons_completed : 0,
-      starsEarned: typeof d.stars_earned === 'number' ? d.stars_earned : 0,
-      streakDays: typeof d.streak_days === 'number' ? d.streak_days : 0,
-      instrumentsExplored:
-        typeof d.instruments_explored === 'number' ? d.instruments_explored : 0,
-      favoriteSongIds: favIds,
-      practiceSessionsCount:
-        typeof d.practice_sessions_count === 'number' ? d.practice_sessions_count : 0,
-      totalPracticeMinutes:
-        typeof d.total_practice_minutes === 'number' ? d.total_practice_minutes : 0,
-      achievements: Array.isArray(d.achievements)
-        ? (d.achievements as ProfileSummaryDto['achievements'])
-        : [],
-    },
+    data: normalizeProfilePayload(res.data),
   };
 }
 
 export async function updateUserProfile(
   payload: UpdateProfilePayload
-): Promise<ApiResult<Record<string, unknown>>> {
-  return requestJson<Record<string, unknown>>('/api/profile', {
+): Promise<ApiResult<ProfileSummaryDto>> {
+  const body: Record<string, unknown> = {};
+  const username = payload.username ?? payload.name;
+  if (username !== undefined) body.username = username;
+  const avatarUrl = payload.avatar_url ?? payload.avatar;
+  if (avatarUrl !== undefined) body.avatar_url = avatarUrl;
+  const selectedInst = payload.selected_instrument ?? payload.active_instrument;
+  if (selectedInst !== undefined) {
+    body.selected_instrument = toBackendInstrumentSlug(String(selectedInst));
+  }
+  if (payload.experience_level !== undefined) {
+    body.experience_level = payload.experience_level;
+  }
+
+  const res = await requestJson<Record<string, unknown>>('/api/profile', {
     method: 'PATCH',
-    body: payload,
+    body,
   });
+  if (!res.ok || !res.data) {
+    return {
+      ok: false,
+      status: res.status,
+      offline: res.offline,
+      error: res.error,
+    };
+  }
+  return {
+    ok: true,
+    status: res.status,
+    data: normalizeProfilePayload(res.data),
+  };
 }
 
 export async function fetchProgress(): Promise<ApiResult<LessonProgressRecordDto[]>> {
@@ -868,13 +1088,15 @@ export async function fetchSongDetail(
 }
 
 export async function fetchRecentSongs(
-  limit = 6
+  limit = 6,
+  instrument?: string
 ): Promise<ApiResult<SongCatalogDto[]>> {
   if (!getAuthToken()) {
     return { ok: true, status: 200, data: [] };
   }
+  const instParam = instrument ? `&instrument=${encodeURIComponent(toBackendInstrumentSlug(instrument))}` : '';
   const res = await requestJson<Array<Record<string, unknown>>>(
-    `/api/songs/recent?limit=${limit}`
+    `/api/songs/recent?limit=${limit}${instParam}`
   );
   if (!res.ok || !Array.isArray(res.data)) {
     return {
@@ -1024,7 +1246,9 @@ export const vibexApiClient = {
   API_BASE_URL,
   getAuthToken,
   setAuthToken,
+  registerBackendAccount,
   loginBackendAccount,
+  fetchCurrentAuthUser,
   fetchSongs,
   fetchSongDetail,
   fetchRecentSongs,

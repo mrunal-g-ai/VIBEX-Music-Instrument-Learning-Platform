@@ -362,7 +362,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   onNavigateToLearn,
   onNavigateToSongs,
 }) => {
-  const { activeInstrument, setActiveInstrument } = useInstrument();
+  const { activeInstrument } = useInstrument();
 
   // Practice Studio State
   const [practiceMode, setPracticeMode] = useState<PracticeMode>('play_learn');
@@ -1299,39 +1299,21 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
   return (
     <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 pb-28 text-white animate-in fade-in duration-300">
-      {/* 1. Instrument Filter Pill Tabs + Live Mic Pitch Toggle */}
+      {/* 1. Read-Only Active Instrument Practice Header + Live Mic Pitch Toggle */}
       <div className="flex items-center justify-between gap-2.5 flex-wrap">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {INSTRUMENT_TABS.map((tab) => {
-            const isActive = activeInstrument === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setActiveInstrument(tab.id);
-                  setIsPlaying(false);
-                }}
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-extrabold transition-all shrink-0 cursor-pointer"
-                style={
-                  isActive
-                    ? {
-                        background: tab.accent,
-                        color: '#FFFFFF',
-                        boxShadow: `0 6px 18px ${tab.accent}70`,
-                      }
-                    : {
-                        background: 'rgba(255, 255, 255, 0.18)',
-                        color: 'rgba(255, 255, 255, 0.92)',
-                        border: '1px solid rgba(255, 255, 255, 0.25)',
-                      }
-                }
-              >
-                <span>{tab.emoji}</span>
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        <div
+          data-testid="practice-active-instrument-badge"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-extrabold text-white shadow-lg border border-white/30"
+          style={{
+            background: currentTabMeta.accent,
+            boxShadow: `0 6px 18px ${currentTabMeta.accent}60`,
+          }}
+        >
+          <span>{currentTabMeta.emoji}</span>
+          <span>{currentTabMeta.label} Practice Studio</span>
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/20">
+            Mentor: {activeInstrument === 'violin' || activeInstrument === 'bansuri' ? 'Echo' : 'Vibe'}
+          </span>
         </div>
 
         {/* Live Mic Pitch Feedback Toggle */}

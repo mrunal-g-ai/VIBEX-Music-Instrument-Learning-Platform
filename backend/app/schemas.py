@@ -5,6 +5,15 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 # ── Authentication & User Schemas ────────────────────────────────────────────
 
+def _canonical_instrument_slug(raw: Optional[str]) -> Optional[str]:
+    if raw is None:
+        return None
+    val = raw.strip().lower()
+    if val == "piano":
+        return "keyboard"
+    return val
+
+
 class UserRegister(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=6, max_length=128)
@@ -22,7 +31,7 @@ class UserRegister(BaseModel):
             resolved_username = self.email.split("@")[0]
         self.username = resolved_username
         self.name = resolved_username
-        inst = (self.selected_instrument or self.active_instrument or "guitar").strip().lower()
+        inst = _canonical_instrument_slug(self.selected_instrument or self.active_instrument) or "guitar"
         self.selected_instrument = inst
         self.active_instrument = inst
         return self
@@ -59,9 +68,25 @@ class AuthResponse(UserOut):
 
 class ProfileUpdate(BaseModel):
     username: Optional[str] = Field(default=None, min_length=1, max_length=120)
+    name: Optional[str] = Field(default=None, min_length=1, max_length=120)
     avatar_url: Optional[str] = Field(default=None, max_length=512)
+    avatar: Optional[str] = Field(default=None, max_length=512)
     selected_instrument: Optional[str] = None
+    active_instrument: Optional[str] = None
     experience_level: Optional[str] = None
+
+    @model_validator(mode="after")
+    def normalize_update(self) -> "ProfileUpdate":
+        if self.username is None and self.name is not None:
+            self.username = self.name.strip()
+        if self.avatar_url is None and self.avatar is not None:
+            self.avatar_url = self.avatar.strip()
+        raw_inst = self.selected_instrument if self.selected_instrument is not None else self.active_instrument
+        if raw_inst is not None:
+            canon = _canonical_instrument_slug(raw_inst)
+            self.selected_instrument = canon
+            self.active_instrument = canon
+        return self
 
 
 class UserAchievementOut(BaseModel):
@@ -84,6 +109,8 @@ class ProfileStats(BaseModel):
     total_notes_played: int
     favorite_songs_count: int
     achievements_unlocked: int
+    selected_instrument: Optional[str] = None
+    per_instrument: Dict[str, Dict[str, Any]] = {}
 
 
 class ProfileResponse(BaseModel):

@@ -88,7 +88,7 @@ export default function App() {
   const [activeLessonInitialStep, setActiveLessonInitialStep] = useState<number>(0);
 
   const { isAuthenticated } = useAuth();
-  const { activeInstrument, theme } = useInstrument();
+  const { activeInstrument, hasSelectedInstrument, theme } = useInstrument();
 
   const refreshStreak = useCallback(() => {
     setStreakCount(computeHonestStreak());
@@ -97,12 +97,14 @@ export default function App() {
   useEffect(() => {
     refreshStreak();
     window.addEventListener('vibex:progress-updated', refreshStreak);
+    window.addEventListener('vibex:instrument-changed', refreshStreak);
     window.addEventListener('storage', refreshStreak);
     return () => {
       window.removeEventListener('vibex:progress-updated', refreshStreak);
+      window.removeEventListener('vibex:instrument-changed', refreshStreak);
       window.removeEventListener('storage', refreshStreak);
     };
-  }, [refreshStreak, currentTab, isAuthenticated]);
+  }, [refreshStreak, currentTab, isAuthenticated, activeInstrument]);
 
   // Backward compatibility: redirect any obsolete 'learn' route directly to the Adventure Map
   const handleSelectTab = useCallback((tab: string) => {
@@ -115,6 +117,10 @@ export default function App() {
 
   if (!isAuthenticated) {
     return <OnboardingView />;
+  }
+
+  if (!hasSelectedInstrument) {
+    return <OnboardingView onlyInstrumentSelection />;
   }
 
   const showMobileTopNavbar =

@@ -5,6 +5,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { InstrumentType } from '../types/vibex';
+import { useInstrument } from '../contexts/InstrumentContext';
 import { SongArrangement, SongLearningMode, SongRecord } from '../types/songs';
 import { GUITAR_SONG_LIBRARY } from '../data/guitarStructuredCurriculum';
 import { INSTRUMENT_SONGS } from '../components/songs/MultiInstrumentSongStudio';
@@ -236,15 +237,15 @@ function mergeDtoWithBase(
 }
 
 export const SongsView: React.FC = () => {
+  const { activeInstrument } = useInstrument();
   const seedRecords = useMemo(() => buildLocalSeedRecords(), []);
   const [songs, setSongs] = useState<SongRecord[]>(seedRecords);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [recentIds, setRecentIds] = useState<string[]>(() => getLocalRecentSongIds());
 
-  // Library Filters
+  // Library Filters (never switch primary instrument here)
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedInstrumentFilter, setSelectedInstrumentFilter] = useState<InstrumentType | 'all'>('all');
   const [selectedDifficultyFilter, setSelectedDifficultyFilter] = useState<
     'All' | 'Beginner' | 'Intermediate' | 'Advanced'
   >('All');
@@ -253,7 +254,6 @@ export const SongsView: React.FC = () => {
   // Active Screen Flow: Library -> Details -> Learning Shell
   const [stage, setStage] = useState<ScreenStage>('library');
   const [activeSongSlug, setActiveSongSlug] = useState<string | null>(null);
-  const [activeInstrument, setActiveInstrument] = useState<InstrumentType>('guitar');
   const [activeMode, setActiveMode] = useState<SongLearningMode>('practice');
   const [loadingDetail, setLoadingDetail] = useState(false);
 
@@ -264,8 +264,8 @@ export const SongsView: React.FC = () => {
     const localProgress = getLocalSongProgressMap();
 
     const [listRes, recentRes] = await Promise.all([
-      vibexApiClient.fetchSongs(),
-      vibexApiClient.fetchRecentSongs(8),
+      vibexApiClient.fetchSongs({ instrument: activeInstrument }),
+      vibexApiClient.fetchRecentSongs(8, activeInstrument),
     ]);
 
     const bySlug = new Map<string, SongRecord>();
@@ -288,7 +288,7 @@ export const SongsView: React.FC = () => {
       setError(`Showing built-in arrangements (${listRes.error})`);
     }
 
-    // Hydrate local learning progress onto songs so progress bars reflect offline/guest work immediately
+    // Hydrate local learning progress onto songs scoped per instrument
     for (const song of bySlug.values()) {
       const lp: SongRecord['learningProgress'] = { ...song.learningProgress };
       (['guitar', 'keyboard', 'violin', 'bansuri'] as InstrumentType[]).forEach((inst) => {
@@ -312,9 +312,12 @@ export const SongsView: React.FC = () => {
     }
 
     setLoading(false);
-  }, [seedRecords]);
+  }, [seedRecords, activeInstrument]);
 
+  // Reset active detail/learning state and re-query catalog when primary instrument switches
   useEffect(() => {
+    setStage('library');
+    setActiveSongSlug(null);
     void loadCatalog();
   }, [loadCatalog]);
 
@@ -323,7 +326,7 @@ export const SongsView: React.FC = () => {
     [songs, activeSongSlug]
   );
 
-  // Hydrate full multi-instrument arrangements & section data from `/api/songs/detail/{slug}`
+  // Hydrate full arrangement & section data from `/api/songs/detail/{slug}`
   const hydrateSongDetail = useCallback(async (song: SongRecord): Promise<SongRecord> => {
     setLoadingDetail(true);
     const res = await vibexApiClient.fetchSongDetail(song.slug);
@@ -337,13 +340,8 @@ export const SongsView: React.FC = () => {
   }, []);
 
   const handleOpenSongDetails = useCallback(
-    async (song: SongRecord, preferredInstrument?: InstrumentType) => {
-      const targetInst =
-        preferredInstrument && song.availableInstruments.includes(preferredInstrument)
-          ? preferredInstrument
-          : song.availableInstruments[0] || song.instrument;
+    async (song: SongRecord) => {
       setActiveSongSlug(song.slug);
-      setActiveInstrument(targetInst);
       setStage('details');
       void hydrateSongDetail(song);
     },
@@ -351,12 +349,12 @@ export const SongsView: React.FC = () => {
   );
 
   const handleLaunchLearning = useCallback(
-    async (song: SongRecord, instrument: InstrumentType, mode: SongLearningMode) => {
+    async (song: SongRecord, mode: SongLearningMode) => {
+      const instrument = activeInstrument;
       setActiveSongSlug(song.slug);
-      setActiveInstrument(instrument);
       setActiveMode(mode);
 
-      // Update Home Recently Played strip + local recent list
+      // Update Home Recently Played strip + local recent list scoped to activeInstrument
       const meta = INSTRUMENT_UI_META[instrument];
       recordSongPlayed({
         id: song.slug,
@@ -373,7 +371,6 @@ export const SongsView: React.FC = () => {
       if (!song.arrangements?.[instrument]) {
         const hydrated = await hydrateSongDetail(song);
         if (!hydrated.arrangements?.[instrument]) {
-          // Ensure a structured fallback arrangement always exists if backend only had another instrument
           const anyArr = Object.values(hydrated.arrangements || {})[0] as SongArrangement | undefined;
           if (anyArr?.notes?.length) {
             const synthesized = buildArrangementFromSimpleNotes(
@@ -398,7 +395,7 @@ export const SongsView: React.FC = () => {
 
       setStage('learning');
     },
-    [hydrateSongDetail]
+    [hydrateSongDetail, activeInstrument]
   );
 
   const handleToggleFavorite = useCallback(async (songId: string) => {
@@ -411,40 +408,34 @@ export const SongsView: React.FC = () => {
   const progressBySongId = useMemo(() => {
     const out: Record<string, number> = {};
     for (const song of songs) {
-      const lpMap = song.learningProgress || {};
-      let bestPct = 0;
-      for (const inst of song.availableInstruments) {
-        const lp = lpMap[inst];
-        const totalSecCount = song.arrangements?.[inst]?.sections?.length || 4;
-        if (lp) {
-          const pct = Math.min(100, ((lp.completed_sections?.length || 0) / totalSecCount) * 100);
-          bestPct = Math.max(bestPct, pct);
-        }
+      const lp = song.learningProgress?.[activeInstrument];
+      const totalSecCount = song.arrangements?.[activeInstrument]?.sections?.length || 4;
+      if (lp) {
+        const pct = Math.min(100, ((lp.completed_sections?.length || 0) / totalSecCount) * 100);
+        if (pct > 0) out[song.id] = pct;
       }
-      if (bestPct > 0) out[song.id] = bestPct;
     }
     return out;
-  }, [songs]);
+  }, [songs, activeInstrument]);
 
   return (
     <div className="min-h-full w-full" data-testid="songs-view-root">
       {stage === 'library' && (
         <SongsLibrary
           songs={songs}
+          activeInstrument={activeInstrument}
           recentSongIds={recentIds}
           loading={loading}
           error={error}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          selectedInstrument={selectedInstrumentFilter}
-          onSelectInstrument={setSelectedInstrumentFilter}
           selectedDifficulty={selectedDifficultyFilter}
           onSelectDifficulty={setSelectedDifficultyFilter}
           collectionTab={collectionTab}
           onCollectionTabChange={setCollectionTab}
           progressBySongId={progressBySongId}
-          onOpenSong={(song, inst) => void handleOpenSongDetails(song, inst)}
-          onQuickPlay={(song, inst) => void handleLaunchLearning(song, inst, 'practice')}
+          onOpenSong={(song) => void handleOpenSongDetails(song)}
+          onQuickPlay={(song) => void handleLaunchLearning(song, 'practice')}
           onToggleFavorite={(id) => void handleToggleFavorite(id)}
           onRetryLoad={() => void loadCatalog()}
         />
@@ -453,14 +444,13 @@ export const SongsView: React.FC = () => {
       {stage === 'details' && activeSong && (
         <SongDetails
           song={activeSong}
-          selectedInstrument={activeInstrument}
+          activeInstrument={activeInstrument}
           selectedMode={activeMode}
           loadingDetail={loadingDetail}
-          onSelectInstrument={setActiveInstrument}
           onSelectMode={setActiveMode}
           onBack={() => setStage('library')}
           onToggleFavorite={(id) => void handleToggleFavorite(id)}
-          onLaunchLearning={(inst, mode) => void handleLaunchLearning(activeSong, inst, mode)}
+          onLaunchLearning={(mode) => void handleLaunchLearning(activeSong, mode)}
         />
       )}
 
@@ -473,7 +463,6 @@ export const SongsView: React.FC = () => {
             setStage('details');
             void hydrateSongDetail(activeSong);
           }}
-          onSwitchInstrument={(nextInst) => setActiveInstrument(nextInst)}
         />
       )}
     </div>

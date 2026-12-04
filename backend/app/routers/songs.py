@@ -229,13 +229,18 @@ def list_favorite_songs(
 @router.get("/recent")
 def list_recent_songs(
     limit: int = 6,
+    instrument: Optional[str] = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    inst_filter = _normalize_inst(instrument)
+    query = db.query(SongLearningProgress).filter(
+        SongLearningProgress.user_id == current_user.id
+    )
+    if inst_filter:
+        query = query.filter(SongLearningProgress.instrument_slug == inst_filter)
     progress_rows = (
-        db.query(SongLearningProgress)
-        .filter(SongLearningProgress.user_id == current_user.id)
-        .order_by(SongLearningProgress.last_played_at.desc())
+        query.order_by(SongLearningProgress.last_played_at.desc())
         .limit(max(1, min(limit, 24)))
         .all()
     )
@@ -396,7 +401,8 @@ def upsert_song_progress(
         )
         db.add(record)
 
-    current_user.selected_instrument = inst
+    # Note: Saving song progress must never silently switch current_user.selected_instrument;
+    # primary instrument switching occurs exclusively via Onboarding or Profile settings.
     db.commit()
     db.refresh(record)
     return {

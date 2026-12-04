@@ -11,46 +11,40 @@ import {
   INSTRUMENT_UI_META,
   formatSongDuration,
   getDifficultyBadgeStyle,
-  getInstrumentAvailableList,
   getSongGradient,
 } from './songUiHelpers';
 
 interface SongCardProps {
   song: SongRecord;
-  selectedInstrumentFilter?: InstrumentType | 'all';
-  onOpenSong: (song: SongRecord, preferredInstrument?: InstrumentType) => void;
-  onQuickPlay?: (song: SongRecord, preferredInstrument: InstrumentType) => void;
+  activeInstrument: InstrumentType;
+  onOpenSong: (song: SongRecord) => void;
+  onQuickPlay?: (song: SongRecord) => void;
   onToggleFavorite: (songId: string) => void;
   progressPct?: number;
 }
 
 export const SongCard: React.FC<SongCardProps> = ({
   song,
-  selectedInstrumentFilter = 'all',
+  activeInstrument,
   onOpenSong,
   onQuickPlay,
   onToggleFavorite,
   progressPct,
 }) => {
   const diffStyle = getDifficultyBadgeStyle(song.difficulty);
-  const available = getInstrumentAvailableList(song);
-  const preferredInst: InstrumentType =
-    selectedInstrumentFilter !== 'all' && available.includes(selectedInstrumentFilter)
-      ? selectedInstrumentFilter
-      : song.instrument;
-
+  const instMeta = INSTRUMENT_UI_META[activeInstrument];
   const isPlayable = song.isPlayable !== false;
 
   return (
     <div
       data-testid={`song-card-${song.slug}`}
-      onClick={() => isPlayable && onOpenSong(song, preferredInst)}
+      onClick={() => isPlayable && onOpenSong(song)}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
         if ((e.key === 'Enter' || e.key === ' ') && isPlayable) {
           e.preventDefault();
-          onOpenSong(song, preferredInst);
+          onOpenSong(song);
         }
       }}
       className={`group relative flex items-center gap-3.5 rounded-[22px] p-3.5 sm:p-4 transition-all duration-200 border ${
@@ -62,7 +56,7 @@ export const SongCard: React.FC<SongCardProps> = ({
       {/* Song Artwork Thumbnail */}
       <div
         className="relative shrink-0 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl flex items-center justify-center overflow-hidden shadow-md"
-        style={{ background: song.gradient || getSongGradient(song.slug, preferredInst) }}
+        style={{ background: song.gradient || getSongGradient(song.slug, activeInstrument) }}
       >
         {song.artworkUrl ? (
           <img
@@ -105,20 +99,14 @@ export const SongCard: React.FC<SongCardProps> = ({
           {song.mood ? ` · ${song.mood}` : ''}
         </p>
 
-        {/* Supported Instrument Pills + Duration */}
+        {/* Active Instrument Arrangement Badge + Duration */}
         <div className="flex items-center gap-1.5 flex-wrap mt-2">
-          {available.map((inst) => {
-            const meta = INSTRUMENT_UI_META[inst];
-            return (
-              <span
-                key={inst}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.badgeClass}`}
-              >
-                <span>{meta.emoji}</span>
-                <span>{meta.shortLabel}</span>
-              </span>
-            );
-          })}
+          <span
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${instMeta.badgeClass}`}
+          >
+            <span>{instMeta.emoji}</span>
+            <span>{instMeta.label} Arrangement</span>
+          </span>
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#594EAD]/70 ml-1">
             <Clock className="w-3 h-3" />
             {formatSongDuration(song.durationSeconds)}
@@ -164,9 +152,9 @@ export const SongCard: React.FC<SongCardProps> = ({
             onClick={(e) => {
               e.stopPropagation();
               if (onQuickPlay) {
-                onQuickPlay(song, preferredInst);
+                onQuickPlay(song);
               } else {
-                onOpenSong(song, preferredInst);
+                onOpenSong(song);
               }
             }}
             className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#F4607B] to-[#E13E5E] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(244,96,123,0.40)] group-hover:scale-105 transition-transform"
