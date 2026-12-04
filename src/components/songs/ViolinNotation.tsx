@@ -26,16 +26,14 @@ const VIOLIN_STRINGS: Array<{
   { stringName: 'G3', label: 'G String', color: '#5A9AD6', baseMidi: 55 },
 ];
 
-// Map diatonic step relative to E4 (bottom treble line = E4 = step 0, top line = F5 = step 8)
 const LETTER_INDEX: Record<string, number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
 
 function getTrebleStaffY(noteName: string, octave: number): number {
   const cleanLetter = noteName.charAt(0).toUpperCase();
   const absStep = octave * 7 + (LETTER_INDEX[cleanLetter] ?? 0);
-  const e4Step = 4 * 7 + 2; // E4 = 30
+  const e4Step = 4 * 7 + 2;
   const diatonicOffset = absStep - e4Step;
-  // Bottom line E4 at Y=108, each staff line is 14px apart -> 7px per diatonic step
-  return Math.max(18, Math.min(136, 108 - diatonicOffset * 7));
+  return Math.max(24, Math.min(132, 108 - diatonicOffset * 7));
 }
 
 function getFeedbackStroke(state: NoteFeedbackState | undefined, defaultColor: string): string {
@@ -54,7 +52,7 @@ export const ViolinNotation: React.FC<ViolinNotationProps> = ({
 }) => {
   const WINDOW_PAST = 2.0;
   const WINDOW_FUTURE = 3.8;
-  const PLAYHEAD_X = 240; // SVG viewBox width 700
+  const PLAYHEAD_X = 240;
   const PX_PER_SEC = 105;
 
   const visibleNotes = useMemo(() => {
@@ -80,17 +78,27 @@ export const ViolinNotation: React.FC<ViolinNotationProps> = ({
   return (
     <div
       data-testid="violin-notation-stage"
-      className="flex-1 w-full flex flex-col lg:flex-row gap-3 min-h-[210px] select-none"
+      className="flex-1 min-h-0 w-full flex flex-col lg:flex-row items-stretch gap-3 select-none"
     >
-      {/* Left/Top: Live Scrolling Musical Staff + Bow Direction */}
-      <div className="flex-1 rounded-[24px] bg-[#211552]/85 border border-white/15 p-3 sm:p-4 flex flex-col justify-between shadow-xl backdrop-blur-md">
+      {/* Left 3D Classical Violin Edge Asset on Tablet & Laptop */}
+      <div className="hidden md:flex w-20 lg:w-28 shrink-0 items-center justify-center pointer-events-none">
+        <img
+          src="/assets/instruments/violin-3d.png"
+          alt="Classical Violin and Bow"
+          loading="lazy"
+          className="h-full max-h-[380px] w-auto object-contain drop-shadow-[0_14px_30px_rgba(0,0,0,0.6)]"
+        />
+      </div>
+
+      {/* Center: Full-Height Balanced Treble Staff + Bow Direction */}
+      <div className="flex-1 min-h-0 rounded-[26px] bg-gradient-to-b from-[#291B66]/85 to-[#1D124B]/90 border border-[#A48BFF]/40 p-3.5 sm:p-5 flex flex-col justify-between shadow-[inset_0_1px_20px_rgba(167,139,250,0.22),0_18px_46px_rgba(10,6,34,0.52)] backdrop-blur-md">
         <div className="flex items-center justify-between gap-2 text-xs font-bold text-white/90">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#594EAD] text-white font-black">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="px-3 py-1 rounded-full bg-[#594EAD] border border-white/20 text-white font-black">
               Treble Staff · Violin
             </span>
             {currentNote && (
-              <span className="text-[#F6D781]">
+              <span className="text-[#F6D781] font-extrabold tabular-nums">
                 {currentNote.pitch} · {currentNote.stringName || 'A4'} String · Finger {currentNote.finger ?? 0}
               </span>
             )}
@@ -98,10 +106,10 @@ export const ViolinNotation: React.FC<ViolinNotationProps> = ({
 
           {currentNote && (
             <div
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black border ${
                 currentNote.bowDirection === 'up'
-                  ? 'bg-[#5A9AD6]/25 text-[#9FD5FF] border border-[#5A9AD6]/50'
-                  : 'bg-[#F4607B]/25 text-[#FFA7B8] border border-[#F4607B]/50'
+                  ? 'bg-[#5A9AD6]/25 text-[#9FD5FF] border-[#5A9AD6]/60'
+                  : 'bg-[#F4607B]/25 text-[#FFA7B8] border-[#F4607B]/60'
               }`}
             >
               <span>{currentNote.bowDirection === 'up' ? 'V' : '⨅'}</span>
@@ -110,102 +118,75 @@ export const ViolinNotation: React.FC<ViolinNotationProps> = ({
           )}
         </div>
 
-        {/* SVG Staff */}
-        <svg viewBox="0 0 700 155" className="w-full h-36 sm:h-44 mt-1">
-          {/* 5 Staff Lines (F5, D5, B4, G4, E4) */}
-          {[52, 66, 80, 94, 108].map((y) => (
-            <line key={y} x1="48" y1={y} x2="688" y2={y} stroke="rgba(229,218,255,0.42)" strokeWidth="1.5" />
-          ))}
+        {/* Centered Full-Height SVG Musical Staff */}
+        <div className="flex-1 min-h-0 flex items-center justify-center py-2">
+          <svg viewBox="0 0 700 160" className="w-full h-full max-h-[300px]">
+            {[50, 65, 80, 95, 110].map((y) => (
+              <line key={y} x1="48" y1={y} x2="688" y2={y} stroke="rgba(229,218,255,0.45)" strokeWidth="1.6" />
+            ))}
 
-          {/* Stylized Treble Clef Badge */}
-          <text x="16" y="102" fontSize="54" fill="#F6D781" opacity="0.9">
-            𝄞
-          </text>
+            <text x="14" y="104" fontSize="56" fill="#F6D781" opacity="0.95">
+              𝄞
+            </text>
 
-          {/* Glowing Vertical Playhead */}
-          <line
-            x1={PLAYHEAD_X}
-            y1="14"
-            x2={PLAYHEAD_X}
-            y2="144"
-            stroke="#F4607B"
-            strokeWidth="3"
-          />
-          <polygon points={`${PLAYHEAD_X - 7},10 ${PLAYHEAD_X + 7},10 ${PLAYHEAD_X},21`} fill="#FFFFFF" />
+            {/* Glowing Pink Playhead Cursor */}
+            <line x1={PLAYHEAD_X} y1="14" x2={PLAYHEAD_X} y2="146" stroke="#F4607B" strokeWidth="3" />
+            <polygon points={`${PLAYHEAD_X - 7},10 ${PLAYHEAD_X + 7},10 ${PLAYHEAD_X},21`} fill="#FFFFFF" />
 
-          {/* Moving Staff Notes */}
-          {visibleNotes.map(({ note, idx }) => {
-            const x = PLAYHEAD_X + (note.startTimeSec - currentTimeSec) * PX_PER_SEC;
-            const y = getTrebleStaffY(note.noteName, note.octave);
-            const isNow =
-              activeNoteIndex === idx ||
-              (currentTimeSec >= note.startTimeSec - 0.1 &&
-                currentTimeSec <= note.startTimeSec + note.durationSec);
-            const state = feedbackMap.get(idx);
-            const fill = getFeedbackStroke(state, isNow ? '#F99E85' : '#A78BFA');
-            const tailW = Math.max(10, note.durationSec * PX_PER_SEC - 10);
+            {visibleNotes.map(({ note, idx }) => {
+              const x = PLAYHEAD_X + (note.startTimeSec - currentTimeSec) * PX_PER_SEC;
+              const y = getTrebleStaffY(note.noteName, note.octave);
+              const isNow =
+                activeNoteIndex === idx ||
+                (currentTimeSec >= note.startTimeSec - 0.1 &&
+                  currentTimeSec <= note.startTimeSec + note.durationSec);
+              const state = feedbackMap.get(idx);
+              const fill = getFeedbackStroke(state, isNow ? '#F99E85' : '#5A9AD6');
+              const tailW = Math.max(12, note.durationSec * PX_PER_SEC - 10);
 
-            return (
-              <g
-                key={`${idx}-${note.startTimeSec}`}
-                onClick={() => onTapNote(note)}
-                className="cursor-pointer"
-              >
-                {/* Duration Ribbon */}
-                <rect
-                  x={x + 8}
-                  y={y - 3}
-                  width={tailW}
-                  height={6}
-                  rx={3}
-                  fill={fill}
-                  opacity="0.72"
-                />
-                {/* Ledger line below E4 (C4/D4/A3) */}
-                {y >= 120 && (
-                  <line x1={x - 13} y1={122} x2={x + 13} y2={122} stroke="#E5DAFF" strokeWidth="1.4" />
-                )}
-                {/* Note Head + Finger Indicator */}
-                <ellipse
-                  cx={x}
-                  cy={y}
-                  rx={10}
-                  ry={7.5}
-                  fill={isNow ? '#FFFFFF' : fill}
-                  stroke={isNow ? '#F4607B' : '#FFFFFF'}
-                  strokeWidth={isNow ? 3 : 1.5}
-                />
-                {/* Note Stem */}
-                <line
-                  x1={x + 9}
-                  y1={y}
-                  x2={x + 9}
-                  y2={y - 30}
-                  stroke={isNow ? '#FFFFFF' : fill}
-                  strokeWidth="2"
-                />
-                {/* Bow Mark */}
-                <text x={x - 5} y={24} fontSize="11" fontWeight="bold" fill="#F6D781">
-                  {note.bowDirection === 'up' ? 'V' : '⨅'}
-                </text>
-                {/* Finger + Note Name underneath */}
-                <text x={x} y={145} fontSize="10" fontWeight="bold" fill="#E9DFFF" textAnchor="middle">
-                  {note.noteName}{note.octave} (F{note.finger ?? 0})
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+              return (
+                <g key={`${idx}-${note.startTimeSec}`} onClick={() => onTapNote(note)} className="cursor-pointer">
+                  <rect x={x + 8} y={y - 3.5} width={tailW} height={7} rx={3.5} fill={fill} opacity="0.78" />
+                  {y >= 120 && (
+                    <line x1={x - 13} y1={124} x2={x + 13} y2={124} stroke="#E5DAFF" strokeWidth="1.5" />
+                  )}
+                  <ellipse
+                    cx={x}
+                    cy={y}
+                    rx={10.5}
+                    ry={8}
+                    fill={isNow ? '#FFFFFF' : fill}
+                    stroke={isNow ? '#F4607B' : '#FFFFFF'}
+                    strokeWidth={isNow ? 3 : 1.6}
+                  />
+                  <line x1={x + 9.5} y1={y} x2={x + 9.5} y2={y - 32} stroke={isNow ? '#FFFFFF' : fill} strokeWidth="2.1" />
+                  <text x={x - 5} y={24} fontSize="11.5" fontWeight="bold" fill="#F6D781">
+                    {note.bowDirection === 'up' ? 'V' : '⨅'}
+                  </text>
+                  <text x={x} y={148} fontSize="10.5" fontWeight="bold" fill="#E9DFFF" textAnchor="middle">
+                    {note.pitch} · F{note.finger ?? 0}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+
+        {/* String Legend Bottom Strip inside Staff Card */}
+        <div className="flex items-center justify-between text-[11px] text-white/70 border-t border-white/10 pt-2">
+          <span>Tap any note head or fingerboard button to preview pitch</span>
+          <span className="font-bold text-[#78C681]">⨅ Down-Bow · V Up-Bow</span>
+        </div>
       </div>
 
       {/* Right/Bottom: Violin 4-String Fingerboard Position Guide */}
-      <div className="lg:w-72 shrink-0 rounded-[24px] bg-[#26195B]/85 border border-white/15 p-3.5 flex flex-col justify-between gap-2 backdrop-blur-md">
+      <div className="lg:w-76 shrink-0 rounded-[26px] bg-gradient-to-b from-[#2A1D69]/85 to-[#1D124B]/90 border border-[#A48BFF]/40 p-4 flex flex-col justify-center gap-3 shadow-[inset_0_1px_20px_rgba(167,139,250,0.22),0_18px_46px_rgba(10,6,34,0.52)] backdrop-blur-md">
         <div className="flex items-center justify-between text-xs font-black text-white">
           <span>Fingerboard Position</span>
-          <span className="text-[11px] font-bold text-[#78C681]">0=Open · 1–4 Fingers</span>
+          <span className="text-[11px] font-bold text-[#78C681]">0=Open · 1–4</span>
         </div>
 
-        <div className="space-y-2 flex-1 flex flex-col justify-center">
+        <div className="space-y-2.5">
           {VIOLIN_STRINGS.map((str) => {
             const isTargetStr = currentNote?.stringName === str.stringName;
             const targetFinger = isTargetStr ? (currentNote?.finger ?? 0) : null;
@@ -213,7 +194,7 @@ export const ViolinNotation: React.FC<ViolinNotationProps> = ({
             return (
               <div key={str.stringName} className="flex items-center gap-2">
                 <span
-                  className="w-10 text-center py-1 rounded-full text-[11px] font-black text-white border"
+                  className="w-11 text-center py-1.5 rounded-full text-[11px] font-black text-white border shadow-sm"
                   style={{
                     borderColor: str.color,
                     backgroundColor: isTargetStr ? str.color : 'rgba(255,255,255,0.08)',
@@ -223,7 +204,7 @@ export const ViolinNotation: React.FC<ViolinNotationProps> = ({
                   {str.stringName}
                 </span>
 
-                <div className="flex-1 grid grid-cols-5 gap-1">
+                <div className="flex-1 grid grid-cols-5 gap-1.5">
                   {[0, 1, 2, 3, 4].map((finger) => {
                     const active = isTargetStr && targetFinger === finger;
                     const tapMidi = str.baseMidi + (finger === 0 ? 0 : finger === 1 ? 2 : finger === 2 ? 4 : finger === 3 ? 5 : 7);
@@ -247,10 +228,10 @@ export const ViolinNotation: React.FC<ViolinNotationProps> = ({
                             finger,
                           })
                         }
-                        className={`h-7 rounded-lg text-[11px] font-black border transition-all ${
+                        className={`h-8 rounded-xl text-xs font-black border transition-all motion-reduce:transition-none cursor-pointer ${
                           active
-                            ? 'bg-white text-[#231B4D] border-[#F4607B] ring-2 ring-[#F4607B] scale-105'
-                            : 'bg-white/8 text-white/75 border-white/10 hover:bg-white/20'
+                            ? 'bg-white text-[#231B4D] border-[#F4607B] ring-2 ring-[#F4607B] scale-105 shadow-[0_0_12px_rgba(244,96,123,0.75)]'
+                            : 'bg-white/10 text-white/80 border-white/12 hover:bg-white/22'
                         }`}
                       >
                         {finger === 0 ? 'O' : finger}

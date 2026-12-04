@@ -18,6 +18,7 @@ import {
 import { SongRecord } from '../../types/songs';
 import { InstrumentType } from '../../types/vibex';
 import { SongCard } from './SongCard';
+import { InstrumentBadgeIcon } from './SongVisualAssets';
 import { INSTRUMENT_UI_META, normalizeSongDifficulty } from './songUiHelpers';
 
 export type SongsCollectionTab = 'all' | 'featured' | 'recent' | 'favorites';
@@ -130,9 +131,9 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
                 </h1>
                 <span
                   data-testid="songs-active-instrument-badge"
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/18 border border-white/25 text-[11px] font-extrabold"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/18 border border-white/25 text-[11px] font-extrabold"
                 >
-                  <span>{instMeta.emoji}</span>
+                  <InstrumentBadgeIcon instrument={activeInstrument} className="w-3.5 h-3.5 shrink-0" />
                   <span>{instMeta.label} Only · {instMeta.mentorName}</span>
                 </span>
               </div>

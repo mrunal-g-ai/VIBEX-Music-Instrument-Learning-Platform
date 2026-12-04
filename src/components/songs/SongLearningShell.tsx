@@ -42,7 +42,12 @@ import { GuitarTablature } from './GuitarTablature';
 import { PianoRoll } from './PianoRoll';
 import { ViolinNotation } from './ViolinNotation';
 import { BansuriFingeringGuide } from './BansuriFingeringGuide';
-import { INSTRUMENT_UI_META, getSongGradient } from './songUiHelpers';
+import {
+  DreamyCloudBackdrop,
+  InstrumentBadgeIcon,
+  SongCoverThumb,
+} from './SongVisualAssets';
+import { INSTRUMENT_UI_META } from './songUiHelpers';
 
 interface SongLearningShellProps {
   song: SongRecord;
@@ -214,6 +219,16 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
       // Ignore fullscreen denial
     }
   }, [instrument, requestLandscapeIfMobile]);
+
+  // Close Settings drawer with Escape key
+  useEffect(() => {
+    if (!showSettings) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowSettings(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showSettings]);
 
   // Sync section state on arrangement load
   useEffect(() => {
@@ -461,17 +476,10 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
     <div
       ref={containerRef}
       data-testid="song-learning-shell"
-      className="fixed inset-0 z-50 overflow-hidden bg-gradient-to-b from-[#20134F] via-[#341E7A] to-[#261458] text-white flex flex-col justify-between select-none"
+      className="fixed inset-0 z-50 overflow-hidden bg-gradient-to-b from-[#23145B] via-[#341E7A] to-[#261458] text-white flex flex-col justify-between select-none"
     >
-      {/* Decorative Twilight Violet/Pink Clouds at Bottom Corners matching VIBEX reference */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-10 -left-10 w-64 h-36 rounded-full bg-gradient-to-tr from-[#EE538D]/65 via-[#A357D6]/45 to-transparent blur-2xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-10 -right-10 w-72 h-40 rounded-full bg-gradient-to-tl from-[#F4607B]/70 via-[#A357D6]/45 to-transparent blur-2xl"
-      />
+      {/* Sculpted Glowing Violet/Pink Edge Clouds & Subtle Note Accents */}
+      <DreamyCloudBackdrop />
 
       {/* Mobile Portrait Rotate-Your-Phone Prompt for Guitar Play-Along */}
       {instrument === 'guitar' && isPortraitMobile && !dismissedRotatePrompt && (
@@ -513,32 +521,30 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
         </div>
       )}
 
-      {/* TOP COMPACT HEADER BAR (exact match to Guitar horizontal reference) */}
+      {/* TOP COMPACT HEADER BAR (exact match to VIBEX 3-Device Reference) */}
       <header className="relative z-20 px-3 sm:px-6 pt-1.5 [@media(min-height:500px)]:sm:pt-3.5 pb-0.5 flex items-center justify-between gap-2 shrink-0">
-        {/* Left: Back Button + Artwork + Song Title/Artist */}
+        {/* Left: Back Button + Crisp VIBEX Song Cover + Title/Artist */}
         <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
           <button
             type="button"
             data-testid="learning-back-btn"
             aria-label="Back to songs library"
             onClick={handleExit}
-            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-[#4A3A99]/80 hover:bg-[#5E4CB6] border border-white/20 flex items-center justify-center shadow-md transition-colors"
+            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-[#4A3A99]/85 hover:bg-[#5E4CB6] border border-white/25 flex items-center justify-center shadow-[0_6px_18px_rgba(12,6,34,0.35),inset_0_1px_0_rgba(255,255,255,0.3)] transition-colors motion-reduce:transition-none cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
 
-          <div
-            className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl flex items-center justify-center overflow-hidden border border-white/25 shadow"
-            style={{ background: song.gradient || getSongGradient(song.slug, instrument) }}
-          >
-            {song.artworkUrl ? (
-              <img src={song.artworkUrl} alt={song.title} className="w-full h-full object-cover" />
-            ) : (
-              <span className="text-lg sm:text-xl">{song.emoji || instMeta.emoji}</span>
-            )}
-          </div>
+          <SongCoverThumb
+            slug={song.slug}
+            title={song.title}
+            artworkUrl={song.artworkUrl}
+            gradient={song.gradient}
+            instrument={instrument}
+            className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl"
+          />
 
-          <div className="min-w-0">
+          <div className="min-w-0 pr-1 sm:border-r sm:border-white/15 sm:pr-3.5">
             <h1 className="text-sm sm:text-lg font-black leading-tight truncate">{song.title}</h1>
             <p className="text-[11px] sm:text-xs font-semibold text-[#C6B8F5] truncate">
               {song.artist}
@@ -546,11 +552,11 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
           </div>
         </div>
 
-        {/* Center Badge: Instrument · Mode Pill */}
-        <div className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#4B399E]/75 border border-white/20 shadow-inner">
-          <span className="text-sm">{instMeta.emoji}</span>
+        {/* Center Badge: Bespoke Instrument Icon + "{Instrument} · Play Along" */}
+        <div className="hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#4B399E]/80 border border-white/25 shadow-[0_6px_18px_rgba(18,10,50,0.32),inset_0_1px_0_rgba(255,255,255,0.28)]">
+          <InstrumentBadgeIcon instrument={instrument} className="w-4 h-4 shrink-0" />
           <span className="text-xs font-extrabold whitespace-nowrap">
-            {instMeta.label} · {mode === 'learn' ? 'Learn' : mode === 'practice' ? 'Practice' : 'Play Along'}
+            {instMeta.label} · Play Along
           </span>
         </div>
 
@@ -697,6 +703,12 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
       {showSettings && (
         <div
           data-testid="learning-settings-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Song Learning Settings"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowSettings(false);
+          }}
           className="fixed inset-0 z-[75] bg-black/55 backdrop-blur-sm flex items-center justify-end p-4"
         >
           <div className="w-full max-w-sm rounded-[26px] bg-[#2D1D66] border border-white/20 p-5 text-white shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
@@ -704,6 +716,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
               <h3 className="text-base font-black">Song Learning Settings</h3>
               <button
                 type="button"
+                aria-label="Close settings"
                 onClick={() => setShowSettings(false)}
                 className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"
               >
@@ -714,8 +727,8 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
             {/* Read-only Active Instrument Info (Global preference changed only in Profile) */}
             <div className="rounded-2xl bg-white/8 border border-white/15 px-3.5 py-2.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-extrabold">
-                <span className="text-base">{instMeta.emoji}</span>
-                <span>{instMeta.label} Play-Along</span>
+                <InstrumentBadgeIcon instrument={instrument} className="w-4 h-4 shrink-0" />
+                <span>{instMeta.label} · Play Along</span>
               </div>
               <span className="text-[10px] font-semibold text-white/65">
                 Change in Profile

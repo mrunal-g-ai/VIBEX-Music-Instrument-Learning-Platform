@@ -11,8 +11,8 @@ import {
   INSTRUMENT_UI_META,
   formatSongDuration,
   getDifficultyBadgeStyle,
-  getSongGradient,
 } from './songUiHelpers';
+import { InstrumentBadgeIcon, SongCoverThumb } from './SongVisualAssets';
 
 interface SongCardProps {
   song: SongRecord;
@@ -54,22 +54,15 @@ export const SongCard: React.FC<SongCardProps> = ({
       }`}
     >
       {/* Song Artwork Thumbnail */}
-      <div
-        className="relative shrink-0 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl flex items-center justify-center overflow-hidden shadow-md"
-        style={{ background: song.gradient || getSongGradient(song.slug, activeInstrument) }}
-      >
-        {song.artworkUrl ? (
-          <img
-            src={song.artworkUrl}
-            alt={song.title}
-            className="w-full h-full object-cover"
-            loading="lazy"
-          />
-        ) : (
-          <div className="flex flex-col items-center justify-center text-white drop-shadow">
-            <span className="text-2xl sm:text-[28px] leading-none">{song.emoji || '🎵'}</span>
-          </div>
-        )}
+      <div className="relative shrink-0">
+        <SongCoverThumb
+          slug={song.slug}
+          title={song.title}
+          artworkUrl={song.artworkUrl}
+          gradient={song.gradient}
+          instrument={activeInstrument}
+          className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl"
+        />
 
         {song.featured && (
           <span
@@ -104,7 +97,7 @@ export const SongCard: React.FC<SongCardProps> = ({
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${instMeta.badgeClass}`}
           >
-            <span>{instMeta.emoji}</span>
+            <InstrumentBadgeIcon instrument={activeInstrument} className="w-3 h-3 shrink-0" />
             <span>{instMeta.label} Arrangement</span>
           </span>
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#594EAD]/70 ml-1">
