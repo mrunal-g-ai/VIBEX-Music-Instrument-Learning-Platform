@@ -24,7 +24,6 @@ import {
 import { AudioAssetManager } from '../services/songs/AudioAssetManager';
 import { recordSongPlayed } from '../services/recentlyPlayedService';
 import { SongsLibrary, SongsCollectionTab } from '../components/songs/SongsLibrary';
-import { SongDetails } from '../components/songs/SongDetails';
 import { SongLearningShell } from '../components/songs/SongLearningShell';
 import {
   INSTRUMENT_UI_META,
@@ -49,7 +48,7 @@ export interface UnifiedSongEntry {
   audioUrl?: string | null;
 }
 
-type ScreenStage = 'library' | 'details' | 'learning';
+type ScreenStage = 'library' | 'learning';
 
 function normalizeInst(raw?: string): InstrumentType {
   const val = (raw || 'keyboard').toLowerCase();
@@ -251,11 +250,10 @@ export const SongsView: React.FC = () => {
   >('All');
   const [collectionTab, setCollectionTab] = useState<SongsCollectionTab>('all');
 
-  // Active Screen Flow: Library -> Details -> Learning Shell
+  // Active Screen Flow: Library -> Direct Instrument Song Learning (no intermediate details screen)
   const [stage, setStage] = useState<ScreenStage>('library');
   const [activeSongSlug, setActiveSongSlug] = useState<string | null>(null);
-  const [activeMode, setActiveMode] = useState<SongLearningMode>('practice');
-  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [activeMode] = useState<SongLearningMode>('practice');
 
   const loadCatalog = useCallback(async () => {
     setLoading(true);
@@ -328,9 +326,7 @@ export const SongsView: React.FC = () => {
 
   // Hydrate full arrangement & section data from `/api/songs/detail/{slug}`
   const hydrateSongDetail = useCallback(async (song: SongRecord): Promise<SongRecord> => {
-    setLoadingDetail(true);
     const res = await vibexApiClient.fetchSongDetail(song.slug);
-    setLoadingDetail(false);
     if (res.ok && res.data) {
       const updated = mergeDtoWithBase(res.data, song);
       setSongs((prev) => prev.map((item) => (item.slug === updated.slug ? updated : item)));
@@ -339,20 +335,10 @@ export const SongsView: React.FC = () => {
     return song;
   }, []);
 
-  const handleOpenSongDetails = useCallback(
-    async (song: SongRecord) => {
-      setActiveSongSlug(song.slug);
-      setStage('details');
-      void hydrateSongDetail(song);
-    },
-    [hydrateSongDetail]
-  );
-
   const handleLaunchLearning = useCallback(
-    async (song: SongRecord, mode: SongLearningMode) => {
+    async (song: SongRecord, mode: SongLearningMode = 'practice') => {
       const instrument = activeInstrument;
       setActiveSongSlug(song.slug);
-      setActiveMode(mode);
 
       // Update Home Recently Played strip + local recent list scoped to activeInstrument
       const meta = INSTRUMENT_UI_META[instrument];
@@ -367,29 +353,33 @@ export const SongsView: React.FC = () => {
       });
       setRecentIds((prev) => [song.slug, ...prev.filter((id) => id !== song.slug)].slice(0, 10));
 
-      // Hydrate arrangement before entering learning shell if arrangement isn't loaded yet
-      if (!song.arrangements?.[instrument]) {
-        const hydrated = await hydrateSongDetail(song);
-        if (!hydrated.arrangements?.[instrument]) {
-          const anyArr = Object.values(hydrated.arrangements || {})[0] as SongArrangement | undefined;
-          if (anyArr?.notes?.length) {
-            const synthesized = buildArrangementFromSimpleNotes(
-              instrument,
-              anyArr.notes.map((n) => ({
-                name: n.pitch,
-                freq: n.freq,
-                durationMs: Math.round(n.durationSec * 1000),
-              })),
-              anyArr.tempo_bpm
-            );
-            setSongs((prev) =>
-              prev.map((item) =>
-                item.slug === hydrated.slug
-                  ? { ...item, arrangements: { ...item.arrangements, [instrument]: synthesized } }
-                  : item
-              )
-            );
-          }
+      // Open song learning immediately when arrangement is already available; otherwise hydrate seamlessly
+      if (song.arrangements?.[instrument]) {
+        setStage('learning');
+        void hydrateSongDetail(song);
+        return;
+      }
+
+      const hydrated = await hydrateSongDetail(song);
+      if (!hydrated.arrangements?.[instrument]) {
+        const anyArr = Object.values(hydrated.arrangements || {})[0] as SongArrangement | undefined;
+        if (anyArr?.notes?.length) {
+          const synthesized = buildArrangementFromSimpleNotes(
+            instrument,
+            anyArr.notes.map((n) => ({
+              name: n.pitch,
+              freq: n.freq,
+              durationMs: Math.round(n.durationSec * 1000),
+            })),
+            anyArr.tempo_bpm
+          );
+          setSongs((prev) =>
+            prev.map((item) =>
+              item.slug === hydrated.slug
+                ? { ...item, arrangements: { ...item.arrangements, [instrument]: synthesized } }
+                : item
+            )
+          );
         }
       }
 
@@ -434,23 +424,10 @@ export const SongsView: React.FC = () => {
           collectionTab={collectionTab}
           onCollectionTabChange={setCollectionTab}
           progressBySongId={progressBySongId}
-          onOpenSong={(song) => void handleOpenSongDetails(song)}
+          onOpenSong={(song) => void handleLaunchLearning(song, 'practice')}
           onQuickPlay={(song) => void handleLaunchLearning(song, 'practice')}
           onToggleFavorite={(id) => void handleToggleFavorite(id)}
           onRetryLoad={() => void loadCatalog()}
-        />
-      )}
-
-      {stage === 'details' && activeSong && (
-        <SongDetails
-          song={activeSong}
-          activeInstrument={activeInstrument}
-          selectedMode={activeMode}
-          loadingDetail={loadingDetail}
-          onSelectMode={setActiveMode}
-          onBack={() => setStage('library')}
-          onToggleFavorite={(id) => void handleToggleFavorite(id)}
-          onLaunchLearning={(mode) => void handleLaunchLearning(activeSong, mode)}
         />
       )}
 
@@ -460,8 +437,8 @@ export const SongsView: React.FC = () => {
           initialInstrument={activeInstrument}
           initialMode={activeMode}
           onExit={() => {
-            setStage('details');
-            void hydrateSongDetail(activeSong);
+            setStage('library');
+            void loadCatalog();
           }}
         />
       )}

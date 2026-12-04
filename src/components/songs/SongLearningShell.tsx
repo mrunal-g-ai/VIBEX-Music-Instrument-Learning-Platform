@@ -37,8 +37,6 @@ import {
 import { SongSectionTimeline } from './SongSectionTimeline';
 import { PlaybackControls } from './PlaybackControls';
 import { PerformanceFeedback } from './PerformanceFeedback';
-import { LearningMode } from './LearningMode';
-import { PracticeMode } from './PracticeMode';
 import { PerformanceMode } from './PerformanceMode';
 import { GuitarTablature } from './GuitarTablature';
 import { PianoRoll } from './PianoRoll';
@@ -427,23 +425,6 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
     setCurrentTimeSec(sec.startTimeSec);
   }, []);
 
-  const handleMarkSectionDone = useCallback(
-    (sectionName: string) => {
-      setCompletedSections((prev) => {
-        const next = prev.includes(sectionName) ? prev : [...prev, sectionName];
-        void saveSongProgress(song.slug, {
-          instrument,
-          lastMode: mode,
-          completedSections: next,
-          currentSectionName: sectionName,
-          currentTimeSec: currentTimeRef.current,
-        });
-        return next;
-      });
-    },
-    [song.slug, instrument, mode]
-  );
-
   const handleTapNote = useCallback(
     (note: ArrangementNote) => {
       syncRef.current?.playSingleNote(note);
@@ -475,13 +456,6 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
     const next = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
     setSpeed(next);
   }, [speed]);
-
-  const activeNote =
-    activeNoteIndex !== null && notes[activeNoteIndex] ? notes[activeNoteIndex] : null;
-  const nextUpcomingNote = useMemo(
-    () => notes.find((n) => n.startTimeSec >= currentTimeSec) || notes[0] || null,
-    [notes, currentTimeSec]
-  );
 
   return (
     <div
@@ -546,7 +520,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
           <button
             type="button"
             data-testid="learning-back-btn"
-            aria-label="Back to song details"
+            aria-label="Back to songs library"
             onClick={handleExit}
             className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-[#4A3A99]/80 hover:bg-[#5E4CB6] border border-white/20 flex items-center justify-center shadow-md transition-colors"
           >
@@ -625,39 +599,25 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
         />
       </div>
 
-      {/* OPTIONAL COMPACT MODE GUIDANCE STRIP (hidden on short mobile landscape viewports where controls live in header+footer) */}
-      {(mode === 'learn' || mode === 'practice') && (
-        <div className="relative z-20 px-3 sm:px-6 mt-1 shrink-0 [@media(max-height:500px)]:hidden">
-          {mode === 'learn' ? (
-            <LearningMode
-              instrument={instrument}
-              activeSection={activeSectionObj}
-              activeNote={activeNote}
-              nextNote={nextUpcomingNote}
-              completedSections={completedSections}
-              onPlaySampleNote={handleTapNote}
-              onMarkSectionDone={handleMarkSectionDone}
-              compact={instrument === 'guitar'}
-            />
-          ) : (
-            <PracticeMode
-              activeSection={activeSectionObj}
-              speedMultiplier={speed}
-              loopSection={loopSection}
-              micActive={micActive}
-              evaluation={evaluation}
-              onSpeedChange={setSpeed}
-              onToggleLoop={() => setLoopSection((prev) => !prev)}
-              onToggleMic={() => void toggleMic()}
-              compact={instrument === 'guitar'}
-            />
-          )}
-        </div>
-      )}
-
-      {/* MAIN INSTRUMENT STAGE (4 Distinct Instrument Learning UIs) */}
+      {/* MAIN INSTRUMENT STAGE (Clean distraction-free musical notes across Mobile, Tablet, Laptop) */}
       <main className="relative z-10 flex-1 min-h-0 px-2 sm:px-6 py-1.5 sm:py-2 flex flex-col">
-        {instrument === 'guitar' && (
+        {notes.length === 0 ? (
+          <div className="flex-1 rounded-[24px] bg-[#211552]/85 border border-white/15 flex flex-col items-center justify-center p-6 text-center gap-3">
+            <p className="text-sm sm:text-base font-black text-white">
+              {instMeta.label} arrangement unavailable for this song
+            </p>
+            <p className="text-xs text-white/75 max-w-md">
+              This song does not yet have playable {instMeta.label} note data or licensed audio.
+            </p>
+            <button
+              type="button"
+              onClick={handleExit}
+              className="px-4 py-2 rounded-xl bg-[#F4607B] text-white text-xs font-extrabold cursor-pointer"
+            >
+              Back to Songs Library
+            </button>
+          </div>
+        ) : instrument === 'guitar' ? (
           <GuitarTablature
             notes={notes}
             currentTimeSec={currentTimeSec}
@@ -665,8 +625,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
             activeNoteIndex={activeNoteIndex}
             onTapNote={handleTapNote}
           />
-        )}
-        {instrument === 'keyboard' && (
+        ) : instrument === 'keyboard' ? (
           <PianoRoll
             notes={notes}
             currentTimeSec={currentTimeSec}
@@ -674,8 +633,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
             activeNoteIndex={activeNoteIndex}
             onTapNote={handleTapNote}
           />
-        )}
-        {instrument === 'violin' && (
+        ) : instrument === 'violin' ? (
           <ViolinNotation
             notes={notes}
             currentTimeSec={currentTimeSec}
@@ -683,8 +641,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
             activeNoteIndex={activeNoteIndex}
             onTapNote={handleTapNote}
           />
-        )}
-        {instrument === 'bansuri' && (
+        ) : (
           <BansuriFingeringGuide
             notes={notes}
             currentTimeSec={currentTimeSec}
