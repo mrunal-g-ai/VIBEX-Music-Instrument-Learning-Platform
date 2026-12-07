@@ -66,6 +66,7 @@ export interface SongCatalogDto {
   isPlayable?: boolean;
   availableInstruments?: InstrumentType[];
   durationSeconds?: number;
+  guitarDurationSeconds?: number;
   tempoBpm?: number;
   audioUrl?: string | null;
   artworkUrl?: string | null;
@@ -620,6 +621,10 @@ export async function fetchSongs(params?: {
           : typeof item.durationSeconds === 'number'
           ? item.durationSeconds
           : undefined,
+      guitarDurationSeconds:
+        typeof item.guitar_duration_sec === 'number'
+          ? item.guitar_duration_sec
+          : undefined,
       tempoBpm:
         typeof item.bpm === 'number'
           ? item.bpm
@@ -1073,6 +1078,8 @@ export async function fetchSongDetail(
       isPlayable: typeof item.is_playable === 'boolean' ? item.is_playable : true,
       availableInstruments: Array.from(new Set(rawAvail)),
       durationSeconds: typeof item.duration_sec === 'number' ? item.duration_sec : 90,
+      guitarDurationSeconds:
+        typeof item.guitar_duration_sec === 'number' ? item.guitar_duration_sec : undefined,
       tempoBpm: typeof item.bpm === 'number' ? item.bpm : 90,
       audioUrl: typeof item.audio_url === 'string' ? item.audio_url : null,
       artworkUrl: typeof item.artwork_url === 'string' ? item.artwork_url : null,

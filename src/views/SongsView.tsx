@@ -21,6 +21,11 @@ import {
   FALLBACK_SONG_RECORDS,
   buildArrangementFromSimpleNotes,
 } from '../services/songs/songCatalogFallback';
+import {
+  EXTRA_GUITAR_FALLBACK_RECORDS,
+  VERIFIED_GUITAR_ARRANGEMENTS_BY_SLUG,
+  getArrangementDurationSeconds,
+} from '../services/songs/guitarSongArrangements';
 import { AudioAssetManager } from '../services/songs/AudioAssetManager';
 import { recordSongPlayed } from '../services/recentlyPlayedService';
 import { SongsLibrary, SongsCollectionTab } from '../components/songs/SongsLibrary';
@@ -61,8 +66,15 @@ function normalizeInst(raw?: string): InstrumentType {
 function buildLocalSeedRecords(): SongRecord[] {
   const map = new Map<string, SongRecord>();
 
-  // 1. Rich multi-instrument fallback records (Tum Hi Ho etc.)
+  // 1. Rich multi-instrument fallback records (Tum Hi Ho etc.) & verified extra Guitar songs
   for (const rec of FALLBACK_SONG_RECORDS) {
+    map.set(rec.slug, {
+      ...rec,
+      guitarDurationSeconds:
+        rec.guitarDurationSeconds ?? getArrangementDurationSeconds(rec.arrangements?.guitar) ?? undefined,
+    });
+  }
+  for (const rec of EXTRA_GUITAR_FALLBACK_RECORDS) {
     map.set(rec.slug, rec);
   }
 
@@ -72,12 +84,19 @@ function buildLocalSeedRecords(): SongRecord[] {
     const meta = INSTRUMENT_UI_META[inst];
     for (const raw of instList) {
       if (map.has(raw.id)) continue;
-      const arrangement = buildArrangementFromSimpleNotes(
-        inst,
-        raw.melodyNotes.map((n) => ({ name: n.name, freq: n.freq, durationMs: n.durationMs })),
-        raw.tempoBpm
-      );
+      // Strictly avoid building approximate guitar tablature when verified guitar data isn't defined
+      const verifiedGuitar =
+        inst === 'guitar' ? VERIFIED_GUITAR_ARRANGEMENTS_BY_SLUG[raw.id] : undefined;
+      const arrangement =
+        inst === 'guitar'
+          ? verifiedGuitar
+          : buildArrangementFromSimpleNotes(
+              inst,
+              raw.melodyNotes.map((n) => ({ name: n.name, freq: n.freq, durationMs: n.durationMs })),
+              raw.tempoBpm
+            );
       const diff = normalizeSongDifficulty(raw.difficulty);
+      const guitarDur = inst === 'guitar' ? getArrangementDurationSeconds(arrangement) : null;
       map.set(raw.id, {
         id: raw.id,
         slug: raw.id,
@@ -94,46 +113,28 @@ function buildLocalSeedRecords(): SongRecord[] {
         featured: raw.id === 'kb-song-2' || raw.id === 'ban-song-1',
         description: raw.description,
         hasLicensedRecording: false,
-        isPlayable: arrangement.is_playable,
-        availableInstruments: [inst],
-        durationSeconds: Math.max(45, Math.round(raw.melodyNotes.length * 1.4)),
+        isPlayable: Boolean(arrangement?.is_playable),
+        availableInstruments: arrangement?.is_playable ? [inst] : [],
+        durationSeconds: guitarDur ?? Math.max(45, Math.round(raw.melodyNotes.length * 1.4)),
+        guitarDurationSeconds: guitarDur ?? undefined,
         audioUrl: null,
         artworkUrl: null,
         gradient: getSongGradient(raw.id, inst),
         emoji: meta.emoji,
         stars: diff === 'Beginner' ? 1 : diff === 'Intermediate' ? 2 : 3,
         isFavorite: false,
-        arrangements: { [inst]: arrangement },
+        arrangements: arrangement ? { [inst]: arrangement } : {},
       });
     }
   }
 
-  // 3. Guitar curriculum songs
-  const CHORD_FREQ_ROOT: Record<string, { name: string; freq: number }> = {
-    G: { name: 'G3', freq: 196.0 },
-    D: { name: 'D4', freq: 293.66 },
-    Dsus4: { name: 'D4', freq: 293.66 },
-    'D6/9': { name: 'D4', freq: 293.66 },
-    Am: { name: 'A3', freq: 220.0 },
-    A7sus4: { name: 'A3', freq: 220.0 },
-    C: { name: 'C4', freq: 261.63 },
-    Em: { name: 'E3', freq: 164.81 },
-    Em7: { name: 'E3', freq: 164.81 },
-    F: { name: 'F3', freq: 174.61 },
-    E: { name: 'E3', freq: 164.81 },
-  };
-
+  // 3. Guitar curriculum library metadata (honestly mark unarranged songs as incomplete — zero fake fabrication)
   for (const gs of GUITAR_SONG_LIBRARY) {
     if (map.has(gs.id)) continue;
-    const seedNotes = gs.chords.flatMap((c) => {
-      const root = CHORD_FREQ_ROOT[c] || { name: 'G3', freq: 196.0 };
-      return [
-        { name: root.name, freq: root.freq, durationMs: Math.round(60000 / gs.tempoBpm) },
-        { name: root.name, freq: root.freq * 1.25, durationMs: Math.round(60000 / gs.tempoBpm) },
-      ];
-    });
-    const arrangement = buildArrangementFromSimpleNotes('guitar', seedNotes, gs.tempoBpm);
+    const verifiedGuitar = VERIFIED_GUITAR_ARRANGEMENTS_BY_SLUG[gs.id];
     const diff = normalizeSongDifficulty(gs.difficulty);
+    const guitarDur = getArrangementDurationSeconds(verifiedGuitar);
+    const hasVerified = Boolean(verifiedGuitar && verifiedGuitar.notes.length > 0);
     map.set(gs.id, {
       id: gs.id,
       slug: gs.id,
@@ -148,18 +149,21 @@ function buildLocalSeedRecords(): SongRecord[] {
       timeSignature: gs.timeSignature || '4/4',
       musicalKey: gs.chords?.[0] || 'G Major',
       featured: gs.id === 'song_knockin',
-      description: gs.description,
+      description: hasVerified
+        ? gs.description
+        : `${gs.description} (Guitar tablature arrangement incomplete — awaiting verified full-song notes.)`,
       hasLicensedRecording: false,
-      isPlayable: arrangement.is_playable,
-      availableInstruments: ['guitar'],
-      durationSeconds: Math.max(60, Math.round(gs.chords.length * 16)),
+      isPlayable: hasVerified,
+      availableInstruments: hasVerified ? ['guitar'] : [],
+      durationSeconds: guitarDur ?? 0,
+      guitarDurationSeconds: guitarDur ?? undefined,
       audioUrl: null,
       artworkUrl: null,
       gradient: getSongGradient(gs.id, 'guitar'),
       emoji: '🎸',
       stars: diff === 'Beginner' ? 1 : 2,
       isFavorite: false,
-      arrangements: { guitar: arrangement },
+      arrangements: verifiedGuitar ? { guitar: verifiedGuitar } : {},
     });
   }
 
@@ -222,7 +226,12 @@ function mergeDtoWithBase(
     hasLicensedRecording: Boolean(dto.hasLicensedRecording ?? existing?.hasLicensedRecording),
     isPlayable,
     availableInstruments: Array.from(new Set(avail)),
-    durationSeconds: dto.durationSeconds || existing?.durationSeconds || 90,
+    durationSeconds: dto.durationSeconds ?? existing?.durationSeconds ?? 90,
+    guitarDurationSeconds:
+      dto.guitarDurationSeconds ??
+      existing?.guitarDurationSeconds ??
+      getArrangementDurationSeconds(arrangements.guitar) ??
+      undefined,
     audioUrl: dto.audioUrl ?? existing?.audioUrl ?? null,
     artworkUrl: dto.artworkUrl ?? existing?.artworkUrl ?? null,
     gradient: existing?.gradient || getSongGradient(slug, inst),
@@ -361,7 +370,7 @@ export const SongsView: React.FC = () => {
       }
 
       const hydrated = await hydrateSongDetail(song);
-      if (!hydrated.arrangements?.[instrument]) {
+      if (instrument !== 'guitar' && !hydrated.arrangements?.[instrument]) {
         const anyArr = Object.values(hydrated.arrangements || {})[0] as SongArrangement | undefined;
         if (anyArr?.notes?.length) {
           const synthesized = buildArrangementFromSimpleNotes(

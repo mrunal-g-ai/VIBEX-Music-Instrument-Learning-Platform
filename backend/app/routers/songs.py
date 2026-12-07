@@ -73,10 +73,17 @@ def _serialize_song(
     notes_data: Dict[str, Any] = _safe_json_load(song.notes_json, {})
     arrangements_list = list(song.arrangements or [])
     available_instruments: List[str] = []
+    guitar_duration_sec: Optional[int] = None
     for arr in arrangements_list:
         arr_notes = _safe_json_load(arr.notes_json, [])
         if song.audio_url or len(arr_notes) > 0:
             available_instruments.append(arr.instrument_slug)
+        if arr.instrument_slug == "guitar" and arr_notes and not song.audio_url:
+            max_end = max(
+                (float(n.get("startTimeSec", 0)) + float(n.get("durationSec", 0)) for n in arr_notes),
+                default=0.0,
+            )
+            guitar_duration_sec = max(1, int(round(max_end + 0.5)))
 
     if not available_instruments and (song.audio_url or notes_data):
         available_instruments.append(song.instrument_slug)
@@ -112,6 +119,7 @@ def _serialize_song(
         "is_playable": is_playable,
         "available_instruments": available_instruments,
         "duration_sec": song.duration_sec,
+        "guitar_duration_sec": guitar_duration_sec,
         "audio_url": song.audio_url,
         "artwork_url": song.artwork_url,
         "notes": notes_data,

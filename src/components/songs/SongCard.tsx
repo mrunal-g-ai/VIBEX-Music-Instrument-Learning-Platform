@@ -34,6 +34,10 @@ export const SongCard: React.FC<SongCardProps> = ({
   const diffStyle = getDifficultyBadgeStyle(song.difficulty);
   const instMeta = INSTRUMENT_UI_META[activeInstrument];
   const isPlayable = song.isPlayable !== false;
+  const displayDurationSec =
+    activeInstrument === 'guitar' && !song.hasLicensedRecording && song.guitarDurationSeconds
+      ? song.guitarDurationSeconds
+      : song.durationSeconds;
 
   return (
     <div
@@ -94,16 +98,24 @@ export const SongCard: React.FC<SongCardProps> = ({
 
         {/* Active Instrument Arrangement Badge + Duration */}
         <div className="flex items-center gap-1.5 flex-wrap mt-2">
-          <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${instMeta.badgeClass}`}
-          >
-            <InstrumentBadgeIcon instrument={activeInstrument} className="w-3 h-3 shrink-0" />
-            <span>{instMeta.label} Arrangement</span>
-          </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#594EAD]/70 ml-1">
-            <Clock className="w-3 h-3" />
-            {formatSongDuration(song.durationSeconds)}
-          </span>
+          {activeInstrument === 'guitar' && !isPlayable ? (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border bg-amber-50 text-amber-800 border-amber-200">
+              <span>Incomplete Tab · Arrangement Pending</span>
+            </span>
+          ) : (
+            <>
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${instMeta.badgeClass}`}
+              >
+                <InstrumentBadgeIcon instrument={activeInstrument} className="w-3 h-3 shrink-0" />
+                <span>{instMeta.label} Arrangement</span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#594EAD]/70 ml-1">
+                <Clock className="w-3 h-3" />
+                {formatSongDuration(displayDurationSec)}
+              </span>
+            </>
+          )}
         </div>
 
         {/* Section Progress Bar (if user started this song) */}

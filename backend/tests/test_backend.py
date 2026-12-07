@@ -789,6 +789,30 @@ class TestVibexBackendAPI(unittest.TestCase):
         sec_names = [s["name"] for s in arr["guitar"]["sections"]]
         self.assertEqual(sec_names, ["Intro", "Verse", "Chorus", "Bridge", "Outro"])
 
+    def test_all_guitar_songs_have_distinct_verified_tablature(self):
+        open_midi = {1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40}
+        res = self.client.get("/api/songs?instrument=guitar")
+        self.assertEqual(res.status_code, 200, msg=res.text)
+        guitar_songs = res.json()
+        self.assertGreaterEqual(len(guitar_songs), 8)
+
+        signatures = set()
+        for item in guitar_songs:
+            detail_res = self.client.get(f"/api/songs/detail/{item['slug']}")
+            self.assertEqual(detail_res.status_code, 200)
+            detail = detail_res.json()
+            g_arr = detail["arrangements"]["guitar"]
+            notes = g_arr["notes"]
+            self.assertGreaterEqual(len(notes), 40, msg=f"{item['slug']} should have complete arrangement notes")
+            self.assertGreaterEqual(len(g_arr["sections"]), 4)
+            for n in notes:
+                str_num = n["stringNumber"]
+                fret = n["fret"]
+                self.assertEqual(n["midi"], open_midi[str_num] + fret)
+            sig = "|".join(f"{n['stringNumber']}:{n['fret']}:{n['midi']}" for n in notes[:12])
+            self.assertNotIn(sig, signatures, msg=f"{item['slug']} duplicates another guitar song")
+            signatures.add(sig)
+
     def test_song_learning_progress_and_performance_persistence(self):
         auth = self._register_and_get_token(
             "song_learner@vibex.music",

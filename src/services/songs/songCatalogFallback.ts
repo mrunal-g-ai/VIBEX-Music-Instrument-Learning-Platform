@@ -10,6 +10,7 @@ import {
   SongRecord,
   SongSectionData,
 } from '../../types/songs';
+import { TUM_HI_HO_GUITAR_ARRANGEMENT } from './guitarSongArrangements';
 
 const NOTE_INDEX: Record<string, number> = {
   C: 0,
@@ -328,21 +329,7 @@ export const FALLBACK_SONG_RECORDS: SongRecord[] = [
     stars: 3,
     isFavorite: false,
     arrangements: {
-      guitar: {
-        instrument_slug: 'guitar',
-        instrument: 'guitar',
-        difficulty: 'Intermediate',
-        tempo_bpm: 78,
-        time_signature: '4/4',
-        musical_key: 'Em',
-        tuning: ['E', 'B', 'G', 'D', 'A', 'E'],
-        chords: ['Em', 'Am', 'D', 'C', 'G', 'Bm'],
-        strumming_pattern: 'Fingerpicked Intro + D - D U - U D U',
-        playback_source: 'arrangement_synth',
-        is_playable: true,
-        sections: makeSections(TUM_GUITAR, TUM_HI_HO_SEC_DEFS),
-        notes: TUM_GUITAR,
-      },
+      guitar: TUM_HI_HO_GUITAR_ARRANGEMENT,
       keyboard: {
         instrument_slug: 'keyboard',
         instrument: 'piano',

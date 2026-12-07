@@ -121,7 +121,10 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
   const currentTimeRef = useRef(0);
 
   const arrangement: SongArrangement | undefined = useMemo(
-    () => song.arrangements?.[instrument] || Object.values(song.arrangements || {})[0],
+    () =>
+      instrument === 'guitar'
+        ? song.arrangements?.guitar
+        : song.arrangements?.[instrument] || Object.values(song.arrangements || {})[0],
     [song, instrument]
   );
 
@@ -140,8 +143,11 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
       (max, n) => Math.max(max, n.startTimeSec + n.durationSec),
       0
     );
+    if (instrument === 'guitar' && !song.hasLicensedRecording) {
+      return notes.length > 0 ? Math.max(1, lastEnd + 0.5) : 0;
+    }
     return Math.max(lastEnd + 0.5, song.durationSeconds || 12);
-  }, [notes, song.durationSeconds]);
+  }, [instrument, notes, song.durationSeconds, song.hasLicensedRecording]);
 
   const activeSectionObj = useMemo(
     () => sections.find((s) => s.name === activeSectionName) || sections[0] || null,
@@ -573,15 +579,17 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
             <ChevronDown className="w-3.5 h-3.5 opacity-80" />
           </button>
 
-          <button
-            type="button"
-            data-testid="learning-settings-btn"
-            aria-label="Open learning settings"
-            onClick={() => setShowSettings((prev) => !prev)}
-            className="w-9 h-9 rounded-full bg-[#463694]/85 hover:bg-[#594EAD] border border-white/20 flex items-center justify-center transition-colors"
-          >
-            <Settings className="w-4 h-4" />
-          </button>
+          {instrument !== 'guitar' && (
+            <button
+              type="button"
+              data-testid="learning-settings-btn"
+              aria-label="Open learning settings"
+              onClick={() => setShowSettings((prev) => !prev)}
+              className="w-9 h-9 rounded-full bg-[#463694]/85 hover:bg-[#594EAD] border border-white/20 flex items-center justify-center transition-colors"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+          )}
 
           <button
             type="button"
@@ -595,15 +603,17 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
         </div>
       </header>
 
-      {/* SECTION TIMELINE PILLS ROW */}
-      <div className="relative z-20 px-2 sm:px-6 shrink-0">
-        <SongSectionTimeline
-          sections={sections}
-          activeSectionName={activeSectionObj?.name ?? null}
-          completedSections={completedSections}
-          onSelectSection={handleSelectSection}
-        />
-      </div>
+      {/* SECTION TIMELINE PILLS ROW (Removed on Guitar Play-Along for direct unobstructed tablature height) */}
+      {instrument !== 'guitar' && (
+        <div className="relative z-20 px-2 sm:px-6 shrink-0">
+          <SongSectionTimeline
+            sections={sections}
+            activeSectionName={activeSectionObj?.name ?? null}
+            completedSections={completedSections}
+            onSelectSection={handleSelectSection}
+          />
+        </div>
+      )}
 
       {/* MAIN INSTRUMENT STAGE (Clean distraction-free musical notes across Mobile, Tablet, Laptop) */}
       <main className="relative z-10 flex-1 min-h-0 px-2 sm:px-6 py-1.5 sm:py-2 flex flex-col">
@@ -701,8 +711,8 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
         </div>
       </footer>
 
-      {/* SETTINGS DRAWER OVERLAY */}
-      {showSettings && (
+      {/* SETTINGS DRAWER OVERLAY (Preserved for Piano/Violin/Bansuri; removed from Guitar Play-Along) */}
+      {instrument !== 'guitar' && showSettings && (
         <div
           data-testid="learning-settings-drawer"
           role="dialog"
@@ -800,40 +810,6 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
                 />
               </div>
             </div>
-
-            {/* Guitar Section Loop & Restart controls moved here from simplified bottom bar */}
-            {instrument === 'guitar' && (
-              <div className="space-y-2">
-                <label className="text-xs font-extrabold uppercase tracking-wider text-white/70">
-                  Section Controls
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    data-testid="settings-loop-section-btn"
-                    onClick={() => setLoopSection((prev) => !prev)}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors ${
-                      loopSection
-                        ? 'bg-[#F4607B] text-white border-pink-200'
-                        : 'bg-white/10 text-white/85 border-white/15 hover:bg-white/18'
-                    }`}
-                  >
-                    {loopSection ? 'Loop Section: On' : 'Loop Section: Off'}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="settings-restart-song-btn"
-                    onClick={() => {
-                      handleRestart();
-                      setShowSettings(false);
-                    }}
-                    className="py-2 px-3 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/18 text-white/90 border border-white/15 transition-colors"
-                  >
-                    Restart Song
-                  </button>
-                </div>
-              </div>
-            )}
 
             <div className="pt-1 text-[11px] text-white/70">
               Playback engine: <strong className="text-white">{arrangement?.playback_source === 'licensed_audio' ? 'Studio Track' : `${instMeta.label} Polyphonic Synth`}</strong>

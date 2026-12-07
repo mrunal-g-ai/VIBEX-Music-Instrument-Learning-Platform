@@ -2,6 +2,16 @@ import json
 from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
 from ..models import Song, SongArrangement, SongSection
+from .guitar_song_catalog import (
+    build_knockin_guitar,
+    build_nothing_else_matters_guitar,
+    build_ode_to_joy_guitar,
+    build_river_flows_guitar,
+    build_smoke_on_the_water_guitar,
+    build_stand_by_me_guitar,
+    build_tum_hi_ho_guitar,
+    build_twinkle_guitar,
+)
 
 # Pitch -> MIDI & frequency table (C2..C7) cleanly computed from 12-TET A4=440Hz
 _NOTE_OFFSETS: Dict[str, int] = {
@@ -449,17 +459,7 @@ def _twinkle_arrangements() -> Dict[str, Dict[str, Any]]:
             "sections": _build_sections(p_notes, sec_defs),
             "notes": p_notes,
         },
-        "guitar": {
-            "difficulty": "Beginner",
-            "tempo_bpm": 92,
-            "time_signature": "4/4",
-            "musical_key": "C Major",
-            "tuning": ["E", "B", "G", "D", "A", "E"],
-            "chords": ["C", "F", "G"],
-            "strumming_pattern": "Fingerpicked Open/1st Position",
-            "sections": _build_sections(g_notes, sec_defs),
-            "notes": g_notes,
-        },
+        "guitar": build_twinkle_guitar(),
         "violin": {
             "difficulty": "Beginner",
             "tempo_bpm": 88,
@@ -568,7 +568,7 @@ def _ode_to_joy_arrangements() -> Dict[str, Dict[str, Any]]:
     ]
     return {
         "keyboard": {"difficulty": "Beginner", "tempo_bpm": 92, "time_signature": "4/4", "musical_key": "D Major", "tuning": ["5-Finger D Position"], "chords": ["D", "G", "A"], "strumming_pattern": "Quarter Notes", "sections": _build_sections(p_notes, sec_defs), "notes": p_notes},
-        "guitar": {"difficulty": "Beginner", "tempo_bpm": 92, "time_signature": "4/4", "musical_key": "D Major", "tuning": ["E", "B", "G", "D", "A", "E"], "chords": ["D", "G", "A"], "strumming_pattern": "Alternate Pick Melody", "sections": _build_sections(g_notes, sec_defs), "notes": g_notes},
+        "guitar": build_ode_to_joy_guitar(),
         "violin": {"difficulty": "Beginner", "tempo_bpm": 88, "time_signature": "4/4", "musical_key": "D Major", "tuning": ["G3", "D4", "A4", "E5"], "chords": ["D", "G", "A"], "strumming_pattern": "Even Detaché", "sections": _build_sections(v_notes, sec_defs), "notes": v_notes},
         "bansuri": {"difficulty": "Beginner", "tempo_bpm": 84, "time_signature": "4/4", "musical_key": "Bilawal Thaat", "tuning": ["Sa=C4"], "chords": ["Sa", "Pa"], "strumming_pattern": "Smooth Breath Legato", "sections": _build_sections(b_notes, sec_defs), "notes": b_notes},
     }
@@ -647,7 +647,7 @@ def _river_flows_arrangements() -> Dict[str, Dict[str, Any]]:
     ]
     return {
         "keyboard": {"difficulty": "Intermediate", "tempo_bpm": 76, "time_signature": "4/4", "musical_key": "A Major", "tuning": ["A Major Arpeggio"], "chords": ["F#m", "D", "A", "E"], "strumming_pattern": "Flowing 8th Arpeggios", "sections": _build_sections(p_notes, sec_defs), "notes": p_notes},
-        "guitar": {"difficulty": "Intermediate", "tempo_bpm": 76, "time_signature": "4/4", "musical_key": "A Major", "tuning": ["E", "B", "G", "D", "A", "E"], "chords": ["F#m", "D", "A", "E"], "strumming_pattern": "Fingerstyle Melody + Bass", "sections": _build_sections(g_notes, sec_defs), "notes": g_notes},
+        "guitar": build_river_flows_guitar(),
         "violin": {"difficulty": "Intermediate", "tempo_bpm": 74, "time_signature": "4/4", "musical_key": "A Major", "tuning": ["G3", "D4", "A4", "E5"], "chords": ["F#m", "D", "A", "E"], "strumming_pattern": "Legato Slurred Phrases", "sections": _build_sections(v_notes, sec_defs), "notes": v_notes},
         "bansuri": {"difficulty": "Intermediate", "tempo_bpm": 72, "time_signature": "4/4", "musical_key": "A Major / Bhupali", "tuning": ["Sa=C#"], "chords": ["Sa", "Pa", "Dha"], "strumming_pattern": "Expressive Meend", "sections": _build_sections(b_notes, sec_defs), "notes": b_notes},
     }
@@ -729,17 +729,7 @@ MULTI_INSTRUMENT_SONG_CATALOG: List[Dict[str, Any]] = [
         "duration_sec": 262,
         "description": "Soulful acoustic ballad in E minor featuring expressive string arpeggios, soaring chorus phrases, and warm dynamic transitions.",
         "arrangements": {
-            "guitar": {
-                "difficulty": "Intermediate",
-                "tempo_bpm": 78,
-                "time_signature": "4/4",
-                "musical_key": "Em",
-                "tuning": ["E", "B", "G", "D", "A", "E"],
-                "chords": ["Em", "Am", "D", "C", "G", "Bm"],
-                "strumming_pattern": "Fingerpicked Intro + D - D U - U D U",
-                "sections": _build_sections(_TUM_HI_HO_GUITAR_NOTES, _TUM_HI_HO_SECTIONS),
-                "notes": _TUM_HI_HO_GUITAR_NOTES,
-            },
+            "guitar": build_tum_hi_ho_guitar(),
             "keyboard": {
                 "difficulty": "Intermediate",
                 "tempo_bpm": 78,
@@ -835,10 +825,10 @@ MULTI_INSTRUMENT_SONG_CATALOG: List[Dict[str, Any]] = [
         "time_signature": "4/4",
         "musical_key": "G Major",
         "featured": True,
-        "duration_sec": 152,
+        "duration_sec": 44,
         "description": "Classic 4-chord campfire progression (G - D - Am / C) ideal for mastering clean open-chord changes.",
         "arrangements": {
-            "guitar": _guitar_chords_arrangement(["G", "D", "Am", "C"], "D - D - D U D U", 68, "Beginner"),
+            "guitar": build_knockin_guitar(),
             "keyboard": _ode_to_joy_arrangements()["keyboard"],
         },
     },
@@ -854,11 +844,47 @@ MULTI_INSTRUMENT_SONG_CATALOG: List[Dict[str, Any]] = [
         "time_signature": "4/4",
         "musical_key": "G Major",
         "featured": False,
-        "duration_sec": 178,
-        "description": "Iconic 50s progression (G - Em - C - D) pairing syncopated strum pockets with crisp bass roots.",
+        "duration_sec": 40,
+        "description": "Iconic 50s progression (G - Em - C - D) pairing syncopated strum pockets with signature bass walk-downs.",
         "arrangements": {
-            "guitar": _guitar_chords_arrangement(["G", "Em", "C", "D"], "D - D U - U D -", 72, "Beginner"),
+            "guitar": build_stand_by_me_guitar(),
             "keyboard": _twinkle_arrangements()["keyboard"],
+        },
+    },
+    {
+        "slug": "gtr-song-1",
+        "title": "Smoke on the Water (0-3-5 Riff)",
+        "artist": "Deep Purple / Ritchie Blackmore",
+        "primary_instrument": "guitar",
+        "difficulty": "Beginner",
+        "category": "Rock",
+        "mood": "Energetic",
+        "bpm": 112,
+        "time_signature": "4/4",
+        "musical_key": "G Minor",
+        "featured": False,
+        "duration_sec": 27,
+        "description": "Iconic rock fourth-dyad riff played cleanly across strings 4 (D) and 3 (G).",
+        "arrangements": {
+            "guitar": build_smoke_on_the_water_guitar(),
+        },
+    },
+    {
+        "slug": "gtr-song-2",
+        "title": "Nothing Else Matters (Intro Arpeggio)",
+        "artist": "Metallica / James Hetfield",
+        "primary_instrument": "guitar",
+        "difficulty": "Beginner",
+        "category": "Rock Ballad",
+        "mood": "Melodic",
+        "bpm": 70,
+        "time_signature": "6/8",
+        "musical_key": "E Minor",
+        "featured": False,
+        "duration_sec": 26,
+        "description": "Lyrical 6/8 E minor open-string fingerpicking arpeggio and upper-neck harmonic phrase.",
+        "arrangements": {
+            "guitar": build_nothing_else_matters_guitar(),
         },
     },
     {
@@ -1054,6 +1080,38 @@ def sync_songs_to_db(db: Session) -> int:
                             description=sec.get("description"),
                         )
                     )
+            elif inst_slug == "guitar" and not song.audio_url and existing_arr.playback_source != "licensed_audio":
+                # Keep Guitar arrangements synced to verified song-specific arrangements without altering Piano/Violin/Bansuri
+                existing_arr.difficulty = arr_data["difficulty"]
+                existing_arr.tempo_bpm = arr_data["tempo_bpm"]
+                existing_arr.time_signature = arr_data["time_signature"]
+                existing_arr.musical_key = arr_data["musical_key"]
+                existing_arr.tuning_json = json.dumps(arr_data.get("tuning", []))
+                existing_arr.chords_json = json.dumps(arr_data.get("chords", []))
+                existing_arr.strumming_pattern = arr_data.get("strumming_pattern")
+                existing_arr.sections_json = json.dumps(arr_data.get("sections", []))
+                existing_arr.notes_json = json.dumps(arr_data.get("notes", []))
+                db.query(SongSection).filter(SongSection.arrangement_id == existing_arr.id).delete()
+                for sec in arr_data.get("sections", []):
+                    sec_notes = [
+                        n
+                        for n in arr_data.get("notes", [])
+                        if n.get("section") == sec["name"]
+                    ]
+                    db.add(
+                        SongSection(
+                            arrangement_id=existing_arr.id,
+                            section_order=sec["order"],
+                            name=sec["name"],
+                            start_time_sec=sec["startTimeSec"],
+                            end_time_sec=sec["endTimeSec"],
+                            chords_json=json.dumps(sec.get("chords", [])),
+                            notes_json=json.dumps(sec_notes),
+                            description=sec.get("description"),
+                        )
+                    )
+                if item.get("primary_instrument") == "guitar":
+                    song.duration_sec = item["duration_sec"]
         synced_count += 1
 
     db.commit()

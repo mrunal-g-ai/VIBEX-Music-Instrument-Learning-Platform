@@ -111,6 +111,7 @@ export interface SongRecord {
   isPlayable: boolean;
   availableInstruments: InstrumentType[];
   durationSeconds: number;
+  guitarDurationSeconds?: number;
   audioUrl?: string | null;
   artworkUrl?: string | null;
   gradient: string;
