@@ -54,10 +54,12 @@ test('Recreated ProfileView & AvatarGalleryModal match reference sections and pe
   assert.ok(profileSrc.includes('Preferred Practice Duration'));
   assert.ok(profileSrc.includes('Edit Goals'));
 
-  // Account & Security: only Privacy & Security + Sign Out (no Learning Preferences / Notifications)
-  assert.ok(profileSrc.includes('Account & Security'));
-  assert.ok(profileSrc.includes('Privacy & Security'));
-  assert.ok(profileSrc.includes('Sign Out'));
+  // Account & Security card completely removed from Profile screen, while logout functionality stays intact
+  assert.ok(!profileSrc.includes('Account & Security'));
+  assert.ok(!profileSrc.includes('profile-account-security-card'));
+  assert.ok(!profileSrc.includes('profile-privacy-btn'));
+  assert.ok(!profileSrc.includes('profile-signout-btn'));
+  assert.ok(profileSrc.includes('handleConfirmSignOut'));
   assert.ok(!profileSrc.includes('Notifications'));
   assert.ok(!profileSrc.includes('Admin Content Management'));
 

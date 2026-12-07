@@ -34,7 +34,6 @@ import {
   ArrowRight,
   AlertCircle,
   RefreshCw,
-  ChevronRight,
   Clock,
   Calendar,
   Hourglass,
@@ -119,7 +118,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
   );
   const [isSavingGoals, setIsSavingGoals] = useState<boolean>(false);
 
-  // Account & Security modals
+  // Privacy & Sign Out modals (triggered via header Settings icon)
   const [showPrivacyModal, setShowPrivacyModal] = useState<boolean>(false);
   const [showSignOutConfirm, setShowSignOutConfirm] = useState<boolean>(false);
 
@@ -376,7 +375,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
   ];
 
   return (
-    <div className="w-full max-w-4xl mx-auto flex flex-col gap-4 pb-28 text-white animate-in fade-in duration-300">
+    <div className="w-full max-w-4xl mx-auto flex flex-col gap-4 pb-20 xl:pb-6 text-white animate-in fade-in duration-300">
       {/* 1. PERSONAL PROFILE CARD */}
       <div
         data-testid="profile-header-card"
@@ -821,57 +820,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             </div>
           </form>
         )}
-      </div>
-
-      {/* 5. ACCOUNT & SECURITY (ONLY PRIVACY & SECURITY + SIGN OUT) */}
-      <div
-        style={CREAM_CARD_STYLE}
-        data-testid="profile-account-security-card"
-        className="p-4 sm:p-5 flex flex-col gap-3"
-      >
-        <h2 className="text-sm sm:text-base font-black text-[#2D2654] flex items-center gap-2">
-          <Settings className="w-4 h-4 text-[#7C5EC2]" />
-          <span>Account & Security</span>
-        </h2>
-
-        <div className="flex flex-col divide-y divide-[#594EAD]/10 rounded-2xl bg-[#FAF7FE] border border-[#594EAD]/10 overflow-hidden">
-          <button
-            type="button"
-            data-testid="profile-privacy-btn"
-            onClick={() => setShowPrivacyModal(true)}
-            className="w-full px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#F2ECFC] transition-colors cursor-pointer text-left"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#EFEAF9] text-[#594EAD] flex items-center justify-center shrink-0">
-                <Shield className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-xs sm:text-sm font-black text-[#2D2654]">
-                  Privacy & Security
-                </div>
-                <div className="text-[11px] font-semibold text-[#6A5D9C]">
-                  Account, password and data settings
-                </div>
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-[#7C6FA8] shrink-0" />
-          </button>
-
-          <button
-            type="button"
-            data-testid="profile-signout-btn"
-            onClick={() => setShowSignOutConfirm(true)}
-            className="w-full px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#FFF0F3] transition-colors cursor-pointer text-left"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#FFF0F3] text-[#F4607B] flex items-center justify-center shrink-0">
-                <LogOut className="w-4 h-4" />
-              </div>
-              <span className="text-xs sm:text-sm font-black text-[#2D2654]">Sign Out</span>
-            </div>
-            <ChevronRight className="w-4 h-4 text-[#7C6FA8] shrink-0" />
-          </button>
-        </div>
       </div>
 
       {/* Avatar Gallery Modal */}
