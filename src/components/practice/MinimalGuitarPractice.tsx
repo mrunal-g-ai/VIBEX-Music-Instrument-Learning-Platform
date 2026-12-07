@@ -363,49 +363,21 @@ export const MinimalGuitarPractice: React.FC = () => {
     setDropdownOpen(false);
   };
 
-  // Current & Next display data derived strictly from active sequence/chord data
+  // Current active step & chord derived strictly from active sequence/chord data
   const currentSeqStep =
     category === 'chords' ? null : activeSeqExercise.steps[currentStepIdx] || null;
-  const nextSeqStep =
-    category === 'chords'
-      ? null
-      : activeSeqExercise.steps[(currentStepIdx + 1) % totalSteps] || null;
 
   const currentChordVoicing =
     chordProgressionSteps[Math.min(currentStepIdx, Math.max(0, chordProgressionSteps.length - 1))] ||
     chordProgressionSteps[0];
-  const nextChordVoicing =
-    category === 'chords'
-      ? chordProgressionSteps[(currentStepIdx + 1) % chordProgressionSteps.length] || null
-      : null;
 
   const selectedExerciseName =
     category === 'chords' ? selectedChord.name : activeSeqExercise.name;
 
-  const stepCounterText = `STEP ${currentStepIdx + 1} OF ${totalSteps}`;
-
-  const nowIndicatorText =
-    category === 'chords'
-      ? `NOW: ${currentChordVoicing.name} (${currentChordVoicing.shortLabel})`
-      : currentSeqStep
-      ? `NOW: ${currentSeqStep.noteName} – String ${6 - currentSeqStep.stringIndex} – Fret ${currentSeqStep.fret}${
-          currentSeqStep.finger === 0 ? ' (Open)' : ` · Finger ${currentSeqStep.finger}`
-        }`
-      : '';
-
-  const nextIndicatorText =
-    category === 'chords'
-      ? nextChordVoicing
-        ? `NEXT: ${nextChordVoicing.name} (${nextChordVoicing.shortLabel})`
-        : ''
-      : nextSeqStep
-      ? `NEXT: ${nextSeqStep.noteName} – String ${6 - nextSeqStep.stringIndex} – Fret ${nextSeqStep.fret}`
-      : '';
-
   return (
     <section
       data-testid="minimal-guitar-practice"
-      className="w-full max-w-5xl mx-auto flex flex-col gap-3 text-white animate-in fade-in duration-200"
+      className="w-full max-w-5xl mx-auto flex flex-col gap-3.5 text-white animate-in fade-in duration-200"
     >
       {/* Bright outer glow of the same uniform marker colour (#F4607B) for the active note */}
       <style>{`
@@ -532,50 +504,10 @@ export const MinimalGuitarPractice: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. COMPACT STATUS HEADER: EXERCISE NAME | STEP COUNTER | NOW | NEXT */}
-      <div
-        className="rounded-2xl px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2"
-        style={{
-          background: 'rgba(255, 249, 253, 0.97)',
-          color: '#2D2654',
-          boxShadow: '0 10px 26px rgba(24, 15, 62, 0.28)',
-        }}
-      >
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <h2
-            data-testid="guitar-selected-exercise-name"
-            className="text-sm sm:text-base font-black text-[#2D2654] tracking-tight"
-          >
-            {selectedExerciseName}
-          </h2>
-          <span
-            data-testid="guitar-step-counter"
-            className="px-2.5 py-0.5 rounded-full text-[11px] font-black tracking-wide bg-[#EFEAF9] text-[#4B3F84]"
-          >
-            {stepCounterText}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap text-xs font-black">
-          <span
-            data-testid="guitar-current-target"
-            className="px-3 py-1 rounded-full shadow-sm bg-[#F4607B] text-white"
-          >
-            {nowIndicatorText}
-          </span>
-          <span
-            data-testid="guitar-next-target"
-            className="px-3 py-1 rounded-full bg-[#EFEAF9] text-[#4B3F84] border border-[#D8CEFA]"
-          >
-            {nextIndicatorText}
-          </span>
-        </div>
-      </div>
-
-      {/* 3. CLEAN INTERACTIVE FRETBOARD (ZERO ARROWS OR CONNECTING LINES) */}
+      {/* 2. CLEAN INTERACTIVE FRETBOARD (ZERO ARROWS OR CONNECTING LINES) */}
       <div
         data-testid="minimal-guitar-fretboard"
-        className="w-full rounded-[24px] p-3 sm:p-4 flex flex-col gap-3 select-none"
+        className="w-full rounded-[24px] p-3 sm:p-5 flex flex-col gap-3.5 select-none"
         style={{
           background: 'linear-gradient(165deg, #271E54 0%, #19123B 100%)',
           border: '1.5px solid rgba(255, 255, 255, 0.22)',
@@ -643,7 +575,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                     <div
                       key={`rail-${str.stringNumber}`}
                       data-guitar-string={str.stringNumber}
-                      className="h-12 sm:h-13 flex items-center justify-between px-2 bg-[#2B170E]/95 border-r border-amber-200/25"
+                      className="h-12 sm:h-14 flex items-center justify-between px-2 bg-[#2B170E]/95 border-r border-amber-200/25"
                     >
                       <span className="text-[10px] font-bold text-amber-200/80">
                         {str.stringNumber}
@@ -691,7 +623,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                   return (
                     <div
                       key={`row-${str.stringNumber}`}
-                      className="grid items-center h-12 sm:h-13 relative"
+                      className="grid items-center h-12 sm:h-14 relative"
                       style={{ gridTemplateColumns: 'repeat(13, minmax(0, 1fr))' }}
                     >
                       {FRETS_0_TO_12.map((fret) => {
@@ -837,71 +769,59 @@ export const MinimalGuitarPractice: React.FC = () => {
           </div>
         </div>
 
-        {/* 4. SINGLE PLAY / PAUSE CONTROL & COMPACT BPM STEPPER */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2.5">
+        {/* 3. SINGLE PLAY / PAUSE CONTROL & COMPACT BPM STEPPER */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            data-testid="guitar-play-pause-btn"
+            onClick={handlePlayPause}
+            className="px-5 py-2 rounded-full text-xs font-black text-white flex items-center gap-1.5 cursor-pointer shadow-md transition-transform hover:scale-[1.02]"
+            style={{
+              background: isPlaying ? '#594EAD' : '#F4607B',
+              boxShadow: isPlaying
+                ? '0 4px 14px rgba(89, 78, 173, 0.45)'
+                : '0 4px 14px rgba(244, 96, 123, 0.45)',
+            }}
+          >
+            {isPlaying ? (
+              <>
+                <Pause className="w-3.5 h-3.5 fill-white" />
+                <span>Pause</span>
+              </>
+            ) : (
+              <>
+                <Play className="w-3.5 h-3.5 fill-white" />
+                <span>Play</span>
+              </>
+            )}
+          </button>
+
+          {/* Compact Tempo Stepper */}
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/12 border border-white/20 text-xs font-extrabold">
             <button
               type="button"
-              data-testid="guitar-play-pause-btn"
-              onClick={handlePlayPause}
-              className="px-5 py-2 rounded-full text-xs font-black text-white flex items-center gap-1.5 cursor-pointer shadow-md transition-transform hover:scale-[1.02]"
-              style={{
-                background: isPlaying ? '#594EAD' : '#F4607B',
-                boxShadow: isPlaying
-                  ? '0 4px 14px rgba(89, 78, 173, 0.45)'
-                  : '0 4px 14px rgba(244, 96, 123, 0.45)',
-              }}
+              data-testid="guitar-tempo-dec"
+              aria-label="Decrease tempo"
+              onClick={() => handleAdjustTempo(-5)}
+              className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
             >
-              {isPlaying ? (
-                <>
-                  <Pause className="w-3.5 h-3.5 fill-white" />
-                  <span>Pause</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-3.5 h-3.5 fill-white" />
-                  <span>Play</span>
-                </>
-              )}
+              <Minus className="w-3 h-3" />
             </button>
-
-            {/* Compact Tempo Stepper */}
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/12 border border-white/20 text-xs font-extrabold">
-              <button
-                type="button"
-                data-testid="guitar-tempo-dec"
-                aria-label="Decrease tempo"
-                onClick={() => handleAdjustTempo(-5)}
-                className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
-              >
-                <Minus className="w-3 h-3" />
-              </button>
-              <span
-                data-testid="guitar-tempo-value"
-                className="font-mono font-black min-w-[54px] text-center text-[#F6D781]"
-              >
-                {tempoBpm} BPM
-              </span>
-              <button
-                type="button"
-                data-testid="guitar-tempo-inc"
-                aria-label="Increase tempo"
-                onClick={() => handleAdjustTempo(5)}
-                className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
-              >
-                <Plus className="w-3 h-3" />
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 text-[11px] font-bold text-white/80">
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="w-2.5 h-2.5 rounded-full bg-[#F4607B] border border-white/85"
-                style={{ boxShadow: '0 0 8px 2px rgba(244, 96, 123, 0.9)' }}
-              />
-              Active Note (Glow)
+            <span
+              data-testid="guitar-tempo-value"
+              className="font-mono font-black min-w-[54px] text-center text-[#F6D781]"
+            >
+              {tempoBpm} BPM
             </span>
+            <button
+              type="button"
+              data-testid="guitar-tempo-inc"
+              aria-label="Increase tempo"
+              onClick={() => handleAdjustTempo(5)}
+              className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
+            >
+              <Plus className="w-3 h-3" />
+            </button>
           </div>
         </div>
       </div>

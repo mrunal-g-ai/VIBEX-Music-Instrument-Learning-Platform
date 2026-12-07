@@ -218,6 +218,11 @@ test('Minimal Guitar Practice uses uniform single marker colour, active glow onl
   assert.ok(uiSrc.includes('(prev + 1) % totalSteps'));
   assert.ok(!uiSrc.includes('guitar-restart-btn'));
   assert.ok(!uiSrc.includes('Restart'));
+  assert.ok(!uiSrc.includes('guitar-selected-exercise-name'));
+  assert.ok(!uiSrc.includes('guitar-step-counter'));
+  assert.ok(!uiSrc.includes('guitar-current-target'));
+  assert.ok(!uiSrc.includes('guitar-next-target'));
+  assert.ok(!uiSrc.includes('Active Note (Glow)'));
   assert.ok(!uiSrc.includes('#0EA5E9'));
   assert.ok(!uiSrc.includes('#5E4FA2'));
   assert.ok(!uiSrc.includes("markerKind === 'next'"));
