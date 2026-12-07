@@ -179,7 +179,7 @@ test('Pitch & chord detector advances ONLY on accurate detections and rejects wr
   assert.equal(evaluateBeatTiming(1350, 1000, 750), 'late');
 });
 
-test('Minimal Guitar Practice displays complete sequence, single Play/Pause button, and drift-free timeline', () => {
+test('Minimal Guitar Practice uses uniform single marker colour, active glow only, single Play/Pause control, and continuous loop', () => {
   assert.equal(computeStepDurationMs(1, 80), 750);
   assert.equal(computeStepDurationMs(2, 80), 1500);
   assert.equal(computeStepDurationMs(1, 60), 1000);
@@ -213,11 +213,16 @@ test('Minimal Guitar Practice displays complete sequence, single Play/Pause butt
   assert.ok(uiSrc.includes('Finger Exercises'));
   assert.ok(uiSrc.includes('Select Exercise'));
   assert.ok(uiSrc.includes('Pause'));
-  assert.ok(uiSrc.includes('Restart'));
-  assert.ok(uiSrc.includes("'upcoming'"));
-  assert.ok(uiSrc.includes('#5E4FA2'));
-  assert.ok(uiSrc.includes('Exercise Completed ✓'));
-  assert.ok(!uiSrc.includes("<span>{currentStepIdx > 0 && !isComplete ? 'Resume' : 'Play'}</span>"));
+  assert.ok(uiSrc.includes('Play'));
+  assert.ok(uiSrc.includes('vibex-active-note-glow'));
+  assert.ok(uiSrc.includes('(prev + 1) % totalSteps'));
+  assert.ok(!uiSrc.includes('guitar-restart-btn'));
+  assert.ok(!uiSrc.includes('Restart'));
+  assert.ok(!uiSrc.includes('#0EA5E9'));
+  assert.ok(!uiSrc.includes('#5E4FA2'));
+  assert.ok(!uiSrc.includes("markerKind === 'next'"));
+  assert.ok(!uiSrc.includes("markerKind === 'completed'"));
+  assert.ok(!uiSrc.includes("markerKind === 'upcoming'"));
   assert.ok(!uiSrc.includes('<line'));
   assert.ok(!uiSrc.includes('guitar-next-connector'));
   assert.ok(!uiSrc.includes('getUserMedia'));
