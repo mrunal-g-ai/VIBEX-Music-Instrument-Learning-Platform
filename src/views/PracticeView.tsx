@@ -11,6 +11,7 @@ import { vibexApiClient } from '../services/vibexApiClient';
 import { recordPracticeMinutes } from '../services/recentlyPlayedService';
 import { MinimalGuitarPractice } from '../components/practice/MinimalGuitarPractice';
 import { MinimalBansuriPractice } from '../components/practice/MinimalBansuriPractice';
+import { MinimalPianoPractice } from '../components/practice/MinimalPianoPractice';
 import {
   Play,
   Pause,
@@ -1307,6 +1308,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     return <MinimalBansuriPractice />;
   }
 
+  if (activeInstrument === 'keyboard') {
+    return <MinimalPianoPractice />;
+  }
+
   return (
     <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 pb-28 text-white animate-in fade-in duration-300">
       {/* 1. Read-Only Active Instrument Practice Header + Live Mic Pitch Toggle */}
@@ -1322,7 +1327,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <span>{currentTabMeta.emoji}</span>
           <span>{currentTabMeta.label} Practice Studio</span>
           <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/20">
-            Mentor: {activeInstrument === 'violin' ? 'Echo' : 'Vibe'}
+            Mentor: Echo
           </span>
         </div>
 
@@ -1460,7 +1465,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 : selectedExercise === 'rhythm_challenge'
                 ? 'Rhythm Challenge'
                 : 'Note Practice'}{' '}
-              · {activeInstrument === 'keyboard' ? 'Keys A–; playable' : 'Click or tap directly'}
+              · Click or tap directly
             </span>
           </div>
 
@@ -1480,76 +1485,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           </div>
         </div>
 
-        {/* === INSTRUMENT 1: PIANO (Canvas Falling Tiles + 2-Octave Keyboard) === */}
-        {activeInstrument === 'keyboard' && (
-          <div className="w-full rounded-2xl overflow-hidden border border-white/20 shadow-inner">
-            <canvas ref={canvasRef} width={680} height={180} className="w-full h-44 block" />
-
-            <div className="relative w-full h-32 bg-[#140E2E] px-1.5 pb-1.5 pt-1 select-none overflow-x-auto">
-              <div className="relative w-full min-w-[500px] h-full flex gap-[2px]">
-                {WHITE_KEYS.map((key) => {
-                  const isActive = activeNoteName === key.name;
-                  return (
-                    <button
-                      key={key.name}
-                      type="button"
-                      onPointerDown={() => triggerNote(key.name, key.freq, 'keyboard')}
-                      className="relative flex-1 h-full rounded-b-lg flex flex-col justify-end items-center pb-1.5 gap-0.5 transition-all duration-75 cursor-pointer"
-                      style={{
-                        background: isActive
-                          ? 'linear-gradient(180deg, #F4607B 0%, #F99E85 100%)'
-                          : 'linear-gradient(180deg, #FFFFFF 0%, #ECE8FA 100%)',
-                        color: isActive ? '#FFFFFF' : '#3C3268',
-                        boxShadow: isActive
-                          ? '0 0 18px rgba(244, 96, 123, 0.85)'
-                          : 'inset 0 -3px 0 rgba(89, 78, 173, 0.22)',
-                      }}
-                    >
-                      {key.kbKey && (
-                        <span className="text-[9px] font-bold opacity-55 leading-none">
-                          {key.kbKey}
-                        </span>
-                      )}
-                      <span className="text-[10px] font-black leading-none">{key.name}</span>
-                    </button>
-                  );
-                })}
-
-                {BLACK_KEYS.map((bk) => {
-                  const isActive = activeNoteName === bk.name;
-                  return (
-                    <button
-                      key={bk.name}
-                      type="button"
-                      onPointerDown={(e) => {
-                        e.stopPropagation();
-                        triggerNote(bk.name, bk.freq, 'keyboard');
-                      }}
-                      className="absolute top-0 h-[58%] w-[4.4%] rounded-b-md z-10 flex flex-col justify-end items-center pb-1 transition-all duration-75 cursor-pointer"
-                      style={{
-                        left: `${bk.leftPercent}%`,
-                        background: isActive
-                          ? 'linear-gradient(180deg, #F6D781 0%, #F4607B 100%)'
-                          : 'linear-gradient(180deg, #2D2458 0%, #110C26 100%)',
-                        border: '1px solid rgba(255,255,255,0.16)',
-                        boxShadow: isActive
-                          ? '0 0 14px rgba(246, 215, 129, 0.85)'
-                          : '0 4px 8px rgba(0,0,0,0.45)',
-                      }}
-                      title={bk.name}
-                    >
-                      {bk.kbKey && (
-                        <span className="text-[8px] font-bold text-white/60 leading-none">
-                          {bk.kbKey}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Piano renders MinimalPianoPractice above via early return for activeInstrument === 'keyboard' */}
 
         {/* Guitar renders MinimalGuitarPractice above via early return for activeInstrument === 'guitar' */}
 
