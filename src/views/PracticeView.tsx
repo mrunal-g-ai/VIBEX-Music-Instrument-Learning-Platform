@@ -12,6 +12,7 @@ import { recordPracticeMinutes } from '../services/recentlyPlayedService';
 import { MinimalGuitarPractice } from '../components/practice/MinimalGuitarPractice';
 import { MinimalBansuriPractice } from '../components/practice/MinimalBansuriPractice';
 import { MinimalPianoPractice } from '../components/practice/MinimalPianoPractice';
+import { MinimalViolinPractice } from '../components/practice/MinimalViolinPractice';
 import {
   Play,
   Pause,
@@ -1310,6 +1311,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
   if (activeInstrument === 'keyboard') {
     return <MinimalPianoPractice />;
+  }
+
+  if (activeInstrument === 'violin') {
+    return <MinimalViolinPractice />;
   }
 
   return (
