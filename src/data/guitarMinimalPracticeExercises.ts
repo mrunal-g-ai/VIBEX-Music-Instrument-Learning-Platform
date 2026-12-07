@@ -38,6 +38,23 @@ export interface GuitarSequenceExercise {
   steps: GuitarSequenceStep[];
 }
 
+export interface GuitarChordVoicingStep {
+  shortLabel: string;
+  name: string;
+  durationBeats: number;
+  /** Length 6 from index 0 (6th Low E) to index 5 (1st High E); -1 = muted */
+  frets: [number, number, number, number, number, number];
+  /** Finger per string; -1 = muted, 0 = open, 1..4 = fretting finger */
+  fingers: [
+    -1 | 0 | 1 | 2 | 3 | 4,
+    -1 | 0 | 1 | 2 | 3 | 4,
+    -1 | 0 | 1 | 2 | 3 | 4,
+    -1 | 0 | 1 | 2 | 3 | 4,
+    -1 | 0 | 1 | 2 | 3 | 4,
+    -1 | 0 | 1 | 2 | 3 | 4
+  ];
+}
+
 export interface GuitarChordExercise {
   id: string;
   category: 'chords';
@@ -53,12 +70,41 @@ export interface GuitarChordExercise {
   frets: [number, number, number, number, number, number];
   /** Finger per string; -1 = muted, 0 = open, 1..4 = fretting finger */
   fingers: [-1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4];
+  /** Optional multi-chord transition progression; omitted for single simultaneous chord exercises */
+  transitionSequence?: GuitarChordVoicingStep[];
 }
 
 export function computeStepDurationMs(durationBeats: number, bpm: number): number {
   const safeBpm = Math.max(40, Math.min(180, bpm));
   const safeBeats = Math.max(0.25, durationBeats);
   return Math.round((safeBeats * 60_000) / safeBpm);
+}
+
+/**
+ * Computes exact cumulative millisecond deadlines relative to start = 0ms
+ * so multi-step playback anchors to an absolute beat grid without cumulative timer drift.
+ */
+export function computeAbsoluteBeatTimelineMs(
+  durationsBeats: readonly number[],
+  bpm: number
+): number[] {
+  const safeBpm = Math.max(40, Math.min(180, bpm));
+  let cumulativeBeats = 0;
+  return durationsBeats.map((beats) => {
+    cumulativeBeats += Math.max(0.25, beats);
+    return Math.round((cumulativeBeats * 60_000) / safeBpm);
+  });
+}
+
+/** Scales frozen pause-remaining duration accurately when tempo BPM changes. */
+export function computeScaledRemainingMs(
+  remainingMs: number,
+  prevBpm: number,
+  nextBpm: number
+): number {
+  const safePrev = Math.max(40, Math.min(180, prevBpm));
+  const safeNext = Math.max(40, Math.min(180, nextBpm));
+  return Math.max(25, Math.round(remainingMs * (safePrev / safeNext)));
 }
 
 function makeSteps(
@@ -315,6 +361,94 @@ export const GUITAR_CHORD_EXERCISES: readonly GuitarChordExercise[] = [
     frets: [3, 2, 0, 0, 0, 1],
     fingers: [3, 2, 0, 0, 0, 1],
   },
+  {
+    id: 'chord-transition-em-am-c-g',
+    category: 'chords',
+    name: 'Em → Am → C → G (Chord Transition)',
+    shortLabel: 'Em–Am–C–G',
+    difficulty: 'Beginner',
+    defaultBpm: 72,
+    placementBeats: 2,
+    strumBeats: 2,
+    expectedRoot: 'E',
+    expectedQuality: 'min',
+    frets: [0, 2, 2, 0, 0, 0],
+    fingers: [0, 2, 3, 0, 0, 0],
+    transitionSequence: [
+      {
+        shortLabel: 'Em',
+        name: 'E Minor (Open)',
+        durationBeats: 2,
+        frets: [0, 2, 2, 0, 0, 0],
+        fingers: [0, 2, 3, 0, 0, 0],
+      },
+      {
+        shortLabel: 'Am',
+        name: 'A Minor (Open)',
+        durationBeats: 2,
+        frets: [-1, 0, 2, 2, 1, 0],
+        fingers: [-1, 0, 2, 3, 1, 0],
+      },
+      {
+        shortLabel: 'C',
+        name: 'C Major (Open)',
+        durationBeats: 2,
+        frets: [-1, 3, 2, 0, 1, 0],
+        fingers: [-1, 3, 2, 0, 1, 0],
+      },
+      {
+        shortLabel: 'G',
+        name: 'G Major (Open)',
+        durationBeats: 2,
+        frets: [3, 2, 0, 0, 0, 3],
+        fingers: [2, 1, 0, 0, 0, 3],
+      },
+    ],
+  },
+  {
+    id: 'chord-transition-g-c-d-g',
+    category: 'chords',
+    name: 'G → C → D → G (Chord Transition)',
+    shortLabel: 'G–C–D–G',
+    difficulty: 'Beginner',
+    defaultBpm: 72,
+    placementBeats: 2,
+    strumBeats: 2,
+    expectedRoot: 'G',
+    expectedQuality: 'maj',
+    frets: [3, 2, 0, 0, 0, 3],
+    fingers: [2, 1, 0, 0, 0, 3],
+    transitionSequence: [
+      {
+        shortLabel: 'G',
+        name: 'G Major (Open)',
+        durationBeats: 2,
+        frets: [3, 2, 0, 0, 0, 3],
+        fingers: [2, 1, 0, 0, 0, 3],
+      },
+      {
+        shortLabel: 'C',
+        name: 'C Major (Open)',
+        durationBeats: 2,
+        frets: [-1, 3, 2, 0, 1, 0],
+        fingers: [-1, 3, 2, 0, 1, 0],
+      },
+      {
+        shortLabel: 'D',
+        name: 'D Major (Open)',
+        durationBeats: 2,
+        frets: [-1, -1, 0, 2, 3, 2],
+        fingers: [-1, -1, 0, 1, 3, 2],
+      },
+      {
+        shortLabel: 'G',
+        name: 'G Major (Open)',
+        durationBeats: 2,
+        frets: [3, 2, 0, 0, 0, 3],
+        fingers: [2, 1, 0, 0, 0, 3],
+      },
+    ],
+  },
 ];
 
 export const GUITAR_FINGER_EXERCISES: readonly GuitarSequenceExercise[] = [
@@ -334,6 +468,24 @@ export const GUITAR_FINGER_EXERCISES: readonly GuitarSequenceExercise[] = [
       { s: 5, f: 7, finger: 3 }, // B4
       { s: 5, f: 6, finger: 2 }, // A#4
       { s: 5, f: 5, finger: 1 }, // A4
+    ]),
+  },
+  {
+    id: 'finger-two-string-7-step',
+    category: 'fingers',
+    name: 'Two-String Finger Drill (7 Steps)',
+    difficulty: 'Beginner',
+    defaultBpm: 80,
+    spellingMode: 'sharp',
+    maxFret: 12,
+    steps: makeSteps([
+      { s: 0, f: 5, finger: 1 }, // 6th A2
+      { s: 0, f: 6, finger: 2 }, // 6th A#2
+      { s: 0, f: 7, finger: 3 }, // 6th B2
+      { s: 0, f: 8, finger: 4 }, // 6th C3
+      { s: 1, f: 5, finger: 1 }, // 5th D3
+      { s: 1, f: 6, finger: 2 }, // 5th D#3
+      { s: 1, f: 7, finger: 3 }, // 5th E3
     ]),
   },
   {
@@ -423,8 +575,11 @@ export const GUITAR_FINGER_EXERCISES: readonly GuitarSequenceExercise[] = [
   },
 ];
 
-/** Utility returning active (non-muted) string indices for a chord exercise from low to high. */
-export function getActiveChordPositions(chord: GuitarChordExercise): Array<{
+/** Utility returning active (non-muted) string positions for a voicing from low to high. */
+export function getVoicingActivePositions(
+  frets: readonly number[],
+  fingers: readonly number[]
+): Array<{
   stringIndex: number;
   fret: number;
   finger: 0 | 1 | 2 | 3 | 4;
@@ -438,10 +593,10 @@ export function getActiveChordPositions(chord: GuitarChordExercise): Array<{
     noteName: string;
     frequency: number;
   }> = [];
-  chord.frets.forEach((fret, stringIndex) => {
+  frets.forEach((fret, stringIndex) => {
     if (fret < 0) return;
     const info = getFretPosition(stringIndex, fret, 'sharp');
-    const finger = chord.fingers[stringIndex];
+    const finger = fingers[stringIndex];
     out.push({
       stringIndex,
       fret,
@@ -451,6 +606,38 @@ export function getActiveChordPositions(chord: GuitarChordExercise): Array<{
     });
   });
   return out;
+}
+
+/** Utility returning active (non-muted) string indices for a chord exercise from low to high. */
+export function getActiveChordPositions(chord: GuitarChordExercise): Array<{
+  stringIndex: number;
+  fret: number;
+  finger: 0 | 1 | 2 | 3 | 4;
+  noteName: string;
+  frequency: number;
+}> {
+  return getVoicingActivePositions(chord.frets, chord.fingers);
+}
+
+/**
+ * Returns the chord progression sequence as simultaneous chord voicings.
+ * Single chords stay simultaneous (1 full chord step) rather than splitting into single-note steps.
+ */
+export function getChordProgressionSteps(
+  chord: GuitarChordExercise
+): GuitarChordVoicingStep[] {
+  if (chord.transitionSequence && chord.transitionSequence.length > 0) {
+    return chord.transitionSequence;
+  }
+  return [
+    {
+      shortLabel: chord.shortLabel,
+      name: chord.name,
+      durationBeats: Math.max(2, chord.strumBeats),
+      frets: chord.frets,
+      fingers: chord.fingers,
+    },
+  ];
 }
 
 /**

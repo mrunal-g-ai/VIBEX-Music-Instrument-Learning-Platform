@@ -31,9 +31,10 @@ import {
   GUITAR_STRINGS_STANDARD,
 } from '../../data/guitarFretboardMasteryCurriculum';
 import {
+  computeScaledRemainingMs,
   computeStepDurationMs,
-  getActiveChordPositions,
-  getChordConstructionSteps,
+  getChordProgressionSteps,
+  getVoicingActivePositions,
   GUITAR_CHORD_EXERCISES,
   GUITAR_FINGER_EXERCISES,
   GUITAR_SCALE_EXERCISES,
@@ -79,6 +80,10 @@ export const MinimalGuitarPractice: React.FC = () => {
 
   const stepTimerRef = useRef<number | null>(null);
   const strumTimersRef = useRef<number[]>([]);
+  // Monotonic timeline refs: zero cumulative timer drift & exact Pause/Resume continuation
+  const stepDeadlineRef = useRef<number>(0);
+  const pausedRemainingMsRef = useRef<number | null>(null);
+  const suppressNextAudioRef = useRef<boolean>(false);
 
   const selectedScale: GuitarSequenceExercise =
     GUITAR_SCALE_EXERCISES[scaleIndex] || GUITAR_SCALE_EXERCISES[0];
@@ -90,18 +95,14 @@ export const MinimalGuitarPractice: React.FC = () => {
   const activeSeqExercise: GuitarSequenceExercise =
     category === 'scales' ? selectedScale : selectedFinger;
 
-  const activeChordPositions = useMemo(
-    () => getActiveChordPositions(selectedChord),
-    [selectedChord]
-  );
-  const chordConstructionSteps = useMemo(
-    () => getChordConstructionSteps(selectedChord),
+  const chordProgressionSteps = useMemo(
+    () => getChordProgressionSteps(selectedChord),
     [selectedChord]
   );
 
   const totalSteps =
     category === 'chords'
-      ? chordConstructionSteps.length + 1 // Finger placements + final full chord strum
+      ? chordProgressionSteps.length
       : activeSeqExercise.steps.length;
 
   const dropdownOptions = useMemo(() => {
@@ -128,6 +129,13 @@ export const MinimalGuitarPractice: React.FC = () => {
     strumTimersRef.current = [];
   }, []);
 
+  const resetPlaybackTimeline = useCallback(() => {
+    clearScheduledTimers();
+    stepDeadlineRef.current = 0;
+    pausedRemainingMsRef.current = null;
+    suppressNextAudioRef.current = false;
+  }, [clearScheduledTimers]);
+
   // Close dropdown on outside click or Escape
   useEffect(() => {
     if (!dropdownOpen) return;
@@ -149,7 +157,7 @@ export const MinimalGuitarPractice: React.FC = () => {
 
   // Reset exercise deterministically when category or selected exercise changes
   useEffect(() => {
-    clearScheduledTimers();
+    resetPlaybackTimeline();
     setIsPlaying(false);
     setCurrentStepIdx(0);
     setIsComplete(false);
@@ -168,37 +176,32 @@ export const MinimalGuitarPractice: React.FC = () => {
     fingerIndex,
     selectedChord.defaultBpm,
     activeSeqExercise.defaultBpm,
-    clearScheduledTimers,
+    resetPlaybackTimeline,
   ]);
 
   useEffect(() => {
-    return () => clearScheduledTimers();
-  }, [clearScheduledTimers]);
+    return () => resetPlaybackTimeline();
+  }, [resetPlaybackTimeline]);
 
   const playStepAudio = useCallback(
     (stepIdx: number, durMs: number) => {
       const engine = GuitarFretboardAudioEngine.getInstance();
       if (category === 'chords') {
-        if (stepIdx < chordConstructionSteps.length) {
-          const fingerStep = chordConstructionSteps[stepIdx];
-          if (fingerStep) {
-            engine.playGuitarPluck(
-              fingerStep.frequency,
-              Math.max(450, Math.round(durMs * 0.95)),
-              fingerStep.stringIndex
-            );
-          }
-          return;
-        }
-        // Final strum step: sound all active chord strings cleanly
-        activeChordPositions.forEach((pos, idx) => {
+        const chordVoicing =
+          chordProgressionSteps[stepIdx] || chordProgressionSteps[0];
+        if (!chordVoicing) return;
+        const positions = getVoicingActivePositions(
+          chordVoicing.frets,
+          chordVoicing.fingers
+        );
+        positions.forEach((pos, idx) => {
           const tid = window.setTimeout(() => {
             engine.playGuitarPluck(
               pos.frequency,
-              Math.max(700, Math.round(durMs * 1.05)),
+              Math.max(650, Math.round(durMs * 1.05)),
               pos.stringIndex
             );
-          }, idx * 45);
+          }, idx * 40);
           strumTimersRef.current.push(tid);
         });
         return;
@@ -212,43 +215,58 @@ export const MinimalGuitarPractice: React.FC = () => {
         step.stringIndex
       );
     },
-    [activeChordPositions, activeSeqExercise.steps, category, chordConstructionSteps]
+    [activeSeqExercise.steps, category, chordProgressionSteps]
   );
 
   const getStepDurationMs = useCallback(
     (stepIdx: number): number => {
       if (category === 'chords') {
-        const beats =
-          stepIdx < chordConstructionSteps.length
-            ? selectedChord.placementBeats
-            : selectedChord.strumBeats;
-        return computeStepDurationMs(beats, tempoBpm);
+        const chordStep = chordProgressionSteps[stepIdx];
+        return computeStepDurationMs(chordStep ? chordStep.durationBeats : 2, tempoBpm);
       }
       const step = activeSeqExercise.steps[stepIdx];
       return computeStepDurationMs(step ? step.durationBeats : 1, tempoBpm);
     },
-    [
-      activeSeqExercise.steps,
-      category,
-      chordConstructionSteps.length,
-      selectedChord.placementBeats,
-      selectedChord.strumBeats,
-      tempoBpm,
-    ]
+    [activeSeqExercise.steps, category, chordProgressionSteps, tempoBpm]
   );
 
-  // Deterministic timed progression loop driven solely by Play/Pause state & exercise tempo/durations
+  // Monotonic timeline scheduler: zero cumulative drift across notes + exact Pause/Resume timing
   useEffect(() => {
     if (!isPlaying || isComplete) {
       clearScheduledTimers();
       return;
     }
 
-    const durMs = getStepDurationMs(currentStepIdx);
-    playStepAudio(currentStepIdx, durMs);
+    const fullDurMs = getStepDurationMs(currentStepIdx);
+    const now = performance.now();
+    let waitMs: number;
+
+    if (pausedRemainingMsRef.current !== null) {
+      // Exact resume from frozen pause point without resetting beat timing
+      waitMs = Math.max(25, pausedRemainingMsRef.current);
+      pausedRemainingMsRef.current = null;
+      stepDeadlineRef.current = now + waitMs;
+    } else if (stepDeadlineRef.current > 0) {
+      // Continuous step-to-step transition anchored to previous deadline to prevent drift
+      const anchoredDeadline = stepDeadlineRef.current + fullDurMs;
+      stepDeadlineRef.current = Math.max(now + 20, anchoredDeadline);
+      waitMs = Math.max(20, stepDeadlineRef.current - now);
+    } else {
+      // Fresh start from Play
+      stepDeadlineRef.current = now + fullDurMs;
+      waitMs = fullDurMs;
+    }
+
+    if (suppressNextAudioRef.current) {
+      suppressNextAudioRef.current = false;
+    } else {
+      playStepAudio(currentStepIdx, waitMs);
+    }
 
     stepTimerRef.current = window.setTimeout(() => {
       if (currentStepIdx >= totalSteps - 1) {
+        stepDeadlineRef.current = 0;
+        pausedRemainingMsRef.current = null;
         setIsComplete(true);
         setIsPlaying(false);
         const exId =
@@ -257,7 +275,7 @@ export const MinimalGuitarPractice: React.FC = () => {
       } else {
         setCurrentStepIdx((prev) => Math.min(totalSteps - 1, prev + 1));
       }
-    }, durMs);
+    }, waitMs);
 
     return () => clearScheduledTimers();
   }, [
@@ -275,12 +293,18 @@ export const MinimalGuitarPractice: React.FC = () => {
 
   const handlePlayPause = () => {
     if (isPlaying) {
-      // Freeze progression cleanly at current step
+      // Pause immediately and freeze remaining beat time
+      pausedRemainingMsRef.current =
+        stepDeadlineRef.current > 0
+          ? Math.max(25, Math.round(stepDeadlineRef.current - performance.now()))
+          : getStepDurationMs(currentStepIdx);
+      clearScheduledTimers();
       setIsPlaying(false);
       return;
     }
     if (isComplete) {
-      // Starting from finished state replays cleanly from Step 1
+      // Replaying after completion restarts cleanly from Step 1
+      resetPlaybackTimeline();
       setCurrentStepIdx(0);
       setIsComplete(false);
       setIsPlaying(true);
@@ -290,11 +314,32 @@ export const MinimalGuitarPractice: React.FC = () => {
   };
 
   const handleRestart = () => {
-    clearScheduledTimers();
+    resetPlaybackTimeline();
     setIsPlaying(false);
     setCurrentStepIdx(0);
     setIsComplete(false);
     setPluckedCoord(null);
+  };
+
+  const handleAdjustTempo = (delta: number) => {
+    const nextBpm = Math.max(40, Math.min(160, tempoBpm + delta));
+    if (nextBpm === tempoBpm) return;
+    if (pausedRemainingMsRef.current !== null) {
+      pausedRemainingMsRef.current = computeScaledRemainingMs(
+        pausedRemainingMsRef.current,
+        tempoBpm,
+        nextBpm
+      );
+    } else if (isPlaying && stepDeadlineRef.current > 0) {
+      const remaining = Math.max(25, stepDeadlineRef.current - performance.now());
+      pausedRemainingMsRef.current = computeScaledRemainingMs(
+        remaining,
+        tempoBpm,
+        nextBpm
+      );
+      suppressNextAudioRef.current = true;
+    }
+    setTempoBpm(nextBpm);
   };
 
   const handleFretTap = (stringIndex: number, fret: number) => {
@@ -317,7 +362,7 @@ export const MinimalGuitarPractice: React.FC = () => {
   };
 
   const handleSelectCategory = (catId: GuitarPracticeCategory) => {
-    clearScheduledTimers();
+    resetPlaybackTimeline();
     setIsPlaying(false);
     setCurrentStepIdx(0);
     setIsComplete(false);
@@ -334,7 +379,7 @@ export const MinimalGuitarPractice: React.FC = () => {
   };
 
   const handleSelectDropdownOption = (idx: number) => {
-    clearScheduledTimers();
+    resetPlaybackTimeline();
     setIsPlaying(false);
     setCurrentStepIdx(0);
     setIsComplete(false);
@@ -360,15 +405,12 @@ export const MinimalGuitarPractice: React.FC = () => {
       ? null
       : activeSeqExercise.steps[currentStepIdx + 1] || null;
 
-  const isChordStrumStep =
-    category === 'chords' && !isComplete && currentStepIdx >= chordConstructionSteps.length;
-  const currentChordFingerStep =
-    category === 'chords' && !isComplete && currentStepIdx < chordConstructionSteps.length
-      ? chordConstructionSteps[currentStepIdx]
-      : null;
-  const nextChordFingerStep =
-    category === 'chords' && !isComplete && currentStepIdx + 1 < chordConstructionSteps.length
-      ? chordConstructionSteps[currentStepIdx + 1]
+  const currentChordVoicing =
+    chordProgressionSteps[Math.min(currentStepIdx, Math.max(0, chordProgressionSteps.length - 1))] ||
+    chordProgressionSteps[0];
+  const nextChordVoicing =
+    category === 'chords' && !isComplete && currentStepIdx + 1 < chordProgressionSteps.length
+      ? chordProgressionSteps[currentStepIdx + 1]
       : null;
 
   const selectedExerciseName =
@@ -381,11 +423,9 @@ export const MinimalGuitarPractice: React.FC = () => {
     : `STEP ${currentStepIdx + 1} OF ${totalSteps}`;
 
   const nowIndicatorText = isComplete
-    ? `NOW: ${selectedExerciseName} Completed ✓`
+    ? `Exercise Completed ✓ — ${selectedExerciseName}`
     : category === 'chords'
-    ? currentChordFingerStep
-      ? `NOW: ${currentChordFingerStep.noteName} – String ${6 - currentChordFingerStep.stringIndex} – Fret ${currentChordFingerStep.fret} (F${currentChordFingerStep.finger})`
-      : `NOW: Play ${selectedChord.name} Chord`
+    ? `NOW: ${currentChordVoicing.name} (${currentChordVoicing.shortLabel})`
     : currentSeqStep
     ? `NOW: ${currentSeqStep.noteName} – String ${6 - currentSeqStep.stringIndex} – Fret ${currentSeqStep.fret}${
         currentSeqStep.finger === 0 ? ' (Open)' : ` · Finger ${currentSeqStep.finger}`
@@ -395,11 +435,9 @@ export const MinimalGuitarPractice: React.FC = () => {
   const nextIndicatorText = isComplete
     ? 'NEXT: Press Play or Restart'
     : category === 'chords'
-    ? nextChordFingerStep
-      ? `NEXT: ${nextChordFingerStep.noteName} – String ${6 - nextChordFingerStep.stringIndex} – Fret ${nextChordFingerStep.fret}`
-      : isChordStrumStep
-      ? 'NEXT: Complete ✓'
-      : `NEXT: Strum ${selectedChord.shortLabel}`
+    ? nextChordVoicing
+      ? `NEXT: ${nextChordVoicing.name} (${nextChordVoicing.shortLabel})`
+      : 'NEXT: Complete'
     : nextSeqStep
     ? `NEXT: ${nextSeqStep.noteName} – String ${6 - nextSeqStep.stringIndex} – Fret ${nextSeqStep.fret}`
     : 'NEXT: Complete';
@@ -646,7 +684,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                 {DISPLAY_STRINGS.map((stringIdx) => {
                   const str = GUITAR_STRINGS_STANDARD[stringIdx];
                   const chordTargetFret =
-                    category === 'chords' ? selectedChord.frets[stringIdx] : null;
+                    category === 'chords' ? currentChordVoicing.frets[stringIdx] : null;
                   const isMuted = category === 'chords' && chordTargetFret === -1;
                   const isOpenChord = category === 'chords' && chordTargetFret === 0;
                   return (
@@ -697,10 +735,6 @@ export const MinimalGuitarPractice: React.FC = () => {
               <div className="flex-1 flex flex-col">
                 {DISPLAY_STRINGS.map((stringIdx) => {
                   const str = GUITAR_STRINGS_STANDARD[stringIdx];
-                  const chordTargetFret =
-                    category === 'chords' ? selectedChord.frets[stringIdx] : null;
-                  const chordFinger =
-                    category === 'chords' ? selectedChord.fingers[stringIdx] : null;
 
                   return (
                     <div
@@ -722,49 +756,74 @@ export const MinimalGuitarPractice: React.FC = () => {
                           | 'current'
                           | 'next'
                           | 'completed'
-                          | 'chord_shape'
+                          | 'upcoming'
                           | 'idle' = 'idle';
                         let badgeText = info.displayNote;
                         let fingerBadge: string | null = null;
+                        let cellStepNumbers: number[] = [];
 
                         if (category === 'chords') {
-                          const isChordPos = chordTargetFret === fret;
-                          if (isChordPos) {
-                            badgeText = info.displayNote;
-                            fingerBadge =
-                              chordFinger === 0
-                                ? 'O'
-                                : chordFinger && chordFinger > 0
-                                ? `F${chordFinger}`
-                                : null;
+                          chordProgressionSteps.forEach((voicing, idx) => {
+                            if (voicing.frets[stringIdx] === fret) {
+                              cellStepNumbers.push(idx + 1);
+                            }
+                          });
 
-                            if (isComplete) {
-                              markerKind = 'completed';
-                            } else if (isChordStrumStep) {
-                              // Simultaneous full chord highlight on strum step
-                              markerKind = 'current';
-                            } else if (
-                              currentChordFingerStep?.stringIndex === stringIdx &&
-                              currentChordFingerStep?.fret === fret
+                          const inCurrent =
+                            !isComplete && currentChordVoicing.frets[stringIdx] === fret;
+                          const inNext =
+                            !isComplete &&
+                            nextChordVoicing !== null &&
+                            nextChordVoicing.frets[stringIdx] === fret;
+                          const completedChordVoicing = (() => {
+                            for (
+                              let idx = Math.min(currentStepIdx - 1, chordProgressionSteps.length - 1);
+                              idx >= 0;
+                              idx--
                             ) {
-                              markerKind = 'current';
-                            } else if (
-                              nextChordFingerStep?.stringIndex === stringIdx &&
-                              nextChordFingerStep?.fret === fret
-                            ) {
-                              markerKind = 'next';
-                            } else {
-                              const placedIndex = chordConstructionSteps.findIndex(
-                                (st) => st.stringIndex === stringIdx && st.fret === fret
-                              );
-                              if (placedIndex !== -1 && placedIndex < currentStepIdx) {
-                                markerKind = 'completed';
-                              } else {
-                                markerKind = 'chord_shape';
+                              if (chordProgressionSteps[idx].frets[stringIdx] === fret) {
+                                return chordProgressionSteps[idx];
                               }
                             }
+                            if (isComplete) {
+                              for (let idx = chordProgressionSteps.length - 1; idx >= 0; idx--) {
+                                if (chordProgressionSteps[idx].frets[stringIdx] === fret) {
+                                  return chordProgressionSteps[idx];
+                                }
+                              }
+                            }
+                            return null;
+                          })();
+                          const upcomingChordVoicing = !isComplete
+                            ? chordProgressionSteps.find(
+                                (st, idx) =>
+                                  idx > currentStepIdx + 1 && st.frets[stringIdx] === fret
+                              ) || null
+                            : null;
+
+                          const toFingerLabel = (f: number) =>
+                            f === 0 ? 'O' : f > 0 ? `F${f}` : null;
+
+                          if (inCurrent) {
+                            markerKind = 'current';
+                            fingerBadge = toFingerLabel(currentChordVoicing.fingers[stringIdx]);
+                          } else if (inNext) {
+                            markerKind = 'next';
+                            fingerBadge = toFingerLabel(nextChordVoicing!.fingers[stringIdx]);
+                          } else if (completedChordVoicing) {
+                            markerKind = 'completed';
+                            fingerBadge = toFingerLabel(completedChordVoicing.fingers[stringIdx]);
+                          } else if (upcomingChordVoicing) {
+                            markerKind = 'upcoming';
+                            fingerBadge = toFingerLabel(upcomingChordVoicing.fingers[stringIdx]);
                           }
                         } else {
+                          activeSeqExercise.steps.forEach((st, idx) => {
+                            if (st.stringIndex === stringIdx && st.fret === fret) {
+                              cellStepNumbers.push(idx + 1);
+                            }
+                          });
+
                           const isCurrent =
                             !isComplete &&
                             currentSeqStep?.stringIndex === stringIdx &&
@@ -773,12 +832,36 @@ export const MinimalGuitarPractice: React.FC = () => {
                             !isComplete &&
                             nextSeqStep?.stringIndex === stringIdx &&
                             nextSeqStep?.fret === fret;
-                          const wasCompleted = activeSeqExercise.steps.some(
-                            (st, idx) =>
-                              (isComplete || idx < currentStepIdx) &&
-                              st.stringIndex === stringIdx &&
-                              st.fret === fret
-                          );
+                          const completedStep = (() => {
+                            if (isComplete) {
+                              for (
+                                let idx = activeSeqExercise.steps.length - 1;
+                                idx >= 0;
+                                idx--
+                              ) {
+                                const st = activeSeqExercise.steps[idx];
+                                if (st.stringIndex === stringIdx && st.fret === fret) {
+                                  return st;
+                                }
+                              }
+                              return null;
+                            }
+                            for (let idx = currentStepIdx - 1; idx >= 0; idx--) {
+                              const st = activeSeqExercise.steps[idx];
+                              if (st.stringIndex === stringIdx && st.fret === fret) {
+                                return st;
+                              }
+                            }
+                            return null;
+                          })();
+                          const upcomingStep = !isComplete
+                            ? activeSeqExercise.steps.find(
+                                (st, idx) =>
+                                  idx > currentStepIdx + 1 &&
+                                  st.stringIndex === stringIdx &&
+                                  st.fret === fret
+                              ) || null
+                            : null;
 
                           if (isCurrent) {
                             markerKind = 'current';
@@ -792,8 +875,16 @@ export const MinimalGuitarPractice: React.FC = () => {
                             badgeText = nextSeqStep!.noteName;
                             fingerBadge =
                               nextSeqStep!.finger === 0 ? 'O' : `F${nextSeqStep!.finger}`;
-                          } else if (wasCompleted) {
+                          } else if (completedStep) {
                             markerKind = 'completed';
+                            badgeText = completedStep.noteName;
+                            fingerBadge =
+                              completedStep.finger === 0 ? 'O' : `F${completedStep.finger}`;
+                          } else if (upcomingStep) {
+                            markerKind = 'upcoming';
+                            badgeText = upcomingStep.noteName;
+                            fingerBadge =
+                              upcomingStep.finger === 0 ? 'O' : `F${upcomingStep.finger}`;
                           }
                         }
 
@@ -808,20 +899,21 @@ export const MinimalGuitarPractice: React.FC = () => {
                           dotStyle.color = '#FFFFFF';
                         } else if (markerKind === 'next') {
                           dotClasses =
-                            'opacity-100 min-w-[30px] h-[30px] px-1 ring-2 ring-[#BAE6FD]';
+                            'opacity-100 min-w-[32px] h-[32px] px-1 ring-2 ring-[#BAE6FD]';
                           dotStyle.backgroundColor = '#0EA5E9';
                           dotStyle.color = '#FFFFFF';
                           dotStyle.boxShadow = '0 0 10px rgba(56, 189, 248, 0.72)';
                         } else if (markerKind === 'completed') {
                           dotClasses =
-                            'opacity-95 min-w-[28px] h-[28px] ring-1 ring-white/75';
+                            'opacity-95 min-w-[29px] h-[29px] px-1 ring-1 ring-white/75';
                           dotStyle.backgroundColor = '#78C681';
                           dotStyle.color = '#17281C';
-                        } else if (markerKind === 'chord_shape') {
+                        } else if (markerKind === 'upcoming') {
                           dotClasses =
-                            'opacity-95 min-w-[30px] h-[30px] px-1 border border-amber-200/70';
-                          dotStyle.backgroundColor = 'rgba(252, 211, 77, 0.25)';
-                          dotStyle.color = '#FEF3C7';
+                            'opacity-95 min-w-[29px] h-[29px] px-1 ring-1 ring-[#C4B5FD]/75';
+                          dotStyle.backgroundColor = '#5E4FA2';
+                          dotStyle.color = '#F5F3FF';
+                          dotStyle.boxShadow = '0 0 8px rgba(139, 92, 246, 0.35)';
                         } else if (isPlucked) {
                           dotClasses =
                             'opacity-100 min-w-[28px] h-[28px]';
@@ -835,6 +927,11 @@ export const MinimalGuitarPractice: React.FC = () => {
                             type="button"
                             data-guitar-cell={`${stringIdx}-${fret}`}
                             data-marker-role={markerKind}
+                            data-step-numbers={
+                              cellStepNumbers.length > 0
+                                ? cellStepNumbers.join(',')
+                                : undefined
+                            }
                             aria-label={`String ${str.stringNumber} ${str.shortLabel}, Fret ${fret}, ${info.displayNote}`}
                             onClick={() => handleFretTap(stringIdx, fret)}
                             className={`relative h-full flex items-center justify-center cursor-pointer group transition-colors ${
@@ -863,8 +960,14 @@ export const MinimalGuitarPractice: React.FC = () => {
                               style={Object.keys(dotStyle).length > 0 ? dotStyle : undefined}
                             >
                               <span>{badgeText}</span>
-                              {fingerBadge && markerKind !== 'completed' && (
-                                <span className="ml-0.5 px-1 rounded-full bg-black/35 text-[8px] font-black text-[#F6D781]">
+                              {fingerBadge && (
+                                <span
+                                  className={`ml-0.5 px-1 rounded-full text-[8px] font-black ${
+                                    markerKind === 'completed'
+                                      ? 'bg-[#17281C]/85 text-[#F6D781]'
+                                      : 'bg-black/35 text-[#F6D781]'
+                                  }`}
+                                >
                                   {fingerBadge}
                                 </span>
                               )}
@@ -880,7 +983,7 @@ export const MinimalGuitarPractice: React.FC = () => {
           </div>
         </div>
 
-        {/* 4. COMPACT PLAY / PAUSE | RESTART | TEMPO CONTROLS & COLOUR LEGEND */}
+        {/* 4. SINGLE PLAY / PAUSE | RESTART | TEMPO CONTROLS & COLOUR LEGEND */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -903,7 +1006,7 @@ export const MinimalGuitarPractice: React.FC = () => {
               ) : (
                 <>
                   <Play className="w-3.5 h-3.5 fill-white" />
-                  <span>{currentStepIdx > 0 && !isComplete ? 'Resume' : 'Play'}</span>
+                  <span>Play</span>
                 </>
               )}
             </button>
@@ -924,7 +1027,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                 type="button"
                 data-testid="guitar-tempo-dec"
                 aria-label="Decrease tempo"
-                onClick={() => setTempoBpm((b) => Math.max(40, b - 5))}
+                onClick={() => handleAdjustTempo(-5)}
                 className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
               >
                 <Minus className="w-3 h-3" />
@@ -939,7 +1042,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                 type="button"
                 data-testid="guitar-tempo-inc"
                 aria-label="Increase tempo"
-                onClick={() => setTempoBpm((b) => Math.min(160, b + 5))}
+                onClick={() => handleAdjustTempo(5)}
                 className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
@@ -947,13 +1050,13 @@ export const MinimalGuitarPractice: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] font-bold text-white/80">
+          <div className="flex items-center flex-wrap gap-3 text-[11px] font-bold text-white/80">
             {isComplete && (
               <span
                 data-testid="guitar-completed-pill"
                 className="px-3 py-1 rounded-full bg-[#78C681] text-[#17281C] font-black"
               >
-                Completed ✓
+                Exercise Completed ✓
               </span>
             )}
             <span className="inline-flex items-center gap-1">
@@ -961,6 +1064,9 @@ export const MinimalGuitarPractice: React.FC = () => {
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-full bg-[#0EA5E9]" /> Next
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#5E4FA2] ring-1 ring-[#C4B5FD]" /> Upcoming
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-full bg-[#78C681]" /> Done

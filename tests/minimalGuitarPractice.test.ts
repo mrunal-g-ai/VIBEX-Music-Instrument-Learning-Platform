@@ -8,9 +8,11 @@ import {
   GUITAR_STRINGS_STANDARD,
 } from '../src/data/guitarFretboardMasteryCurriculum';
 import {
+  computeAbsoluteBeatTimelineMs,
+  computeScaledRemainingMs,
   computeStepDurationMs,
   getActiveChordPositions,
-  getChordConstructionSteps,
+  getChordProgressionSteps,
   GUITAR_CHORD_EXERCISES,
   GUITAR_FINGER_EXERCISES,
   GUITAR_SCALE_EXERCISES,
@@ -69,7 +71,7 @@ test('Scale exercises map every note to accurate guitar fret coordinates and 12-
   assert.deepEqual(Array.from(notes).sort(), ['A', 'B', 'D', 'E', 'G']);
 });
 
-test('Chord exercises match real triad / 7th pitches & preserve open/muted string rules', () => {
+test('Chord exercises match real triad / 7th pitches & preserve simultaneous voicing + transition sequences', () => {
   const expectedNotesByChord: Record<string, string[]> = {
     'chord-em-open': ['B', 'E', 'G'],
     'chord-am-open': ['A', 'C', 'E'],
@@ -79,6 +81,8 @@ test('Chord exercises match real triad / 7th pitches & preserve open/muted strin
     'chord-f-barre-eshape': ['A', 'C', 'F'],
     'chord-bm-barre-ashape': ['B', 'D', 'F#'],
     'chord-g7-open': ['B', 'D', 'F', 'G'],
+    'chord-transition-em-am-c-g': ['B', 'E', 'G'],
+    'chord-transition-g-c-d-g': ['B', 'D', 'G'],
   };
 
   for (const chord of GUITAR_CHORD_EXERCISES) {
@@ -102,17 +106,18 @@ test('Chord exercises match real triad / 7th pitches & preserve open/muted strin
       }
     });
 
-    // Verify ordered chord construction finger steps
-    const buildSteps = getChordConstructionSteps(chord);
-    assert.ok(buildSteps.length >= 2);
-    for (let i = 1; i < buildSteps.length; i++) {
-      assert.ok(buildSteps[i].finger >= buildSteps[i - 1].finger);
+    // Simultaneous chords stay 1 chord voicing; multi-chord transitions step chord-by-chord
+    const prog = getChordProgressionSteps(chord);
+    if (chord.transitionSequence) {
+      assert.equal(prog.length, 4);
+    } else {
+      assert.equal(prog.length, 1);
     }
   }
 });
 
-test('Finger exercises validate coordinate-pitch correspondence and finger numbers', () => {
-  assert.ok(GUITAR_FINGER_EXERCISES.length >= 4);
+test('Finger exercises validate coordinate-pitch correspondence, finger numbers, and 7-step sequences', () => {
+  assert.ok(GUITAR_FINGER_EXERCISES.length >= 5);
   for (const ex of GUITAR_FINGER_EXERCISES) {
     assert.ok(ex.steps.length >= 6);
     for (const step of ex.steps) {
@@ -122,6 +127,15 @@ test('Finger exercises validate coordinate-pitch correspondence and finger numbe
       assert.ok(step.finger >= 0 && step.finger <= 4);
     }
   }
+
+  // Dedicated 7-step / 7-distinct-position drill
+  const sevenStepDrill = GUITAR_FINGER_EXERCISES.find(
+    (ex) => ex.id === 'finger-two-string-7-step'
+  )!;
+  assert.ok(sevenStepDrill);
+  assert.equal(sevenStepDrill.steps.length, 7);
+  const uniqueCoords = new Set(sevenStepDrill.steps.map((s) => `${s.stringIndex}-${s.fret}`));
+  assert.equal(uniqueCoords.size, 7);
 });
 
 test('Pitch & chord detector advances ONLY on accurate detections and rejects wrong notes / noise', () => {
@@ -165,11 +179,19 @@ test('Pitch & chord detector advances ONLY on accurate detections and rejects wr
   assert.equal(evaluateBeatTiming(1350, 1000, 750), 'late');
 });
 
-test('Minimal Guitar Practice removes arrows/mic-waiting and uses deterministic Play/Pause/Restart timing', () => {
+test('Minimal Guitar Practice displays complete sequence, single Play/Pause button, and drift-free timeline', () => {
   assert.equal(computeStepDurationMs(1, 80), 750);
   assert.equal(computeStepDurationMs(2, 80), 1500);
   assert.equal(computeStepDurationMs(1, 60), 1000);
   assert.equal(computeStepDurationMs(0.5, 120), 250);
+
+  // Absolute cumulative beat grid avoids multi-step scheduling drift
+  assert.deepEqual(
+    computeAbsoluteBeatTimelineMs([1, 1, 1, 2], 80),
+    [750, 1500, 2250, 3750]
+  );
+  // Pausing with 400ms left at 60 BPM -> 200ms left at 120 BPM
+  assert.equal(computeScaledRemainingMs(400, 60, 120), 200);
 
   for (const ex of [...GUITAR_SCALE_EXERCISES, ...GUITAR_FINGER_EXERCISES]) {
     assert.ok(ex.defaultBpm >= 60 && ex.defaultBpm <= 120);
@@ -192,6 +214,10 @@ test('Minimal Guitar Practice removes arrows/mic-waiting and uses deterministic 
   assert.ok(uiSrc.includes('Select Exercise'));
   assert.ok(uiSrc.includes('Pause'));
   assert.ok(uiSrc.includes('Restart'));
+  assert.ok(uiSrc.includes("'upcoming'"));
+  assert.ok(uiSrc.includes('#5E4FA2'));
+  assert.ok(uiSrc.includes('Exercise Completed ✓'));
+  assert.ok(!uiSrc.includes("<span>{currentStepIdx > 0 && !isComplete ? 'Resume' : 'Play'}</span>"));
   assert.ok(!uiSrc.includes('<line'));
   assert.ok(!uiSrc.includes('guitar-next-connector'));
   assert.ok(!uiSrc.includes('getUserMedia'));
