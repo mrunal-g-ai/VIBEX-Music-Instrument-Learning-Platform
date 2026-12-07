@@ -9,7 +9,7 @@ import { InstrumentType } from '../types/vibex';
 import { VibexAudioEngine } from '../services/audioEngine';
 import { vibexApiClient } from '../services/vibexApiClient';
 import { recordPracticeMinutes } from '../services/recentlyPlayedService';
-import { GuitarFretboardMastery } from '../components/practice/GuitarFretboardMastery';
+import { MinimalGuitarPractice } from '../components/practice/MinimalGuitarPractice';
 import {
   Play,
   Pause,
@@ -384,13 +384,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   // Guitar state
   const [activeGuitarCell, setActiveGuitarCell] = useState<{ stringIdx: number; fret: number } | null>(null);
   const [selectedChord, setSelectedChord] = useState<GuitarChordPreset | null>(null);
-  const [isFretboardLessonFocused, setIsFretboardLessonFocused] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (activeInstrument !== 'guitar') {
-      setIsFretboardLessonFocused(false);
-    }
-  }, [activeInstrument]);
 
   // Violin state
   const [activeViolinPos, setActiveViolinPos] = useState<{
@@ -1305,18 +1298,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     },
   ];
 
-  const hideStudioForFretboardFocus =
-    activeInstrument === 'guitar' && isFretboardLessonFocused;
+  if (activeInstrument === 'guitar') {
+    return <MinimalGuitarPractice />;
+  }
 
   return (
-    <div
-      className={`w-full ${
-        hideStudioForFretboardFocus ? 'max-w-6xl' : 'max-w-5xl'
-      } mx-auto flex flex-col gap-5 pb-28 text-white animate-in fade-in duration-300`}
-    >
+    <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 pb-28 text-white animate-in fade-in duration-300">
       {/* 1. Read-Only Active Instrument Practice Header + Live Mic Pitch Toggle */}
-      {!hideStudioForFretboardFocus && (
-      <>
       <div className="flex items-center justify-between gap-2.5 flex-wrap">
         <div
           data-testid="practice-active-instrument-badge"
@@ -1449,16 +1437,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         </div>
       )}
 
-      </>
-      )}
-
-      {/* GUITAR-ONLY DEDICATED CATEGORY: FRETBOARD MASTERY (10-Lesson Curriculum & Daily Routine) */}
-      {activeInstrument === 'guitar' && (
-        <GuitarFretboardMastery onActiveFocusChange={setIsFretboardLessonFocused} />
-      )}
-
-      {!hideStudioForFretboardFocus && (
-      <>
       {/* 3. INTERACTIVE VIRTUAL INSTRUMENT STAGE (ALL 4 INSTRUMENTS) */}
       <div style={GLASS_CARD_STYLE} className="p-4 sm:p-5 flex flex-col gap-3.5 overflow-hidden">
         {/* Stage Status Header */}
@@ -1568,134 +1546,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           </div>
         )}
 
-        {/* === INSTRUMENT 2: GUITAR (6-String Interactive Fretboard 0-7 + Chord Presets) === */}
-        {activeInstrument === 'guitar' && (
-          <div className="flex flex-col gap-3">
-            {/* Chord Shape Preset Buttons */}
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-xs font-extrabold text-white/85">
-                Chord Presets (Click to Strum):
-              </span>
-              <div className="flex items-center gap-2 flex-wrap">
-                {GUITAR_CHORDS.map((chord) => {
-                  const isChosen = selectedChord?.name === chord.name;
-                  return (
-                    <button
-                      key={chord.name}
-                      type="button"
-                      onClick={() => handlePlayGuitarChord(chord)}
-                      className="px-3.5 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer"
-                      style={
-                        isChosen
-                          ? {
-                              background: '#F6D781',
-                              color: '#2D2654',
-                              boxShadow: '0 4px 12px rgba(246, 215, 129, 0.5)',
-                            }
-                          : {
-                              background: 'rgba(255, 255, 255, 0.18)',
-                              color: '#FFFFFF',
-                              border: '1px solid rgba(255, 255, 255, 0.28)',
-                            }
-                      }
-                    >
-                      {chord.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Interactive Rosewood Fretboard (High e on top -> Low E on bottom) */}
-            <div className="w-full overflow-x-auto rounded-2xl border border-amber-200/25 bg-gradient-to-b from-[#3A2218] to-[#26140D] p-3 shadow-inner select-none">
-              <div className="min-w-[580px]">
-                {/* Fret Header Numbers */}
-                <div className="grid grid-cols-[54px_repeat(8,1fr)] gap-1 mb-1.5 text-[10px] font-extrabold text-amber-200/80 text-center">
-                  <div>String</div>
-                  {GUITAR_FRETS.map((f) => (
-                    <div key={f} className="flex items-center justify-center gap-1">
-                      <span>{f === 0 ? 'Open' : `Fret ${f}`}</span>
-                      {(f === 3 || f === 5 || f === 7) && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-100/80 inline-block" />
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                {/* 6 Strings rendered high-e (index 5) down to low-E (index 0) */}
-                {[5, 4, 3, 2, 1, 0].map((stringIdx) => {
-                  const str = GUITAR_STRINGS[stringIdx];
-                  const chordFret = selectedChord ? selectedChord.frets[stringIdx] : null;
-                  return (
-                    <div
-                      key={str.id}
-                      className="grid grid-cols-[54px_repeat(8,1fr)] items-center relative h-10"
-                    >
-                      {/* String Name & Muted Indicator */}
-                      <div className="flex items-center justify-center gap-1 pr-2">
-                        <span className="w-7 h-7 rounded-full bg-white/15 text-xs font-black text-amber-100 flex items-center justify-center">
-                          {str.label}
-                        </span>
-                        {chordFret === -1 && (
-                          <span className="text-[11px] font-black text-[#F4607B]">✕</span>
-                        )}
-                      </div>
-
-                      {/* Frets 0..7 */}
-                      {GUITAR_FRETS.map((fret) => {
-                        const freq = str.openFreq * Math.pow(2, fret / 12);
-                        const noteLabel = freqToNoteName(freq);
-                        const isPlucked =
-                          activeGuitarCell?.stringIdx === stringIdx &&
-                          activeGuitarCell?.fret === fret;
-                        const isChordDot = chordFret !== null && chordFret === fret;
-
-                        return (
-                          <button
-                            key={fret}
-                            type="button"
-                            onPointerDown={() => handlePluckGuitarFret(stringIdx, fret)}
-                            className={`relative h-full flex items-center justify-center cursor-pointer group transition-colors ${
-                              fret === 0
-                                ? 'border-r-4 border-[#EFE2C6] bg-black/25'
-                                : 'border-r-2 border-[#C7B398]/55 hover:bg-white/10'
-                            }`}
-                            title={`${str.openNote} String · Fret ${fret} (${noteLabel})`}
-                          >
-                            {/* Metallic String Wire */}
-                            <div
-                              className="absolute inset-x-0 pointer-events-none transition-all"
-                              style={{
-                                height: `${str.gaugePx}px`,
-                                background: isPlucked
-                                  ? '#F6D781'
-                                  : 'linear-gradient(90deg, #D9C3A3, #F5E6CA, #C4AA87)',
-                                boxShadow: isPlucked ? '0 0 10px #F6D781' : 'none',
-                              }}
-                            />
-
-                            {/* Fret Touch Dot */}
-                            <span
-                              className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black transition-all ${
-                                isPlucked
-                                  ? 'scale-110 bg-[#F4607B] text-white shadow-lg'
-                                  : isChordDot
-                                  ? 'bg-[#F6D781] text-[#2D2654] shadow-md'
-                                  : 'opacity-0 group-hover:opacity-100 bg-white/90 text-[#2D2654]'
-                              }`}
-                            >
-                              {noteLabel}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Guitar renders MinimalGuitarPractice above via early return for activeInstrument === 'guitar' */}
 
         {/* === INSTRUMENT 3: VIOLIN (4-String Fingerboard + Intonation Marker) === */}
         {activeInstrument === 'violin' && (
@@ -2209,8 +2060,6 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           </>
         )}
       </button>
-      </>
-      )}
     </div>
   );
 };

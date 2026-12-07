@@ -176,17 +176,16 @@ test('Progress persistence starts at honest zeros & merges monotonically', () =>
   assert.equal(merged.totalNoteAttempts, 5);
 });
 
-test('PracticeView isolates Fretboard Mastery strictly to Guitar', () => {
+test('PracticeView isolates Guitar-only Minimal Practice strictly to Guitar', () => {
   const src = fs.readFileSync(
     path.resolve(process.cwd(), 'src/views/PracticeView.tsx'),
     'utf8'
   );
   assert.ok(src.includes("activeInstrument === 'guitar'"));
-  assert.ok(src.includes('GuitarFretboardMastery'));
-  // Ensure GuitarFretboardMastery is only rendered under activeInstrument === 'guitar'
-  const matches = [...src.matchAll(/<GuitarFretboardMastery/g)];
+  assert.ok(src.includes('MinimalGuitarPractice'));
+  const matches = [...src.matchAll(/<MinimalGuitarPractice/g)];
   assert.equal(matches.length, 1);
   const idx = matches[0].index!;
-  const preceding = src.slice(Math.max(0, idx - 180), idx);
+  const preceding = src.slice(Math.max(0, idx - 120), idx);
   assert.ok(preceding.includes("activeInstrument === 'guitar'"));
 });

@@ -1,0 +1,399 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Verified Guitar Practice Exercises: Scale Exercises, Chord Exercises, Finger Exercises
+ *
+ * Every note name, MIDI pitch, and frequency is derived directly from standard tuning:
+ *   6th: E2 (MIDI 40) | 5th: A2 (MIDI 45) | 4th: D3 (MIDI 50)
+ *   3rd: G3 (MIDI 55) | 2nd: B3 (MIDI 59) | 1st: E4 (MIDI 64)
+ */
+
+import {
+  getFretPosition,
+  NoteSpellingMode,
+} from './guitarFretboardMasteryCurriculum';
+
+export type GuitarPracticeCategory = 'scales' | 'chords' | 'fingers';
+export type DifficultyTier = 'Beginner' | 'Intermediate' | 'Advanced';
+
+export interface GuitarSequenceStep {
+  stringIndex: number; // 0 (6th E) .. 5 (1st e)
+  fret: number; // 0..15
+  finger: 0 | 1 | 2 | 3 | 4; // 0 = Open, 1..4 = fretting finger
+  noteName: string;
+  midi: number;
+  frequency: number;
+}
+
+export interface GuitarSequenceExercise {
+  id: string;
+  category: 'scales' | 'fingers';
+  name: string;
+  difficulty: DifficultyTier;
+  spellingMode: NoteSpellingMode;
+  maxFret: 12 | 15;
+  steps: GuitarSequenceStep[];
+}
+
+export interface GuitarChordExercise {
+  id: string;
+  category: 'chords';
+  name: string;
+  shortLabel: string;
+  difficulty: DifficultyTier;
+  expectedRoot: string; // e.g., 'E', 'C', 'G', 'F', 'B'
+  expectedQuality: 'maj' | 'min' | '7';
+  /** Length 6 from index 0 (6th Low E) to index 5 (1st High E); -1 = muted */
+  frets: [number, number, number, number, number, number];
+  /** Finger per string; -1 = muted, 0 = open, 1..4 = fretting finger */
+  fingers: [-1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4];
+}
+
+function makeSteps(
+  raw: Array<{ s: number; f: number; finger: 0 | 1 | 2 | 3 | 4 }>,
+  spellingMode: NoteSpellingMode = 'sharp'
+): GuitarSequenceStep[] {
+  return raw.map(({ s, f, finger }) => {
+    const info = getFretPosition(s, f, spellingMode);
+    return {
+      stringIndex: info.stringIndex,
+      fret: info.fret,
+      finger,
+      noteName: info.displayNote,
+      midi: info.midi,
+      frequency: info.frequency,
+    };
+  });
+}
+
+export const GUITAR_SCALE_EXERCISES: readonly GuitarSequenceExercise[] = [
+  {
+    id: 'scale-em-pentatonic-open',
+    category: 'scales',
+    name: 'E Minor Pentatonic (Open)',
+    difficulty: 'Beginner',
+    spellingMode: 'sharp',
+    maxFret: 12,
+    steps: makeSteps([
+      { s: 0, f: 0, finger: 0 },
+      { s: 0, f: 3, finger: 3 },
+      { s: 1, f: 0, finger: 0 },
+      { s: 1, f: 2, finger: 2 },
+      { s: 2, f: 0, finger: 0 },
+      { s: 2, f: 2, finger: 2 },
+      { s: 3, f: 0, finger: 0 },
+      { s: 3, f: 2, finger: 2 },
+      { s: 4, f: 0, finger: 0 },
+      { s: 4, f: 3, finger: 3 },
+      { s: 5, f: 0, finger: 0 },
+      { s: 5, f: 3, finger: 3 },
+    ]),
+  },
+  {
+    id: 'scale-c-major-open',
+    category: 'scales',
+    name: 'C Major Scale (Open)',
+    difficulty: 'Beginner',
+    spellingMode: 'sharp',
+    maxFret: 12,
+    steps: makeSteps([
+      { s: 1, f: 3, finger: 3 }, // C3
+      { s: 2, f: 0, finger: 0 }, // D3
+      { s: 2, f: 2, finger: 2 }, // E3
+      { s: 2, f: 3, finger: 3 }, // F3
+      { s: 3, f: 0, finger: 0 }, // G3
+      { s: 3, f: 2, finger: 2 }, // A3
+      { s: 4, f: 0, finger: 0 }, // B3
+      { s: 4, f: 1, finger: 1 }, // C4
+      { s: 4, f: 3, finger: 3 }, // D4
+      { s: 5, f: 0, finger: 0 }, // E4
+      { s: 5, f: 1, finger: 1 }, // F4
+      { s: 5, f: 3, finger: 3 }, // G4
+    ]),
+  },
+  {
+    id: 'scale-g-major-open',
+    category: 'scales',
+    name: 'G Major Scale (1 Octave)',
+    difficulty: 'Beginner',
+    spellingMode: 'sharp',
+    maxFret: 12,
+    steps: makeSteps([
+      { s: 0, f: 3, finger: 3 }, // G2
+      { s: 1, f: 0, finger: 0 }, // A2
+      { s: 1, f: 2, finger: 2 }, // B2
+      { s: 1, f: 3, finger: 3 }, // C3
+      { s: 2, f: 0, finger: 0 }, // D3
+      { s: 2, f: 2, finger: 2 }, // E3
+      { s: 2, f: 4, finger: 4 }, // F#3
+      { s: 3, f: 0, finger: 0 }, // G3
+    ]),
+  },
+  {
+    id: 'scale-am-pentatonic-pos5',
+    category: 'scales',
+    name: 'A Minor Pentatonic (Box 1 · Fret 5)',
+    difficulty: 'Intermediate',
+    spellingMode: 'sharp',
+    maxFret: 12,
+    steps: makeSteps([
+      { s: 0, f: 5, finger: 1 }, // A2
+      { s: 0, f: 8, finger: 4 }, // C3
+      { s: 1, f: 5, finger: 1 }, // D3
+      { s: 1, f: 7, finger: 3 }, // E3
+      { s: 2, f: 5, finger: 1 }, // G3
+      { s: 2, f: 7, finger: 3 }, // A3
+      { s: 3, f: 5, finger: 1 }, // C4
+      { s: 3, f: 7, finger: 3 }, // D4
+      { s: 4, f: 5, finger: 1 }, // E4
+      { s: 4, f: 8, finger: 4 }, // G4
+      { s: 5, f: 5, finger: 1 }, // A4
+      { s: 5, f: 8, finger: 4 }, // C5
+    ]),
+  },
+  {
+    id: 'scale-d-major-pos1',
+    category: 'scales',
+    name: 'D Major Scale (1st Position)',
+    difficulty: 'Intermediate',
+    spellingMode: 'sharp',
+    maxFret: 12,
+    steps: makeSteps([
+      { s: 2, f: 0, finger: 0 }, // D3
+      { s: 2, f: 2, finger: 2 }, // E3
+      { s: 2, f: 4, finger: 4 }, // F#3
+      { s: 3, f: 0, finger: 0 }, // G3
+      { s: 3, f: 2, finger: 2 }, // A3
+      { s: 4, f: 0, finger: 0 }, // B3
+      { s: 4, f: 2, finger: 2 }, // C#4
+      { s: 4, f: 3, finger: 3 }, // D4
+      { s: 5, f: 0, finger: 0 }, // E4
+      { s: 5, f: 2, finger: 2 }, // F#4
+      { s: 5, f: 3, finger: 3 }, // G4
+      { s: 5, f: 5, finger: 4 }, // A4
+    ]),
+  },
+];
+
+export const GUITAR_CHORD_EXERCISES: readonly GuitarChordExercise[] = [
+  {
+    id: 'chord-em-open',
+    category: 'chords',
+    name: 'E Minor (Open)',
+    shortLabel: 'Em',
+    difficulty: 'Beginner',
+    expectedRoot: 'E',
+    expectedQuality: 'min',
+    frets: [0, 2, 2, 0, 0, 0],
+    fingers: [0, 2, 3, 0, 0, 0],
+  },
+  {
+    id: 'chord-am-open',
+    category: 'chords',
+    name: 'A Minor (Open)',
+    shortLabel: 'Am',
+    difficulty: 'Beginner',
+    expectedRoot: 'A',
+    expectedQuality: 'min',
+    frets: [-1, 0, 2, 2, 1, 0],
+    fingers: [-1, 0, 2, 3, 1, 0],
+  },
+  {
+    id: 'chord-c-major-open',
+    category: 'chords',
+    name: 'C Major (Open)',
+    shortLabel: 'C',
+    difficulty: 'Beginner',
+    expectedRoot: 'C',
+    expectedQuality: 'maj',
+    frets: [-1, 3, 2, 0, 1, 0],
+    fingers: [-1, 3, 2, 0, 1, 0],
+  },
+  {
+    id: 'chord-g-major-open',
+    category: 'chords',
+    name: 'G Major (Open)',
+    shortLabel: 'G',
+    difficulty: 'Beginner',
+    expectedRoot: 'G',
+    expectedQuality: 'maj',
+    frets: [3, 2, 0, 0, 0, 3],
+    fingers: [2, 1, 0, 0, 0, 3],
+  },
+  {
+    id: 'chord-d-major-open',
+    category: 'chords',
+    name: 'D Major (Open)',
+    shortLabel: 'D',
+    difficulty: 'Beginner',
+    expectedRoot: 'D',
+    expectedQuality: 'maj',
+    frets: [-1, -1, 0, 2, 3, 2],
+    fingers: [-1, -1, 0, 1, 3, 2],
+  },
+  {
+    id: 'chord-f-barre-eshape',
+    category: 'chords',
+    name: 'F Major (E-Shape Barre)',
+    shortLabel: 'F',
+    difficulty: 'Intermediate',
+    expectedRoot: 'F',
+    expectedQuality: 'maj',
+    frets: [1, 3, 3, 2, 1, 1],
+    fingers: [1, 3, 4, 2, 1, 1],
+  },
+  {
+    id: 'chord-bm-barre-ashape',
+    category: 'chords',
+    name: 'B Minor (A-Shape Barre)',
+    shortLabel: 'Bm',
+    difficulty: 'Intermediate',
+    expectedRoot: 'B',
+    expectedQuality: 'min',
+    frets: [-1, 2, 4, 4, 3, 2],
+    fingers: [-1, 1, 3, 4, 2, 1],
+  },
+  {
+    id: 'chord-g7-open',
+    category: 'chords',
+    name: 'G Dominant 7 (Open)',
+    shortLabel: 'G7',
+    difficulty: 'Advanced',
+    expectedRoot: 'G',
+    expectedQuality: '7',
+    frets: [3, 2, 0, 0, 0, 1],
+    fingers: [3, 2, 0, 0, 0, 1],
+  },
+];
+
+export const GUITAR_FINGER_EXERCISES: readonly GuitarSequenceExercise[] = [
+  {
+    id: 'finger-1234-string1',
+    category: 'fingers',
+    name: '1-2-3-4 Chromatic Warmup (1st String)',
+    difficulty: 'Beginner',
+    spellingMode: 'sharp',
+    maxFret: 12,
+    steps: makeSteps([
+      { s: 5, f: 5, finger: 1 }, // A4
+      { s: 5, f: 6, finger: 2 }, // A#4
+      { s: 5, f: 7, finger: 3 }, // B4
+      { s: 5, f: 8, finger: 4 }, // C5
+      { s: 5, f: 7, finger: 3 }, // B4
+      { s: 5, f: 6, finger: 2 }, // A#4
+      { s: 5, f: 5, finger: 1 }, // A4
+    ]),
+  },
+  {
+    id: 'finger-open-string-crossing',
+    category: 'fingers',
+    name: 'Open String Crossing (6-4-5-3-4-2)',
+    difficulty: 'Beginner',
+    spellingMode: 'sharp',
+    maxFret: 12,
+    steps: makeSteps([
+      { s: 0, f: 0, finger: 0 }, // 6th E2
+      { s: 2, f: 0, finger: 0 }, // 4th D3
+      { s: 1, f: 0, finger: 0 }, // 5th A2
+      { s: 3, f: 0, finger: 0 }, // 3rd G3
+      { s: 2, f: 0, finger: 0 }, // 4th D3
+      { s: 4, f: 0, finger: 0 }, // 2nd B3
+      { s: 3, f: 0, finger: 0 }, // 3rd G3
+      { s: 5, f: 0, finger: 0 }, // 1st E4
+    ]),
+  },
+  {
+    id: 'finger-1234-across-strings',
+    category: 'fingers',
+    name: '1-2-3-4 Ascent (6th to 4th String)',
+    difficulty: 'Intermediate',
+    spellingMode: 'sharp',
+    maxFret: 12,
+    steps: makeSteps([
+      { s: 0, f: 5, finger: 1 },
+      { s: 0, f: 6, finger: 2 },
+      { s: 0, f: 7, finger: 3 },
+      { s: 0, f: 8, finger: 4 },
+      { s: 1, f: 5, finger: 1 },
+      { s: 1, f: 6, finger: 2 },
+      { s: 1, f: 7, finger: 3 },
+      { s: 1, f: 8, finger: 4 },
+      { s: 2, f: 5, finger: 1 },
+      { s: 2, f: 6, finger: 2 },
+      { s: 2, f: 7, finger: 3 },
+      { s: 2, f: 8, finger: 4 },
+    ]),
+  },
+  {
+    id: 'finger-134-stretch',
+    category: 'fingers',
+    name: '1-3-4 Finger Independence (Frets 5-7-8)',
+    difficulty: 'Intermediate',
+    spellingMode: 'sharp',
+    maxFret: 12,
+    steps: makeSteps([
+      { s: 0, f: 5, finger: 1 },
+      { s: 0, f: 7, finger: 3 },
+      { s: 0, f: 8, finger: 4 },
+      { s: 1, f: 5, finger: 1 },
+      { s: 1, f: 7, finger: 3 },
+      { s: 1, f: 8, finger: 4 },
+      { s: 2, f: 5, finger: 1 },
+      { s: 2, f: 7, finger: 3 },
+      { s: 2, f: 8, finger: 4 },
+    ]),
+  },
+  {
+    id: 'finger-1324-spider',
+    category: 'fingers',
+    name: '1-3-2-4 Spider Permutation',
+    difficulty: 'Advanced',
+    spellingMode: 'sharp',
+    maxFret: 12,
+    steps: makeSteps([
+      { s: 1, f: 5, finger: 1 },
+      { s: 1, f: 7, finger: 3 },
+      { s: 1, f: 6, finger: 2 },
+      { s: 1, f: 8, finger: 4 },
+      { s: 2, f: 5, finger: 1 },
+      { s: 2, f: 7, finger: 3 },
+      { s: 2, f: 6, finger: 2 },
+      { s: 2, f: 8, finger: 4 },
+      { s: 3, f: 5, finger: 1 },
+      { s: 3, f: 7, finger: 3 },
+      { s: 3, f: 6, finger: 2 },
+      { s: 3, f: 8, finger: 4 },
+    ]),
+  },
+];
+
+/** Utility returning active (non-muted) string indices for a chord exercise from low to high. */
+export function getActiveChordPositions(chord: GuitarChordExercise): Array<{
+  stringIndex: number;
+  fret: number;
+  finger: 0 | 1 | 2 | 3 | 4;
+  noteName: string;
+  frequency: number;
+}> {
+  const out: Array<{
+    stringIndex: number;
+    fret: number;
+    finger: 0 | 1 | 2 | 3 | 4;
+    noteName: string;
+    frequency: number;
+  }> = [];
+  chord.frets.forEach((fret, stringIndex) => {
+    if (fret < 0) return;
+    const info = getFretPosition(stringIndex, fret, 'sharp');
+    const finger = chord.fingers[stringIndex];
+    out.push({
+      stringIndex,
+      fret,
+      finger: (finger < 0 ? 0 : finger) as 0 | 1 | 2 | 3 | 4,
+      noteName: info.displayNote,
+      frequency: info.frequency,
+    });
+  });
+  return out;
+}
