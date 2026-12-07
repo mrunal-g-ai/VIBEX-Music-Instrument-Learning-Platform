@@ -17,6 +17,7 @@ import {
   loginBackendAccount,
   registerBackendAccount,
   setAuthToken,
+  setSavedProfileAvatar,
 } from '../services/vibexApiClient';
 
 export interface OnboardingData {
@@ -108,6 +109,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               ? normalizeInstrumentPreference(meRes.data.selected_instrument)
               : null;
             setIsAuthenticated(true);
+            if (meRes.data.avatar_url) {
+              setSavedProfileAvatar(meRes.data.avatar_url);
+            }
             if (authInst) {
               setCachedInstrument(authInst, true);
               setServerSelectedInstrument(authInst);
@@ -234,6 +238,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
     setCachedInstrument(userInst, true);
     setServerSelectedInstrument(userInst);
+    if (res.data.user?.avatar_url) {
+      setSavedProfileAvatar(res.data.user.avatar_url);
+    }
 
     const snapshot: OnboardingData = {
       name: res.data.user?.name || res.data.user?.username || input.email.split('@')[0],
@@ -252,6 +259,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = useCallback(() => {
     setAuthToken(null);
+    setSavedProfileAvatar('');
     clearInstrumentPreferenceCache();
     setIsAuthenticated(false);
     setOnboardingData(null);

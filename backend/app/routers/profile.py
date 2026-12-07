@@ -126,6 +126,12 @@ def update_profile(
         current_user.avatar_url = payload.avatar_url.strip() or None
     if payload.experience_level is not None:
         current_user.experience_level = payload.experience_level.strip()
+    if payload.daily_practice_target is not None:
+        current_user.daily_practice_target = payload.daily_practice_target
+    if payload.weekly_goal_days is not None:
+        current_user.weekly_goal_days = payload.weekly_goal_days
+    if payload.preferred_practice_duration is not None:
+        current_user.preferred_practice_duration = payload.preferred_practice_duration.strip()
     if payload.selected_instrument is not None:
         slug = payload.selected_instrument.strip().lower()
         valid = db.query(Instrument).filter(Instrument.slug == slug).first()

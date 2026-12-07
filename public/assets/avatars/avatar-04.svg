@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF1D4"/>
+      <stop offset="100%" stop-color="#FCD6A7"/>
+    </linearGradient>
+    <radialGradient id="bg4_glow" cx="50%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg4)"/>
+  <circle cx="128" cy="110" r="105" fill="url(#bg4_glow)"/>
+  <circle cx="44" cy="48" r="3" fill="#F4607B" opacity="0.65"/>
+  <circle cx="212" cy="58" r="2.5" fill="#F4607B" opacity="0.6"/>
+  <path d="M204 188 L206 194 L212 196 L206 198 L204 204 L202 198 L196 196 L202 194 Z" fill="#F4607B" opacity="0.55"/>
+  
+  <!-- Fluffy curls back -->
+  <g fill="#6B3F2E">
+    <circle cx="72" cy="112" r="24"/>
+    <circle cx="184" cy="112" r="24"/>
+    <circle cx="66" cy="144" r="22"/>
+    <circle cx="190" cy="144" r="22"/>
+    <circle cx="74" cy="174" r="20"/>
+    <circle cx="182" cy="174" r="20"/>
+    <circle cx="128" cy="76" r="46"/>
+  </g>
+  
+      <!-- Torso -->
+      <path d="M52 256 C56 196, 86 176, 128 176 C170 176, 200 196, 204 256 Z" fill="#F99E85"/>
+      <path d="M98 182 Q128 205 158 182 L150 202 Q128 214 106 202 Z" fill="#FFF4EE"/>
+      <!-- Neck -->
+      <rect x="114" y="160" width="28" height="28" rx="12" fill="#E6B095"/>
+      <!-- Ears -->
+      <ellipse cx="77" cy="126" rx="9" ry="13" fill="#E6B095"/>
+      <ellipse cx="179" cy="126" rx="9" ry="13" fill="#E6B095"/>
+      <!-- Face -->
+      <path d="M79 112 C79 74, 177 74, 177 112 C177 148, 155 168, 128 169 C101 168, 79 148, 79 112 Z" fill="#F7CEB7"/>
+      <!-- Soft Blush -->
+      <ellipse cx="96" cy="136" rx="10" ry="5" fill="#FF8FA3" opacity="0.38"/>
+      <ellipse cx="160" cy="136" rx="10" ry="5" fill="#FF8FA3" opacity="0.38"/>
+      <!-- Nose & Smile -->
+      <path d="M126 130 Q128 134 130 132" stroke="#B97B6C" stroke-width="2" stroke-linecap="round"/>
+      <path d="M117 145 Q128 154 139 145" stroke="#8C484D" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  
+      <g>
+        <ellipse cx="105" cy="120" rx="10.5" ry="12.5" fill="#FFFFFF"/>
+        <ellipse cx="105" cy="121" rx="8.2" ry="10.2" fill="#70412D"/>
+        <ellipse cx="105" cy="124" rx="6.5" ry="6" fill="#C88A5B"/>
+        <circle cx="105" cy="121" r="4.2" fill="#23162D"/>
+        <circle cx="102" cy="116" r="3.1" fill="#FFFFFF"/>
+        <circle cx="108" cy="124" r="1.5" fill="#FFFFFF"/>
+        <path d="M93 116 Q105 105 117 117" stroke="#2A1B36" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+      <g>
+        <ellipse cx="151" cy="120" rx="10.5" ry="12.5" fill="#FFFFFF"/>
+        <ellipse cx="151" cy="121" rx="8.2" ry="10.2" fill="#70412D"/>
+        <ellipse cx="151" cy="124" rx="6.5" ry="6" fill="#C88A5B"/>
+        <circle cx="151" cy="121" r="4.2" fill="#23162D"/>
+        <circle cx="148" cy="116" r="3.1" fill="#FFFFFF"/>
+        <circle cx="154" cy="124" r="1.5" fill="#FFFFFF"/>
+        <path d="M139 117 Q151 105 163 116" stroke="#2A1B36" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+  <!-- Curly bangs -->
+  <g fill="#7C4A36">
+    <circle cx="92" cy="88" r="17"/>
+    <circle cx="118" cy="82" r="18"/>
+    <circle cx="144" cy="83" r="17"/>
+    <circle cx="166" cy="91" r="15"/>
+  </g>
+
+</svg>

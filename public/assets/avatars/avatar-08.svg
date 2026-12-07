@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="bg8" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE1EE"/>
+      <stop offset="100%" stop-color="#DFC6FA"/>
+    </linearGradient>
+    <radialGradient id="bg8_glow" cx="50%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg8)"/>
+  <circle cx="128" cy="110" r="105" fill="url(#bg8_glow)"/>
+  <circle cx="44" cy="48" r="3" fill="#FFFFFF" opacity="0.65"/>
+  <circle cx="212" cy="58" r="2.5" fill="#FFFFFF" opacity="0.6"/>
+  <path d="M204 188 L206 194 L212 196 L206 198 L204 204 L202 198 L196 196 L202 194 Z" fill="#FFFFFF" opacity="0.55"/>
+  
+  <!-- Twin buns -->
+  <circle cx="72" cy="76" r="22" fill="#F4607B"/>
+  <circle cx="184" cy="76" r="22" fill="#F4607B"/>
+  <circle cx="72" cy="76" r="22" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.4"/>
+  
+      <!-- Torso -->
+      <path d="M52 256 C56 196, 86 176, 128 176 C170 176, 200 196, 204 256 Z" fill="#FF8FA3"/>
+      <path d="M98 182 Q128 205 158 182 L150 202 Q128 214 106 202 Z" fill="#FFFFFF"/>
+      <!-- Neck -->
+      <rect x="114" y="160" width="28" height="28" rx="12" fill="#F2C7BC"/>
+      <!-- Ears -->
+      <ellipse cx="77" cy="126" rx="9" ry="13" fill="#F2C7BC"/>
+      <ellipse cx="179" cy="126" rx="9" ry="13" fill="#F2C7BC"/>
+      <!-- Face -->
+      <path d="M79 112 C79 74, 177 74, 177 112 C177 148, 155 168, 128 169 C101 168, 79 148, 79 112 Z" fill="#FFE7DF"/>
+      <!-- Soft Blush -->
+      <ellipse cx="96" cy="136" rx="10" ry="5" fill="#FF8FA3" opacity="0.38"/>
+      <ellipse cx="160" cy="136" rx="10" ry="5" fill="#FF8FA3" opacity="0.38"/>
+      <!-- Nose & Smile -->
+      <path d="M126 130 Q128 134 130 132" stroke="#B97B6C" stroke-width="2" stroke-linecap="round"/>
+      <path d="M117 145 Q128 154 139 145" stroke="#8C484D" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  
+      <circle cx="106" cy="122" r="8.5" fill="#FFFFFF"/>
+      <circle cx="106" cy="122" r="6" fill="#4A2545"/>
+      <circle cx="104" cy="119.5" r="2.2" fill="#FFFFFF"/>
+      <circle cx="150" cy="122" r="8.5" fill="#FFFFFF"/>
+      <circle cx="150" cy="122" r="6" fill="#4A2545"/>
+      <circle cx="148" cy="119.5" r="2.2" fill="#FFFFFF"/>
+  <path d="M75 112 C75 66, 181 66, 181 112 C164 88, 146 88, 128 100 C110 88, 92 88, 75 112 Z" fill="#FF7597"/>
+
+</svg>

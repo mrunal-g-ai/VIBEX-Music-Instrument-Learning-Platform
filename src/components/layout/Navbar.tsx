@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Flame,
   Home,
@@ -19,6 +19,7 @@ import {
   getMentorForInstrument,
 } from '../common/OfficialMentorSprite';
 import { BrandLogo } from '../common/BrandLogo';
+import { vibexApiClient } from '../../services/vibexApiClient';
 
 interface NavbarProps {
   currentTab: string;
@@ -45,6 +46,24 @@ export const Navbar: React.FC<NavbarProps> = ({
   const activeMentor = getMentorForInstrument(activeInstrument);
   const userName = onboardingData?.name?.trim() || 'Learner';
   const userInitial = userName[0]?.toUpperCase() || 'L';
+
+  const [savedAvatar, setSavedAvatar] = useState<string | null>(() =>
+    vibexApiClient.getSavedProfileAvatar()
+  );
+  const [avatarImgError, setAvatarImgError] = useState<boolean>(false);
+
+  useEffect(() => {
+    const syncAvatar = () => {
+      setAvatarImgError(false);
+      setSavedAvatar(vibexApiClient.getSavedProfileAvatar());
+    };
+    window.addEventListener('vibex:avatar-updated', syncAvatar);
+    window.addEventListener('vibex:auth-updated', syncAvatar);
+    return () => {
+      window.removeEventListener('vibex:avatar-updated', syncAvatar);
+      window.removeEventListener('vibex:auth-updated', syncAvatar);
+    };
+  }, []);
 
   return (
     <header
@@ -160,7 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => onSelectTab('profile')}
             aria-label="Open Profile"
             title={`${userName} — Profile`}
-            className={`w-9 h-9 rounded-full flex items-center justify-center font-black text-xs text-white transition-all hover:scale-105 active:scale-95 cursor-pointer ${
+            className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center font-black text-xs text-white transition-all hover:scale-105 active:scale-95 cursor-pointer ${
               currentTab === 'profile' ? 'ring-2 ring-white ring-offset-2 ring-offset-[#594EAD]' : ''
             }`}
             style={{
@@ -169,7 +188,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               boxShadow: '0 4px 14px rgba(34, 24, 80, 0.32)',
             }}
           >
-            {userInitial}
+            {savedAvatar && !avatarImgError ? (
+              <img
+                src={savedAvatar}
+                alt={`${userName} avatar`}
+                data-testid="navbar-user-avatar-img"
+                onError={() => setAvatarImgError(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              userInitial
+            )}
           </button>
         </div>
       </div>

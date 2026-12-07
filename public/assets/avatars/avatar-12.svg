@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="bg12" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE6D8"/>
+      <stop offset="100%" stop-color="#DFD3FB"/>
+    </linearGradient>
+    <radialGradient id="bg12_glow" cx="50%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg12)"/>
+  <circle cx="128" cy="110" r="105" fill="url(#bg12_glow)"/>
+  <circle cx="44" cy="48" r="3" fill="#F6D781" opacity="0.65"/>
+  <circle cx="212" cy="58" r="2.5" fill="#F6D781" opacity="0.6"/>
+  <path d="M204 188 L206 194 L212 196 L206 198 L204 204 L202 198 L196 196 L202 194 Z" fill="#F6D781" opacity="0.55"/>
+  
+  <!-- Body -->
+  <path d="M62 256 C66 202, 92 184, 128 184 C164 184, 190 202, 194 256 Z" fill="#9BBCE6"/>
+  <!-- Golden musical ribbon bandana -->
+  <path d="M90 192 Q128 218 166 192 L152 224 Q128 232 104 224 Z" fill="#F6D781"/>
+  <text x="128" y="216" text-anchor="middle" font-size="18" font-weight="bold" fill="#594EAD">♫</text>
+  <!-- Big friendly ears -->
+  <ellipse cx="64" cy="124" rx="34" ry="44" fill="#8FB1DE"/>
+  <ellipse cx="66" cy="126" rx="22" ry="30" fill="#F9B8C6"/>
+  <ellipse cx="192" cy="124" rx="34" ry="44" fill="#8FB1DE"/>
+  <ellipse cx="190" cy="126" rx="22" ry="30" fill="#F9B8C6"/>
+  <!-- Head -->
+  <ellipse cx="128" cy="122" rx="50" ry="48" fill="#A9C7EE"/>
+  <!-- Eyes -->
+  
+      <circle cx="108" cy="114" r="8.5" fill="#FFFFFF"/>
+      <circle cx="108" cy="114" r="6" fill="#2A354D"/>
+      <circle cx="106" cy="111.5" r="2.2" fill="#FFFFFF"/>
+      <circle cx="148" cy="114" r="8.5" fill="#FFFFFF"/>
+      <circle cx="148" cy="114" r="6" fill="#2A354D"/>
+      <circle cx="146" cy="111.5" r="2.2" fill="#FFFFFF"/>
+  <!-- Rosy cheeks -->
+  <ellipse cx="94" cy="130" rx="8.5" ry="5" fill="#FF9EB5" opacity="0.5"/>
+  <ellipse cx="162" cy="130" rx="8.5" ry="5" fill="#FF9EB5" opacity="0.5"/>
+  <!-- Cute curled trunk -->
+  <path d="M120 124 C118 152, 124 170, 140 166 C149 164, 150 152, 142 150" stroke="#8FB1DE" stroke-width="15" stroke-linecap="round" fill="none"/>
+  <path d="M120 124 C118 152, 124 170, 140 166 C149 164, 150 152, 142 150" stroke="#B7D2F5" stroke-width="9" stroke-linecap="round" fill="none"/>
+
+</svg>

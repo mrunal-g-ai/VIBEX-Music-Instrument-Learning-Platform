@@ -3,39 +3,73 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-test('Simplified ProfileView keeps 3 stats, expandable Other Instruments, compact Achievements, Settings Sign Out, and removes Admin CMS', () => {
-  const profilePath = path.resolve(process.cwd(), 'src/views/ProfileView.tsx');
-  const src = fs.readFileSync(profilePath, 'utf8');
+import { PROFILE_AVATAR_CATALOG } from '../src/data/profileAvatars';
 
-  // Section 2: 3 stats only, no Instruments Explored stat box
-  assert.ok(src.includes("label: 'Lessons Completed'"));
-  assert.ok(src.includes("label: 'Stars Earned'"));
-  assert.ok(src.includes("label: 'Day Streak'"));
-  assert.ok(!src.includes("label: 'Instruments Explored'"));
+test('Avatar catalog provides at least 12 distinct illustrated SVG avatars on disk', () => {
+  assert.ok(PROFILE_AVATAR_CATALOG.length >= 12);
+  const srcs = new Set(PROFILE_AVATAR_CATALOG.map((a) => a.src));
+  const ids = new Set(PROFILE_AVATAR_CATALOG.map((a) => a.id));
+  assert.equal(srcs.size, PROFILE_AVATAR_CATALOG.length);
+  assert.equal(ids.size, PROFILE_AVATAR_CATALOG.length);
 
-  // Section 3 & 4: Primary instrument + expandable Other Instruments
-  assert.ok(src.includes('profile-change-instrument-btn'));
-  assert.ok(src.includes('Other Instruments'));
-  assert.ok(src.includes('profile-other-instruments-toggle'));
-  assert.ok(src.includes('useState<boolean>(false)'));
+  for (const avatar of PROFILE_AVATAR_CATALOG) {
+    const filePath = path.resolve(process.cwd(), 'public', avatar.src.replace(/^\//, ''));
+    assert.ok(fs.existsSync(filePath), `Missing avatar asset: ${filePath}`);
+    const content = fs.readFileSync(filePath, 'utf8');
+    assert.ok(content.includes('<svg'), `Invalid SVG content for ${avatar.src}`);
+  }
+});
 
-  // Section 6: Compact Achievements summary + View All modal
-  assert.ok(src.includes('profile-achievements-summary'));
-  assert.ok(src.includes('View All'));
-  assert.ok(src.includes('profile-achievements-modal'));
-
-  // Section 7: Admin Content Management removed from normal Profile, backend/modal preserved
-  assert.ok(!src.includes('Admin Content Management'));
-  assert.ok(!src.includes('Open Admin Studio'));
-  assert.ok(!src.includes('AdminContentModal'));
-  assert.ok(
-    fs.existsSync(path.resolve(process.cwd(), 'src/components/admin/AdminContentModal.tsx'))
+test('Recreated ProfileView & AvatarGalleryModal match reference sections and persistence', () => {
+  const profileSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/views/ProfileView.tsx'),
+    'utf8'
+  );
+  const gallerySrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/profile/AvatarGalleryModal.tsx'),
+    'utf8'
+  );
+  const navbarSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/layout/Navbar.tsx'),
+    'utf8'
   );
 
-  // Section 8 & 9: Floating Sign Out removed; Sign Out lives inside Settings with confirmation
-  assert.ok(!src.includes('profile-signout-btn'));
-  assert.ok(src.includes('profile-settings-panel'));
-  assert.ok(src.includes('settings-signout-btn'));
-  assert.ok(src.includes('settings-signout-confirm-btn'));
-  assert.ok(src.includes('logout()'));
+  // Personal Profile Card
+  assert.ok(profileSrc.includes('profile-avatar-trigger'));
+  assert.ok(profileSrc.includes('profile-avatar-camera-badge'));
+  assert.ok(profileSrc.includes('profile-edit-username-btn'));
+
+  // Learning Statistics (3 cards)
+  assert.ok(profileSrc.includes("label: 'Lessons Completed'"));
+  assert.ok(profileSrc.includes("label: 'Stars Earned'"));
+  assert.ok(profileSrc.includes("label: 'Day Streak'"));
+  assert.ok(!profileSrc.includes("label: 'Instruments Explored'"));
+
+  // My Learning Setup & My Learning Goal
+  assert.ok(profileSrc.includes('My Learning Setup'));
+  assert.ok(profileSrc.includes('Change Instrument'));
+  assert.ok(profileSrc.includes('My Learning Goal'));
+  assert.ok(profileSrc.includes('Daily Practice Target'));
+  assert.ok(profileSrc.includes('Weekly Goal'));
+  assert.ok(profileSrc.includes('Preferred Practice Duration'));
+  assert.ok(profileSrc.includes('Edit Goals'));
+
+  // Account & Security: only Privacy & Security + Sign Out (no Learning Preferences / Notifications)
+  assert.ok(profileSrc.includes('Account & Security'));
+  assert.ok(profileSrc.includes('Privacy & Security'));
+  assert.ok(profileSrc.includes('Sign Out'));
+  assert.ok(!profileSrc.includes('Notifications'));
+  assert.ok(!profileSrc.includes('Admin Content Management'));
+
+  // Avatar Gallery Modal
+  assert.ok(gallerySrc.includes('Choose Your Avatar'));
+  assert.ok(gallerySrc.includes('Pick a character that represents you.'));
+  assert.ok(gallerySrc.includes('grid-cols-3 sm:grid-cols-4 lg:grid-cols-6'));
+  assert.ok(gallerySrc.includes('Cancel'));
+  assert.ok(gallerySrc.includes('Save Avatar'));
+  assert.ok(gallerySrc.includes('avatar-selected-checkmark'));
+
+  // Navbar sync
+  assert.ok(navbarSrc.includes('navbar-user-avatar-img'));
+  assert.ok(navbarSrc.includes('vibex:avatar-updated'));
 });

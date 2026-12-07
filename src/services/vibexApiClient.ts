@@ -130,6 +130,9 @@ export interface ProfileSummaryDto {
   favoriteSongIds: string[];
   practiceSessionsCount: number;
   totalPracticeMinutes: number;
+  dailyPracticeTarget?: number;
+  weeklyGoalDays?: number;
+  preferredPracticeDuration?: string;
   perInstrument?: Partial<Record<InstrumentType, ProfileInstrumentBreakdown>>;
   achievements: Array<{
     id: string;
@@ -147,6 +150,9 @@ export interface UpdateProfilePayload {
   avatar?: string;
   avatar_url?: string;
   experience_level?: string;
+  daily_practice_target?: number;
+  weekly_goal_days?: number;
+  preferred_practice_duration?: string;
 }
 
 export interface RegisterBackendPayload {
@@ -317,7 +323,62 @@ export function getSavedProfileAvatar(): string | null {
 export function setSavedProfileAvatar(avatarUrl: string): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(USER_AVATAR_KEY, avatarUrl);
+    if (avatarUrl) {
+      localStorage.setItem(USER_AVATAR_KEY, avatarUrl);
+    } else {
+      localStorage.removeItem(USER_AVATAR_KEY);
+    }
+    window.dispatchEvent(new CustomEvent('vibex:avatar-updated', { detail: avatarUrl }));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export interface LearningGoalsSnapshot {
+  dailyPracticeTarget: number;
+  weeklyGoalDays: number;
+  preferredPracticeDuration: string;
+}
+
+const USER_GOALS_KEY = 'vibex_learning_goals';
+
+export function getSavedLearningGoals(): LearningGoalsSnapshot {
+  const defaults: LearningGoalsSnapshot = {
+    dailyPracticeTarget: 20,
+    weeklyGoalDays: 5,
+    preferredPracticeDuration: '15 – 30 minutes',
+  };
+  if (typeof window === 'undefined') return defaults;
+  try {
+    const raw = localStorage.getItem(USER_GOALS_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw) as Partial<LearningGoalsSnapshot>;
+    return {
+      dailyPracticeTarget:
+        typeof parsed.dailyPracticeTarget === 'number' && parsed.dailyPracticeTarget >= 5
+          ? parsed.dailyPracticeTarget
+          : defaults.dailyPracticeTarget,
+      weeklyGoalDays:
+        typeof parsed.weeklyGoalDays === 'number' &&
+        parsed.weeklyGoalDays >= 1 &&
+        parsed.weeklyGoalDays <= 7
+          ? parsed.weeklyGoalDays
+          : defaults.weeklyGoalDays,
+      preferredPracticeDuration:
+        typeof parsed.preferredPracticeDuration === 'string' &&
+        parsed.preferredPracticeDuration.trim()
+          ? parsed.preferredPracticeDuration
+          : defaults.preferredPracticeDuration,
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+export function setSavedLearningGoals(goals: LearningGoalsSnapshot): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(USER_GOALS_KEY, JSON.stringify(goals));
   } catch {
     // ignore storage errors
   }
@@ -841,6 +902,18 @@ function normalizeProfilePayload(raw: Record<string, unknown>): ProfileSummaryDt
     favoriteSongIds: favIds,
     practiceSessionsCount: Number(statsObj.practice_sessions_count ?? 0),
     totalPracticeMinutes: Number(statsObj.total_practice_minutes ?? 0),
+    dailyPracticeTarget:
+      typeof userObj.daily_practice_target === 'number'
+        ? userObj.daily_practice_target
+        : undefined,
+    weeklyGoalDays:
+      typeof userObj.weekly_goal_days === 'number'
+        ? userObj.weekly_goal_days
+        : undefined,
+    preferredPracticeDuration:
+      typeof userObj.preferred_practice_duration === 'string'
+        ? userObj.preferred_practice_duration
+        : undefined,
     perInstrument,
     achievements: achList,
   };
@@ -885,6 +958,15 @@ export async function updateUserProfile(
   }
   if (payload.experience_level !== undefined) {
     body.experience_level = payload.experience_level;
+  }
+  if (payload.daily_practice_target !== undefined) {
+    body.daily_practice_target = payload.daily_practice_target;
+  }
+  if (payload.weekly_goal_days !== undefined) {
+    body.weekly_goal_days = payload.weekly_goal_days;
+  }
+  if (payload.preferred_practice_duration !== undefined) {
+    body.preferred_practice_duration = payload.preferred_practice_duration;
   }
 
   const res = await requestJson<Record<string, unknown>>('/api/profile', {
@@ -1397,4 +1479,6 @@ export const vibexApiClient = {
   getLocalPracticeSessions,
   getSavedProfileAvatar,
   setSavedProfileAvatar,
+  getSavedLearningGoals,
+  setSavedLearningGoals,
 };

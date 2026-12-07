@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E9DDFB"/>
+      <stop offset="100%" stop-color="#C5B2F2"/>
+    </linearGradient>
+    <radialGradient id="bg1_glow" cx="50%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg1)"/>
+  <circle cx="128" cy="110" r="105" fill="url(#bg1_glow)"/>
+  <circle cx="44" cy="48" r="3" fill="#FFFFFF" opacity="0.65"/>
+  <circle cx="212" cy="58" r="2.5" fill="#FFFFFF" opacity="0.6"/>
+  <path d="M204 188 L206 194 L212 196 L206 198 L204 204 L202 198 L196 196 L202 194 Z" fill="#FFFFFF" opacity="0.55"/>
+  
+  <path d="M62 114 C58 175, 52 225, 68 256 L188 256 C204 225, 198 175, 194 114 C190 62, 66 62, 62 114 Z" fill="#4A2C23"/>
+  
+      <!-- Torso -->
+      <path d="M52 256 C56 196, 86 176, 128 176 C170 176, 200 196, 204 256 Z" fill="#B79CED"/>
+      <path d="M98 182 Q128 205 158 182 L150 202 Q128 214 106 202 Z" fill="#FFFFFF"/>
+      <!-- Neck -->
+      <rect x="114" y="160" width="28" height="28" rx="12" fill="#F3C3B1"/>
+      <!-- Ears -->
+      <ellipse cx="77" cy="126" rx="9" ry="13" fill="#F3C3B1"/>
+      <ellipse cx="179" cy="126" rx="9" ry="13" fill="#F3C3B1"/>
+      <!-- Face -->
+      <path d="M79 112 C79 74, 177 74, 177 112 C177 148, 155 168, 128 169 C101 168, 79 148, 79 112 Z" fill="#FFE3D6"/>
+      <!-- Soft Blush -->
+      <ellipse cx="96" cy="136" rx="10" ry="5" fill="#FF8FA3" opacity="0.38"/>
+      <ellipse cx="160" cy="136" rx="10" ry="5" fill="#FF8FA3" opacity="0.38"/>
+      <!-- Nose & Smile -->
+      <path d="M126 130 Q128 134 130 132" stroke="#B97B6C" stroke-width="2" stroke-linecap="round"/>
+      <path d="M117 145 Q128 154 139 145" stroke="#8C484D" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  
+      <g>
+        <ellipse cx="105" cy="120" rx="10.5" ry="12.5" fill="#FFFFFF"/>
+        <ellipse cx="105" cy="121" rx="8.2" ry="10.2" fill="#7B4A38"/>
+        <ellipse cx="105" cy="124" rx="6.5" ry="6" fill="#D99B72"/>
+        <circle cx="105" cy="121" r="4.2" fill="#23162D"/>
+        <circle cx="102" cy="116" r="3.1" fill="#FFFFFF"/>
+        <circle cx="108" cy="124" r="1.5" fill="#FFFFFF"/>
+        <path d="M93 116 Q105 105 117 117" stroke="#2A1B36" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+      <g>
+        <ellipse cx="151" cy="120" rx="10.5" ry="12.5" fill="#FFFFFF"/>
+        <ellipse cx="151" cy="121" rx="8.2" ry="10.2" fill="#7B4A38"/>
+        <ellipse cx="151" cy="124" rx="6.5" ry="6" fill="#D99B72"/>
+        <circle cx="151" cy="121" r="4.2" fill="#23162D"/>
+        <circle cx="148" cy="116" r="3.1" fill="#FFFFFF"/>
+        <circle cx="154" cy="124" r="1.5" fill="#FFFFFF"/>
+        <path d="M139 117 Q151 105 163 116" stroke="#2A1B36" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+  <!-- Bangs & side locks -->
+  <path d="M75 110 C75 62, 181 62, 181 110 C172 88, 152 82, 138 102 C131 86, 117 85, 107 104 C98 86, 84 92, 75 110 Z" fill="#5A362B"/>
+  <path d="M74 112 C70 156, 76 184, 86 202 C82 172, 83 136, 86 112 Z" fill="#5A362B"/>
+  <path d="M182 112 C186 156, 180 184, 170 202 C174 172, 173 136, 170 112 Z" fill="#5A362B"/>
+  <!-- Purple flower clip -->
+  <g transform="translate(166, 82)">
+    <circle cx="0" cy="-7" r="6" fill="#9B72CF"/>
+    <circle cx="7" cy="-2" r="6" fill="#B185DB"/>
+    <circle cx="4" cy="6" r="6" fill="#9B72CF"/>
+    <circle cx="-5" cy="6" r="6" fill="#B185DB"/>
+    <circle cx="-7" cy="-2" r="6" fill="#9B72CF"/>
+    <circle cx="0" cy="0" r="4" fill="#F6D781"/>
+  </g>
+
+</svg>

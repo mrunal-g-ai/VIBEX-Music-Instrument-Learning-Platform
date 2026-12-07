@@ -32,6 +32,9 @@ class User(Base):
     level = Column(Integer, default=1, nullable=False)
     xp = Column(Integer, default=0, nullable=False)
     streak_days = Column(Integer, default=0, nullable=False)
+    daily_practice_target = Column(Integer, default=20, nullable=False)
+    weekly_goal_days = Column(Integer, default=5, nullable=False)
+    preferred_practice_duration = Column(String(64), default="15 – 30 minutes", nullable=False)
     created_at = Column(DateTime, default=utcnow, nullable=False)
 
     progress_records = relationship(

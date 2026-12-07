@@ -58,6 +58,9 @@ class UserOut(BaseModel):
     xp: int
     streak_days: int
     streak_count: int
+    daily_practice_target: int = 20
+    weekly_goal_days: int = 5
+    preferred_practice_duration: str = "15 – 30 minutes"
     created_at: datetime.datetime
 
 
@@ -74,6 +77,9 @@ class ProfileUpdate(BaseModel):
     selected_instrument: Optional[str] = None
     active_instrument: Optional[str] = None
     experience_level: Optional[str] = None
+    daily_practice_target: Optional[int] = Field(default=None, ge=5, le=240)
+    weekly_goal_days: Optional[int] = Field(default=None, ge=1, le=7)
+    preferred_practice_duration: Optional[str] = Field(default=None, max_length=64)
 
     @model_validator(mode="after")
     def normalize_update(self) -> "ProfileUpdate":

@@ -35,8 +35,33 @@ def _parse_cors_origins() -> List[str]:
     ]
 
 
+def _ensure_user_goal_columns() -> None:
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    if "users" not in inspector.get_table_names():
+        return
+    cols = {c["name"] for c in inspector.get_columns("users")}
+    with engine.begin() as conn:
+        if "daily_practice_target" not in cols:
+            conn.execute(
+                text("ALTER TABLE users ADD COLUMN daily_practice_target INTEGER NOT NULL DEFAULT 20")
+            )
+        if "weekly_goal_days" not in cols:
+            conn.execute(
+                text("ALTER TABLE users ADD COLUMN weekly_goal_days INTEGER NOT NULL DEFAULT 5")
+            )
+        if "preferred_practice_duration" not in cols:
+            conn.execute(
+                text(
+                    "ALTER TABLE users ADD COLUMN preferred_practice_duration VARCHAR(64) NOT NULL DEFAULT '15 – 30 minutes'"
+                )
+            )
+
+
 def _bootstrap_database() -> None:
     Base.metadata.create_all(bind=engine)
+    _ensure_user_goal_columns()
     db = SessionLocal()
     try:
         seed_catalog(db)

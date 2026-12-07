@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="bg10" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A3A8C"/>
+      <stop offset="100%" stop-color="#8E68D4"/>
+    </linearGradient>
+    <radialGradient id="bg10_glow" cx="50%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg10)"/>
+  <circle cx="128" cy="110" r="105" fill="url(#bg10_glow)"/>
+  <circle cx="44" cy="48" r="3" fill="#F6D781" opacity="0.65"/>
+  <circle cx="212" cy="58" r="2.5" fill="#F6D781" opacity="0.6"/>
+  <path d="M204 188 L206 194 L212 196 L206 198 L204 204 L202 198 L196 196 L202 194 Z" fill="#F6D781" opacity="0.55"/>
+  
+  <!-- Pointed elf ears -->
+  <path d="M80 116 L52 104 L76 134 Z" fill="#FCE2D6"/>
+  <path d="M176 116 L204 104 L180 134 Z" fill="#FCE2D6"/>
+  
+      <!-- Torso -->
+      <path d="M52 256 C56 196, 86 176, 128 176 C170 176, 200 196, 204 256 Z" fill="#594EAD"/>
+      <path d="M98 182 Q128 205 158 182 L150 202 Q128 214 106 202 Z" fill="#F6D781"/>
+      <!-- Neck -->
+      <rect x="114" y="160" width="28" height="28" rx="12" fill="#F0C9BC"/>
+      <!-- Ears -->
+      <ellipse cx="77" cy="126" rx="9" ry="13" fill="#F0C9BC"/>
+      <ellipse cx="179" cy="126" rx="9" ry="13" fill="#F0C9BC"/>
+      <!-- Face -->
+      <path d="M79 112 C79 74, 177 74, 177 112 C177 148, 155 168, 128 169 C101 168, 79 148, 79 112 Z" fill="#FFE9DF"/>
+      <!-- Soft Blush -->
+      <ellipse cx="96" cy="136" rx="10" ry="5" fill="#FF8FA3" opacity="0.38"/>
+      <ellipse cx="160" cy="136" rx="10" ry="5" fill="#FF8FA3" opacity="0.38"/>
+      <!-- Nose & Smile -->
+      <path d="M126 130 Q128 134 130 132" stroke="#B97B6C" stroke-width="2" stroke-linecap="round"/>
+      <path d="M117 145 Q128 154 139 145" stroke="#8C484D" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  <!-- Golden treble brooch -->
+  <circle cx="128" cy="206" r="10" fill="#F6D781" stroke="#D99B00" stroke-width="2"/>
+  <text x="128" y="211" text-anchor="middle" font-size="13" font-weight="bold" fill="#4B3F84">♪</text>
+  
+      <g>
+        <ellipse cx="105" cy="120" rx="10.5" ry="12.5" fill="#FFFFFF"/>
+        <ellipse cx="105" cy="121" rx="8.2" ry="10.2" fill="#7E42B8"/>
+        <ellipse cx="105" cy="124" rx="6.5" ry="6" fill="#F6D781"/>
+        <circle cx="105" cy="121" r="4.2" fill="#23162D"/>
+        <circle cx="102" cy="116" r="3.1" fill="#FFFFFF"/>
+        <circle cx="108" cy="124" r="1.5" fill="#FFFFFF"/>
+        <path d="M93 116 Q105 105 117 117" stroke="#2A1B36" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+      <g>
+        <ellipse cx="151" cy="120" rx="10.5" ry="12.5" fill="#FFFFFF"/>
+        <ellipse cx="151" cy="121" rx="8.2" ry="10.2" fill="#7E42B8"/>
+        <ellipse cx="151" cy="124" rx="6.5" ry="6" fill="#F6D781"/>
+        <circle cx="151" cy="121" r="4.2" fill="#23162D"/>
+        <circle cx="148" cy="116" r="3.1" fill="#FFFFFF"/>
+        <circle cx="154" cy="124" r="1.5" fill="#FFFFFF"/>
+        <path d="M139 117 Q151 105 163 116" stroke="#2A1B36" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+  <path d="M74 114 C72 62, 184 62, 182 114 C166 84, 144 82, 128 102 C112 82, 90 84, 74 114 Z" fill="#7D4FD1"/>
+
+</svg>
