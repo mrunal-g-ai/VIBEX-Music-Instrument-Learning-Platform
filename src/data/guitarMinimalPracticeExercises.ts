@@ -127,13 +127,20 @@ export const GUITAR_SCALE_EXERCISES: readonly GuitarSequenceExercise[] = [
       { s: 2, f: 0, finger: 0 }, // D3
       { s: 2, f: 2, finger: 2 }, // E3
       { s: 2, f: 4, finger: 4 }, // F#3
-      { s: 3, f: 0, finger: 0 }, // G3
+      { s: 3, f: 0, finger: 0 }, // G3 (Apex)
+      { s: 2, f: 4, finger: 4 }, // F#3 (Descending)
+      { s: 2, f: 2, finger: 2 }, // E3
+      { s: 2, f: 0, finger: 0 }, // D3
+      { s: 1, f: 3, finger: 3 }, // C3
+      { s: 1, f: 2, finger: 2 }, // B2
+      { s: 1, f: 0, finger: 0 }, // A2
+      { s: 0, f: 3, finger: 3 }, // G2
     ]),
   },
   {
     id: 'scale-am-pentatonic-pos5',
     category: 'scales',
-    name: 'A Minor Pentatonic (Box 1 · Fret 5)',
+    name: 'A Minor Pentatonic (Box 1 – Fret 5)',
     difficulty: 'Intermediate',
     spellingMode: 'sharp',
     maxFret: 12,
@@ -396,4 +403,25 @@ export function getActiveChordPositions(chord: GuitarChordExercise): Array<{
     });
   });
   return out;
+}
+
+/**
+ * Derives ordered finger-placement steps for constructing a chord cleanly:
+ * builds fretted positions in natural finger order (1 -> 2 -> 3 -> 4, then string order
+ * low-to-high so e.g. barre finger 1 steps cleanly without duplicating the barre anchor).
+ */
+export function getChordConstructionSteps(chord: GuitarChordExercise): Array<{
+  stringIndex: number;
+  fret: number;
+  finger: 1 | 2 | 3 | 4;
+  noteName: string;
+  frequency: number;
+}> {
+  const fretted = getActiveChordPositions(chord)
+    .filter((p): p is typeof p & { finger: 1 | 2 | 3 | 4 } => p.fret > 0 && p.finger >= 1)
+    .sort((a, b) => {
+      if (a.finger !== b.finger) return a.finger - b.finger;
+      return a.stringIndex - b.stringIndex;
+    });
+  return fretted;
 }

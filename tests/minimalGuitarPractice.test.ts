@@ -9,6 +9,7 @@ import {
 } from '../src/data/guitarFretboardMasteryCurriculum';
 import {
   getActiveChordPositions,
+  getChordConstructionSteps,
   GUITAR_CHORD_EXERCISES,
   GUITAR_FINGER_EXERCISES,
   GUITAR_SCALE_EXERCISES,
@@ -33,8 +34,36 @@ test('Scale exercises map every note to accurate guitar fret coordinates and 12-
     }
   }
 
-  // Verify E minor pentatonic pitch classes strictly belong to {E, G, A, B, D}
+  // Verify exact dropdown Scale titles & ascending/descending G Major
+  assert.deepEqual(
+    GUITAR_SCALE_EXERCISES.map((s) => s.name),
+    [
+      'E Minor Pentatonic (Open)',
+      'C Major Scale (Open)',
+      'G Major Scale (1 Octave)',
+      'A Minor Pentatonic (Box 1 – Fret 5)',
+      'D Major Scale (1st Position)',
+    ]
+  );
+  const gMaj = GUITAR_SCALE_EXERCISES.find((s) => s.id === 'scale-g-major-open')!;
+  assert.equal(gMaj.steps.length, 15);
+  assert.equal(gMaj.steps[0].noteName, 'G');
+  assert.equal(gMaj.steps[7].noteName, 'G');
+  assert.equal(gMaj.steps[14].noteName, 'G');
+
+  // Verify E minor pentatonic 12-step exact string+fret sequence from start to finish
   const emPent = GUITAR_SCALE_EXERCISES.find((s) => s.id === 'scale-em-pentatonic-open')!;
+  assert.deepEqual(
+    emPent.steps.map((s) => `${6 - s.stringIndex}:${s.fret}:${s.noteName}`),
+    [
+      '6:0:E', '6:3:G',
+      '5:0:A', '5:2:B',
+      '4:0:D', '4:2:E',
+      '3:0:G', '3:2:A',
+      '2:0:B', '2:3:D',
+      '1:0:E', '1:3:G',
+    ]
+  );
   const notes = new Set(emPent.steps.map((s) => s.noteName));
   assert.deepEqual(Array.from(notes).sort(), ['A', 'B', 'D', 'E', 'G']);
 });
@@ -71,6 +100,13 @@ test('Chord exercises match real triad / 7th pitches & preserve open/muted strin
         assert.ok(chord.fingers[sIdx] >= 1 && chord.fingers[sIdx] <= 4);
       }
     });
+
+    // Verify ordered chord construction finger steps
+    const buildSteps = getChordConstructionSteps(chord);
+    assert.ok(buildSteps.length >= 2);
+    for (let i = 1; i < buildSteps.length; i++) {
+      assert.ok(buildSteps[i].finger >= buildSteps[i - 1].finger);
+    }
   }
 });
 
@@ -128,7 +164,7 @@ test('Pitch & chord detector advances ONLY on accurate detections and rejects wr
   assert.equal(evaluateBeatTiming(1350, 1000, 750), 'late');
 });
 
-test('Minimal Guitar Practice contains zero clutter cards and strictly 3 categories', () => {
+test('Minimal Guitar Practice contains zero clutter cards, dropdown selector, and strictly 3 categories', () => {
   const uiSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/practice/MinimalGuitarPractice.tsx'),
     'utf8'
@@ -136,6 +172,8 @@ test('Minimal Guitar Practice contains zero clutter cards and strictly 3 categor
   assert.ok(uiSrc.includes('Scale Exercises'));
   assert.ok(uiSrc.includes('Chord Exercises'));
   assert.ok(uiSrc.includes('Finger Exercises'));
+  assert.ok(uiSrc.includes('Select Exercise'));
+  assert.ok(uiSrc.includes('Demo Step'));
   assert.ok(!uiSrc.includes('Achievements'));
   assert.ok(!uiSrc.includes('Daily 10-Minute'));
   assert.ok(!uiSrc.includes('Guitar Mentor'));
