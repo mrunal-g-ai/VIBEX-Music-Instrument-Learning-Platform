@@ -4,21 +4,16 @@
  */
 
 import React from 'react';
-import { Heart, Lock, Play, Sparkles, Clock } from 'lucide-react';
+import { Heart, Play, Clock } from 'lucide-react';
 import { SongRecord } from '../../types/songs';
 import { InstrumentType } from '../../types/vibex';
-import {
-  INSTRUMENT_UI_META,
-  formatSongDuration,
-  getDifficultyBadgeStyle,
-} from './songUiHelpers';
-import { InstrumentBadgeIcon, SongCoverThumb } from './SongVisualAssets';
+import { formatSongDuration } from './songUiHelpers';
+import { SongCoverThumb } from './SongVisualAssets';
 
 interface SongCardProps {
   song: SongRecord;
   activeInstrument: InstrumentType;
   onOpenSong: (song: SongRecord) => void;
-  onQuickPlay?: (song: SongRecord) => void;
   onToggleFavorite: (songId: string) => void;
   progressPct?: number;
 }
@@ -27,37 +22,31 @@ export const SongCard: React.FC<SongCardProps> = ({
   song,
   activeInstrument,
   onOpenSong,
-  onQuickPlay,
   onToggleFavorite,
   progressPct,
 }) => {
-  const diffStyle = getDifficultyBadgeStyle(song.difficulty);
-  const instMeta = INSTRUMENT_UI_META[activeInstrument];
-  const isPlayable = song.isPlayable !== false;
   const displayDurationSec =
     activeInstrument === 'guitar' && !song.hasLicensedRecording && song.guitarDurationSeconds
       ? song.guitarDurationSeconds
       : song.durationSeconds;
 
+  const metaParts = [song.category, song.mood].filter(Boolean);
+
   return (
     <div
       data-testid={`song-card-${song.slug}`}
-      onClick={() => isPlayable && onOpenSong(song)}
+      onClick={() => onOpenSong(song)}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && isPlayable) {
+        if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onOpenSong(song);
         }
       }}
-      className={`group relative flex items-center gap-3.5 rounded-[22px] p-3.5 sm:p-4 transition-all duration-200 border ${
-        isPlayable
-          ? 'bg-white/95 hover:bg-white cursor-pointer border-white/80 shadow-[0_10px_28px_rgba(89,78,173,0.12)] hover:shadow-[0_14px_34px_rgba(89,78,173,0.20)] hover:-translate-y-0.5'
-          : 'bg-white/60 cursor-not-allowed border-purple-200/50 opacity-75'
-      }`}
+      className="group relative flex items-center gap-3.5 rounded-[22px] p-3.5 sm:p-4 transition-all duration-200 border bg-white/95 hover:bg-white cursor-pointer border-white/80 shadow-[0_10px_28px_rgba(89,78,173,0.12)] hover:shadow-[0_14px_34px_rgba(89,78,173,0.20)] hover:-translate-y-0.5"
     >
-      {/* Song Artwork Thumbnail */}
+      {/* Left: Song Cover Artwork */}
       <div className="relative shrink-0">
         <SongCoverThumb
           slug={song.slug}
@@ -65,57 +54,29 @@ export const SongCard: React.FC<SongCardProps> = ({
           artworkUrl={song.artworkUrl}
           gradient={song.gradient}
           instrument={activeInstrument}
-          className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl"
+          className="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-2xl"
         />
-
-        {song.featured && (
-          <span
-            title="Featured Song"
-            className="absolute top-1 left-1 px-1.5 py-0.5 rounded-full bg-[#F6D781] text-[#594EAD] text-[9px] font-black uppercase tracking-wider flex items-center gap-0.5 shadow"
-          >
-            <Sparkles className="w-2.5 h-2.5" />
-          </span>
-        )}
       </div>
 
-      {/* Song Meta */}
+      {/* Middle: Title, Artist, Small Genre/Mood & Duration */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <h3 className="font-bold text-[15px] sm:text-base text-[#231B4D] truncate leading-tight">
-            {song.title}
-          </h3>
-          <span
-            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${diffStyle.bg} ${diffStyle.text}`}
-          >
-            {diffStyle.label}
-          </span>
-        </div>
-
+        <h3 className="font-bold text-[15px] sm:text-base text-[#231B4D] truncate leading-tight">
+          {song.title}
+        </h3>
         <p className="text-xs sm:text-[13px] font-medium text-[#594EAD]/80 truncate mt-0.5">
-          {song.artist} · {song.category}
-          {song.mood ? ` · ${song.mood}` : ''}
+          {song.artist}
         </p>
 
-        {/* Active Instrument Arrangement Badge + Duration */}
-        <div className="flex items-center gap-1.5 flex-wrap mt-2">
-          {activeInstrument === 'guitar' && !isPlayable ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border bg-amber-50 text-amber-800 border-amber-200">
-              <span>Incomplete Tab · Arrangement Pending</span>
+        <div className="flex items-center gap-2.5 flex-wrap mt-1.5 text-[11px] font-semibold text-[#594EAD]/75">
+          {metaParts.length > 0 && (
+            <span className="px-2 py-0.5 rounded-full bg-[#F3EFFC] text-[#594EAD]">
+              {metaParts.join(' · ')}
             </span>
-          ) : (
-            <>
-              <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${instMeta.badgeClass}`}
-              >
-                <InstrumentBadgeIcon instrument={activeInstrument} className="w-3 h-3 shrink-0" />
-                <span>{instMeta.label} Arrangement</span>
-              </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#594EAD]/70 ml-1">
-                <Clock className="w-3 h-3" />
-                {formatSongDuration(displayDurationSec)}
-              </span>
-            </>
           )}
+          <span className="inline-flex items-center gap-1">
+            <Clock className="w-3 h-3" />
+            {formatSongDuration(displayDurationSec)}
+          </span>
         </div>
 
         {/* Section Progress Bar (if user started this song) */}
@@ -132,48 +93,37 @@ export const SongCard: React.FC<SongCardProps> = ({
         )}
       </div>
 
-      {/* Action Buttons: Favorite + Launch */}
+      {/* Right: One Favourite Heart + One Clear Play Button */}
       <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
+          data-testid={`song-favorite-${song.slug}`}
           aria-label={song.isFavorite ? `Remove ${song.title} from favorites` : `Favorite ${song.title}`}
           onClick={(e) => {
             e.stopPropagation();
             onToggleFavorite(song.id);
           }}
-          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all border ${
+          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all border cursor-pointer ${
             song.isFavorite
               ? 'bg-[#F4607B]/15 border-[#F4607B]/40 text-[#F4607B]'
-              : 'bg-purple-50 border-purple-200/70 text-[#594EAD]/50 hover:text-[#F4607B]'
+              : 'bg-purple-50 border-purple-200/70 text-[#594EAD]/55 hover:text-[#F4607B]'
           }`}
         >
           <Heart className={`w-4 h-4 ${song.isFavorite ? 'fill-[#F4607B]' : ''}`} />
         </button>
 
-        {isPlayable ? (
-          <button
-            type="button"
-            aria-label={`Play ${song.title}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (onQuickPlay) {
-                onQuickPlay(song);
-              } else {
-                onOpenSong(song);
-              }
-            }}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#F4607B] to-[#E13E5E] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(244,96,123,0.40)] group-hover:scale-105 transition-transform"
-          >
-            <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-white ml-0.5" />
-          </button>
-        ) : (
-          <span
-            title="Arrangement or licensed recording pending"
-            className="w-10 h-10 rounded-full bg-purple-100 text-[#594EAD]/50 flex items-center justify-center"
-          >
-            <Lock className="w-4 h-4" />
-          </span>
-        )}
+        <button
+          type="button"
+          data-testid={`song-play-${song.slug}`}
+          aria-label={`Play ${song.title}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenSong(song);
+          }}
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#F4607B] to-[#E13E5E] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(244,96,123,0.40)] group-hover:scale-105 transition-transform cursor-pointer"
+        >
+          <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-white ml-0.5" />
+        </button>
       </div>
     </div>
   );

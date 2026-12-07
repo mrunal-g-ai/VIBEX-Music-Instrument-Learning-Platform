@@ -12,7 +12,6 @@ import { INSTRUMENT_SONGS } from '../components/songs/MultiInstrumentSongStudio'
 import {
   SongCatalogDto,
   getLocalFavoriteSongIds,
-  getLocalRecentSongIds,
   getLocalSongProgressMap,
   toggleSongFavorite,
   vibexApiClient,
@@ -250,13 +249,9 @@ export const SongsView: React.FC = () => {
   const [songs, setSongs] = useState<SongRecord[]>(seedRecords);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [recentIds, setRecentIds] = useState<string[]>(() => getLocalRecentSongIds());
 
-  // Library Filters (never switch primary instrument here)
+  // Library Filters (All Songs & Favorites + Search; never switch primary instrument here)
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDifficultyFilter, setSelectedDifficultyFilter] = useState<
-    'All' | 'Beginner' | 'Intermediate' | 'Advanced'
-  >('All');
   const [collectionTab, setCollectionTab] = useState<SongsCollectionTab>('all');
 
   // Active Screen Flow: Library -> Direct Instrument Song Learning (no intermediate details screen)
@@ -270,10 +265,7 @@ export const SongsView: React.FC = () => {
     const localFavs = new Set(getLocalFavoriteSongIds());
     const localProgress = getLocalSongProgressMap();
 
-    const [listRes, recentRes] = await Promise.all([
-      vibexApiClient.fetchSongs({ instrument: activeInstrument }),
-      vibexApiClient.fetchRecentSongs(8, activeInstrument),
-    ]);
+    const listRes = await vibexApiClient.fetchSongs({ instrument: activeInstrument });
 
     const bySlug = new Map<string, SongRecord>();
     for (const s of seedRecords) {
@@ -308,16 +300,6 @@ export const SongsView: React.FC = () => {
     }
 
     setSongs(Array.from(bySlug.values()));
-
-    if (recentRes.ok && recentRes.data && recentRes.data.length > 0) {
-      const mergedRecent = Array.from(
-        new Set([...recentRes.data.map((r) => r.slug || r.id), ...getLocalRecentSongIds()])
-      );
-      setRecentIds(mergedRecent);
-    } else {
-      setRecentIds(getLocalRecentSongIds());
-    }
-
     setLoading(false);
   }, [seedRecords, activeInstrument]);
 
@@ -360,7 +342,6 @@ export const SongsView: React.FC = () => {
         artworkGradient: song.gradient,
         artworkEmoji: song.emoji || meta.emoji,
       });
-      setRecentIds((prev) => [song.slug, ...prev.filter((id) => id !== song.slug)].slice(0, 10));
 
       // Open song learning immediately when arrangement is already available; otherwise hydrate seamlessly
       if (song.arrangements?.[instrument]) {
@@ -423,18 +404,14 @@ export const SongsView: React.FC = () => {
         <SongsLibrary
           songs={songs}
           activeInstrument={activeInstrument}
-          recentSongIds={recentIds}
           loading={loading}
           error={error}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          selectedDifficulty={selectedDifficultyFilter}
-          onSelectDifficulty={setSelectedDifficultyFilter}
           collectionTab={collectionTab}
           onCollectionTabChange={setCollectionTab}
           progressBySongId={progressBySongId}
           onOpenSong={(song) => void handleLaunchLearning(song, 'practice')}
-          onQuickPlay={(song) => void handleLaunchLearning(song, 'practice')}
           onToggleFavorite={(id) => void handleToggleFavorite(id)}
           onRetryLoad={() => void loadCatalog()}
         />
