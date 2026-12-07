@@ -61,6 +61,7 @@ export const MinimalGuitarPractice: React.FC = () => {
 
   // Playback & deterministic step state
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [hasStartedPlayback, setHasStartedPlayback] = useState<boolean>(false);
   const [currentStepIdx, setCurrentStepIdx] = useState<number>(0);
   const [playbackTick, setPlaybackTick] = useState<number>(0);
   const [tempoBpm, setTempoBpm] = useState<number>(80);
@@ -152,6 +153,7 @@ export const MinimalGuitarPractice: React.FC = () => {
   useEffect(() => {
     resetPlaybackTimeline();
     setIsPlaying(false);
+    setHasStartedPlayback(false);
     setCurrentStepIdx(0);
     setPlaybackTick(0);
     setPluckedCoord(null);
@@ -284,6 +286,7 @@ export const MinimalGuitarPractice: React.FC = () => {
       setIsPlaying(false);
       return;
     }
+    setHasStartedPlayback(true);
     setIsPlaying(true);
   };
 
@@ -330,6 +333,7 @@ export const MinimalGuitarPractice: React.FC = () => {
   const handleSelectCategory = (catId: GuitarPracticeCategory) => {
     resetPlaybackTimeline();
     setIsPlaying(false);
+    setHasStartedPlayback(false);
     setCurrentStepIdx(0);
     setPlaybackTick(0);
     setPluckedCoord(null);
@@ -347,6 +351,7 @@ export const MinimalGuitarPractice: React.FC = () => {
   const handleSelectDropdownOption = (idx: number) => {
     resetPlaybackTimeline();
     setIsPlaying(false);
+    setHasStartedPlayback(false);
     setCurrentStepIdx(0);
     setPlaybackTick(0);
     setPluckedCoord(null);
@@ -379,14 +384,14 @@ export const MinimalGuitarPractice: React.FC = () => {
       data-testid="minimal-guitar-practice"
       className="w-full max-w-5xl mx-auto flex flex-col gap-3.5 text-white animate-in fade-in duration-200"
     >
-      {/* Bright outer glow of the same uniform marker colour (#F4607B) for the active note */}
+      {/* Soft blue outer glow + subtle pulsing animation for currently active playing position */}
       <style>{`
         @keyframes vibexActiveNotePulse {
           0%, 100% {
-            box-shadow: 0 0 16px 4px rgba(244, 96, 123, 0.92), 0 0 28px 8px rgba(244, 96, 123, 0.45);
+            box-shadow: 0 0 16px 4px rgba(56, 189, 248, 0.85), 0 0 28px 8px rgba(14, 165, 233, 0.42);
           }
           50% {
-            box-shadow: 0 0 24px 7px rgba(244, 96, 123, 1), 0 0 38px 12px rgba(244, 96, 123, 0.65);
+            box-shadow: 0 0 24px 7px rgba(56, 189, 248, 0.98), 0 0 38px 12px rgba(14, 165, 233, 0.62);
           }
         }
         .vibex-active-note-glow {
@@ -395,7 +400,7 @@ export const MinimalGuitarPractice: React.FC = () => {
         @media (prefers-reduced-motion: reduce) {
           .vibex-active-note-glow {
             animation: none;
-            box-shadow: 0 0 20px 6px rgba(244, 96, 123, 0.95);
+            box-shadow: 0 0 20px 6px rgba(56, 189, 248, 0.92);
           }
         }
       `}</style>
@@ -604,7 +609,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                           <span
                             data-chord-open={str.stringNumber}
                             aria-label="Open string"
-                            className="text-[10px] font-black text-[#78C681]"
+                            className="text-[10px] font-black text-[#F6D781]"
                           >
                             O
                           </span>
@@ -648,7 +653,8 @@ export const MinimalGuitarPractice: React.FC = () => {
                             }
                           });
 
-                          const inCurrent = currentChordVoicing.frets[stringIdx] === fret;
+                          const inCurrent =
+                            hasStartedPlayback && currentChordVoicing.frets[stringIdx] === fret;
                           const anyVoicing = chordProgressionSteps.find(
                             (st) => st.frets[stringIdx] === fret
                           );
@@ -670,6 +676,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                           });
 
                           const isActive =
+                            hasStartedPlayback &&
                             currentSeqStep?.stringIndex === stringIdx &&
                             currentSeqStep?.fret === fret;
                           const firstMatchingStep = activeSeqExercise.steps.find(
@@ -693,8 +700,8 @@ export const MinimalGuitarPractice: React.FC = () => {
                           }
                         }
 
-                        // ONE consistent marker colour (#F4607B) for all exercise notes;
-                        // active note is identified strictly by bright glow + slight emphasis.
+                        // Pink (#F4607B) by default for all exercise notes;
+                        // active playing note/chord turns bright Blue (#0EA5E9) with soft blue glow.
                         let dotClasses =
                           'opacity-0 group-hover:opacity-80 min-w-[28px] h-[28px] bg-white/80 text-[#2D2654]';
                         const dotStyle: React.CSSProperties = {};
@@ -702,9 +709,9 @@ export const MinimalGuitarPractice: React.FC = () => {
                         if (markerKind === 'active') {
                           dotClasses =
                             'opacity-100 min-w-[36px] h-[36px] px-1.5 scale-110 vibex-active-note-glow';
-                          dotStyle.backgroundColor = '#F4607B';
+                          dotStyle.backgroundColor = '#0EA5E9';
                           dotStyle.color = '#FFFFFF';
-                          dotStyle.border = '1.5px solid rgba(255, 255, 255, 0.85)';
+                          dotStyle.border = '1.5px solid #BAE6FD';
                         } else if (markerKind === 'note') {
                           dotClasses = 'opacity-100 min-w-[30px] h-[30px] px-1';
                           dotStyle.backgroundColor = '#F4607B';

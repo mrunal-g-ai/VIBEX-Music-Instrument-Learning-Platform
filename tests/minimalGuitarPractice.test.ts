@@ -179,7 +179,7 @@ test('Pitch & chord detector advances ONLY on accurate detections and rejects wr
   assert.equal(evaluateBeatTiming(1350, 1000, 750), 'late');
 });
 
-test('Minimal Guitar Practice uses uniform single marker colour, active glow only, single Play/Pause control, and continuous loop', () => {
+test('Minimal Guitar Practice keeps notes pink by default, highlights active playing position blue with glow, and loops continuously', () => {
   assert.equal(computeStepDurationMs(1, 80), 750);
   assert.equal(computeStepDurationMs(2, 80), 1500);
   assert.equal(computeStepDurationMs(1, 60), 1000);
@@ -214,6 +214,9 @@ test('Minimal Guitar Practice uses uniform single marker colour, active glow onl
   assert.ok(uiSrc.includes('Select Exercise'));
   assert.ok(uiSrc.includes('Pause'));
   assert.ok(uiSrc.includes('Play'));
+  assert.ok(uiSrc.includes('#F4607B'));
+  assert.ok(uiSrc.includes('#0EA5E9'));
+  assert.ok(uiSrc.includes('hasStartedPlayback'));
   assert.ok(uiSrc.includes('vibex-active-note-glow'));
   assert.ok(uiSrc.includes('(prev + 1) % totalSteps'));
   assert.ok(!uiSrc.includes('guitar-restart-btn'));
@@ -223,7 +226,7 @@ test('Minimal Guitar Practice uses uniform single marker colour, active glow onl
   assert.ok(!uiSrc.includes('guitar-current-target'));
   assert.ok(!uiSrc.includes('guitar-next-target'));
   assert.ok(!uiSrc.includes('Active Note (Glow)'));
-  assert.ok(!uiSrc.includes('#0EA5E9'));
+  assert.ok(!uiSrc.includes('#78C681'));
   assert.ok(!uiSrc.includes('#5E4FA2'));
   assert.ok(!uiSrc.includes("markerKind === 'next'"));
   assert.ok(!uiSrc.includes("markerKind === 'completed'"));
