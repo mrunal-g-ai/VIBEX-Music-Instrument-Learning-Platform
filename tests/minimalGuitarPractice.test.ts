@@ -8,6 +8,7 @@ import {
   GUITAR_STRINGS_STANDARD,
 } from '../src/data/guitarFretboardMasteryCurriculum';
 import {
+  computeStepDurationMs,
   getActiveChordPositions,
   getChordConstructionSteps,
   GUITAR_CHORD_EXERCISES,
@@ -164,7 +165,23 @@ test('Pitch & chord detector advances ONLY on accurate detections and rejects wr
   assert.equal(evaluateBeatTiming(1350, 1000, 750), 'late');
 });
 
-test('Minimal Guitar Practice contains zero clutter cards, dropdown selector, and strictly 3 categories', () => {
+test('Minimal Guitar Practice removes arrows/mic-waiting and uses deterministic Play/Pause/Restart timing', () => {
+  assert.equal(computeStepDurationMs(1, 80), 750);
+  assert.equal(computeStepDurationMs(2, 80), 1500);
+  assert.equal(computeStepDurationMs(1, 60), 1000);
+  assert.equal(computeStepDurationMs(0.5, 120), 250);
+
+  for (const ex of [...GUITAR_SCALE_EXERCISES, ...GUITAR_FINGER_EXERCISES]) {
+    assert.ok(ex.defaultBpm >= 60 && ex.defaultBpm <= 120);
+    for (const s of ex.steps) {
+      assert.ok(s.durationBeats > 0);
+    }
+  }
+  for (const ch of GUITAR_CHORD_EXERCISES) {
+    assert.ok(ch.defaultBpm >= 60 && ch.defaultBpm <= 120);
+    assert.ok(ch.placementBeats > 0 && ch.strumBeats >= ch.placementBeats);
+  }
+
   const uiSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/practice/MinimalGuitarPractice.tsx'),
     'utf8'
@@ -173,7 +190,12 @@ test('Minimal Guitar Practice contains zero clutter cards, dropdown selector, an
   assert.ok(uiSrc.includes('Chord Exercises'));
   assert.ok(uiSrc.includes('Finger Exercises'));
   assert.ok(uiSrc.includes('Select Exercise'));
-  assert.ok(uiSrc.includes('Demo Step'));
+  assert.ok(uiSrc.includes('Pause'));
+  assert.ok(uiSrc.includes('Restart'));
+  assert.ok(!uiSrc.includes('<line'));
+  assert.ok(!uiSrc.includes('guitar-next-connector'));
+  assert.ok(!uiSrc.includes('getUserMedia'));
+  assert.ok(!uiSrc.includes('Demo Step'));
   assert.ok(!uiSrc.includes('Achievements'));
   assert.ok(!uiSrc.includes('Daily 10-Minute'));
   assert.ok(!uiSrc.includes('Guitar Mentor'));

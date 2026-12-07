@@ -21,6 +21,7 @@ export interface GuitarSequenceStep {
   stringIndex: number; // 0 (6th E) .. 5 (1st e)
   fret: number; // 0..15
   finger: 0 | 1 | 2 | 3 | 4; // 0 = Open, 1..4 = fretting finger
+  durationBeats: number; // Musical beat length (e.g., 1 = quarter, 2 = half)
   noteName: string;
   midi: number;
   frequency: number;
@@ -31,6 +32,7 @@ export interface GuitarSequenceExercise {
   category: 'scales' | 'fingers';
   name: string;
   difficulty: DifficultyTier;
+  defaultBpm: number;
   spellingMode: NoteSpellingMode;
   maxFret: 12 | 15;
   steps: GuitarSequenceStep[];
@@ -42,6 +44,9 @@ export interface GuitarChordExercise {
   name: string;
   shortLabel: string;
   difficulty: DifficultyTier;
+  defaultBpm: number;
+  placementBeats: number;
+  strumBeats: number;
   expectedRoot: string; // e.g., 'E', 'C', 'G', 'F', 'B'
   expectedQuality: 'maj' | 'min' | '7';
   /** Length 6 from index 0 (6th Low E) to index 5 (1st High E); -1 = muted */
@@ -50,16 +55,25 @@ export interface GuitarChordExercise {
   fingers: [-1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4, -1 | 0 | 1 | 2 | 3 | 4];
 }
 
+export function computeStepDurationMs(durationBeats: number, bpm: number): number {
+  const safeBpm = Math.max(40, Math.min(180, bpm));
+  const safeBeats = Math.max(0.25, durationBeats);
+  return Math.round((safeBeats * 60_000) / safeBpm);
+}
+
 function makeSteps(
-  raw: Array<{ s: number; f: number; finger: 0 | 1 | 2 | 3 | 4 }>,
+  raw: Array<{ s: number; f: number; finger: 0 | 1 | 2 | 3 | 4; beats?: number }>,
   spellingMode: NoteSpellingMode = 'sharp'
 ): GuitarSequenceStep[] {
-  return raw.map(({ s, f, finger }) => {
+  return raw.map(({ s, f, finger, beats }, idx) => {
     const info = getFretPosition(s, f, spellingMode);
+    const durationBeats =
+      typeof beats === 'number' ? beats : idx === raw.length - 1 ? 2 : 1;
     return {
       stringIndex: info.stringIndex,
       fret: info.fret,
       finger,
+      durationBeats,
       noteName: info.displayNote,
       midi: info.midi,
       frequency: info.frequency,
@@ -73,6 +87,7 @@ export const GUITAR_SCALE_EXERCISES: readonly GuitarSequenceExercise[] = [
     category: 'scales',
     name: 'E Minor Pentatonic (Open)',
     difficulty: 'Beginner',
+    defaultBpm: 80,
     spellingMode: 'sharp',
     maxFret: 12,
     steps: makeSteps([
@@ -95,6 +110,7 @@ export const GUITAR_SCALE_EXERCISES: readonly GuitarSequenceExercise[] = [
     category: 'scales',
     name: 'C Major Scale (Open)',
     difficulty: 'Beginner',
+    defaultBpm: 80,
     spellingMode: 'sharp',
     maxFret: 12,
     steps: makeSteps([
@@ -117,6 +133,7 @@ export const GUITAR_SCALE_EXERCISES: readonly GuitarSequenceExercise[] = [
     category: 'scales',
     name: 'G Major Scale (1 Octave)',
     difficulty: 'Beginner',
+    defaultBpm: 80,
     spellingMode: 'sharp',
     maxFret: 12,
     steps: makeSteps([
@@ -142,6 +159,7 @@ export const GUITAR_SCALE_EXERCISES: readonly GuitarSequenceExercise[] = [
     category: 'scales',
     name: 'A Minor Pentatonic (Box 1 – Fret 5)',
     difficulty: 'Intermediate',
+    defaultBpm: 88,
     spellingMode: 'sharp',
     maxFret: 12,
     steps: makeSteps([
@@ -164,6 +182,7 @@ export const GUITAR_SCALE_EXERCISES: readonly GuitarSequenceExercise[] = [
     category: 'scales',
     name: 'D Major Scale (1st Position)',
     difficulty: 'Intermediate',
+    defaultBpm: 88,
     spellingMode: 'sharp',
     maxFret: 12,
     steps: makeSteps([
@@ -190,6 +209,9 @@ export const GUITAR_CHORD_EXERCISES: readonly GuitarChordExercise[] = [
     name: 'E Minor (Open)',
     shortLabel: 'Em',
     difficulty: 'Beginner',
+    defaultBpm: 72,
+    placementBeats: 1,
+    strumBeats: 2,
     expectedRoot: 'E',
     expectedQuality: 'min',
     frets: [0, 2, 2, 0, 0, 0],
@@ -201,6 +223,9 @@ export const GUITAR_CHORD_EXERCISES: readonly GuitarChordExercise[] = [
     name: 'A Minor (Open)',
     shortLabel: 'Am',
     difficulty: 'Beginner',
+    defaultBpm: 72,
+    placementBeats: 1,
+    strumBeats: 2,
     expectedRoot: 'A',
     expectedQuality: 'min',
     frets: [-1, 0, 2, 2, 1, 0],
@@ -212,6 +237,9 @@ export const GUITAR_CHORD_EXERCISES: readonly GuitarChordExercise[] = [
     name: 'C Major (Open)',
     shortLabel: 'C',
     difficulty: 'Beginner',
+    defaultBpm: 72,
+    placementBeats: 1,
+    strumBeats: 2,
     expectedRoot: 'C',
     expectedQuality: 'maj',
     frets: [-1, 3, 2, 0, 1, 0],
@@ -223,6 +251,9 @@ export const GUITAR_CHORD_EXERCISES: readonly GuitarChordExercise[] = [
     name: 'G Major (Open)',
     shortLabel: 'G',
     difficulty: 'Beginner',
+    defaultBpm: 72,
+    placementBeats: 1,
+    strumBeats: 2,
     expectedRoot: 'G',
     expectedQuality: 'maj',
     frets: [3, 2, 0, 0, 0, 3],
@@ -234,6 +265,9 @@ export const GUITAR_CHORD_EXERCISES: readonly GuitarChordExercise[] = [
     name: 'D Major (Open)',
     shortLabel: 'D',
     difficulty: 'Beginner',
+    defaultBpm: 72,
+    placementBeats: 1,
+    strumBeats: 2,
     expectedRoot: 'D',
     expectedQuality: 'maj',
     frets: [-1, -1, 0, 2, 3, 2],
@@ -245,6 +279,9 @@ export const GUITAR_CHORD_EXERCISES: readonly GuitarChordExercise[] = [
     name: 'F Major (E-Shape Barre)',
     shortLabel: 'F',
     difficulty: 'Intermediate',
+    defaultBpm: 68,
+    placementBeats: 1,
+    strumBeats: 2,
     expectedRoot: 'F',
     expectedQuality: 'maj',
     frets: [1, 3, 3, 2, 1, 1],
@@ -256,6 +293,9 @@ export const GUITAR_CHORD_EXERCISES: readonly GuitarChordExercise[] = [
     name: 'B Minor (A-Shape Barre)',
     shortLabel: 'Bm',
     difficulty: 'Intermediate',
+    defaultBpm: 68,
+    placementBeats: 1,
+    strumBeats: 2,
     expectedRoot: 'B',
     expectedQuality: 'min',
     frets: [-1, 2, 4, 4, 3, 2],
@@ -267,6 +307,9 @@ export const GUITAR_CHORD_EXERCISES: readonly GuitarChordExercise[] = [
     name: 'G Dominant 7 (Open)',
     shortLabel: 'G7',
     difficulty: 'Advanced',
+    defaultBpm: 72,
+    placementBeats: 1,
+    strumBeats: 2,
     expectedRoot: 'G',
     expectedQuality: '7',
     frets: [3, 2, 0, 0, 0, 1],
@@ -280,6 +323,7 @@ export const GUITAR_FINGER_EXERCISES: readonly GuitarSequenceExercise[] = [
     category: 'fingers',
     name: '1-2-3-4 Chromatic Warmup (1st String)',
     difficulty: 'Beginner',
+    defaultBpm: 80,
     spellingMode: 'sharp',
     maxFret: 12,
     steps: makeSteps([
@@ -297,6 +341,7 @@ export const GUITAR_FINGER_EXERCISES: readonly GuitarSequenceExercise[] = [
     category: 'fingers',
     name: 'Open String Crossing (6-4-5-3-4-2)',
     difficulty: 'Beginner',
+    defaultBpm: 80,
     spellingMode: 'sharp',
     maxFret: 12,
     steps: makeSteps([
@@ -315,6 +360,7 @@ export const GUITAR_FINGER_EXERCISES: readonly GuitarSequenceExercise[] = [
     category: 'fingers',
     name: '1-2-3-4 Ascent (6th to 4th String)',
     difficulty: 'Intermediate',
+    defaultBpm: 88,
     spellingMode: 'sharp',
     maxFret: 12,
     steps: makeSteps([
@@ -337,6 +383,7 @@ export const GUITAR_FINGER_EXERCISES: readonly GuitarSequenceExercise[] = [
     category: 'fingers',
     name: '1-3-4 Finger Independence (Frets 5-7-8)',
     difficulty: 'Intermediate',
+    defaultBpm: 88,
     spellingMode: 'sharp',
     maxFret: 12,
     steps: makeSteps([
@@ -356,6 +403,7 @@ export const GUITAR_FINGER_EXERCISES: readonly GuitarSequenceExercise[] = [
     category: 'fingers',
     name: '1-3-2-4 Spider Permutation',
     difficulty: 'Advanced',
+    defaultBpm: 92,
     spellingMode: 'sharp',
     maxFret: 12,
     steps: makeSteps([
