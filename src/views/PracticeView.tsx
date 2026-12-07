@@ -10,6 +10,7 @@ import { VibexAudioEngine } from '../services/audioEngine';
 import { vibexApiClient } from '../services/vibexApiClient';
 import { recordPracticeMinutes } from '../services/recentlyPlayedService';
 import { MinimalGuitarPractice } from '../components/practice/MinimalGuitarPractice';
+import { MinimalBansuriPractice } from '../components/practice/MinimalBansuriPractice';
 import {
   Play,
   Pause,
@@ -1302,6 +1303,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     return <MinimalGuitarPractice />;
   }
 
+  if (activeInstrument === 'bansuri') {
+    return <MinimalBansuriPractice />;
+  }
+
   return (
     <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 pb-28 text-white animate-in fade-in duration-300">
       {/* 1. Read-Only Active Instrument Practice Header + Live Mic Pitch Toggle */}
@@ -1317,7 +1322,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <span>{currentTabMeta.emoji}</span>
           <span>{currentTabMeta.label} Practice Studio</span>
           <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/20">
-            Mentor: {activeInstrument === 'violin' || activeInstrument === 'bansuri' ? 'Echo' : 'Vibe'}
+            Mentor: {activeInstrument === 'violin' ? 'Echo' : 'Vibe'}
           </span>
         </div>
 
@@ -1641,109 +1646,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           </div>
         )}
 
-        {/* === INSTRUMENT 4: BANSURI (6-Hole Bamboo Flute + Sargam Selector) === */}
-        {activeInstrument === 'bansuri' && (
-          <div className="flex flex-col gap-4">
-            {/* Sargam Pills (Sa Re Ga Ma Pa Dha Ni Sa') */}
-            <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-              {BANSURI_SWARAS.map((sw, idx) => {
-                const isSelected = activeSwaraIdx === idx;
-                return (
-                  <button
-                    key={sw.id}
-                    type="button"
-                    onPointerDown={() => handlePlayBansuriSwara(idx)}
-                    className="py-2.5 px-2 rounded-2xl flex flex-col items-center justify-center transition-all cursor-pointer"
-                    style={
-                      isSelected
-                        ? {
-                            background: 'linear-gradient(135deg, #78C681 0%, #5A9AD6 100%)',
-                            color: '#FFFFFF',
-                            boxShadow: '0 6px 16px rgba(120, 198, 129, 0.5)',
-                          }
-                        : {
-                            background: 'rgba(255, 255, 255, 0.16)',
-                            color: '#FFFFFF',
-                            border: '1px solid rgba(255, 255, 255, 0.25)',
-                          }
-                    }
-                  >
-                    <span className="text-sm font-black">{sw.swara}</span>
-                    <span className="text-[10px] font-bold opacity-85">{sw.western}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Interactive Bamboo Flute Visual with 6 Clickable Finger Holes */}
-            <div className="w-full overflow-x-auto py-3 px-2">
-              <div
-                className="min-w-[520px] h-20 rounded-full relative flex items-center justify-between px-8 shadow-xl select-none"
-                style={{
-                  background:
-                    'linear-gradient(180deg, #F6E09D 0%, #D9A84E 48%, #B8802C 88%, #8F5E1B 100%)',
-                  border: '2px solid rgba(255, 245, 210, 0.65)',
-                }}
-              >
-                {/* Decorative Silk Thread Bindings */}
-                <div className="absolute left-24 inset-y-0 w-2 bg-[#F4607B]/85" />
-                <div className="absolute right-8 inset-y-0 w-2 bg-[#594EAD]/80" />
-
-                {/* Embouchure Blow Hole */}
-                <div className="flex flex-col items-center gap-1 z-10">
-                  <div className="w-8 h-6 rounded-full bg-[#2B1B0E] border-2 border-[#FCEAB6] shadow-inner" />
-                  <span className="text-[9px] font-black text-[#3B230B] bg-[#FFF5D6]/85 px-1.5 rounded-full">
-                    Blow
-                  </span>
-                </div>
-
-                {/* 6 Interactive Playing Holes */}
-                <div className="flex items-center gap-5 sm:gap-7 z-10 pr-6">
-                  {customHoles.map((isClosed, holeIdx) => {
-                    const isHalf =
-                      BANSURI_SWARAS[activeSwaraIdx]?.halfHoleIndex === holeIdx && !isClosed;
-                    return (
-                      <button
-                        key={holeIdx}
-                        type="button"
-                        onClick={() => handleToggleBansuriHole(holeIdx)}
-                        aria-label={`Hole ${holeIdx + 1}: ${isClosed ? 'Closed' : 'Open'}`}
-                        className="flex flex-col items-center gap-1 group cursor-pointer"
-                      >
-                        <div
-                          className="w-9 h-9 rounded-full border-2 transition-all flex items-center justify-center shadow-md group-hover:scale-110"
-                          style={{
-                            borderColor: isClosed ? '#2D2654' : '#FFF7DC',
-                            background: isClosed
-                              ? 'radial-gradient(circle at 35% 35%, #594EAD, #1D1542)'
-                              : isHalf
-                              ? 'linear-gradient(90deg, #594EAD 50%, #24160A 50%)'
-                              : '#24160A',
-                            boxShadow: isClosed
-                              ? '0 0 12px rgba(89, 78, 173, 0.7)'
-                              : 'inset 0 3px 6px rgba(0,0,0,0.75)',
-                          }}
-                        >
-                          <span className="text-[10px] font-black text-white">
-                            {isClosed ? '●' : isHalf ? '◐' : '○'}
-                          </span>
-                        </div>
-                        <span className="text-[9px] font-black text-[#3B230B] bg-[#FFF5D6]/85 px-1.5 rounded-full">
-                          H{holeIdx + 1}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <p className="text-[11px] font-semibold text-white/80 text-center">
-              ● Closed Hole · ○ Open Hole · Tap any Swara pill or click individual bamboo holes to
-              explore fingerings
-            </p>
-          </div>
-        )}
+        {/* Bansuri renders MinimalBansuriPractice above via early return for activeInstrument === 'bansuri' */}
       </div>
 
       {/* 4. REAL WORKING STUDIO CONTROLS: Metronome + Visual Beat | Tempo 60-180 | Volume | Loop */}
