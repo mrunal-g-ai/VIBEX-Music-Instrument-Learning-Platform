@@ -8,7 +8,6 @@ import { useAuth } from '../contexts/AuthContext';
 import { useInstrument } from '../contexts/InstrumentContext';
 import { UnifiedKingdomProgressService } from '../services/unifiedKingdomProgressService';
 import { getAllKingdoms } from '../data/kingdoms/kingdomRegistry';
-import { getAllInstrumentThemes, VIBEX_SIX_COLOR_SWATCHES } from '../theme/instrumentThemes';
 import { GUITAR_SONG_LIBRARY } from '../data/guitarStructuredCurriculum';
 import { INSTRUMENT_SONGS } from '../components/songs/MultiInstrumentSongStudio';
 import { InstrumentType } from '../types/vibex';
@@ -22,18 +21,15 @@ import {
   getInstrumentPreferenceMeta,
 } from '../services/instrumentPreferenceService';
 import { OfficialMentorSprite } from '../components/common/OfficialMentorSprite';
-import { AdminContentModal } from '../components/admin/AdminContentModal';
 import {
   Settings,
   Star,
   Award,
   Flame,
   BookOpen,
-  Music,
   LogOut,
   CheckCircle2,
   Shield,
-  ShieldCheck,
   Heart,
   Clock,
   Save,
@@ -43,6 +39,8 @@ import {
   ArrowRight,
   AlertCircle,
   RefreshCw,
+  ChevronDown,
+  ChevronRight,
   X,
 } from 'lucide-react';
 
@@ -53,9 +51,9 @@ interface ProfileViewProps {
 const CREAM_CARD_STYLE: React.CSSProperties = {
   background: 'rgba(255, 249, 253, 0.96)',
   color: '#2D2654',
-  borderRadius: '26px',
+  borderRadius: '24px',
   border: '1px solid rgba(255, 255, 255, 0.92)',
-  boxShadow: '0 12px 28px rgba(34, 22, 88, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.95)',
+  boxShadow: '0 10px 26px rgba(34, 22, 88, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.95)',
 };
 
 const INSTRUMENT_PROGRESS_META: Array<{
@@ -96,10 +94,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
   } = useInstrument();
 
   const [showSettings, setShowSettings] = useState<boolean>(false);
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState<boolean>(false);
+  const [showOtherInstruments, setShowOtherInstruments] = useState<boolean>(false);
+  const [showAchievementsModal, setShowAchievementsModal] = useState<boolean>(false);
   const [showChangeInstrumentModal, setShowChangeInstrumentModal] = useState<boolean>(false);
   const [pendingInstrument, setPendingInstrument] = useState<InstrumentType | null>(null);
   const [instrumentSwitchNotice, setInstrumentSwitchNotice] = useState<string | null>(null);
-  const [showAdminModal, setShowAdminModal] = useState<boolean>(false);
   const [backendProfile, setBackendProfile] = useState<ProfileSummaryDto | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
     vibexApiClient.getLocalFavoriteSongIds()
@@ -199,7 +199,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
     backendProfile?.instrumentsExplored ?? 0
   );
 
-  // Honest Day Streak: zero when no lessons/practice exist (never display fake demo streak!)
+  // Honest Day Streak: zero when no lessons/practice exist
   const hasRealActivity = totalLessonsCompleted > 0 || practiceSessions.length > 0;
   const honestDayStreak =
     backendProfile !== null
@@ -251,7 +251,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
 
     return items
       .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime())
-      .slice(0, 6);
+      .slice(0, 5);
   }, [progressService, totalLessonsCompleted]);
 
   // Resolve favourite song metadata from all local catalogs
@@ -289,7 +289,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
     });
   }, [favoriteIds]);
 
-  // Honest Achievements (real unlock checks — zero fake unlocked demos)
+  // Honest Achievements (real unlock checks preserved)
   const achievements = useMemo(() => {
     return [
       {
@@ -338,8 +338,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
     ? `${onboardingData.experienceLevel} · ${theme.kingdomName}`
     : theme.kingdomName;
 
-  const isAdminUser = backendProfile?.role === 'admin';
   const activeMeta = getInstrumentPreferenceMeta(activeInstrument);
+  const currentInstrumentMeta =
+    INSTRUMENT_PROGRESS_META.find((item) => item.id === activeInstrument) ||
+    INSTRUMENT_PROGRESS_META[0];
+  const otherInstrumentMetas = INSTRUMENT_PROGRESS_META.filter(
+    (item) => item.id !== activeInstrument
+  );
 
   const handleConfirmInstrumentSwitch = async () => {
     if (!pendingInstrument || pendingInstrument === activeInstrument) return;
@@ -397,6 +402,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
     setFavoriteIds(vibexApiClient.getLocalFavoriteSongIds());
   };
 
+  const handleConfirmSignOut = () => {
+    setShowSignOutConfirm(false);
+    setShowSettings(false);
+    vibexApiClient.setAuthToken(null);
+    logout();
+  };
+
+  // Three concise progress stats (Lessons Completed, Stars Earned, Day Streak)
   const statBoxes = [
     {
       label: 'Lessons Completed',
@@ -416,22 +429,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
       icon: <Flame className="w-4 h-4 text-[#E86D4A] fill-[#F99E85]" />,
       tint: '#FFF1EC',
     },
-    {
-      label: 'Instruments Explored',
-      value: instrumentsExplored,
-      icon: <Music className="w-4 h-4 text-[#2E8540]" />,
-      tint: '#EBF8EE',
-    },
   ];
 
+  const activeInstStats = statsByInstrument[currentInstrumentMeta.id];
+
   return (
-    <div className="w-full max-w-4xl mx-auto flex flex-col gap-5 pb-28 text-white animate-in fade-in duration-300">
-      {/* 1. Purple Sky Profile Header Card with Settings Gear + Vibe/Echo Avatar + Gold Level + Real XP */}
+    <div className="w-full max-w-4xl mx-auto flex flex-col gap-4 pb-28 text-white animate-in fade-in duration-300">
+      {/* 1. COMPACT PROFILE HEADER */}
       <div
-        className="relative p-6 rounded-[28px] flex flex-col items-center text-center gap-3.5 shadow-xl"
+        data-testid="profile-header-card"
+        className="relative p-4 sm:p-5 rounded-[26px] flex flex-col sm:flex-row sm:items-center gap-4 shadow-xl"
         style={{
           background:
-            'linear-gradient(145deg, rgba(78, 63, 165, 0.85) 0%, rgba(136, 94, 194, 0.65) 100%)',
+            'linear-gradient(145deg, rgba(78, 63, 165, 0.86) 0%, rgba(136, 94, 194, 0.68) 100%)',
           backdropFilter: 'blur(18px)',
           border: '1.5px solid rgba(255, 255, 255, 0.28)',
         }}
@@ -439,192 +449,125 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
         {/* Top-Right Settings Gear Button */}
         <button
           type="button"
-          onClick={() => setShowSettings((prev) => !prev)}
+          data-testid="profile-settings-btn"
+          onClick={() => {
+            setShowSettings((prev) => !prev);
+            setShowSignOutConfirm(false);
+          }}
           aria-label="Toggle Account Settings"
-          className="absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
+          className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
           style={{
             background: showSettings ? '#F4607B' : 'rgba(255, 255, 255, 0.2)',
             border: '1px solid rgba(255, 255, 255, 0.32)',
           }}
         >
-          <Settings className="w-5 h-5 text-white" />
+          <Settings className="w-4 h-4 text-white" />
         </button>
 
-        {/* Circular Avatar with #F4607B -> #F6D781 Gradient Ring */}
-        <div
-          className="p-1.5 rounded-full shadow-lg"
-          style={{
-            background: 'linear-gradient(135deg, #F4607B 0%, #F6D781 100%)',
-          }}
-        >
-          <div className="w-24 h-24 rounded-full overflow-hidden bg-[#3B2E80] flex items-center justify-center">
-            {!avatarLoadError ? (
-              <img
-                src={avatarUrl}
-                alt={`${displayName} avatar`}
-                onError={() => setAvatarLoadError(true)}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <UserIcon className="w-10 h-10 text-white/85" />
-            )}
-          </div>
-        </div>
-
-        {/* Real Authenticated Name & Role */}
-        <div>
-          <div className="flex items-center justify-center gap-2">
-            <h1 className="text-2xl font-black tracking-tight text-white">{displayName}</h1>
-            {isAdminUser && (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#78C681] text-[#17301C]">
-                ADMIN
-              </span>
-            )}
-          </div>
-          <p className="text-xs font-semibold text-white/80 mt-0.5">{subtitle}</p>
-        </div>
-
-        {/* Gold Level Pill */}
-        <div
-          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black shadow-md"
-          style={{ background: '#F6D781', color: '#3C2F7D' }}
-        >
-          <span>⭐</span>
-          <span>Level {currentLevel}</span>
-        </div>
-
-        {/* Real XP Progress Bar */}
-        <div className="w-full max-w-md flex flex-col gap-1.5 mt-1">
-          <div className="flex items-center justify-between text-xs font-bold text-white/90">
-            <span>Experience Points</span>
-            <span>
-              {currentLevelXp.toLocaleString()} / {xpPerLevel.toLocaleString()} XP
-            </span>
-          </div>
-          <div className="w-full h-3 rounded-full bg-white/20 overflow-hidden p-0.5">
-            <div
-              className="h-full rounded-full transition-all duration-500"
-              style={{
-                width: `${xpPercent}%`,
-                background: 'linear-gradient(90deg, #F4607B 0%, #F6D781 100%)',
-              }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Bright Creamy-White Clay 4-Stat Row (ZERO fake demo numbers!) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {statBoxes.map((box) => (
+        {/* Avatar */}
+        <div className="flex items-center gap-3.5 sm:shrink-0 pr-10 sm:pr-0">
           <div
-            key={box.label}
-            style={CREAM_CARD_STYLE}
-            className="p-4 flex flex-col items-center text-center gap-1.5"
-          >
-            <div
-              className="w-9 h-9 rounded-full flex items-center justify-center"
-              style={{ background: box.tint }}
-            >
-              {box.icon}
-            </div>
-            <span className="text-2xl font-black text-[#2D2654] leading-none">{box.value}</span>
-            <span className="text-[11px] font-bold text-[#6A5D9C] leading-tight">{box.label}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* 2B. Learning Preferences Card (Authoritative Instrument Switcher) */}
-      <div
-        style={CREAM_CARD_STYLE}
-        data-testid="profile-learning-preferences"
-        className="p-5 flex flex-col gap-4"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-md text-white shrink-0"
-              style={{
-                background: `linear-gradient(135deg, ${activeMeta.accentHex} 0%, #594EAD 100%)`,
-              }}
-            >
-              {activeMeta.emoji}
-            </div>
-            <div>
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#594EAD]/75">
-                Learning Preferences · Primary Instrument
-              </div>
-              <h2
-                data-testid="profile-current-instrument-label"
-                className="text-xl font-black text-[#2D2654] leading-tight mt-0.5"
-              >
-                {activeMeta.label}
-              </h2>
-              <div className="flex items-center gap-2 text-xs font-bold text-[#6A5D9C] mt-1">
-                <span>{activeMeta.kingdomName}</span>
-                <span>·</span>
-                <span className="inline-flex items-center gap-1">
-                  <OfficialMentorSprite
-                    mentor={activeMeta.mentorId}
-                    variant="chibi"
-                    expression="encouraging"
-                    size={18}
-                    shape="circle"
-                  />
-                  Mentor: {activeMeta.mentorName}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            data-testid="profile-change-instrument-btn"
-            onClick={() => {
-              setPendingInstrument(null);
-              setShowChangeInstrumentModal(true);
-            }}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs sm:text-sm font-black text-white shadow-md hover:brightness-105 active:scale-95 transition-all cursor-pointer shrink-0"
+            className="p-1 rounded-full shadow-lg shrink-0"
             style={{
-              background: 'linear-gradient(135deg, #594EAD 0%, #F4607B 100%)',
+              background: 'linear-gradient(135deg, #F4607B 0%, #F6D781 100%)',
             }}
           >
-            <RefreshCw className="w-4 h-4" />
-            <span>Change Instrument</span>
-          </button>
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-[#3B2E80] flex items-center justify-center">
+              {!avatarLoadError ? (
+                <img
+                  src={avatarUrl}
+                  alt={`${displayName} avatar`}
+                  onError={() => setAvatarLoadError(true)}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <UserIcon className="w-8 h-8 text-white/85" />
+              )}
+            </div>
+          </div>
+
+          <div className="sm:hidden">
+            <h1 className="text-lg font-black tracking-tight text-white leading-tight">
+              {displayName}
+            </h1>
+            <p className="text-[11px] font-semibold text-white/80">{subtitle}</p>
+            <div
+              className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black shadow-sm"
+              style={{ background: '#F6D781', color: '#3C2F7D' }}
+            >
+              <span>Level {currentLevel}</span>
+            </div>
+          </div>
         </div>
 
-        {instrumentSwitchNotice && (
-          <div
-            data-testid="instrument-switch-success-banner"
-            className="rounded-2xl bg-[#EBF8EE] border border-[#78C681] px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-[#1F6A2D]"
-          >
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{instrumentSwitchNotice}</span>
+        {/* Identity + Level + XP Bar */}
+        <div className="flex-1 min-w-0 flex flex-col gap-2 sm:pr-10">
+          <div className="hidden sm:flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white truncate">
+                {displayName}
+              </h1>
+              <p className="text-xs font-semibold text-white/80 truncate">{subtitle}</p>
+            </div>
+            <div
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black shadow-sm shrink-0"
+              style={{ background: '#F6D781', color: '#3C2F7D' }}
+            >
+              <span>Level {currentLevel}</span>
+            </div>
           </div>
-        )}
+
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between text-[11px] font-bold text-white/90">
+              <span>Experience Points</span>
+              <span>
+                {currentLevelXp.toLocaleString()} / {xpPerLevel.toLocaleString()} XP
+              </span>
+            </div>
+            <div className="w-full h-2.5 rounded-full bg-white/20 overflow-hidden p-0.5">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{
+                  width: `${xpPercent}%`,
+                  background: 'linear-gradient(90deg, #F4607B 0%, #F6D781 100%)',
+                }}
+              />
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* 3. Account Settings Drawer (Edit Display Name, Avatar, Sign Out) */}
+      {/* Account Settings Panel (Preferences, Account Actions & Sign Out Confirmation) */}
       {showSettings && (
-        <div style={CREAM_CARD_STYLE} className="p-5 flex flex-col gap-5 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between border-b border-[#594EAD]/15 pb-3">
-            <h2 className="text-base font-black text-[#2D2654] flex items-center gap-2">
+        <div
+          data-testid="profile-settings-panel"
+          style={CREAM_CARD_STYLE}
+          className="p-4 sm:p-5 flex flex-col gap-4 animate-in fade-in duration-150"
+        >
+          <div className="flex items-center justify-between border-b border-[#594EAD]/12 pb-2.5">
+            <h2 className="text-sm sm:text-base font-black text-[#2D2654] flex items-center gap-2">
               <Settings className="w-4 h-4 text-[#594EAD]" />
               <span>Account Settings</span>
             </h2>
             <button
               type="button"
-              onClick={() => setShowSettings(false)}
+              onClick={() => {
+                setShowSettings(false);
+                setShowSignOutConfirm(false);
+              }}
               className="text-xs font-extrabold text-[#594EAD] hover:underline cursor-pointer"
             >
               Done
             </button>
           </div>
 
-          {/* Edit Display Name */}
+          {/* Account Display Name */}
           <form onSubmit={handleSaveProfileName} className="flex flex-col sm:flex-row gap-2.5">
             <div className="flex-1">
-              <label htmlFor="profile-display-name" className="block text-xs font-extrabold text-[#4B3F84] mb-1">
+              <label
+                htmlFor="profile-display-name"
+                className="block text-xs font-extrabold text-[#4B3F84] mb-1"
+              >
                 Display Name
               </label>
               <input
@@ -632,13 +575,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                 type="text"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-2xl text-sm font-bold text-[#2D2654] bg-white border border-[#594EAD]/25 focus:outline-none focus:border-[#F4607B]"
+                className="w-full px-3.5 py-2 rounded-2xl text-sm font-bold text-[#2D2654] bg-white border border-[#594EAD]/25 focus:outline-none focus:border-[#F4607B]"
                 placeholder="Your musician name"
               />
             </div>
             <button
               type="submit"
-              className="self-end px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-black text-white flex items-center justify-center gap-1.5 cursor-pointer"
+              className="self-end px-4 py-2 rounded-2xl text-xs sm:text-sm font-black text-white flex items-center justify-center gap-1.5 cursor-pointer"
               style={{ background: '#F4607B' }}
             >
               <Save className="w-4 h-4" />
@@ -653,10 +596,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             </p>
           )}
 
-          {/* Choose Official Vibe/Echo Avatar */}
+          {/* Avatar Preferences */}
           <div>
-            <p className="text-xs font-extrabold text-[#4B3F84] mb-2">Choose Profile Avatar</p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <p className="text-xs font-extrabold text-[#4B3F84] mb-2">Avatar Preference</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {AVATAR_OPTIONS.map((opt) => {
                 const selected = avatarUrl === opt.src;
                 return (
@@ -664,7 +607,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                     key={opt.id}
                     type="button"
                     onClick={() => handleChooseAvatar(opt.src)}
-                    className="p-2.5 rounded-2xl flex items-center gap-2.5 transition-all cursor-pointer"
+                    className="p-2 rounded-2xl flex items-center gap-2 transition-all cursor-pointer"
                     style={{
                       background: selected ? '#FFF0F3' : '#F4F0FA',
                       border: selected ? '2px solid #F4607B' : '1px solid rgba(89,78,173,0.15)',
@@ -673,7 +616,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                     <img
                       src={opt.src}
                       alt={opt.label}
-                      className="w-9 h-9 rounded-full object-cover bg-[#45388C]"
+                      className="w-8 h-8 rounded-full object-cover bg-[#45388C]"
                     />
                     <span className="text-xs font-extrabold text-[#2D2654] truncate">
                       {opt.label}
@@ -684,114 +627,467 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             </div>
           </div>
 
-          {/* Sign Out */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#594EAD]/15">
-            <div className="flex items-center gap-1.5">
-              {VIBEX_SIX_COLOR_SWATCHES.map((swatch) => (
-                <span
-                  key={swatch.name}
-                  className="w-3.5 h-3.5 rounded-full border border-black/10"
-                  style={{ backgroundColor: swatch.hex }}
-                  title={swatch.name}
-                />
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                vibexApiClient.setAuthToken(null);
-                logout();
-              }}
-              className="px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5 cursor-pointer"
-              style={{
-                background: '#FFF0F3',
-                color: '#C93B58',
-                border: '1px solid #F4607B',
-              }}
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
-            </button>
+          {/* Sign Out inside Settings (with confirmation) */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#594EAD]/12">
+            {!showSignOutConfirm ? (
+              <button
+                type="button"
+                data-testid="settings-signout-btn"
+                onClick={() => setShowSignOutConfirm(true)}
+                className="ml-auto px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors hover:brightness-95"
+                style={{
+                  background: '#FFF0F3',
+                  color: '#C93B58',
+                  border: '1px solid #F4607B',
+                }}
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            ) : (
+              <div
+                data-testid="settings-signout-confirm-box"
+                className="w-full flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-[#FFF0F3] border border-[#F4607B]/50 px-3.5 py-2.5"
+              >
+                <span className="text-xs font-extrabold text-[#9D223D]">
+                  Sign out of your VIBEX session?
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="settings-signout-cancel-btn"
+                    onClick={() => setShowSignOutConfirm(false)}
+                    className="px-3 py-1.5 rounded-full text-xs font-bold bg-white text-[#4B3F84] border border-[#594EAD]/20 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="settings-signout-confirm-btn"
+                    onClick={handleConfirmSignOut}
+                    className="px-3.5 py-1.5 rounded-full text-xs font-black text-white bg-[#D83E5C] cursor-pointer"
+                  >
+                    Confirm Sign Out
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* 4. Historical Progress Across Instruments (Isolated Per Instrument) */}
-      <div style={CREAM_CARD_STYLE} className="p-5 flex flex-col gap-3.5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-black text-[#2D2654]">Instrument Progress History</h2>
-          <span className="text-xs font-bold text-[#6A5D9C]">Preserved independently per instrument</span>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          {INSTRUMENT_PROGRESS_META.map((item) => {
-            const instStats = statsByInstrument[item.id];
-            const isSelected = activeInstrument === item.id;
-            return (
-              <div
-                key={item.id}
-                data-testid={`profile-progress-row-${item.id}`}
-                className="w-full text-left flex flex-col gap-1.5 p-3 rounded-2xl transition-all"
-                style={{
-                  background: isSelected ? '#F3EEFB' : '#FAF7FD',
-                  border: isSelected
-                    ? `1.5px solid ${item.barColor}`
-                    : '1px solid rgba(89, 78, 173, 0.1)',
-                }}
-              >
-                <div className="flex items-center justify-between text-sm font-extrabold">
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg">{item.emoji}</span>
-                    <span className="text-[#2D2654]">{item.label}</span>
-                    {isSelected && (
-                      <span
-                        className="px-2 py-0.5 rounded-full text-[10px] font-black text-white"
-                        style={{ background: item.barColor }}
-                      >
-                        Active
-                      </span>
-                    )}
-                  </div>
-                  <span className="font-mono text-xs font-black text-[#4B3F84]">
-                    {instStats.completedCount}/{instStats.totalCount} · {instStats.progressPercent}%
-                  </span>
-                </div>
-                <div className="w-full h-2.5 rounded-full bg-[#E8E1F5] overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{
-                      width: `${instStats.progressPercent}%`,
-                      background: item.barColor,
-                    }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      {/* 2. COMPACT 3-STAT PROGRESS SUMMARY ROW */}
+      <div
+        data-testid="profile-progress-summary"
+        className="grid grid-cols-3 gap-2.5 sm:gap-3"
+      >
+        {statBoxes.map((box) => (
+          <div
+            key={box.label}
+            style={CREAM_CARD_STYLE}
+            className="p-3 sm:p-3.5 flex flex-col items-center text-center gap-1"
+          >
+            <div
+              className="w-8 h-8 rounded-full flex items-center justify-center"
+              style={{ background: box.tint }}
+            >
+              {box.icon}
+            </div>
+            <span className="text-xl sm:text-2xl font-black text-[#2D2654] leading-none">
+              {box.value}
+            </span>
+            <span className="text-[11px] font-bold text-[#6A5D9C] leading-tight">
+              {box.label}
+            </span>
+          </div>
+        ))}
       </div>
 
-      {/* Dedicated Sign Out Bar for quick session access */}
-      <div className="flex justify-end">
-        <button
-          type="button"
-          data-testid="profile-signout-btn"
-          onClick={() => {
-            vibexApiClient.setAuthToken(null);
-            logout();
-          }}
-          className="px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-sm"
+      {/* 3. PRIMARY LEARNING INSTRUMENT CARD */}
+      <div
+        style={CREAM_CARD_STYLE}
+        data-testid="profile-learning-preferences"
+        className="p-4 sm:p-5 flex flex-col gap-3"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <div
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-md text-white shrink-0"
+              style={{
+                background: `linear-gradient(135deg, ${activeMeta.accentHex} 0%, #594EAD 100%)`,
+              }}
+            >
+              {activeMeta.emoji}
+            </div>
+            <div>
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#594EAD]/75">
+                Primary Instrument
+              </div>
+              <h2
+                data-testid="profile-current-instrument-label"
+                className="text-lg sm:text-xl font-black text-[#2D2654] leading-tight"
+              >
+                {activeMeta.label}
+              </h2>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#6A5D9C] mt-0.5">
+                <OfficialMentorSprite
+                  mentor={activeMeta.mentorId}
+                  variant="chibi"
+                  expression="encouraging"
+                  size={18}
+                  shape="circle"
+                />
+                <span>Mentor: {activeMeta.mentorName}</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            data-testid="profile-change-instrument-btn"
+            onClick={() => {
+              setPendingInstrument(null);
+              setShowChangeInstrumentModal(true);
+            }}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black text-white shadow-md hover:brightness-105 active:scale-95 transition-all cursor-pointer shrink-0"
+            style={{
+              background: 'linear-gradient(135deg, #594EAD 0%, #F4607B 100%)',
+            }}
+          >
+            <RefreshCw className="w-4 h-4" />
+            <span>Change Instrument</span>
+          </button>
+        </div>
+
+        {instrumentSwitchNotice && (
+          <div
+            data-testid="instrument-switch-success-banner"
+            className="rounded-2xl bg-[#EBF8EE] border border-[#78C681] px-3.5 py-2 flex items-center gap-2 text-xs font-bold text-[#1F6A2D]"
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{instrumentSwitchNotice}</span>
+          </div>
+        )}
+      </div>
+
+      {/* 4. SIMPLIFIED INSTRUMENT PROGRESS (SELECTED PROMINENT + EXPANDABLE OTHER INSTRUMENTS) */}
+      <div style={CREAM_CARD_STYLE} className="p-4 sm:p-5 flex flex-col gap-3">
+        <h2 className="text-sm sm:text-base font-black text-[#2D2654]">Instrument Progress</h2>
+
+        {/* Selected Instrument Progress Prominent */}
+        <div
+          data-testid={`profile-progress-row-${currentInstrumentMeta.id}`}
+          className="w-full flex flex-col gap-1.5 p-3 rounded-2xl"
           style={{
-            background: '#FFF0F3',
-            color: '#C93B58',
-            border: '1px solid #F4607B',
+            background: '#F3EEFB',
+            border: `1.5px solid ${currentInstrumentMeta.barColor}`,
           }}
         >
-          <LogOut className="w-3.5 h-3.5" />
-          <span>Sign Out</span>
+          <div className="flex items-center justify-between text-sm font-extrabold">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">{currentInstrumentMeta.emoji}</span>
+              <span className="text-[#2D2654]">{currentInstrumentMeta.label}</span>
+              <span
+                className="px-2 py-0.5 rounded-full text-[10px] font-black text-white"
+                style={{ background: currentInstrumentMeta.barColor }}
+              >
+                Active
+              </span>
+            </div>
+            <span className="font-mono text-xs font-black text-[#4B3F84]">
+              {activeInstStats.completedCount}/{activeInstStats.totalCount} ·{' '}
+              {activeInstStats.progressPercent}%
+            </span>
+          </div>
+          <div className="w-full h-2.5 rounded-full bg-[#E8E1F5] overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all duration-500"
+              style={{
+                width: `${activeInstStats.progressPercent}%`,
+                background: currentInstrumentMeta.barColor,
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Compact Expandable Section for Other Instruments */}
+        <button
+          type="button"
+          data-testid="profile-other-instruments-toggle"
+          aria-expanded={showOtherInstruments}
+          onClick={() => setShowOtherInstruments((prev) => !prev)}
+          className="flex items-center justify-between w-full px-3 py-2 rounded-xl bg-[#F6F2FC] hover:bg-[#EEE7FA] text-xs font-extrabold text-[#4B3F84] cursor-pointer transition-colors"
+        >
+          <span>Other Instruments ({otherInstrumentMetas.length})</span>
+          <ChevronDown
+            className={`w-4 h-4 text-[#594EAD] transition-transform duration-200 ${
+              showOtherInstruments ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {showOtherInstruments && (
+          <div
+            data-testid="profile-other-instruments-list"
+            className="flex flex-col gap-2 animate-in fade-in duration-150"
+          >
+            {otherInstrumentMetas.map((item) => {
+              const instStats = statsByInstrument[item.id];
+              return (
+                <div
+                  key={item.id}
+                  data-testid={`profile-progress-row-${item.id}`}
+                  className="w-full flex flex-col gap-1 p-2.5 rounded-2xl bg-[#FAF7FD] border border-[#594EAD]/10"
+                >
+                  <div className="flex items-center justify-between text-xs font-extrabold">
+                    <div className="flex items-center gap-2">
+                      <span className="text-base">{item.emoji}</span>
+                      <span className="text-[#2D2654]">{item.label}</span>
+                    </div>
+                    <span className="font-mono text-[11px] font-black text-[#4B3F84]">
+                      {instStats.completedCount}/{instStats.totalCount} · {instStats.progressPercent}%
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-[#E8E1F5] overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${instStats.progressPercent}%`,
+                        background: item.barColor,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* 5. COMPACT RECENTLY COMPLETED & FAVOURITE SONGS */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        {/* Recently Completed */}
+        <div style={CREAM_CARD_STYLE} className="p-4 sm:p-5 flex flex-col gap-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm sm:text-base font-black text-[#2D2654] flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#78C681]" />
+              <span>Recently Completed</span>
+            </h2>
+            {(recentlyCompletedLessons.length > 0 || practiceSessions.length > 0) && (
+              <span className="text-xs font-bold text-[#6A5D9C]">
+                {recentlyCompletedLessons.length} lessons
+              </span>
+            )}
+          </div>
+
+          {recentlyCompletedLessons.length === 0 && practiceSessions.length === 0 ? (
+            <p className="text-xs font-semibold text-[#7568A6] py-2 px-3 rounded-2xl bg-[#F6F2FC]">
+              No completed activity yet.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {recentlyCompletedLessons.map((item) => (
+                <div
+                  key={item.id}
+                  className="p-2.5 rounded-2xl bg-[#F6F2FC] flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-black text-[#2D2654] truncate">{item.title}</p>
+                    <p className="text-[10px] font-bold text-[#6A5D9C]">
+                      {item.instrumentLabel} · {item.accuracy}% accuracy
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    {[1, 2, 3].map((s) => (
+                      <Star
+                        key={s}
+                        className="w-3.5 h-3.5"
+                        style={{
+                          color: '#D99B00',
+                          fill: s <= item.stars ? '#F6D781' : 'transparent',
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              {practiceSessions.slice(0, 3).map((ps) => (
+                <div
+                  key={ps.id}
+                  className="p-2.5 rounded-2xl bg-[#EEF8F0] flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-black text-[#1E4F29] truncate">
+                      {ps.exerciseName}
+                    </p>
+                    <p className="text-[10px] font-bold text-[#3D784B]">
+                      {ps.bpm} BPM · {ps.notesPlayed} notes
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-[#2E8540] shrink-0">
+                    <Clock className="w-3 h-3" />
+                    {Math.floor(ps.durationSeconds / 60)}m {ps.durationSeconds % 60}s
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Favourite Songs */}
+        <div style={CREAM_CARD_STYLE} className="p-4 sm:p-5 flex flex-col gap-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm sm:text-base font-black text-[#2D2654] flex items-center gap-2">
+              <Heart className="w-4 h-4 text-[#F4607B] fill-[#F4607B]" />
+              <span>Favourite Songs</span>
+            </h2>
+            {favoriteSongEntries.length > 0 && (
+              <span className="text-xs font-bold text-[#6A5D9C]">
+                {favoriteSongEntries.length} saved
+              </span>
+            )}
+          </div>
+
+          {favoriteSongEntries.length === 0 ? (
+            <p className="text-xs font-semibold text-[#7568A6] py-2 px-3 rounded-2xl bg-[#F6F2FC]">
+              No favourite songs saved yet.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {favoriteSongEntries.map((song) => (
+                <div
+                  key={song.id}
+                  className="p-2.5 rounded-2xl bg-[#FFF3F6] flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-black text-[#2D2654] truncate">{song.title}</p>
+                    <p className="text-[10px] font-bold text-[#6A5D9C] truncate">
+                      {song.artist} · {song.instrument}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveFavorite(song.id)}
+                    aria-label={`Remove ${song.title} from favourites`}
+                    className="p-1.5 rounded-full hover:bg-[#F4607B]/15 cursor-pointer shrink-0"
+                  >
+                    <Heart className="w-4 h-4 text-[#F4607B] fill-[#F4607B]" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 6. COMPACT ACHIEVEMENTS SUMMARY WITH VIEW ALL */}
+      <div
+        data-testid="profile-achievements-summary"
+        style={CREAM_CARD_STYLE}
+        className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+            style={{ background: '#FFF8E2', color: '#D99B00' }}
+          >
+            <Award className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-sm sm:text-base font-black text-[#2D2654]">Achievements</h2>
+              <span
+                data-testid="profile-achievements-count"
+                className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-[#EFEAF9] text-[#4B3F84]"
+              >
+                {unlockedAchievementsCount} / {achievements.length} unlocked
+              </span>
+            </div>
+            <p className="text-xs font-semibold text-[#6A5D9C] mt-0.5 truncate">
+              {unlockedAchievementsCount === 0
+                ? 'Unlock milestones as you complete lessons and practice.'
+                : `${unlockedAchievementsCount} milestone${unlockedAchievementsCount === 1 ? '' : 's'} earned across your instruments.`}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          data-testid="profile-achievements-view-all-btn"
+          onClick={() => setShowAchievementsModal(true)}
+          className="inline-flex items-center gap-1 px-4 py-2 rounded-full text-xs font-black bg-[#F4F0FA] hover:bg-[#E7E0F6] text-[#4B3F84] cursor-pointer transition-colors shrink-0"
+        >
+          <span>View All</span>
+          <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </div>
+
+      {/* Full Achievements Modal (opened only on request) */}
+      {showAchievementsModal && (
+        <div
+          data-testid="profile-achievements-modal"
+          className="fixed inset-0 z-[75] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            style={CREAM_CARD_STYLE}
+            className="w-full max-w-lg p-5 sm:p-6 flex flex-col gap-4 max-h-[85vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Award className="w-5 h-5 text-[#D99B00]" />
+                <h3 className="text-base sm:text-lg font-black text-[#2D2654]">
+                  Achievements ({unlockedAchievementsCount} / {achievements.length})
+                </h3>
+              </div>
+              <button
+                type="button"
+                data-testid="profile-achievements-close-btn"
+                aria-label="Close achievements"
+                onClick={() => setShowAchievementsModal(false)}
+                className="w-8 h-8 rounded-full bg-[#F4F0FA] text-[#594EAD] flex items-center justify-center hover:bg-[#E7E0F6] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5">
+              {achievements.map((ach) => (
+                <div
+                  key={ach.id}
+                  className="p-3.5 rounded-2xl flex items-start gap-3"
+                  style={{
+                    background: ach.unlocked ? '#FFF8E2' : '#F4F0FA',
+                    border: ach.unlocked
+                      ? '1.5px solid #F6D781'
+                      : '1px solid rgba(89, 78, 173, 0.1)',
+                    opacity: ach.unlocked ? 1 : 0.8,
+                  }}
+                >
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                    style={{
+                      background: ach.unlocked ? '#F6D781' : '#E5DDF5',
+                      color: ach.unlocked ? '#46378C' : '#7C6FA8',
+                    }}
+                  >
+                    {ach.unlocked ? <Shield className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-black text-[#2D2654] flex items-center gap-1.5">
+                      <span>{ach.title}</span>
+                      {ach.unlocked && <Sparkles className="w-3 h-3 text-[#D99B00]" />}
+                    </p>
+                    <p className="text-[11px] font-semibold text-[#6A5D9C] mt-0.5">
+                      {ach.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Change Instrument Modal with Explicit Confirmation */}
       {showChangeInstrumentModal && (
@@ -919,215 +1215,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
           </div>
         </div>
       )}
-
-      {/* 5. Two-Column Grid: Recently Completed Lessons & Favourite Songs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Recently Completed Lessons + Practice Logs */}
-        <div style={CREAM_CARD_STYLE} className="p-5 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-black text-[#2D2654] flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#78C681]" />
-              <span>Recently Completed</span>
-            </h2>
-            <span className="text-xs font-bold text-[#6A5D9C]">
-              {recentlyCompletedLessons.length} lessons
-            </span>
-          </div>
-
-          {recentlyCompletedLessons.length === 0 && practiceSessions.length === 0 ? (
-            <div className="p-4 rounded-2xl bg-[#F4F0FA] text-center">
-              <p className="text-xs font-extrabold text-[#4B3F84]">No lessons completed yet</p>
-              <p className="text-[11px] font-semibold text-[#7568A6] mt-1">
-                Complete your first lesson on the Adventure Map or log a timed Practice Studio
-                session to see real history here.
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {recentlyCompletedLessons.map((item) => (
-                <div
-                  key={item.id}
-                  className="p-3 rounded-2xl bg-[#F6F2FC] flex items-center justify-between gap-2"
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-black text-[#2D2654] truncate">{item.title}</p>
-                    <p className="text-[10px] font-bold text-[#6A5D9C]">
-                      {item.instrumentLabel} · {item.accuracy}% accuracy
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-0.5 shrink-0">
-                    {[1, 2, 3].map((s) => (
-                      <Star
-                        key={s}
-                        className="w-3.5 h-3.5"
-                        style={{
-                          color: '#D99B00',
-                          fill: s <= item.stars ? '#F6D781' : 'transparent',
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
-
-              {practiceSessions.slice(0, 3).map((ps) => (
-                <div
-                  key={ps.id}
-                  className="p-3 rounded-2xl bg-[#EEF8F0] flex items-center justify-between gap-2"
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-black text-[#1E4F29] truncate">
-                      {ps.exerciseName}
-                    </p>
-                    <p className="text-[10px] font-bold text-[#3D784B]">
-                      Practice · {ps.bpm} BPM · {ps.notesPlayed} notes
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-[#2E8540] shrink-0">
-                    <Clock className="w-3 h-3" />
-                    {Math.floor(ps.durationSeconds / 60)}m {ps.durationSeconds % 60}s
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Favourite Songs (Synced with SongsView) */}
-        <div style={CREAM_CARD_STYLE} className="p-5 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-black text-[#2D2654] flex items-center gap-2">
-              <Heart className="w-4 h-4 text-[#F4607B] fill-[#F4607B]" />
-              <span>Favourite Songs</span>
-            </h2>
-            <span className="text-xs font-bold text-[#6A5D9C]">
-              {favoriteSongEntries.length} saved
-            </span>
-          </div>
-
-          {favoriteSongEntries.length === 0 ? (
-            <div className="p-4 rounded-2xl bg-[#F4F0FA] text-center">
-              <p className="text-xs font-extrabold text-[#4B3F84]">No favourite songs yet</p>
-              <p className="text-[11px] font-semibold text-[#7568A6] mt-1">
-                Tap the heart icon on any song in the Songs tab to pin your favourites here.
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {favoriteSongEntries.map((song) => (
-                <div
-                  key={song.id}
-                  className="p-3 rounded-2xl bg-[#FFF3F6] flex items-center justify-between gap-2"
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-black text-[#2D2654] truncate">{song.title}</p>
-                    <p className="text-[10px] font-bold text-[#6A5D9C] truncate">
-                      {song.artist} · {song.instrument}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveFavorite(song.id)}
-                    aria-label={`Remove ${song.title} from favourites`}
-                    className="p-1.5 rounded-full hover:bg-[#F4607B]/15 cursor-pointer shrink-0"
-                  >
-                    <Heart className="w-4 h-4 text-[#F4607B] fill-[#F4607B]" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* 6. Achievements Panel */}
-      <div style={CREAM_CARD_STYLE} className="p-5 flex flex-col gap-3.5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-black text-[#2D2654] flex items-center gap-2">
-            <Award className="w-4 h-4 text-[#D99B00]" />
-            <span>Achievements</span>
-          </h2>
-          <span className="text-xs font-extrabold text-[#594EAD]">
-            {unlockedAchievementsCount} / {achievements.length} unlocked
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {achievements.map((ach) => (
-            <div
-              key={ach.id}
-              className="p-3.5 rounded-2xl flex items-start gap-3"
-              style={{
-                background: ach.unlocked ? '#FFF8E2' : '#F4F0FA',
-                border: ach.unlocked
-                  ? '1.5px solid #F6D781'
-                  : '1px solid rgba(89, 78, 173, 0.1)',
-                opacity: ach.unlocked ? 1 : 0.78,
-              }}
-            >
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                style={{
-                  background: ach.unlocked ? '#F6D781' : '#E5DDF5',
-                  color: ach.unlocked ? '#46378C' : '#7C6FA8',
-                }}
-              >
-                {ach.unlocked ? <Shield className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-black text-[#2D2654] flex items-center gap-1.5">
-                  <span>{ach.title}</span>
-                  {ach.unlocked && <Sparkles className="w-3 h-3 text-[#D99B00]" />}
-                </p>
-                <p className="text-[11px] font-semibold text-[#6A5D9C] mt-0.5">
-                  {ach.description}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 7. Admin Content Management Entry (Part 12) */}
-      <div style={CREAM_CARD_STYLE} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div
-            className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-white"
-            style={{ background: 'linear-gradient(135deg, #594EAD 0%, #F4607B 100%)' }}
-          >
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-black text-[#2D2654]">
-              Admin Content Management
-            </h2>
-            <p className="text-xs font-semibold text-[#6A5D9C] mt-0.5">
-              {isAdminUser
-                ? 'Verified admin session — publish new lessons, video URLs, songs & artwork.'
-                : 'Restricted to admin accounts (enforced via FastAPI RBAC on /api/admin/*).'}
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowAdminModal(true)}
-          className="px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-white shrink-0 transition-transform hover:scale-[1.02] cursor-pointer"
-          style={{
-            background: 'linear-gradient(135deg, #594EAD 0%, #7C5EC2 100%)',
-            boxShadow: '0 6px 16px rgba(89, 78, 173, 0.32)',
-          }}
-        >
-          Open Admin Studio
-        </button>
-      </div>
-
-      {/* Admin CMS Modal */}
-      <AdminContentModal
-        isOpen={showAdminModal}
-        onClose={() => setShowAdminModal(false)}
-        userRole={isAdminUser ? 'admin' : 'learner'}
-      />
     </div>
   );
 };
