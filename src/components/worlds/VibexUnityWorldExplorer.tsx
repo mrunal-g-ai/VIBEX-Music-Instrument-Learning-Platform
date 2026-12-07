@@ -29,7 +29,6 @@ import {
   ResolvedMapLessonNode,
 } from '../../services/mapLessonResolver';
 import {
-  ActGatewayLandmark,
   DEFAULT_CANVAS_WIDTH,
   MOBILE_BOTTOM_FOOTER,
   MOBILE_NODE_SPACING_Y,
@@ -54,13 +53,7 @@ import {
   BookOpen,
   CheckCircle2,
   Clock,
-  Compass,
-  Crown,
-  Lock,
-  Minus,
   Play,
-  Plus,
-  RotateCcw,
   Sparkles,
   Star,
   Target,
@@ -239,15 +232,12 @@ type EnrichedPreviewLesson = KingdomLesson & {
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Seamless Stacked 3D-Illustrated Painted Multi-Biome Layer
- * Used both for the crisp foreground adventure column AND for the full-width
- * softly-blurred ambient painted wings on wide desktop screens (zero gutters!).
  * ────────────────────────────────────────────────────────────────────────── */
 
 const PaintedBiomeStack: React.FC<{
   bands: PaintedBiomeBand[];
   world: WorldVisualTheme;
-  isAmbientBackdrop?: boolean;
-}> = React.memo(({ bands, world, isAmbientBackdrop = false }) => {
+}> = React.memo(({ bands, world }) => {
   return (
     <>
       {bands.map((band) => {
@@ -258,10 +248,10 @@ const PaintedBiomeStack: React.FC<{
 
         return (
           <div
-            key={`${isAmbientBackdrop ? 'bg' : 'fg'}-${band.id}`}
+            key={`fg-${band.id}`}
             aria-hidden="true"
-            data-biome-band={isAmbientBackdrop ? undefined : band.tier}
-            data-biome-position={isAmbientBackdrop ? undefined : band.position}
+            data-biome-band={band.tier}
+            data-biome-position={band.position}
             className="pointer-events-none absolute inset-x-0 overflow-hidden select-none"
             style={{
               top: `${band.topPct}%`,
@@ -276,11 +266,7 @@ const PaintedBiomeStack: React.FC<{
           >
             <img
               src={src}
-              alt={
-                isAmbientBackdrop
-                  ? ''
-                  : `${world.worldName} — ${world.biomeTitles[band.tier]}`
-              }
+              alt={`${world.worldName} — ${world.biomeTitles[band.tier]}`}
               draggable={false}
               loading={eagerLoad ? 'eager' : 'lazy'}
               decoding="async"
@@ -296,105 +282,13 @@ const PaintedBiomeStack: React.FC<{
 PaintedBiomeStack.displayName = 'PaintedBiomeStack';
 
 /* ──────────────────────────────────────────────────────────────────────────
- * Dreamy Pastel Mist Transition Glow + Ornate Floating Act Gateway Ribbon
- * Placed directly over each feathered vertical biome seam (Act I->II, II->III+)
- * ────────────────────────────────────────────────────────────────────────── */
-
-const ActTransitionGateway: React.FC<{
-  gateway: ActGatewayLandmark;
-  totalHeight: number;
-  totalActs: number;
-  world: WorldVisualTheme;
-}> = React.memo(({ gateway, totalHeight, totalActs, world }) => {
-  const topPct = (gateway.y / totalHeight) * 100;
-  const isSummitGateway = gateway.actNumber === totalActs && gateway.actNumber >= 3;
-  const displayTitle = isSummitGateway ? `${gateway.title} — Summit` : gateway.title;
-
-  return (
-    <div
-      data-act-gateway={gateway.actNumber}
-      className="pointer-events-none absolute left-0 right-0 -translate-y-1/2 flex flex-col items-center justify-center z-[11]"
-      style={{ top: `${topPct}%` }}
-    >
-      {/* Dreamy Pastel Mist / Cloud Atmospheric Transition Glow across the biome seam */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[-4%] h-[150px] sm:h-[190px] -z-10"
-        style={{
-          background: `radial-gradient(ellipse 64% 48% at 50% 50%, ${world.mistTint} 0%, rgba(255, 248, 236, 0.28) 44%, rgba(255, 248, 236, 0) 78%)`,
-          filter: 'blur(12px)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-[8%] top-1/2 -translate-y-1/2 w-[38%] h-[76px] rounded-full opacity-55 -z-10"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(255, 251, 245, 0.72) 0%, rgba(246, 215, 129, 0.16) 52%, transparent 78%)',
-          filter: 'blur(14px)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-[8%] top-1/2 -translate-y-1/2 w-[38%] h-[76px] rounded-full opacity-55 -z-10"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(255, 251, 245, 0.72) 0%, rgba(90, 154, 214, 0.18) 52%, transparent 78%)',
-          filter: 'blur(14px)',
-        }}
-      />
-
-      {/* Ornate Glowing Filigree Seam Ribbon Line */}
-      <div
-        className="w-[90%] max-w-[560px] h-[2px] rounded-full opacity-85"
-        style={{
-          background: `linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.65) 18%, #F6D781 50%, rgba(255,255,255,0.65) 82%, transparent 100%)`,
-          boxShadow: `0 0 16px ${gateway.accentColor}, 0 0 8px rgba(246, 215, 129, 0.75)`,
-        }}
-      />
-
-      {/* Ornate Floating Act Transition Gateway Ribbon Crest */}
-      <div
-        className="-mt-4 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full flex items-center gap-2 shadow-2xl max-w-[92%]"
-        style={{
-          background:
-            'linear-gradient(135deg, rgba(45, 34, 96, 0.90) 0%, rgba(89, 78, 173, 0.90) 55%, rgba(62, 46, 122, 0.92) 100%)',
-          border: '2px solid #F6D781',
-          boxShadow:
-            '0 10px 28px rgba(28, 18, 68, 0.45), 0 0 20px rgba(246, 215, 129, 0.34), inset 0 1.5px 0 rgba(255,255,255,0.45)',
-          backdropFilter: 'blur(10px)',
-          WebkitBackdropFilter: 'blur(10px)',
-        }}
-      >
-        <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#F6D781] text-[#F6D781] shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]" />
-        <div className="flex items-center gap-1.5 sm:gap-2 text-white min-w-0">
-          <span className="text-[11px] sm:text-xs font-black tracking-tight whitespace-nowrap">
-            {displayTitle}
-          </span>
-          <span className="hidden sm:inline text-white/40 text-xs">·</span>
-          <span className="hidden sm:inline text-[11px] font-bold text-[#F6D781] whitespace-nowrap truncate">
-            {gateway.subtitle}
-          </span>
-        </div>
-        <Sparkles className="w-3 h-3 text-[#F6D781] shrink-0 opacity-90" />
-      </div>
-    </div>
-  );
-});
-
-ActTransitionGateway.displayName = 'ActTransitionGateway';
-
-/* ──────────────────────────────────────────────────────────────────────────
- * Raised 3D Sculpted Stone/Enamel Lesson Platform (min 56px touch target)
- * Physically seated onto the luminous golden-cream cobblestone stepping-stone
- * trail with elliptical ground shadow, 3D bevelled cylinder rim, glossy dome
- * shine, arched star crown, pulsing #F4607B beacon, and circular Vibe / Echo
- * portrait medallion beside the active lesson!
+ * Clean Empty Circular 3D Sculpted Map Nodes along the Winding Path
+ * Visually empty (zero numbers, lock icons, crowns, stars, mentor tags, or labels)
+ * while preserving underlying lesson state & clickability when needed.
  * ────────────────────────────────────────────────────────────────────────── */
 
 interface SculptedLessonPlatformProps {
   node: ResolvedMapLessonNode;
-  world: WorldVisualTheme;
   isCurrentActive: boolean;
   isSelected: boolean;
   isShaking: boolean;
@@ -402,7 +296,7 @@ interface SculptedLessonPlatformProps {
 }
 
 const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo(
-  ({ node, world, isCurrentActive, isSelected, isShaking, onSelect }) => {
+  ({ node, isCurrentActive, isSelected, isShaking, onSelect }) => {
     const isCompleted = node.status === 'completed';
     const isInProgress = node.status === 'in_progress';
     const isAvailable = node.status === 'unlocked';
@@ -416,8 +310,6 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
       ? 'available'
       : 'locked';
 
-    const isHero = isCurrentActive && !isLocked;
-
     const discStyle: React.CSSProperties = isCompleted
       ? {
           background: 'linear-gradient(160deg, #FFF2BC 0%, #F6D781 42%, #F99E85 100%)',
@@ -427,7 +319,7 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           borderBottom: '7px solid #B86B2B',
           boxShadow: isSelected
             ? '0 0 0 4px rgba(255,255,255,0.85), 0 10px 24px rgba(184,107,43,0.6), inset 0 2px 4px rgba(255,255,255,0.85)'
-            : '0 8px 18px rgba(32,18,68,0.48), 0 0 18px rgba(246,215,129,0.58), inset 0 2px 4px rgba(255,255,255,0.78)',
+            : '0 8px 18px rgba(32,18,68,0.45), inset 0 2px 4px rgba(255,255,255,0.78)',
         }
       : isInProgress
       ? {
@@ -435,21 +327,21 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           borderTop: '2.5px solid #FFFFFF',
           borderLeft: '2.5px solid #C5E4FF',
           borderRight: '2.5px solid #8D84DA',
-          borderBottom: '8px solid #365E99',
+          borderBottom: '7px solid #365E99',
           boxShadow: isSelected
             ? '0 0 0 4px rgba(126,232,250,0.92), 0 10px 26px rgba(54,94,153,0.7), inset 0 2px 5px rgba(255,255,255,0.78)'
-            : '0 8px 20px rgba(32,22,78,0.54), 0 0 22px rgba(90,154,214,0.72), inset 0 2px 5px rgba(255,255,255,0.74)',
+            : '0 8px 20px rgba(32,22,78,0.48), inset 0 2px 5px rgba(255,255,255,0.74)',
         }
-      : isAvailable
+      : isAvailable || isCurrentActive
       ? {
           background: 'linear-gradient(155deg, #FF839B 0%, #F4607B 48%, #F99E85 100%)',
           borderTop: '3px solid #FFFFFF',
           borderLeft: '2.5px solid #FFD3DC',
           borderRight: '2.5px solid #FFBDA8',
-          borderBottom: '8px solid #B8294A',
+          borderBottom: '7px solid #B8294A',
           boxShadow: isSelected
-            ? '0 0 0 4px rgba(255,255,255,0.88), 0 10px 26px rgba(244,96,123,0.82), inset 0 2px 5px rgba(255,255,255,0.82)'
-            : '0 8px 22px rgba(36,16,66,0.52), 0 0 26px rgba(244,96,123,0.78), inset 0 2px 5px rgba(255,255,255,0.78)',
+            ? '0 0 0 4px rgba(255,255,255,0.88), 0 10px 26px rgba(244,96,123,0.75), inset 0 2px 5px rgba(255,255,255,0.82)'
+            : '0 8px 20px rgba(36,16,66,0.48), inset 0 2px 5px rgba(255,255,255,0.78)',
         }
       : {
           background: 'linear-gradient(160deg, #C8BCEF 0%, #A99BD6 44%, #7A6BB6 100%)',
@@ -458,44 +350,11 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           borderRight: '2px solid rgba(132, 118, 196, 0.74)',
           borderBottom: '7px solid #4C4084',
           boxShadow:
-            '0 7px 16px rgba(28,18,64,0.48), inset 0 2px 4px rgba(255,255,255,0.5)',
+            '0 7px 16px rgba(28,18,64,0.45), inset 0 2px 4px rgba(255,255,255,0.5)',
         };
-
-    const placeMentorOnLeft = node.xPct > 52;
 
     return (
       <div className="relative flex flex-col items-center">
-        {/* Official Circular Vibe / Echo Portrait Medallion beside the Active Node */}
-        {isHero && (
-          <div
-            className={`pointer-events-none absolute top-1/2 -translate-y-[58%] flex flex-col items-center z-20 ${
-              placeMentorOnLeft ? 'right-[72px] sm:right-[82px]' : 'left-[72px] sm:left-[82px]'
-            }`}
-            data-map-mentor={world.mentorId}
-          >
-            <span
-              className="px-2.5 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap shadow-md mb-1 leading-tight"
-              style={{
-                background: '#FFFBF7',
-                color: '#2D2654',
-                border: '1.5px solid #F6D781',
-                boxShadow: '0 4px 12px rgba(36, 24, 78, 0.36)',
-              }}
-            >
-              {world.mentorCheer}
-            </span>
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border-[3px] border-white shadow-[0_8px_18px_rgba(36,24,78,0.5)] bg-[#FFF9FD] flex items-center justify-center vibex-mentor-float">
-              <OfficialMentorSprite
-                mentor={world.mentorId}
-                variant="portrait"
-                size={52}
-                shape="circle"
-                alt={`${world.mentorName} — ${world.worldName} Mentor`}
-              />
-            </div>
-          </div>
-        )}
-
         <button
           type="button"
           onClick={(e) => {
@@ -505,147 +364,39 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           data-node-status={stateLabel}
           data-lesson-number={node.lessonNumber}
           data-lesson-id={node.lesson.id}
-          aria-label={`Lesson ${node.lessonNumber}: ${node.lesson.title} (${stateLabel})`}
-          className={`group relative min-w-[58px] min-h-[58px] flex flex-col items-center justify-center focus:outline-none cursor-pointer touch-manipulation ${
+          aria-label={`Map node ${node.lessonNumber} (${stateLabel})`}
+          className={`group relative min-w-[54px] min-h-[54px] flex flex-col items-center justify-center focus:outline-none cursor-pointer touch-manipulation ${
             isShaking ? 'vibex-node-shake' : ''
           }`}
         >
-          {/* Arched 3-Star Crown above Completed Platforms OR Boss Crown */}
-          {isCompleted ? (
-            <div
-              className="pointer-events-none absolute -top-[16px] left-1/2 -translate-x-1/2 flex items-end justify-center gap-0.5 z-20"
-              aria-label={`${node.stars} of 3 stars earned`}
-            >
-              {[1, 2, 3].map((s) => {
-                const earned = s <= node.stars;
-                const archClass =
-                  s === 1
-                    ? '-rotate-[18deg] translate-y-[2px]'
-                    : s === 2
-                    ? '-translate-y-[3px] scale-110'
-                    : 'rotate-[18deg] translate-y-[2px]';
-                return (
-                  <Star
-                    key={s}
-                    className={`w-4 h-4 transition-transform ${archClass} ${
-                      earned
-                        ? 'fill-[#F6D781] text-[#D9822B] drop-shadow-[0_2px_4px_rgba(45,28,88,0.6)]'
-                        : 'fill-[#2D2654]/50 text-white/60'
-                    }`}
-                    strokeWidth={2}
-                  />
-                );
-              })}
-            </div>
-          ) : node.isBoss ? (
-            <span
-              className="pointer-events-none absolute -top-[14px] left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_2px_4px_rgba(36,24,78,0.65)]"
-              aria-hidden="true"
-            >
-              <Crown className="w-5 h-5 fill-[#F6D781] text-[#B86B2B]" />
-            </span>
-          ) : null}
-
-          {/* Perspective Elliptical Ground Contact Shadow */}
+          {/* Elliptical Ground Contact Shadow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[0px] w-[64px] h-[18px] rounded-full blur-[4px]"
-            style={{ background: 'rgba(30, 18, 58, 0.50)' }}
+            className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[2px] w-[58px] h-[16px] rounded-full blur-[4px]"
+            style={{ background: 'rgba(30, 18, 58, 0.45)' }}
           />
 
-          {/* Pulsing #F4607B Active Beacon Ring / Blue Lagoon In-Progress Halo */}
-          {(isAvailable || isHero) && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[46%] w-[86px] h-[68px] rounded-full border-[3.5px] border-[#F4607B] vibex-beacon-ring"
-              style={{
-                background: 'rgba(244, 96, 123, 0.16)',
-                boxShadow:
-                  '0 0 18px rgba(244, 96, 123, 0.78), inset 0 0 10px rgba(246, 215, 129, 0.55)',
-              }}
-            />
-          )}
-          {isInProgress && !isHero && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[46%] w-[84px] h-[66px] rounded-full border-[3px] border-[#7EE8FA]/95 vibex-beacon-ring"
-            />
-          )}
-
-          {/* 3D Sculpted Cylinder Platform Pedestal (min 56px touch target) */}
+          {/* Clean Visually Empty 3D Glossy Circular Bubble */}
           <div
-            className={`relative rounded-[50%] flex items-center justify-center transition-transform duration-200 ${
-              isHero
-                ? 'w-[66px] h-[56px] sm:w-[70px] sm:h-[60px]'
-                : node.isBoss
-                ? 'w-[62px] h-[54px]'
-                : 'w-[58px] h-[50px]'
-            } ${
+            data-map-empty-node="true"
+            className={`relative rounded-[50%] flex items-center justify-center transition-transform duration-200 w-[54px] h-[48px] sm:w-[58px] sm:h-[52px] ${
               isSelected
                 ? 'scale-110 -translate-y-0.5'
-                : 'group-hover:scale-108 group-hover:-translate-y-0.5 group-active:scale-95 group-active:translate-y-0.5'
+                : 'group-hover:scale-105 group-hover:-translate-y-0.5 group-active:scale-95 group-active:translate-y-0.5'
             }`}
             style={discStyle}
           >
-            {/* Curved Glossy Specular Dome Highlight Arc */}
+            {/* Soft Specular Dome Highlight */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-[3px] left-[10px] right-[10px] h-[13px] rounded-full"
+              className="pointer-events-none absolute top-[4px] left-[10px] right-[10px] h-[12px] rounded-full"
               style={{
                 background: isLocked
                   ? 'linear-gradient(180deg, rgba(255,255,255,0.46) 0%, rgba(255,255,255,0) 100%)'
                   : 'linear-gradient(180deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 100%)',
               }}
             />
-
-            {/* Embossed Lesson Number or Sculpted White Padlock + Subtle Number */}
-            {isLocked ? (
-              <div className="flex flex-col items-center justify-center leading-none">
-                <Lock
-                  className="w-[17px] h-[17px] text-white/95 drop-shadow-[0_2px_2px_rgba(52,38,108,0.58)]"
-                  strokeWidth={2.6}
-                />
-                <span className="text-[10px] font-black text-white/90 mt-0.5 leading-none select-none">
-                  {node.lessonNumber}
-                </span>
-              </div>
-            ) : (
-              <span
-                className={`text-lg sm:text-xl font-black tracking-tight leading-none select-none ${
-                  isCompleted
-                    ? 'text-[#2D2654] drop-shadow-[0_1px_0_rgba(255,255,255,0.68)]'
-                    : 'text-white drop-shadow-[0_2px_2px_rgba(72,20,56,0.52)]'
-                }`}
-              >
-                {node.lessonNumber}
-              </span>
-            )}
           </div>
-
-          {/* Compact Title Pill — Always visible on Active/Boss nodes, revealed on hover/focus otherwise */}
-          <span
-            className={`pointer-events-none absolute top-full mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap max-w-[165px] truncate transition-all duration-150 z-30 ${
-              isHero || node.isBoss
-                ? 'opacity-100 scale-100'
-                : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100'
-            }`}
-            style={{
-              background: isInProgress
-                ? 'rgba(54, 94, 153, 0.92)'
-                : node.isBoss && !isHero
-                ? 'rgba(89, 78, 173, 0.90)'
-                : 'rgba(45, 38, 84, 0.90)',
-              color: '#FFFFFF',
-              border:
-                isHero || node.isBoss
-                  ? '1px solid rgba(246, 215, 129, 0.82)'
-                  : '1px solid rgba(255, 255, 255, 0.28)',
-              boxShadow: '0 4px 12px rgba(24, 16, 56, 0.48)',
-              backdropFilter: 'blur(8px)',
-            }}
-          >
-            {isLocked ? `Lesson ${node.lessonNumber} · ${node.lesson.title}` : node.lesson.title}
-          </span>
         </button>
       </div>
     );
@@ -746,58 +497,36 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   // Dynamic stacked painted 3D biome bands (`Math.max(3, Math.ceil(totalLessons / 12))`)
   const paintedBiomeBands = useMemo(() => computePaintedBiomeBands(layout), [layout]);
 
-  const instrumentStats = useMemo(
-    () => progressService.current.getInstrumentStats(activeInstrument),
-    [activeInstrument, progressTick]
-  );
-
-  const currentActiveLessonNum = useMemo(
-    () => progressService.current.getCurrentLessonNumber(activeInstrument),
-    [activeInstrument, progressTick]
-  );
-
-  const activeNode = useMemo(
-    () =>
-      sortedLessonNodes.find((n) => n.lessonNumber === currentActiveLessonNum) ||
-      sortedLessonNodes[0],
-    [sortedLessonNodes, currentActiveLessonNum]
-  );
-
-  // Illuminated golden cobblestone progress trail from Lesson 1 up to highest unlocked node
-  const unlockedTrailD = useMemo(() => {
-    let highestUnlockedIdx = -1;
-    sortedLessonNodes.forEach((node, idx) => {
-      if (node.status !== 'locked') {
-        highestUnlockedIdx = idx;
-      }
-    });
-    if (highestUnlockedIdx < 1) return '';
-    return buildSmoothCubicRoadPath(
-      sortedLessonNodes.slice(0, highestUnlockedIdx + 1).map((n) => ({
-        x: n.x,
-        y: n.y,
-      }))
+  const activeNode = useMemo(() => {
+    return (
+      sortedLessonNodes.find((n) => n.status === 'in_progress') ||
+      sortedLessonNodes.find((n) => n.status === 'unlocked') ||
+      [...sortedLessonNodes].reverse().find((n) => n.status === 'completed') ||
+      sortedLessonNodes[0]
     );
   }, [sortedLessonNodes]);
 
-  const worldScaledHeight = Math.round(layout.totalHeight * zoom);
-  const totalActs = Math.max(1, layout.biomeZones.length);
+  const currentActiveLessonNum = activeNode?.lessonNumber ?? 1;
+
+  // Illuminated golden-rose progress trail connecting unlocked & completed nodes
+  const unlockedTrailD = useMemo(() => {
+    const reached = sortedLessonNodes.filter((n) => n.status !== 'locked');
+    if (reached.length < 2) return '';
+    return buildSmoothCubicRoadPath(reached.map((n) => ({ x: n.x, y: n.y })));
+  }, [sortedLessonNodes]);
+
+  const contentWidth =
+    viewportWidth >= 1280
+      ? Math.max(1000, viewportWidth - 232)
+      : viewportWidth;
+  const desktopAspectScale =
+    viewportWidth >= 1024 ? Math.max(1, contentWidth / 1280) : 1;
+  const effectiveVerticalScale = zoom * desktopAspectScale;
+  const worldScaledHeight = Math.round(layout.totalHeight * effectiveVerticalScale);
 
   // Gentle summit top-tip fade so the golden cobblestone trail arrives cleanly at the painted Castle/Palace Gate
   const roadSummitFadeStartY = Math.max(0, layout.summitPoint.y - 8);
   const roadSummitFadeEndY = Math.min(layout.topHeadroom - 18, layout.summitPoint.y + 84);
-
-  // Determine which Act/Biome zone is currently centered in the viewport
-  const visibleActLabel = useMemo(() => {
-    const centerWorldY = (scrollState.scrollTop + scrollState.viewportHeight * 0.5) / zoom;
-    const matchedZone = layout.biomeZones.find(
-      (z) => centerWorldY >= z.topY && centerWorldY <= z.bottomY
-    );
-    if (matchedZone) {
-      return `${matchedZone.roman} · ${matchedZone.difficultyLabel}`;
-    }
-    return activeNode?.actLabel || 'Act I · Beginner';
-  }, [scrollState.scrollTop, scrollState.viewportHeight, zoom, layout.biomeZones, activeNode]);
 
   // Node windowing when totalLessons > 48 for smooth 60fps 100+ lesson scalability
   const renderedLessonNodes = useMemo(() => {
@@ -805,8 +534,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       return sortedLessonNodes;
     }
     const overscan = 900;
-    const minY = (scrollState.scrollTop - overscan) / zoom;
-    const maxY = (scrollState.scrollTop + scrollState.viewportHeight + overscan) / zoom;
+    const minY = (scrollState.scrollTop - overscan) / effectiveVerticalScale;
+    const maxY = (scrollState.scrollTop + scrollState.viewportHeight + overscan) / effectiveVerticalScale;
     return sortedLessonNodes.filter(
       (n) =>
         n.lessonNumber === currentActiveLessonNum ||
@@ -816,7 +545,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     sortedLessonNodes,
     scrollState.scrollTop,
     scrollState.viewportHeight,
-    zoom,
+    effectiveVerticalScale,
     currentActiveLessonNum,
   ]);
 
@@ -829,13 +558,13 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       if (!el || !targetNode) return;
       const vpH = el.clientHeight || 720;
       const maxScroll = Math.max(0, (el.scrollHeight || worldScaledHeight) - vpH);
-      const nodeScaledY = targetNode.y * zoom;
+      const nodeScaledY = targetNode.y * effectiveVerticalScale;
       const targetScrollTop = clamp(nodeScaledY - vpH * 0.52, 0, maxScroll);
       el.scrollTo({ top: targetScrollTop, behavior });
       savedScrollByInstrumentRef.current[activeInstrument] = targetScrollTop;
       writePersistedScroll(activeInstrument, targetScrollTop);
     },
-    [activeInstrument, zoom, worldScaledHeight]
+    [activeInstrument, effectiveVerticalScale, worldScaledHeight]
   );
 
   // Restore saved scroll position per instrument (or auto-focus active lesson on first open)
@@ -866,7 +595,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           scrollRatio: maxScroll > 0 ? clamped / maxScroll : 0,
         });
       } else if (activeNode) {
-        const target = clamp(activeNode.y * zoom - vpH * 0.52, 0, maxScroll);
+        const target = clamp(activeNode.y * effectiveVerticalScale - vpH * 0.52, 0, maxScroll);
         el.scrollTo({ top: target, behavior: 'auto' });
         savedScrollByInstrumentRef.current[activeInstrument] = target;
         writePersistedScroll(activeInstrument, target);
@@ -1141,26 +870,6 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         .vibex-candy-scroll::-webkit-scrollbar-thumb:hover {
           background: rgba(246, 215, 129, 0.78);
         }
-        @media (min-width: 1024px) {
-          .vibex-world-column-feather {
-            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-          }
-        }
-        @keyframes vibexBeaconRing {
-          0%, 100% {
-            transform: translate(-50%, -46%) scale(0.92);
-            opacity: 0.9;
-          }
-          50% {
-            transform: translate(-50%, -46%) scale(1.2);
-            opacity: 0.25;
-          }
-        }
-        @keyframes vibexMentorFloat {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-5px); }
-        }
         @keyframes vibexNodeShake {
           0%, 100% { transform: translateX(0); }
           20% { transform: translateX(-5px); }
@@ -1168,125 +877,22 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           60% { transform: translateX(-3px); }
           80% { transform: translateX(3px); }
         }
-        .vibex-beacon-ring {
-          animation: vibexBeaconRing 2.1s ease-in-out infinite;
-        }
-        .vibex-mentor-float {
-          animation: vibexMentorFloat 3s ease-in-out infinite;
-        }
         .vibex-node-shake {
           animation: vibexNodeShake 0.42s ease-in-out;
         }
         @media (prefers-reduced-motion: reduce) {
-          .vibex-beacon-ring,
-          .vibex-mentor-float,
           .vibex-node-shake {
             animation: none;
           }
         }
       `}</style>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          FLOATING COMPACT INSTRUMENT SELECTOR PILL (TOP CENTER)
-          Translucent plum-glass capsule — ZERO side panels or giant headers!
-          Responsive 2-row compact stack on mobile (390px) with ZERO overlap!
-         ═══════════════════════════════════════════════════════════════ */}
-      <div
-        data-map-hud="true"
-        className="pointer-events-auto absolute top-2.5 sm:top-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-16px)] max-w-[840px] flex justify-center"
-      >
-        <div
-          className="rounded-2xl sm:rounded-full px-2 py-1.5 sm:px-3 sm:py-1.5 flex flex-wrap sm:flex-nowrap items-center justify-center gap-1 sm:gap-2 max-w-full shadow-2xl"
-          style={{
-            background: 'rgba(54, 42, 118, 0.84)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            border: '1.5px solid rgba(255, 255, 255, 0.36)',
-            boxShadow:
-              '0 10px 28px rgba(28, 16, 68, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.38)',
-          }}
-        >
-          {/* Row 1: Read-Only Active Kingdom Badge (Single Primary Instrument) */}
-          <div
-            data-testid="map-active-kingdom-badge"
-            className="flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full font-black text-white text-xs sm:text-sm shrink-0"
-            style={{
-              background: activeWorld.ribbonGradient,
-              boxShadow:
-                '0 3px 12px rgba(244, 96, 123, 0.48), inset 0 1.5px 0 rgba(255, 255, 255, 0.55)',
-              border: '1.5px solid rgba(255, 255, 255, 0.72)',
-            }}
-          >
-            <span className="text-sm leading-none shrink-0" aria-hidden="true">
-              {activeWorld.icon}
-            </span>
-            <span>{activeWorld.worldName}</span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20">
-              {activeWorld.mentorName}
-            </span>
-          </div>
-
-          {/* Mobile (< sm) Compact Sub-Pill: Act · X/36 · ★ Y (Clean Row 2, ZERO overlap!) */}
-          <div
-            className="flex sm:hidden items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold text-white shrink-0"
-            style={{
-              background: 'rgba(34, 24, 72, 0.7)',
-              border: '1px solid rgba(246, 215, 129, 0.36)',
-            }}
-            aria-label={`${visibleActLabel}, ${instrumentStats.completedCount} of ${instrumentStats.totalCount} lessons completed, ${instrumentStats.totalStars} stars earned`}
-          >
-            <span className="font-sans font-black text-[#F6D781] whitespace-nowrap">
-              {visibleActLabel}
-            </span>
-            <span className="text-white/35">·</span>
-            <span className="text-[#78C681] whitespace-nowrap">
-              {instrumentStats.completedCount}/{instrumentStats.totalCount}
-            </span>
-            <span className="text-white/35">·</span>
-            <span className="flex items-center gap-0.5 text-[#F6D781] whitespace-nowrap">
-              <Star className="w-2.5 h-2.5 fill-[#F6D781] text-[#F6D781]" />
-              {instrumentStats.totalStars}
-            </span>
-          </div>
-
-          {/* Live Act Zone Indicator (Tablet/Desktop) */}
-          <span
-            className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black text-[#F6D781] whitespace-nowrap shrink-0"
-            style={{
-              background: 'rgba(34, 24, 72, 0.58)',
-              border: '1px solid rgba(246, 215, 129, 0.36)',
-            }}
-          >
-            {visibleActLabel}
-          </span>
-
-          {/* Subtle Progress Pill (Tablet/Desktop: X/36 · ★ Y) */}
-          <div
-            className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold text-white shrink-0"
-            style={{
-              background: 'rgba(34, 24, 72, 0.64)',
-              border: '1.5px solid rgba(255, 255, 255, 0.28)',
-            }}
-            aria-label={`${instrumentStats.completedCount} of ${instrumentStats.totalCount} lessons completed, ${instrumentStats.totalStars} stars earned`}
-          >
-            <span className="text-[#78C681] whitespace-nowrap">
-              {instrumentStats.completedCount}/{instrumentStats.totalCount}
-            </span>
-            <span className="text-white/35">·</span>
-            <span className="flex items-center gap-0.5 text-[#F6D781] whitespace-nowrap">
-              <Star className="w-3 h-3 fill-[#F6D781] text-[#F6D781]" />
-              {instrumentStats.totalStars}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* ── FLOATING STATUS / LOCKED TOAST ── */}
+      {/* ── FLOATING STATUS TOAST ── */}
       {statusToast && (
         <div
           data-map-hud="true"
           role="status"
-          className="pointer-events-none absolute top-[94px] sm:top-[68px] left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full flex items-center gap-2 shadow-xl max-w-[92%] animate-in fade-in zoom-in-95 duration-200"
+          className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full flex items-center gap-2 shadow-xl max-w-[92%] animate-in fade-in zoom-in-95 duration-200"
           style={{
             background: 'rgba(45, 38, 84, 0.94)',
             backdropFilter: 'blur(12px)',
@@ -1301,13 +907,18 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 
       {/* ═══════════════════════════════════════════════════════════════
           FULL-SCREEN CONTINUOUS 100% PAINTED 3D MULTI-BIOME VIEWPORT
-          Occupies 100% of available viewport on Mobile, Tablet & Desktop!
-          Clicking the painted background closes any open popup and NEVER opens a lesson.
+          Sharp high-res artwork fills content area cleanly after sidebar (zero blur/gutters!)
          ═══════════════════════════════════════════════════════════════ */}
       <div
         ref={scrollViewportRef}
         onScroll={handleScroll}
         onMouseDown={handleMouseDown}
+        onWheel={(e) => {
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            applyZoom(zoom - e.deltaY * 0.002);
+          }
+        }}
         onClick={() => {
           if (previewNode) setPreviewNode(null);
         }}
@@ -1327,36 +938,13 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
             backgroundColor: activeWorld.fallbackBackdrop,
           }}
         >
-          {/* ── LAYER A: FULL-WIDTH SOFTLY-BLURRED MATCHING STACKED BIOME BACKDROP ──
-              Bathes ultra-wide desktop wings (1440px+) in lush matching fantasy colours
-              with ZERO empty grey or purple gutters! */}
-          <div
-            aria-hidden="true"
-            data-painted-backdrop="ambient-wings"
-            className="pointer-events-none absolute inset-0 w-full h-full overflow-hidden"
-          >
-            <div className="relative w-full h-full blur-[22px] scale-105 brightness-95 saturate-110">
-              <PaintedBiomeStack
-                bands={paintedBiomeBands}
-                world={activeWorld}
-                isAmbientBackdrop
-              />
-            </div>
-          </div>
-
-          {/* ── LAYER B: FOREGROUND CRISP PAINTED 3D ADVENTURE WORLD COLUMN ──
-              Responsive w-full max-w-[920px] (zoomable 0.85x–1.4x) with feathered horizontal
-              blend into ambient wings on desktop (>= lg) & 100% full-bleed on mobile/tablet! */}
-          <div
-            className="relative mx-auto w-full h-full transition-[max-width] duration-200 ease-out"
-            style={{
-              maxWidth: `${Math.round(920 * zoom)}px`,
-            }}
-          >
+          {/* ── SHARP FULL-BLEED PAINTED 3D ADVENTURE WORLD ──
+              Fills full content width after sidebar on Laptop with sharp proportions and zero blurred duplicates. */}
+          <div className="relative mx-auto w-full h-full">
             {/* 1. CRISP STACKED 3D PAINTED BIOMES (Act III Summit -> Act II River/Bridges -> Act I Village) */}
             <div
               data-painted-biomes="true"
-              className="pointer-events-none absolute inset-0 overflow-hidden z-[1] vibex-world-column-feather lg:[mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]"
+              className="pointer-events-none absolute inset-0 overflow-hidden z-[1]"
             >
               <PaintedBiomeStack bands={paintedBiomeBands} world={activeWorld} />
             </div>
@@ -1517,62 +1105,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               )}
             </svg>
 
-            {/* 3. SUMMIT CROWN MEDALLION BANNER (Top of Painted Castle/Palace/Conservatory/Pagoda) */}
-            <div
-              className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-[12] flex flex-col items-center"
-              style={{
-                top: `${Math.max(
-                  isMobileViewport ? 104 : 84,
-                  Math.round((layout.summitPoint.y - (isMobileViewport ? 72 : 120)) * zoom)
-                )}px`,
-              }}
-            >
-              <div
-                className="px-4 py-1.5 rounded-full flex items-center gap-2 text-white shadow-xl"
-                style={{
-                  background: activeWorld.ribbonGradient,
-                  border: '2px solid rgba(255, 255, 255, 0.8)',
-                  boxShadow:
-                    '0 8px 24px rgba(36, 22, 82, 0.48), inset 0 1.5px 0 rgba(255, 255, 255, 0.5)',
-                }}
-              >
-                <Crown className="w-4 h-4 fill-[#F6D781] text-[#F6D781] shrink-0" />
-                <span className="text-[11px] sm:text-sm font-black tracking-tight whitespace-nowrap">
-                  {activeWorld.summitTitle}
-                </span>
-              </div>
-            </div>
-
-            {/* 4. DYNAMIC DREAMY MIST + ORNATE ACT TRANSITION GATEWAYS (Act II · Intermediate, Act III · Advanced — Summit, Act IV+...) */}
-            {layout.actGateways.map((gateway) => (
-              <ActTransitionGateway
-                key={`act-gateway-${gateway.actNumber}`}
-                gateway={gateway}
-                totalHeight={layout.totalHeight}
-                totalActs={totalActs}
-                world={activeWorld}
-              />
-            ))}
-
-            {/* Inviting Act I Starting Village Banner cleanly centered below Lesson 1 & clear of mobile/tablet BottomNav */}
-            <div
-              className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-[12] flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-2xl sm:rounded-full shadow-lg w-max max-w-[260px] sm:max-w-md text-center"
-              style={{
-                bottom: `${Math.round(96 * zoom)}px`,
-                background: 'rgba(45, 34, 96, 0.88)',
-                border: '1.5px solid rgba(246, 215, 129, 0.72)',
-                color: '#FFFFFF',
-                boxShadow: '0 8px 22px rgba(24, 16, 64, 0.42)',
-                backdropFilter: 'blur(8px)',
-              }}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#F6D781] shrink-0" />
-              <span className="text-[10px] sm:text-[11px] font-black tracking-tight leading-snug">
-                Act I · {activeWorld.biomeTitles.act1} — Start Your {activeWorld.shortLabel} Journey
-              </span>
-            </div>
-
-            {/* 5. ALL DYNAMIC RAISED 3D SCULPTED LESSON PLATFORMS ALONG THE S-CURVE */}
+            {/* 3. ALL CLEAN EMPTY SCULPTED PROGRESSION NODES ALONG THE S-CURVE */}
             <div className="absolute inset-0 z-[15]">
               {renderedLessonNodes.map((node) => {
                 const isCurrent = node.lessonNumber === currentActiveLessonNum;
@@ -1590,7 +1123,6 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   >
                     <SculptedLessonPlatform
                       node={node}
-                      world={activeWorld}
                       isCurrentActive={isCurrent}
                       isSelected={previewNode?.lesson.id === node.lesson.id}
                       isShaking={shakingLessonId === node.lesson.id}
@@ -1614,77 +1146,6 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         scrollRatio={scrollState.scrollRatio}
         className="z-20"
       />
-
-      {/* ═══════════════════════════════════════════════════════════════
-          FLOATING CAMERA & NAVIGATION CONTROLS (BOTTOM-RIGHT)
-          Current Lesson Compass Pill + Smooth Zoom Controls (0.85x–1.4x)
-          Clears floating bottom nav dock on mobile/portrait tablet with zero overlap!
-         ═══════════════════════════════════════════════════════════════ */}
-      <div
-        data-map-hud="true"
-        className="pointer-events-auto absolute bottom-24 lg:bottom-5 right-3 sm:right-5 z-30 flex flex-col items-end gap-1.5 sm:gap-2.5"
-      >
-        {/* Floating "Current Lesson" Compass Pill */}
-        <button
-          type="button"
-          onClick={() => scrollToLessonNode(activeNode, 'smooth')}
-          className="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-black text-white shadow-xl transition-transform hover:scale-105 active:scale-95 cursor-pointer"
-          style={{
-            background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
-            border: '2px solid rgba(255, 255, 255, 0.78)',
-            boxShadow:
-              '0 6px 18px rgba(244, 96, 123, 0.5), inset 0 1.5px 0 rgba(255, 255, 255, 0.55)',
-          }}
-          aria-label={`Jump to Current Lesson ${currentActiveLessonNum}`}
-          title="Center map on your current lesson"
-        >
-          <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-          <span className="whitespace-nowrap">Lesson {currentActiveLessonNum}</span>
-        </button>
-
-        {/* Compact Zoom Control Pill (0.85x – 1.4x) */}
-        <div
-          className="flex items-center gap-0.5 p-0.5 sm:p-1 rounded-full shadow-lg"
-          style={{
-            background: 'rgba(45, 38, 84, 0.82)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            border: '1.5px solid rgba(255, 255, 255, 0.28)',
-          }}
-          aria-label="Map zoom controls"
-        >
-          <button
-            type="button"
-            onClick={() => applyZoom(zoom - 0.15)}
-            disabled={zoom <= MIN_ZOOM + 0.01}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white transition-all hover:bg-white/20 active:scale-90 disabled:opacity-35 cursor-pointer"
-            aria-label="Zoom out"
-            title="Zoom out"
-          >
-            <Minus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => applyZoom(1.0)}
-            className="px-1.5 sm:px-2 h-7 sm:h-8 rounded-full text-[10px] font-mono font-extrabold text-white/95 hover:bg-white/15 transition-all cursor-pointer flex items-center gap-1"
-            aria-label="Reset zoom to 100%"
-            title="Reset zoom"
-          >
-            <span>{Math.round(zoom * 100)}%</span>
-            {Math.abs(zoom - 1.0) > 0.02 && <RotateCcw className="w-2.5 h-2.5" />}
-          </button>
-          <button
-            type="button"
-            onClick={() => applyZoom(zoom + 0.15)}
-            disabled={zoom >= MAX_ZOOM - 0.01}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white transition-all hover:bg-white/20 active:scale-90 disabled:opacity-35 cursor-pointer"
-            aria-label="Zoom in"
-            title="Zoom in"
-          >
-            <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-          </button>
-        </div>
-      </div>
 
       {/* ═══════════════════════════════════════════════════════════════
           COMPACT LESSON PREVIEW POPUP (DESKTOP) / BOTTOM SHEET (MOBILE)
