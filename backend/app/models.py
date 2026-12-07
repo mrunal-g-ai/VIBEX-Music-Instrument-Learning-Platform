@@ -55,6 +55,12 @@ class User(Base):
     song_performances = relationship(
         "SongPerformanceResult", back_populates="user", cascade="all, delete-orphan"
     )
+    guitar_fretboard_progress = relationship(
+        "GuitarFretboardProgress",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
     uploaded_media = relationship("MediaAsset", back_populates="uploader")
 
     # Backward-compatible property aliases for existing API consumers/tests
@@ -442,3 +448,28 @@ class UserSkillStat(Base):
     last_practiced = Column(DateTime, default=utcnow, nullable=False)
 
     user = relationship("User", back_populates="skills")
+
+
+class GuitarFretboardProgress(Base):
+    """Stores persistent Guitar-only Fretboard Mastery progress, exercise telemetry, and daily routine history."""
+
+    __tablename__ = "guitar_fretboard_progress"
+    __table_args__ = (
+        UniqueConstraint("user_id", name="uq_user_guitar_fretboard_progress"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    instrument_slug = Column(String(50), default="guitar", nullable=False)
+    current_lesson = Column(Integer, default=1, nullable=False)
+    completed_lessons_json = Column(Text, default="[]", nullable=False)
+    exercise_results_json = Column(Text, default="{}", nullable=False)
+    correct_note_identifications = Column(Integer, default=0, nullable=False)
+    total_note_attempts = Column(Integer, default=0, nullable=False)
+    practice_duration_seconds = Column(Integer, default=0, nullable=False)
+    daily_history_json = Column(Text, default="{}", nullable=False)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+
+    user = relationship("User", back_populates="guitar_fretboard_progress")

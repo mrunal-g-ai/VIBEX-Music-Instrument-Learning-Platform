@@ -1249,6 +1249,123 @@ export async function adminCreateMedia(
   });
 }
 
+export interface GuitarFretboardExerciseDto {
+  completed: boolean;
+  attempts: number;
+  correctCount: number;
+  knowledgeCheckPassed?: boolean;
+  lastPracticedAt?: string;
+}
+
+export interface GuitarFretboardDailyEntryDto {
+  seconds: number;
+  blocksCompleted: string[];
+  correctNotes: number;
+  exercisesCompleted: number;
+}
+
+export interface GuitarFretboardProgressDto {
+  instrumentSlug: 'guitar';
+  currentLesson: number;
+  completedLessons: string[];
+  exerciseResults: Record<string, GuitarFretboardExerciseDto>;
+  correctNoteIdentifications: number;
+  totalNoteAttempts: number;
+  practiceDurationSeconds: number;
+  dailyHistory: Record<string, GuitarFretboardDailyEntryDto>;
+  updatedAt?: string;
+}
+
+export async function fetchGuitarFretboardProgress(): Promise<
+  ApiResult<GuitarFretboardProgressDto>
+> {
+  const res = await requestJson<Record<string, unknown>>(
+    '/api/practice/fretboard/progress'
+  );
+  if (!res.ok || !res.data) {
+    return {
+      ok: false,
+      status: res.status,
+      error: res.error,
+      offline: res.offline,
+    };
+  }
+  const d = res.data;
+  const rawDaily = (d.daily_history as Record<string, Record<string, unknown>> | undefined) || {};
+  const dailyHistory: Record<string, GuitarFretboardDailyEntryDto> = {};
+  for (const [dayKey, val] of Object.entries(rawDaily)) {
+    if (!val || typeof val !== 'object') continue;
+    dailyHistory[dayKey] = {
+      seconds: Number(val.seconds ?? 0),
+      blocksCompleted: Array.isArray(val.blocks_completed)
+        ? val.blocks_completed.map(String)
+        : Array.isArray(val.blocksCompleted)
+        ? val.blocksCompleted.map(String)
+        : [],
+      correctNotes: Number(val.correct_notes ?? val.correctNotes ?? 0),
+      exercisesCompleted: Number(val.exercises_completed ?? val.exercisesCompleted ?? 0),
+    };
+  }
+
+  return {
+    ok: true,
+    status: res.status,
+    data: {
+      instrumentSlug: 'guitar',
+      currentLesson: Math.max(1, Math.min(10, Number(d.current_lesson ?? 1))),
+      completedLessons: Array.isArray(d.completed_lessons)
+        ? d.completed_lessons.map(String)
+        : [],
+      exerciseResults:
+        (d.exercise_results as Record<string, GuitarFretboardExerciseDto> | undefined) || {},
+      correctNoteIdentifications: Number(d.correct_note_identifications ?? 0),
+      totalNoteAttempts: Number(d.total_note_attempts ?? 0),
+      practiceDurationSeconds: Number(d.practice_duration_seconds ?? 0),
+      dailyHistory,
+      updatedAt: typeof d.updated_at === 'string' ? d.updated_at : undefined,
+    },
+  };
+}
+
+export async function saveGuitarFretboardProgress(
+  payload: GuitarFretboardProgressDto
+): Promise<ApiResult<GuitarFretboardProgressDto>> {
+  const snakeDaily: Record<string, Record<string, unknown>> = {};
+  for (const [k, v] of Object.entries(payload.dailyHistory)) {
+    snakeDaily[k] = {
+      seconds: v.seconds,
+      blocks_completed: v.blocksCompleted,
+      correct_notes: v.correctNotes,
+      exercises_completed: v.exercisesCompleted,
+    };
+  }
+
+  const res = await requestJson<Record<string, unknown>>(
+    '/api/practice/fretboard/progress',
+    {
+      method: 'PUT',
+      body: {
+        current_lesson: payload.currentLesson,
+        completed_lessons: payload.completedLessons,
+        exercise_results: payload.exerciseResults,
+        correct_note_identifications: payload.correctNoteIdentifications,
+        total_note_attempts: payload.totalNoteAttempts,
+        practice_duration_seconds: payload.practiceDurationSeconds,
+        daily_history: snakeDaily,
+      },
+    }
+  );
+  if (!res.ok) {
+    return {
+      ok: false,
+      status: res.status,
+      error: res.error,
+      offline: res.offline,
+    };
+  }
+  return fetchGuitarFretboardProgress();
+}
+
 export const vibexApiClient = {
   API_BASE_URL,
   getAuthToken,
@@ -1270,6 +1387,8 @@ export const vibexApiClient = {
   updateUserProfile,
   fetchProgress,
   saveLessonProgress,
+  fetchGuitarFretboardProgress,
+  saveGuitarFretboardProgress,
   adminCreateLesson,
   adminCreateSong,
   adminCreateMedia,

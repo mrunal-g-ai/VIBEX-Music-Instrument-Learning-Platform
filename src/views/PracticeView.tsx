@@ -9,6 +9,7 @@ import { InstrumentType } from '../types/vibex';
 import { VibexAudioEngine } from '../services/audioEngine';
 import { vibexApiClient } from '../services/vibexApiClient';
 import { recordPracticeMinutes } from '../services/recentlyPlayedService';
+import { GuitarFretboardMastery } from '../components/practice/GuitarFretboardMastery';
 import {
   Play,
   Pause,
@@ -383,6 +384,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   // Guitar state
   const [activeGuitarCell, setActiveGuitarCell] = useState<{ stringIdx: number; fret: number } | null>(null);
   const [selectedChord, setSelectedChord] = useState<GuitarChordPreset | null>(null);
+  const [isFretboardLessonFocused, setIsFretboardLessonFocused] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (activeInstrument !== 'guitar') {
+      setIsFretboardLessonFocused(false);
+    }
+  }, [activeInstrument]);
 
   // Violin state
   const [activeViolinPos, setActiveViolinPos] = useState<{
@@ -1297,9 +1305,18 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     },
   ];
 
+  const hideStudioForFretboardFocus =
+    activeInstrument === 'guitar' && isFretboardLessonFocused;
+
   return (
-    <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 pb-28 text-white animate-in fade-in duration-300">
+    <div
+      className={`w-full ${
+        hideStudioForFretboardFocus ? 'max-w-6xl' : 'max-w-5xl'
+      } mx-auto flex flex-col gap-5 pb-28 text-white animate-in fade-in duration-300`}
+    >
       {/* 1. Read-Only Active Instrument Practice Header + Live Mic Pitch Toggle */}
+      {!hideStudioForFretboardFocus && (
+      <>
       <div className="flex items-center justify-between gap-2.5 flex-wrap">
         <div
           data-testid="practice-active-instrument-badge"
@@ -1432,6 +1449,16 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         </div>
       )}
 
+      </>
+      )}
+
+      {/* GUITAR-ONLY DEDICATED CATEGORY: FRETBOARD MASTERY (10-Lesson Curriculum & Daily Routine) */}
+      {activeInstrument === 'guitar' && (
+        <GuitarFretboardMastery onActiveFocusChange={setIsFretboardLessonFocused} />
+      )}
+
+      {!hideStudioForFretboardFocus && (
+      <>
       {/* 3. INTERACTIVE VIRTUAL INSTRUMENT STAGE (ALL 4 INSTRUMENTS) */}
       <div style={GLASS_CARD_STYLE} className="p-4 sm:p-5 flex flex-col gap-3.5 overflow-hidden">
         {/* Stage Status Header */}
@@ -2182,6 +2209,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           </>
         )}
       </button>
+      </>
+      )}
     </div>
   );
 };

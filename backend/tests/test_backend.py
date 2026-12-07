@@ -988,6 +988,89 @@ class TestVibexBackendAPI(unittest.TestCase):
             self.assertEqual(sw.status_code, 200)
             self.assertEqual(sw.json()["user"]["selected_instrument"], target)
 
+    def test_alembic_migration_0004_guitar_fretboard_progress(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mig_db = Path(tmpdir) / "alembic_0004.db"
+            mig_url = f"sqlite:///{mig_db.as_posix()}"
+            alembic_cfg = Config(str(ALEMBIC_INI))
+            alembic_cfg.set_main_option("sqlalchemy.url", mig_url)
+
+            with patch.dict(os.environ, {"DATABASE_URL": mig_url}):
+                command.upgrade(alembic_cfg, "head")
+
+            mig_engine = create_engine(mig_url)
+            try:
+                tables = set(inspect(mig_engine).get_table_names())
+                self.assertIn("guitar_fretboard_progress", tables)
+            finally:
+                mig_engine.dispose()
+
+            with patch.dict(os.environ, {"DATABASE_URL": mig_url}):
+                command.downgrade(alembic_cfg, "0003_songs_arrangements_and_progress")
+
+            mig_engine = create_engine(mig_url)
+            try:
+                tables_after = set(inspect(mig_engine).get_table_names())
+                self.assertNotIn("guitar_fretboard_progress", tables_after)
+            finally:
+                mig_engine.dispose()
+
+    def test_guitar_fretboard_progress_endpoints_and_honest_defaults(self):
+        auth = self._register_and_get_token(
+            "fretboard_learner@vibex.music",
+            username="Fretboard Learner",
+            password="Password123!",
+            instrument="guitar",
+        )
+        headers = {"Authorization": f"Bearer {auth['access_token']}"}
+
+        # 1. Fresh user receives honest zero defaults
+        init_res = self.client.get("/api/practice/fretboard/progress", headers=headers)
+        self.assertEqual(init_res.status_code, 200, msg=init_res.text)
+        init_data = init_res.json()
+        self.assertEqual(init_data["instrument_slug"], "guitar")
+        self.assertEqual(init_data["current_lesson"], 1)
+        self.assertEqual(init_data["completed_lessons"], [])
+        self.assertEqual(init_data["correct_note_identifications"], 0)
+        self.assertEqual(init_data["total_note_attempts"], 0)
+        self.assertEqual(init_data["practice_duration_seconds"], 0)
+
+        # 2. Save real completed lesson + daily routine block + note stats
+        save_res = self.client.put(
+            "/api/practice/fretboard/progress",
+            headers=headers,
+            json={
+                "current_lesson": 3,
+                "completed_lessons": ["fb_lesson_01", "fb_lesson_02"],
+                "exercise_results": {
+                    "l1-ex-tap-all-open": {
+                        "completed": True,
+                        "attempts": 6,
+                        "correctCount": 6,
+                    }
+                },
+                "correct_note_identifications": 11,
+                "total_note_attempts": 12,
+                "practice_duration_seconds": 185,
+                "daily_history": {
+                    "2026-12-07": {
+                        "seconds": 185,
+                        "blocks_completed": ["routine-open-strings"],
+                        "correct_notes": 6,
+                        "exercises_completed": 1,
+                    }
+                },
+            },
+        )
+        self.assertEqual(save_res.status_code, 200, msg=save_res.text)
+        saved = save_res.json()
+        self.assertEqual(saved["current_lesson"], 3)
+        self.assertEqual(saved["completed_lessons"], ["fb_lesson_01", "fb_lesson_02"])
+        self.assertEqual(saved["correct_note_identifications"], 11)
+        self.assertEqual(saved["total_note_attempts"], 12)
+        self.assertEqual(saved["practice_duration_seconds"], 185)
+        self.assertIn("2026-12-07", saved["daily_history"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -238,6 +238,43 @@ class SkillStatUpdate(BaseModel):
     skill_name: str
     duration_minutes: int
     bpm: Optional[int] = None
+
+
+class GuitarFretboardDailyHistoryEntry(BaseModel):
+    seconds: int = Field(default=0, ge=0)
+    blocks_completed: List[str] = Field(default_factory=list)
+    correct_notes: int = Field(default=0, ge=0)
+    exercises_completed: int = Field(default=0, ge=0)
+
+
+class GuitarFretboardExerciseResultDto(BaseModel):
+    completed: bool = False
+    attempts: int = Field(default=0, ge=0)
+    correct_count: int = Field(default=0, ge=0)
+    knowledge_check_passed: bool = False
+    last_practiced_at: Optional[str] = None
+
+
+class GuitarFretboardProgressUpdate(BaseModel):
+    current_lesson: int = Field(default=1, ge=1, le=10)
+    completed_lessons: List[str] = Field(default_factory=list)
+    exercise_results: Dict[str, Any] = Field(default_factory=dict)
+    correct_note_identifications: int = Field(default=0, ge=0)
+    total_note_attempts: int = Field(default=0, ge=0)
+    practice_duration_seconds: int = Field(default=0, ge=0)
+    daily_history: Dict[str, Any] = Field(default_factory=dict)
+
+
+class GuitarFretboardProgressOut(BaseModel):
+    instrument_slug: str = "guitar"
+    current_lesson: int = 1
+    completed_lessons: List[str] = Field(default_factory=list)
+    exercise_results: Dict[str, Any] = Field(default_factory=dict)
+    correct_note_identifications: int = 0
+    total_note_attempts: int = 0
+    practice_duration_seconds: int = 0
+    daily_history: Dict[str, Any] = Field(default_factory=dict)
+    updated_at: Optional[datetime.datetime] = None
     clean_repetitions: Optional[int] = None
 
 

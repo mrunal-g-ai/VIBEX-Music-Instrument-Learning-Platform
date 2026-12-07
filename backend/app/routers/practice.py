@@ -1,9 +1,19 @@
+import json
 from typing import List, Optional
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from ..database import get_db
-from ..models import LessonProgress, PracticeSession, User, UserSkillStat, utcnow
+from ..models import (
+    GuitarFretboardProgress,
+    LessonProgress,
+    PracticeSession,
+    User,
+    UserSkillStat,
+    utcnow,
+)
 from ..schemas import (
+    GuitarFretboardProgressOut,
+    GuitarFretboardProgressUpdate,
     LessonProgressOut,
     LessonProgressUpdate,
     PracticeSessionCreate,
@@ -221,3 +231,118 @@ def get_all_progress_legacy(
         )
         for r in rows
     ]
+
+
+def _safe_json_loads(raw: Optional[str], fallback):
+    if not raw:
+        return fallback
+    try:
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, type(fallback)) else fallback
+    except Exception:
+        return fallback
+
+
+def _serialize_fretboard_progress(rec: Optional[GuitarFretboardProgress]) -> GuitarFretboardProgressOut:
+    if rec is None:
+        return GuitarFretboardProgressOut()
+    return GuitarFretboardProgressOut(
+        instrument_slug=rec.instrument_slug or "guitar",
+        current_lesson=max(1, min(10, int(rec.current_lesson or 1))),
+        completed_lessons=_safe_json_loads(rec.completed_lessons_json, []),
+        exercise_results=_safe_json_loads(rec.exercise_results_json, {}),
+        correct_note_identifications=int(rec.correct_note_identifications or 0),
+        total_note_attempts=int(rec.total_note_attempts or 0),
+        practice_duration_seconds=int(rec.practice_duration_seconds or 0),
+        daily_history=_safe_json_loads(rec.daily_history_json, {}),
+        updated_at=rec.updated_at,
+    )
+
+
+@router.get("/fretboard/progress", response_model=GuitarFretboardProgressOut)
+def get_guitar_fretboard_progress(
+    current_user: Optional[User] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    if current_user is None:
+        return GuitarFretboardProgressOut()
+    rec = (
+        db.query(GuitarFretboardProgress)
+        .filter(GuitarFretboardProgress.user_id == current_user.id)
+        .first()
+    )
+    return _serialize_fretboard_progress(rec)
+
+
+@router.put("/fretboard/progress", response_model=GuitarFretboardProgressOut)
+def save_guitar_fretboard_progress(
+    payload: GuitarFretboardProgressUpdate,
+    current_user: Optional[User] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    if current_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required to persist guitar fretboard progress.",
+        )
+
+    rec = (
+        db.query(GuitarFretboardProgress)
+        .filter(GuitarFretboardProgress.user_id == current_user.id)
+        .first()
+    )
+    now = utcnow()
+    if not rec:
+        rec = GuitarFretboardProgress(
+            user_id=current_user.id,
+            instrument_slug="guitar",
+            current_lesson=payload.current_lesson,
+            completed_lessons_json=json.dumps(payload.completed_lessons),
+            exercise_results_json=json.dumps(payload.exercise_results),
+            correct_note_identifications=payload.correct_note_identifications,
+            total_note_attempts=payload.total_note_attempts,
+            practice_duration_seconds=payload.practice_duration_seconds,
+            daily_history_json=json.dumps(payload.daily_history),
+            updated_at=now,
+        )
+        db.add(rec)
+    else:
+        # Merge completed lessons monotonically so offline edits are never wiped
+        existing_completed = _safe_json_loads(rec.completed_lessons_json, [])
+        merged_completed = list(dict.fromkeys([*existing_completed, *payload.completed_lessons]))
+        existing_exercises = _safe_json_loads(rec.exercise_results_json, {})
+        existing_exercises.update(payload.exercise_results or {})
+        existing_daily = _safe_json_loads(rec.daily_history_json, {})
+        for day_key, entry in (payload.daily_history or {}).items():
+            if isinstance(entry, dict):
+                prev_day = existing_daily.get(day_key) if isinstance(existing_daily.get(day_key), dict) else {}
+                prev_blocks = prev_day.get("blocks_completed") or []
+                new_blocks = entry.get("blocks_completed") or entry.get("blocksCompleted") or []
+                existing_daily[day_key] = {
+                    "seconds": max(int(prev_day.get("seconds") or 0), int(entry.get("seconds") or 0)),
+                    "blocks_completed": list(dict.fromkeys([*prev_blocks, *new_blocks])),
+                    "correct_notes": max(int(prev_day.get("correct_notes") or 0), int(entry.get("correct_notes") or entry.get("correctNotes") or 0)),
+                    "exercises_completed": max(int(prev_day.get("exercises_completed") or 0), int(entry.get("exercises_completed") or entry.get("exercisesCompleted") or 0)),
+                }
+
+        rec.current_lesson = payload.current_lesson
+        rec.completed_lessons_json = json.dumps(merged_completed)
+        rec.exercise_results_json = json.dumps(existing_exercises)
+        rec.correct_note_identifications = max(
+            int(rec.correct_note_identifications or 0),
+            int(payload.correct_note_identifications or 0),
+        )
+        rec.total_note_attempts = max(
+            int(rec.total_note_attempts or 0),
+            int(payload.total_note_attempts or 0),
+        )
+        rec.practice_duration_seconds = max(
+            int(rec.practice_duration_seconds or 0),
+            int(payload.practice_duration_seconds or 0),
+        )
+        rec.daily_history_json = json.dumps(existing_daily)
+        rec.updated_at = now
+
+    db.commit()
+    db.refresh(rec)
+    return _serialize_fretboard_progress(rec)
