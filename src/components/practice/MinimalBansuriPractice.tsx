@@ -680,6 +680,7 @@ export const MinimalBansuriPractice: React.FC = () => {
 
           <PracticeDetectionControls
             instrument="bansuri"
+            saFrequencyHz={activeScale.baseFrequency}
             expectedNotes={
               activeSwaraSpec.isRest
                 ? []

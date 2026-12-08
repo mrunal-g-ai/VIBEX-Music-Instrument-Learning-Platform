@@ -4,13 +4,22 @@
  *
  * Practice Studio Detection Evaluator
  *
- * Pure signal-processing & feedback helpers for real-time microphone audio
- * and optional camera-based technique analysis.
+ * Pure signal-processing & unified exercise comparison helpers for:
+ *  - Monophonic YIN pitch detection (Guitar single notes, Piano single notes, Violin, Bansuri)
+ *  - Polyphonic FFT chromagram chord detection (Guitar chords, Piano chords)
+ *  - MediaPipe biomechanics posture/hand evaluation
+ *
  * Never fabricates accuracy scores or accepts low-confidence / noisy frames.
  */
 
 import { InstrumentType } from '../types/vibex';
 import { VisionAnalysisResult } from '../types/vision';
+import {
+  classifyChordFromChromagram,
+  extractChromagram,
+  PITCH_CLASS_NAMES,
+} from './polyphonicChordAnalyzer';
+import { PositionAssessment } from './practiceVisionOverlay';
 
 export const AUDIO_RMS_NOISE_GATE = 0.015;
 export const AUDIO_CLARITY_THRESHOLD = 0.85;
@@ -27,17 +36,24 @@ export interface AudioFrameInput {
   stepElapsedMs: number;
 }
 
+export type TimingStatus = 'On time' | 'Early' | 'Late';
+export type ComparisonResultLabel =
+  | 'Correct'
+  | 'Incorrect'
+  | 'Missed'
+  | 'Unable to detect';
+
 export interface AudioEvaluationResult {
   accepted: boolean;
   reason?: 'noise_gated' | 'low_confidence' | 'out_of_range' | 'no_target';
   status?: 'correct' | 'timing_off' | 'retry';
+  resultLabel: ComparisonResultLabel;
+  timingStatus?: TimingStatus;
+  centsDeviation?: number;
   message?: string;
   detectedNote?: string;
 }
 
-/**
- * Computes Root Mean Square (RMS) energy of a time-domain audio buffer.
- */
 export function computeAudioRms(buffer: Float32Array): number {
   if (buffer.length === 0) return 0;
   let sumSq = 0;
@@ -48,9 +64,6 @@ export function computeAudioRms(buffer: Float32Array): number {
   return Math.sqrt(sumSq / buffer.length);
 }
 
-/**
- * Normalizes a note name to its pitch class (e.g. "C#4" -> "C#", "F#" -> "F#").
- */
 export function normalizePitchClass(note: string): string {
   const cleaned = note.trim().replace(/[0-9]/g, '').toUpperCase();
   const enharmonic: Record<string, string> = {
@@ -63,15 +76,25 @@ export function normalizePitchClass(note: string): string {
   return enharmonic[cleaned] || cleaned;
 }
 
+function getPitchClassSemitone(note: string): number {
+  const norm = normalizePitchClass(note);
+  return PITCH_CLASS_NAMES.indexOf(norm as (typeof PITCH_CLASS_NAMES)[number]);
+}
+
+function computeTimingStatus(stepElapsedMs: number): TimingStatus {
+  if (stepElapsedMs < 70) return 'Early';
+  if (stepElapsedMs > 750) return 'Late';
+  return 'On time';
+}
+
 /**
- * Evaluates a single detected audio pitch frame against expected target note(s).
- * Applies RMS noise gating, YIN/MPM confidence threshold, and honest pitch/timing comparison.
+ * Evaluates a monophonic detected audio pitch frame against expected target note(s).
  */
 export function evaluateAudioDetectionFrame(
   input: AudioFrameInput
 ): AudioEvaluationResult {
   if (input.rms < AUDIO_RMS_NOISE_GATE) {
-    return { accepted: false, reason: 'noise_gated' };
+    return { accepted: false, reason: 'noise_gated', resultLabel: 'Unable to detect' };
   }
 
   if (
@@ -79,50 +102,170 @@ export function evaluateAudioDetectionFrame(
     input.detectedFreq < MIN_INSTRUMENT_FREQ_HZ ||
     input.detectedFreq > MAX_INSTRUMENT_FREQ_HZ
   ) {
-    return { accepted: false, reason: 'out_of_range' };
+    return { accepted: false, reason: 'out_of_range', resultLabel: 'Unable to detect' };
   }
 
   if (input.clarity < AUDIO_CLARITY_THRESHOLD || !input.detectedNoteName) {
-    return { accepted: false, reason: 'low_confidence' };
+    return { accepted: false, reason: 'low_confidence', resultLabel: 'Unable to detect' };
   }
 
   if (input.expectedNoteNames.length === 0) {
-    return { accepted: false, reason: 'no_target' };
+    return { accepted: false, reason: 'no_target', resultLabel: 'Unable to detect' };
   }
 
   const detectedPitchClass = normalizePitchClass(input.detectedNoteName);
   const expectedPitchClasses = input.expectedNoteNames.map(normalizePitchClass);
   const pitchMatched = expectedPitchClasses.includes(detectedPitchClass);
+  const timingStatus = computeTimingStatus(input.stepElapsedMs);
 
   if (pitchMatched && Math.abs(input.centsDeviation) <= 35) {
-    if (input.stepElapsedMs > 750) {
+    if (timingStatus === 'Late') {
       return {
         accepted: true,
         status: 'timing_off',
-        message: 'Timing is slightly off.',
+        resultLabel: 'Correct',
+        timingStatus,
+        centsDeviation: input.centsDeviation,
+        message: 'Timing is slightly late.',
         detectedNote: input.detectedNoteName,
       };
     }
     return {
       accepted: true,
       status: 'correct',
+      resultLabel: 'Correct',
+      timingStatus,
+      centsDeviation: input.centsDeviation,
       message: `Correct note (${input.detectedNoteName}).`,
       detectedNote: input.detectedNoteName,
     };
   }
 
+  // Pitch direction hint when slightly flat/sharp or adjacent semitone
+  let directionHint = `Try the note again (heard ${input.detectedNoteName}).`;
+  if (pitchMatched) {
+    directionHint =
+      input.centsDeviation < 0
+        ? 'Play the next note slightly higher.'
+        : 'Play the next note slightly lower.';
+  } else {
+    const detIdx = getPitchClassSemitone(input.detectedNoteName);
+    const expIdx = getPitchClassSemitone(input.expectedNoteNames[0]);
+    if (detIdx >= 0 && expIdx >= 0) {
+      const diff = (expIdx - detIdx + 12) % 12;
+      if (diff > 0 && diff <= 5) {
+        directionHint = 'Play the next note slightly higher.';
+      } else if (diff >= 7) {
+        directionHint = 'Play the next note slightly lower.';
+      }
+    }
+  }
+
   return {
     accepted: true,
     status: 'retry',
-    message: `Try the note again (heard ${input.detectedNoteName}).`,
+    resultLabel: 'Incorrect',
+    timingStatus,
+    centsDeviation: input.centsDeviation,
+    message: directionHint,
     detectedNote: input.detectedNoteName,
   };
 }
 
 /**
- * Extracts concise, honest technique feedback from a real VisionAnalysisResult.
- * Never fabricates posture scores or claims invisible details.
+ * Evaluates polyphonic chord audio (Guitar chords / Piano chords) using FFT chromagram matching.
  */
+export function evaluatePolyphonicChordFrame(opts: {
+  magnitudes: Float32Array;
+  sampleRate: number;
+  expectedNoteNames: string[];
+  stepElapsedMs: number;
+}): AudioEvaluationResult {
+  const chroma = extractChromagram(opts.magnitudes, opts.sampleRate);
+  if (!chroma.isVoiced || opts.expectedNoteNames.length === 0) {
+    return { accepted: false, reason: 'noise_gated', resultLabel: 'Unable to detect' };
+  }
+
+  const expectedClasses = Array.from(
+    new Set(opts.expectedNoteNames.map(normalizePitchClass))
+  );
+  const candidate = classifyChordFromChromagram(chroma);
+
+  // Check energy concentration across expected pitch classes
+  const matchedClasses = expectedClasses.filter((cls) => {
+    const idx = PITCH_CLASS_NAMES.indexOf(cls as (typeof PITCH_CLASS_NAMES)[number]);
+    return idx >= 0 && chroma.bins[idx] >= 0.14;
+  });
+
+  const coverageRatio = matchedClasses.length / expectedClasses.length;
+  const timingStatus = computeTimingStatus(opts.stepElapsedMs);
+  const detectedSummary = candidate ? candidate.displayName : matchedClasses.join('+') || 'Chord';
+
+  if (coverageRatio >= 0.66) {
+    return {
+      accepted: true,
+      status: timingStatus === 'Late' ? 'timing_off' : 'correct',
+      resultLabel: 'Correct',
+      timingStatus,
+      message:
+        timingStatus === 'Late'
+          ? `Chord matched (${detectedSummary}) — timing slightly late.`
+          : `Correct chord (${detectedSummary}).`,
+      detectedNote: detectedSummary,
+    };
+  }
+
+  if (!candidate || candidate.confidence < 0.45) {
+    return { accepted: false, reason: 'low_confidence', resultLabel: 'Unable to detect' };
+  }
+
+  return {
+    accepted: true,
+    status: 'retry',
+    resultLabel: 'Incorrect',
+    timingStatus,
+    message: `Heard ${candidate.displayName} — check chord fingering.`,
+    detectedNote: candidate.displayName,
+  };
+}
+
+/**
+ * Combines audio & vision results without ever marking a note Correct from camera alone,
+ * and reports uncertainty when audio and vision disagree.
+ */
+export function combineAudioAndVisionEvaluation(
+  audioEval: AudioEvaluationResult,
+  visionPosition: PositionAssessment
+): {
+  resultLabel: ComparisonResultLabel;
+  message: string;
+} {
+  if (!audioEval.accepted) {
+    return {
+      resultLabel: 'Unable to detect',
+      message:
+        visionPosition === 'Needs Adjustment' || visionPosition === 'Incorrect'
+          ? 'Adjust posture — play note to verify audio.'
+          : 'Listening for note audio...',
+    };
+  }
+
+  if (
+    audioEval.resultLabel === 'Correct' &&
+    (visionPosition === 'Needs Adjustment' || visionPosition === 'Incorrect')
+  ) {
+    return {
+      resultLabel: 'Correct',
+      message: 'Pitch matched, though camera suggests adjusting posture/hand position.',
+    };
+  }
+
+  return {
+    resultLabel: audioEval.resultLabel,
+    message: audioEval.message || '',
+  };
+}
+
 export function formatConciseVisionFeedback(
   instrument: InstrumentType,
   analysis: VisionAnalysisResult

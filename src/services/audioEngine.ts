@@ -279,6 +279,16 @@ export class VibexAudioEngine {
     }
   }
 
+  public getAudioLinearMagnitudes(out: Float32Array): void {
+    if (!this.analyser) return;
+    const len = Math.min(out.length, this.analyser.frequencyBinCount);
+    const bytes = new Uint8Array(len);
+    this.analyser.getByteFrequencyData(bytes);
+    for (let i = 0; i < len; i++) {
+      out[i] = bytes[i] / 255;
+    }
+  }
+
   // =========================================================================
   // YIN PITCH DETECTION ALGORITHM (de Cheveigné & Kawahara, 2002)
   // Sub-cent accurate fundamental frequency estimation

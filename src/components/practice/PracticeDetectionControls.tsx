@@ -13,9 +13,14 @@ import { Camera, CameraOff, Maximize2, Mic, MicOff, Minimize2, Move, X } from 'l
 import { InstrumentType } from '../../types/vibex';
 import { VibexAudioEngine } from '../../services/audioEngine';
 import {
+  combineAudioAndVisionEvaluation,
+  ComparisonResultLabel,
   computeAudioRms,
   evaluateAudioDetectionFrame,
+  evaluatePolyphonicChordFrame,
+  TimingStatus,
 } from '../../services/practiceDetectionEvaluator';
+import { detectMicrotonalSwara } from '../../services/polyphonicChordAnalyzer';
 import {
   DynamicMediaPipeLoader,
   VisionBiomechanicsService,
@@ -37,6 +42,8 @@ export interface PracticeDetectionControlsProps {
   expectedNotes: string[];
   /** Human-readable expected note/finger target for comparison inside the camera preview */
   expectedTargetLabel?: string;
+  /** Sa reference frequency in Hz for Bansuri swara comparison (default C4 = 261.63 Hz) */
+  saFrequencyHz?: number;
   /** Timestamp (performance.now()) when the current step started */
   stepStartedAtMs: number;
 }
@@ -46,10 +53,19 @@ interface FeedbackBadgeState {
   message: string;
 }
 
+interface LiveNoteStatus {
+  expected: string;
+  detected: string;
+  centsDeviation?: number;
+  timing?: TimingStatus;
+  result: ComparisonResultLabel;
+}
+
 export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps> = ({
   instrument,
   expectedNotes,
   expectedTargetLabel,
+  saFrequencyHz = 261.63,
   stepStartedAtMs,
 }) => {
   // Microphone state
@@ -90,12 +106,16 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     })
   );
 
-  // Temporary feedback pill near controls
+  // Temporary feedback pill near controls & compact live note status
   const [feedback, setFeedback] = useState<FeedbackBadgeState | null>(null);
+  const [liveNoteStatus, setLiveNoteStatus] = useState<LiveNoteStatus | null>(null);
 
   const feedbackTimeoutRef = useRef<number | null>(null);
   const audioLoopRef = useRef<number | null>(null);
   const audioBufferRef = useRef<Float32Array>(new Float32Array(2048));
+  const magBufferRef = useRef<Float32Array>(new Float32Array(1024));
+  const visionPositionRef = useRef(visionStatus.position);
+  visionPositionRef.current = visionStatus.position;
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -186,32 +206,76 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     const sampleRate = ctx.sampleRate || 44100;
 
     audioLoopRef.current = window.setInterval(() => {
-      const buf = audioBufferRef.current;
-      engine.getAudioTimeData(buf);
-      const rms = computeAudioRms(buf);
-      const { frequency, clarity } = engine.detectPitchYIN(buf, sampleRate, 0.15);
-      const noteInfo = frequency ? engine.frequencyToNote(frequency) : null;
+      const targets = expectedNotesRef.current;
+      const elapsed = Math.max(0, performance.now() - stepStartedRef.current);
 
-      const evalRes = evaluateAudioDetectionFrame({
-        rms,
-        detectedFreq: frequency,
-        clarity,
-        detectedNoteName: noteInfo?.noteName || null,
-        centsDeviation: noteInfo?.centsDeviation ?? 999,
-        expectedNoteNames: expectedNotesRef.current,
-        stepElapsedMs: Math.max(0, performance.now() - stepStartedRef.current),
-      });
+      let evalRes;
+      let detectedDisplay = '—';
+      let centsVal: number | undefined;
 
-      if (evalRes.accepted && evalRes.message) {
-        pushFeedback({
-          tone:
-            evalRes.status === 'correct'
-              ? 'good'
-              : evalRes.status === 'timing_off'
-              ? 'warn'
-              : 'bad',
-          message: evalRes.message,
+      if (targets.length > 1) {
+        // Polyphonic chord detection (Guitar chords / Piano chords)
+        const mags = magBufferRef.current;
+        engine.getAudioLinearMagnitudes(mags);
+        evalRes = evaluatePolyphonicChordFrame({
+          magnitudes: mags,
+          sampleRate,
+          expectedNoteNames: targets,
+          stepElapsedMs: elapsed,
         });
+        detectedDisplay = evalRes.detectedNote || '—';
+      } else {
+        // Monophonic YIN pitch detection
+        const buf = audioBufferRef.current;
+        engine.getAudioTimeData(buf);
+        const rms = computeAudioRms(buf);
+        const { frequency, clarity } = engine.detectPitchYIN(buf, sampleRate, 0.15);
+        const noteInfo = frequency ? engine.frequencyToNote(frequency) : null;
+
+        evalRes = evaluateAudioDetectionFrame({
+          rms,
+          detectedFreq: frequency,
+          clarity,
+          detectedNoteName: noteInfo?.noteName || null,
+          centsDeviation: noteInfo?.centsDeviation ?? 999,
+          expectedNoteNames: targets,
+          stepElapsedMs: elapsed,
+        });
+
+        centsVal = evalRes.centsDeviation;
+        if (evalRes.accepted && noteInfo?.noteName) {
+          if (instrument === 'bansuri' && frequency) {
+            const swara = detectMicrotonalSwara(frequency, saFrequencyHz);
+            detectedDisplay = swara ? `${noteInfo.noteName} (${swara.swaraName})` : noteInfo.noteName;
+          } else {
+            detectedDisplay = noteInfo.noteName;
+          }
+        }
+      }
+
+      if (evalRes.accepted) {
+        const unified = combineAudioAndVisionEvaluation(
+          evalRes,
+          visionPositionRef.current
+        );
+        setLiveNoteStatus({
+          expected: targets.join('+') || '—',
+          detected: detectedDisplay,
+          centsDeviation: centsVal,
+          timing: evalRes.timingStatus,
+          result: unified.resultLabel,
+        });
+        if (unified.message) {
+          pushFeedback({
+            tone:
+              evalRes.status === 'correct'
+                ? 'good'
+                : evalRes.status === 'timing_off'
+                ? 'warn'
+                : 'bad',
+            message: unified.message,
+          });
+        }
       }
     }, 110);
 
@@ -221,7 +285,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
         audioLoopRef.current = null;
       }
     };
-  }, [isMicActive, pushFeedback]);
+  }, [isMicActive, instrument, saFrequencyHz, pushFeedback]);
 
   // Real-time MediaPipe Hands + Pose inference + canvas overlay while camera is active
   useEffect(() => {
@@ -497,6 +561,39 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
       >
         <Camera className="w-4 h-4" />
       </button>
+
+      {/* Compact Real-Time Musical Note Status (shown when Mic is active) */}
+      {isMicActive && liveNoteStatus && (
+        <div
+          data-testid="practice-note-status"
+          className="flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/18 text-[11px] font-bold text-white/90"
+        >
+          <span>
+            Expected: <strong className="text-[#BAE6FD]">{liveNoteStatus.expected}</strong>
+          </span>
+          <span>
+            Detected: <strong className="text-white">{liveNoteStatus.detected}</strong>
+          </span>
+          {typeof liveNoteStatus.centsDeviation === 'number' && (
+            <span>
+              ({liveNoteStatus.centsDeviation >= 0 ? '+' : ''}
+              {liveNoteStatus.centsDeviation} cents)
+            </span>
+          )}
+          {liveNoteStatus.timing && <span>· {liveNoteStatus.timing}</span>}
+          <span
+            className={
+              liveNoteStatus.result === 'Correct'
+                ? 'text-[#78C681] font-black'
+                : liveNoteStatus.result === 'Incorrect'
+                ? 'text-[#F4607B] font-black'
+                : 'text-white/75 font-black'
+            }
+          >
+            · {liveNoteStatus.result}
+          </span>
+        </div>
+      )}
 
       {/* Concise Temporary Detection Feedback Pill */}
       {feedback && (

@@ -5,8 +5,10 @@ import path from 'node:path';
 import {
   AUDIO_CLARITY_THRESHOLD,
   AUDIO_RMS_NOISE_GATE,
+  combineAudioAndVisionEvaluation,
   computeAudioRms,
   evaluateAudioDetectionFrame,
+  evaluatePolyphonicChordFrame,
   formatConciseVisionFeedback,
 } from '../src/services/practiceDetectionEvaluator';
 import { VisionAnalysisResult } from '../src/types/vision';
@@ -138,4 +140,37 @@ test('All 4 Minimal Practice Studios include PracticeDetectionControls', () => {
     const src = fs.readFileSync(path.resolve(process.cwd(), f), 'utf8');
     assert.match(src, /<PracticeDetectionControls/);
   }
+});
+
+test('Polyphonic chord evaluator & unified audio-vision combiner work accurately', () => {
+  // Synthetic FFT magnitudes peaking at C4 (261.63 Hz), E4 (329.63 Hz), G4 (392 Hz)
+  const sampleRate = 44100;
+  const numBins = 1024;
+  const binRes = sampleRate / (numBins * 2);
+  const mags = new Float32Array(numBins);
+  [261.63, 329.63, 392.0].forEach((freq) => {
+    const bin = Math.round(freq / binRes);
+    mags[bin] = 0.9;
+  });
+
+  const chordRes = evaluatePolyphonicChordFrame({
+    magnitudes: mags,
+    sampleRate,
+    expectedNoteNames: ['C4', 'E4', 'G4'],
+    stepElapsedMs: 240,
+  });
+  assert.equal(chordRes.accepted, true);
+  assert.equal(chordRes.resultLabel, 'Correct');
+
+  // Never mark Correct from vision alone when audio is unaccepted
+  const visionOnly = combineAudioAndVisionEvaluation(
+    { accepted: false, reason: 'noise_gated', resultLabel: 'Unable to detect' },
+    'Correct'
+  );
+  assert.equal(visionOnly.resultLabel, 'Unable to detect');
+
+  // Report posture adjustment when audio matches but vision flags adjustment
+  const mixed = combineAudioAndVisionEvaluation(chordRes, 'Needs Adjustment');
+  assert.equal(mixed.resultLabel, 'Correct');
+  assert.match(mixed.message, /adjusting posture/i);
 });
