@@ -442,22 +442,10 @@ async function requestJson<T>(
     }
 
     if (!response.ok) {
-      let detail = response.statusText || `HTTP ${response.status}`;
-      if (typeof parsed === 'object' && parsed !== null && 'detail' in parsed) {
-        const rawDetail = (parsed as { detail: unknown }).detail;
-        if (typeof rawDetail === 'string') {
-          detail = rawDetail;
-        } else if (
-          typeof rawDetail === 'object' &&
-          rawDetail !== null &&
-          'message' in rawDetail &&
-          typeof (rawDetail as { message: unknown }).message === 'string'
-        ) {
-          detail = (rawDetail as { message: string }).message;
-        } else {
-          detail = JSON.stringify(rawDetail);
-        }
-      }
+      const detail =
+        typeof parsed === 'object' && parsed !== null && 'detail' in parsed
+          ? String((parsed as { detail: unknown }).detail)
+          : response.statusText || `HTTP ${response.status}`;
       return {
         ok: false,
         status: response.status,
@@ -1460,53 +1448,6 @@ export async function saveGuitarFretboardProgress(
   return fetchGuitarFretboardProgress();
 }
 
-export interface MentorChatHistoryPayloadItem {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-export interface MentorChatPayload {
-  instrument: InstrumentType;
-  mentorName: 'Vibe' | 'Echo';
-  message: string;
-  screenName?: string;
-  practiceCategory?: string;
-  selectedExercise?: string;
-  selectedSong?: string;
-  currentLesson?: string;
-  currentStep?: string;
-  history?: MentorChatHistoryPayloadItem[];
-}
-
-export interface MentorChatReply {
-  mentor_name: string;
-  response: string;
-  recommended_exercise?: string;
-  actionable_tip: string;
-  provider: string;
-}
-
-export async function sendMentorChat(
-  payload: MentorChatPayload
-): Promise<ApiResult<MentorChatReply>> {
-  return requestJson<MentorChatReply>('/api/ai-mentor/chat', {
-    method: 'POST',
-    timeoutMs: 15000,
-    body: {
-      instrument: payload.instrument,
-      mentor_name: payload.mentorName,
-      message: payload.message,
-      screen_name: payload.screenName,
-      practice_category: payload.practiceCategory,
-      selected_exercise: payload.selectedExercise,
-      selected_song: payload.selectedSong,
-      current_lesson: payload.currentLesson,
-      current_step: payload.currentStep,
-      history: payload.history,
-    },
-  });
-}
-
 export const vibexApiClient = {
   API_BASE_URL,
   getAuthToken,
@@ -1530,7 +1471,6 @@ export const vibexApiClient = {
   saveLessonProgress,
   fetchGuitarFretboardProgress,
   saveGuitarFretboardProgress,
-  sendMentorChat,
   adminCreateLesson,
   adminCreateSong,
   adminCreateMedia,

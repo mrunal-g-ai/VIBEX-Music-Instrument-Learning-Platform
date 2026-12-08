@@ -433,25 +433,13 @@ class AudioPitchAnalysisResponse(BaseModel):
     feedback_tip: str
 
 
-class MentorChatHistoryItem(BaseModel):
-    role: str
-    content: str
-
-
 class MentorChatRequest(BaseModel):
     instrument: str
-    mentor_name: Optional[str] = None
-    screen_name: Optional[str] = None
-    practice_category: Optional[str] = None
-    selected_exercise: Optional[str] = None
-    selected_song: Optional[str] = None
     current_lesson: Optional[str] = None
-    current_step: Optional[str] = None
     question_or_context: Optional[str] = None
     message: Optional[str] = None
     user_message: Optional[str] = None
     recent_accuracy: Optional[float] = None
-    history: Optional[List[MentorChatHistoryItem]] = None
 
     @model_validator(mode="after")
     def resolve_prompt(self) -> "MentorChatRequest":
