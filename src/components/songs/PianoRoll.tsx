@@ -169,14 +169,6 @@ export const PianoRoll: React.FC<PianoRollProps> = ({
             Music Sheet
           </button>
         </div>
-
-        {nextNote ? (
-          <span className="hidden md:inline-flex px-2.5 py-0.5 rounded-full bg-[#594EAD]/75 border border-white/15 text-[#F6D781] tabular-nums">
-            Next: {nextNote.pitch} {nextNote.finger ? `· Finger ${nextNote.finger}` : ''}
-          </span>
-        ) : (
-          <span className="hidden md:inline-block w-12" />
-        )}
       </div>
 
       {/* Synchronized Scrollable Area on Mobile (Tiles + Keybed align 1:1) */}

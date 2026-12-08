@@ -485,7 +485,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
       className="fixed inset-0 z-50 overflow-hidden bg-gradient-to-b from-[#23145B] via-[#341E7A] to-[#261458] text-white flex flex-col justify-between select-none"
     >
       {/* Sculpted Glowing Violet/Pink Edge Clouds & Subtle Note Accents */}
-      <DreamyCloudBackdrop hideFloatingNotes={instrument === 'guitar'} />
+      <DreamyCloudBackdrop hideFloatingNotes={instrument === 'guitar' || instrument === 'keyboard'} />
 
       {/* Mobile Portrait Rotate-Your-Phone Prompt for Guitar Play-Along */}
       {instrument === 'guitar' && isPortraitMobile && !dismissedRotatePrompt && (
@@ -566,18 +566,20 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
           </span>
         </div>
 
-        {/* Right Controls: Speed + Settings + Fullscreen */}
+        {/* Right Controls: Speed (hidden on minimal Piano header; available in Settings) + Settings + Fullscreen */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button
-            type="button"
-            data-testid="header-speed-pill"
-            onClick={cycleSpeed}
-            title="Cycle speed"
-            className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#463694]/85 hover:bg-[#594EAD] border border-white/20 text-xs font-extrabold tabular-nums transition-colors"
-          >
-            <span>{speed}×</span>
-            <ChevronDown className="w-3.5 h-3.5 opacity-80" />
-          </button>
+          {instrument !== 'keyboard' && (
+            <button
+              type="button"
+              data-testid="header-speed-pill"
+              onClick={cycleSpeed}
+              title="Cycle speed"
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#463694]/85 hover:bg-[#594EAD] border border-white/20 text-xs font-extrabold tabular-nums transition-colors"
+            >
+              <span>{speed}×</span>
+              <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+            </button>
+          )}
 
           {instrument !== 'guitar' && (
             <button
@@ -698,6 +700,8 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
             onToggleMic={() => void toggleMic()}
             compact={instrument === 'guitar'}
             hideLoopButton={instrument === 'guitar'}
+            hideRestartButton={instrument === 'keyboard'}
+            hideSpeedButton={instrument === 'keyboard'}
           />
         </div>
 
@@ -708,7 +712,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
             isListeningMic={micActive}
             isPlaying={isPlaying}
             lastDetectedNote={lastDetectedNote}
-            conciseMicStatus={instrument === 'guitar'}
+            conciseMicStatus={instrument === 'guitar' || instrument === 'keyboard'}
           />
         </div>
       </footer>

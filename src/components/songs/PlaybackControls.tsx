@@ -36,6 +36,10 @@ interface PlaybackControlsProps {
   compact?: boolean;
   /** Hides loop button from the main bar when moved to settings (used exclusively for simplified Guitar UI) */
   hideLoopButton?: boolean;
+  /** Hides separate restart button (used for minimal Piano Song bar) */
+  hideRestartButton?: boolean;
+  /** Hides speed button from bottom bar (used for minimal Piano Song bar) */
+  hideSpeedButton?: boolean;
 }
 
 const SPEEDS = [0.5, 0.75, 1, 1.25];
@@ -58,6 +62,8 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
   onToggleMic,
   compact = false,
   hideLoopButton = false,
+  hideRestartButton = false,
+  hideSpeedButton = false,
 }) => {
   const safeDuration = Math.max(durationSec, 1);
   const clampedTime = Math.max(0, Math.min(safeDuration, currentTimeSec));
@@ -114,7 +120,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
 
       {/* Compact Utility Controls */}
       <div className="flex items-center gap-1.5 shrink-0">
-        {!compact && (
+        {!compact && !hideRestartButton && (
           <button
             type="button"
             onClick={onRestart}
@@ -142,7 +148,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
           </button>
         )}
 
-        {!compact && (
+        {!compact && !hideSpeedButton && (
           <button
             type="button"
             onClick={() => {
