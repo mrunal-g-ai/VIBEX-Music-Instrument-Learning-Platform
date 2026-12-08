@@ -2,14 +2,15 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Bansuri Falling-Swara Tile Interface & 6-Hole Bamboo Flute
+ * Final Bansuri Falling-Tile Song Studio
  *
  * Renders 8 vertical falling-swara lanes (Sa, Re, Ga, Ma, Pa, Dha, Ni, Sa'),
- * a glowing horizontal hit line, and a realistic 6-hole bamboo Bansuri
- * with blue glowing covered-hole indicators synchronized to playback.
+ * a glowing horizontal hit line, a realistic 6-hole bamboo Bansuri with
+ * translucent blue/cyan shaded finger-coverage visualization over the exact
+ * covered holes, and a compact Current / Next Swara + finger-count indicator.
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { ArrangementNote, NoteFeedbackState } from '../../types/songs';
 
 interface BansuriFingeringGuideProps {
@@ -50,7 +51,6 @@ export function resolveSwaraLaneIndex(note: ArrangementNote): number {
   if (raw.startsWith('Pa')) return 4;
   if (raw.startsWith('Dha')) return 5;
   if (raw.startsWith('Ni')) return 6;
-  // Fallback by MIDI semitone relative to C4 (60)
   const rel = ((note.midi - 60) % 12 + 12) % 12;
   if (note.midi >= 72 && rel === 0) return 7;
   if (rel <= 1) return 0;
@@ -62,6 +62,21 @@ export function resolveSwaraLaneIndex(note: ArrangementNote): number {
   return 6;
 }
 
+export function formatFingerCoverageLabel(holes: number[]): string {
+  const fullCount = holes.filter((v) => v >= 0.9).length;
+  const halfCount = holes.filter((v) => v > 0.1 && v < 0.9).length;
+  if (halfCount > 0 && fullCount === 0) {
+    return '1 finger – half hole covered';
+  }
+  const total = fullCount + halfCount;
+  const fingerWord = total === 1 ? 'finger' : 'fingers';
+  const holeWord = total === 1 ? 'hole' : 'holes';
+  if (halfCount > 0) {
+    return `${total} ${fingerWord} – ${fullCount} full + ${halfCount} half ${holeWord} covered`;
+  }
+  return `${total} ${fingerWord} – ${total} ${holeWord} covered`;
+}
+
 export const BansuriFingeringGuide: React.FC<BansuriFingeringGuideProps> = ({
   notes,
   currentTimeSec,
@@ -69,7 +84,6 @@ export const BansuriFingeringGuide: React.FC<BansuriFingeringGuideProps> = ({
   activeNoteIndex,
   onTapNote,
 }) => {
-  const [viewMode, setViewMode] = useState<'tiles' | 'sheet'>('tiles');
   const LOOKAHEAD_SEC = 4.0;
   const LOOKBEHIND_SEC = 0.6;
 
@@ -82,214 +96,196 @@ export const BansuriFingeringGuide: React.FC<BansuriFingeringGuideProps> = ({
       });
   }, [notes, currentTimeSec]);
 
-  const currentNote = useMemo(() => {
-    if (activeNoteIndex !== null && notes[activeNoteIndex]) return notes[activeNoteIndex];
-    return (
-      visibleNotes.find(
-        ({ note }) =>
-          currentTimeSec >= note.startTimeSec - 0.1 &&
-          currentTimeSec <= note.startTimeSec + note.durationSec
-      )?.note || visibleNotes[0]?.note || null
-    );
-  }, [activeNoteIndex, notes, visibleNotes, currentTimeSec]);
+  const { currentNote, nextNote } = useMemo(() => {
+    if (notes.length === 0) return { currentNote: null, nextNote: null };
+    let curIdx = -1;
+    if (activeNoteIndex !== null && notes[activeNoteIndex]) {
+      curIdx = activeNoteIndex;
+    } else {
+      curIdx = notes.findIndex(
+        (n) => currentTimeSec >= n.startTimeSec - 0.1 && currentTimeSec <= n.startTimeSec + n.durationSec
+      );
+      if (curIdx < 0) {
+        curIdx = notes.findIndex((n) => n.startTimeSec >= currentTimeSec - 0.1);
+      }
+      if (curIdx < 0) curIdx = 0;
+    }
+    return {
+      currentNote: notes[curIdx] || null,
+      nextNote: notes[curIdx + 1] || null,
+    };
+  }, [activeNoteIndex, notes, currentTimeSec]);
 
   const holes = currentNote?.holes && currentNote.holes.length === 6 ? currentNote.holes : DEFAULT_HOLES;
+  const coverageLabel = formatFingerCoverageLabel(holes);
+
+  // Compute contiguous covered-hole shaded span(s) aligned to actual hole positions
+  const shadedSpans = useMemo(() => {
+    const spans: Array<{ leftPct: number; widthPct: number }> = [];
+    let startIdx: number | null = null;
+    for (let i = 0; i <= holes.length; i++) {
+      const covered = i < holes.length && holes[i] > 0.1;
+      if (covered && startIdx === null) {
+        startIdx = i;
+      } else if (!covered && startIdx !== null) {
+        const endIdx = i - 1;
+        const leftPct = FLUTE_HOLE_X_PCT[startIdx] - 2.9;
+        const rightPct = FLUTE_HOLE_X_PCT[endIdx] + 2.9;
+        spans.push({ leftPct, widthPct: rightPct - leftPct });
+        startIdx = null;
+      }
+    }
+    return spans;
+  }, [holes]);
 
   return (
     <div
       data-testid="bansuri-fingering-stage"
-      className="flex-1 min-h-0 w-full flex flex-col gap-2 select-none"
+      className="flex-1 min-h-0 w-full flex flex-col select-none"
     >
-      {/* Top-right Tiles | Music Sheet Switch */}
-      <div className="flex items-center justify-end px-1 shrink-0">
-        <div className="inline-flex items-center rounded-full bg-[#1C1245]/90 border border-[#A48BFF]/35 p-0.5 text-xs font-bold">
-          <button
-            type="button"
-            data-testid="bansuri-mode-tiles"
-            onClick={() => setViewMode('tiles')}
-            className={`px-3.5 py-1 rounded-full transition-colors ${
-              viewMode === 'tiles'
-                ? 'bg-gradient-to-r from-cyan-500 to-purple-500 text-white shadow-sm'
-                : 'text-white/70 hover:text-white'
-            }`}
+      <div
+        data-testid="bansuri-falling-tiles-view"
+        className="flex-1 min-h-[280px] w-full rounded-[26px] bg-gradient-to-b from-[#0E0824] via-[#170E3C] to-[#10092A] border border-[#A48BFF]/45 shadow-[inset_0_1px_24px_rgba(139,92,246,0.22),0_18px_46px_rgba(10,6,34,0.65)] flex flex-col overflow-hidden"
+      >
+        {/* Compact Current & Next Swara Indicator */}
+        {currentNote && (
+          <div
+            data-testid="bansuri-current-next-bar"
+            className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#140C33]/85 border-b border-white/10 text-xs font-semibold text-white/90 shrink-0"
           >
-            Tiles
-          </button>
-          <button
-            type="button"
-            data-testid="bansuri-mode-sheet"
-            onClick={() => setViewMode('sheet')}
-            className={`px-3.5 py-1 rounded-full transition-colors ${
-              viewMode === 'sheet'
-                ? 'bg-gradient-to-r from-cyan-500 to-purple-500 text-white shadow-sm'
-                : 'text-white/70 hover:text-white'
-            }`}
-          >
-            Music Sheet
-          </button>
-        </div>
-      </div>
-
-      {viewMode === 'tiles' ? (
-        <div
-          data-testid="bansuri-falling-tiles-view"
-          className="flex-1 min-h-[280px] w-full rounded-[26px] bg-gradient-to-b from-[#10092A] via-[#191042] to-[#120A2E] border border-[#A48BFF]/45 shadow-[inset_0_1px_24px_rgba(139,92,246,0.22),0_18px_46px_rgba(10,6,34,0.6)] flex flex-col overflow-hidden"
-        >
-          {/* Falling Swara Lanes */}
-          <div className="relative flex-1 min-h-[180px] w-full overflow-hidden">
-            {/* 8 Vertical Translucent Lanes */}
-            <div className="absolute inset-0 grid grid-cols-8 pointer-events-none">
-              {BANSURI_SWARA_LANES.map((lane) => (
-                <div
-                  key={lane.id}
-                  className="border-r border-white/10 last:border-r-0 flex flex-col justify-end items-center pb-2"
-                >
-                  <span className="text-[11px] font-bold text-white/45 tracking-wide">
-                    {lane.label}
-                  </span>
-                </div>
-              ))}
+            <div className="flex items-center gap-2.5">
+              <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-bold">
+                Now: {currentNote.swara || currentNote.noteName} ({currentNote.pitch})
+              </span>
+              {nextNote && (
+                <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/35 text-purple-200">
+                  Next: {nextNote.swara || nextNote.noteName} ({nextNote.pitch})
+                </span>
+              )}
             </div>
+            <span
+              data-testid="bansuri-finger-coverage-label"
+              className="px-2.5 py-0.5 rounded-full bg-cyan-400/15 border border-cyan-300/35 text-cyan-100 font-bold"
+            >
+              {coverageLabel}
+            </span>
+          </div>
+        )}
 
-            {/* Falling Swara Tiles */}
-            {visibleNotes.map(({ note, idx }) => {
-              const laneIdx = resolveSwaraLaneIndex(note);
-              const lane = BANSURI_SWARA_LANES[laneIdx];
-              const timeToHit = note.startTimeSec - currentTimeSec;
-              // Hit line is at bottom (92% of lane height); future notes fall from top
-              const bottomPct = Math.max(4, Math.min(96, 8 + (timeToHit / LOOKAHEAD_SEC) * 86));
-              const heightPct = Math.max(10, Math.min(34, (note.durationSec / LOOKAHEAD_SEC) * 86));
-              const isNow =
-                activeNoteIndex === idx ||
-                (currentTimeSec >= note.startTimeSec - 0.1 &&
-                  currentTimeSec <= note.startTimeSec + note.durationSec);
-              const state = feedbackMap.get(idx);
+        {/* Falling Swara Lanes */}
+        <div className="relative flex-1 min-h-[180px] w-full overflow-hidden">
+          <div className="absolute inset-0 grid grid-cols-8 pointer-events-none">
+            {BANSURI_SWARA_LANES.map((lane) => (
+              <div
+                key={lane.id}
+                className="border-r border-white/10 last:border-r-0 flex flex-col justify-end items-center pb-2"
+              >
+                <span className="text-[11px] font-bold text-white/50 tracking-wide">
+                  {lane.label}
+                </span>
+              </div>
+            ))}
+          </div>
 
-              let tileClass = lane.isCyan
-                ? 'bg-gradient-to-b from-cyan-400/90 to-blue-600/90 border-cyan-300 shadow-[0_0_16px_rgba(34,211,238,0.55)]'
-                : 'bg-gradient-to-b from-purple-500/90 to-fuchsia-600/90 border-fuchsia-300 shadow-[0_0_16px_rgba(217,70,239,0.55)]';
+          {visibleNotes.map(({ note, idx }) => {
+            const laneIdx = resolveSwaraLaneIndex(note);
+            const lane = BANSURI_SWARA_LANES[laneIdx];
+            const timeToHit = note.startTimeSec - currentTimeSec;
+            const bottomPct = Math.max(4, Math.min(96, 8 + (timeToHit / LOOKAHEAD_SEC) * 86));
+            const heightPct = Math.max(10, Math.min(34, (note.durationSec / LOOKAHEAD_SEC) * 86));
+            const isNow =
+              activeNoteIndex === idx ||
+              (currentTimeSec >= note.startTimeSec - 0.1 &&
+                currentTimeSec <= note.startTimeSec + note.durationSec);
+            const state = feedbackMap.get(idx);
 
-              if (state === 'correct') {
-                tileClass = 'bg-gradient-to-b from-emerald-400 to-green-600 border-emerald-200 shadow-[0_0_18px_rgba(34,197,94,0.8)]';
-              } else if (state === 'missed') {
-                tileClass = 'bg-gradient-to-b from-rose-500 to-red-700 border-rose-300 shadow-[0_0_18px_rgba(239,68,68,0.8)]';
-              } else if (state === 'timing_warn') {
-                tileClass = 'bg-gradient-to-b from-slate-400 to-slate-600 border-slate-300 opacity-80';
-              } else if (isNow) {
-                tileClass = `${tileClass} ring-2 ring-amber-300 shadow-[0_0_22px_rgba(250,204,21,0.9)]`;
-              }
+            let tileClass = lane.isCyan
+              ? 'bg-gradient-to-b from-cyan-400/90 to-blue-600/90 border-cyan-300 shadow-[0_0_16px_rgba(34,211,238,0.55)]'
+              : 'bg-gradient-to-b from-purple-500/90 to-fuchsia-600/90 border-fuchsia-300 shadow-[0_0_16px_rgba(217,70,239,0.55)]';
 
-              return (
-                <button
-                  key={`${idx}-${note.startTimeSec}-${note.midi}`}
-                  type="button"
-                  data-testid={`bansuri-tile-${idx}`}
-                  data-active={isNow ? 'true' : 'false'}
-                  onClick={() => onTapNote(note)}
-                  style={{
-                    left: `calc(${(laneIdx / 8) * 100}% + 6px)`,
-                    width: `calc(${100 / 8}% - 12px)`,
-                    bottom: `${bottomPct}%`,
-                    height: `${heightPct}%`,
-                  }}
-                  className={`absolute rounded-xl border text-white font-extrabold text-xs sm:text-sm flex items-center justify-center transition-shadow cursor-pointer ${tileClass}`}
-                >
-                  {note.swara || lane.label}
-                </button>
-              );
-            })}
+            if (state === 'correct') {
+              tileClass = 'bg-gradient-to-b from-emerald-400 to-green-600 border-emerald-200 shadow-[0_0_18px_rgba(34,197,94,0.8)]';
+            } else if (state === 'missed') {
+              tileClass = 'bg-gradient-to-b from-rose-500 to-red-700 border-rose-300 shadow-[0_0_18px_rgba(239,68,68,0.8)]';
+            } else if (state === 'timing_warn') {
+              tileClass = 'bg-gradient-to-b from-slate-400 to-slate-600 border-slate-300 opacity-80';
+            } else if (isNow) {
+              tileClass = `${tileClass} ring-2 ring-amber-300 shadow-[0_0_22px_rgba(250,204,21,0.9)]`;
+            }
 
-            {/* Bright Horizontal Hit Line */}
-            <div
-              aria-hidden="true"
-              className="absolute left-0 right-0 bottom-[8%] h-[3px] bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-cyan-400 shadow-[0_0_16px_rgba(34,211,238,0.9)] z-20"
+            return (
+              <button
+                key={`${idx}-${note.startTimeSec}-${note.midi}`}
+                type="button"
+                data-testid={`bansuri-tile-${idx}`}
+                data-active={isNow ? 'true' : 'false'}
+                onClick={() => onTapNote(note)}
+                style={{
+                  left: `calc(${(laneIdx / 8) * 100}% + 6px)`,
+                  width: `calc(${100 / 8}% - 12px)`,
+                  bottom: `${bottomPct}%`,
+                  height: `${heightPct}%`,
+                }}
+                className={`absolute rounded-xl border text-white font-extrabold text-xs sm:text-sm flex items-center justify-center transition-shadow cursor-pointer ${tileClass}`}
+              >
+                {note.swara || lane.label}
+              </button>
+            );
+          })}
+
+          {/* Bright Horizontal Hit Line */}
+          <div
+            aria-hidden="true"
+            className="absolute left-0 right-0 bottom-[8%] h-[3px] bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-cyan-400 shadow-[0_0_16px_rgba(34,211,238,0.9)] z-20"
+          />
+        </div>
+
+        {/* Realistic 6-Hole Bamboo Bansuri + Translucent Shaded Finger-Coverage Region */}
+        <div className="relative h-24 sm:h-28 w-full flex items-center justify-center px-3 pb-2 bg-[#0B061D]/85 border-t border-white/10 shrink-0">
+          <div className="relative w-full max-w-[820px] h-full flex items-center justify-center">
+            <img
+              src="/assets/instruments/bansuri-3d.png"
+              alt="6-Hole Bamboo Bansuri"
+              className="w-full h-full object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.65)]"
             />
-          </div>
 
-          {/* Realistic 6-Hole Bamboo Bansuri Directly Below Hit Line */}
-          <div className="relative h-24 sm:h-28 w-full flex items-center justify-center px-3 pb-2 bg-[#0D0722]/75 border-t border-white/10 shrink-0">
-            <div className="relative w-full max-w-[820px] h-full flex items-center justify-center">
-              <img
-                src="/assets/instruments/bansuri-3d.png"
-                alt="6-Hole Bamboo Bansuri"
-                className="w-full h-full object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.65)]"
+            {/* Translucent Shaded Finger-Coverage Overlay Aligned to Covered Holes */}
+            {shadedSpans.map((span, spanIdx) => (
+              <div
+                key={spanIdx}
+                data-testid={`bansuri-shaded-coverage-${spanIdx}`}
+                style={{
+                  left: `${span.leftPct}%`,
+                  width: `${span.widthPct}%`,
+                }}
+                className="absolute top-1/2 -translate-y-1/2 h-9 sm:h-10 rounded-full bg-cyan-400/25 border border-cyan-300/60 shadow-[0_0_20px_rgba(34,211,238,0.45)] pointer-events-none transition-all duration-200"
               />
-              {FLUTE_HOLE_X_PCT.map((xPct, holeIdx) => {
-                const val = holes[holeIdx] ?? 0;
-                const isClosed = val >= 0.9;
-                const isHalf = val > 0.1 && val < 0.9;
-                return (
-                  <div
-                    key={holeIdx}
-                    data-testid={`bansuri-hole-${holeIdx}`}
-                    data-state={isClosed ? 'closed' : isHalf ? 'half' : 'open'}
-                    style={{ left: `${xPct}%` }}
-                    className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 transition-all ${
-                      isClosed
-                        ? 'bg-cyan-400/90 border-cyan-200 shadow-[0_0_14px_rgba(34,211,238,0.95)]'
-                        : isHalf
-                        ? 'bg-gradient-to-r from-cyan-400/90 from-50% to-[#0B0818]/90 to-50% border-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.7)]'
-                        : 'bg-[#0B0818]/90 border-white/30'
-                    }`}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* Separate Music Sheet View */
-        <div
-          data-testid="bansuri-sheet-view"
-          className="flex-1 min-h-[260px] w-full rounded-[26px] bg-gradient-to-b from-[#170F38] via-[#20144C] to-[#26185B] border border-[#A48BFF]/40 p-4 flex flex-col justify-center overflow-x-auto"
-        >
-          <svg viewBox="0 0 820 180" className="w-full h-full max-h-[260px] block">
-            {[0, 1, 2, 3, 4].map((line) => {
-              const y = 45 + line * 20;
+            ))}
+
+            {/* 6 Physical Finger Hole Indicators */}
+            {FLUTE_HOLE_X_PCT.map((xPct, holeIdx) => {
+              const val = holes[holeIdx] ?? 0;
+              const isClosed = val >= 0.9;
+              const isHalf = val > 0.1 && val < 0.9;
               return (
-                <line
-                  key={line}
-                  x1="30"
-                  y1={y}
-                  x2="790"
-                  y2={y}
-                  stroke="rgba(255,255,255,0.35)"
-                  strokeWidth="1.5"
+                <div
+                  key={holeIdx}
+                  data-testid={`bansuri-hole-${holeIdx}`}
+                  data-state={isClosed ? 'closed' : isHalf ? 'half' : 'open'}
+                  style={{ left: `${xPct}%` }}
+                  className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 transition-all duration-200 ${
+                    isClosed
+                      ? 'bg-cyan-400/90 border-cyan-100 shadow-[0_0_16px_rgba(34,211,238,0.95)]'
+                      : isHalf
+                      ? 'bg-gradient-to-r from-cyan-400/90 from-50% to-[#0B0818]/90 to-50% border-cyan-200 shadow-[0_0_12px_rgba(34,211,238,0.75)]'
+                      : 'bg-[#0B0818]/95 border-white/30'
+                  }`}
                 />
               );
             })}
-            <text x="38" y="112" fill="#BAE6FD" fontSize="54" fontFamily="serif">
-              𝄞
-            </text>
-            {visibleNotes.map(({ note, idx }) => {
-              const x = 140 + (note.startTimeSec - currentTimeSec + 0.6) * 140;
-              if (x < 90 || x > 780) return null;
-              const laneIdx = resolveSwaraLaneIndex(note);
-              const y = 125 - laneIdx * 10;
-              const isNow =
-                activeNoteIndex === idx ||
-                (currentTimeSec >= note.startTimeSec - 0.1 &&
-                  currentTimeSec <= note.startTimeSec + note.durationSec);
-              return (
-                <g key={idx} onClick={() => onTapNote(note)} style={{ cursor: 'pointer' }}>
-                  <ellipse
-                    cx={x}
-                    cy={y}
-                    rx="10"
-                    ry="7"
-                    fill={isNow ? '#FACC15' : '#22D3EE'}
-                    stroke="#FFFFFF"
-                    strokeWidth={isNow ? 2.5 : 1.5}
-                  />
-                  <text x={x} y={y + 24} textAnchor="middle" fill="#E9D5FF" fontSize="11" fontWeight="bold">
-                    {note.swara || note.pitch}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };
