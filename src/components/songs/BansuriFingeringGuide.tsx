@@ -23,6 +23,30 @@ interface BansuriFingeringGuideProps {
 
 const DEFAULT_HOLES = [1, 1, 1, 0, 0, 0];
 
+const STANDARD_BANSURI_SWARA_HOLES: Record<string, number[]> = {
+  Sa: [1, 1, 1, 0, 0, 0],
+  "Sa'": [1, 1, 1, 0, 0, 0],
+  Re: [1, 1, 0, 0, 0, 0],
+  Re_komal: [1, 1, 0.5, 0, 0, 0],
+  Ga: [1, 0, 0, 0, 0, 0],
+  Ga_komal: [1, 0.5, 0, 0, 0, 0],
+  Ma: [0.5, 0, 0, 0, 0, 0],
+  'म': [0.5, 0, 0, 0, 0, 0],
+  'Ma#': [0, 0, 0, 0, 0, 0],
+  Pa: [1, 1, 1, 1, 1, 1],
+  Dha: [1, 1, 1, 1, 1, 0],
+  Dha_komal: [1, 1, 1, 1, 0.5, 0],
+  Ni: [1, 1, 1, 1, 0, 0],
+  Ni_komal: [1, 1, 1, 0.5, 0, 0],
+};
+
+export function resolveValidatedBansuriHoles(note: ArrangementNote | null | undefined): number[] {
+  if (!note) return DEFAULT_HOLES;
+  if (Array.isArray(note.holes) && note.holes.length === 6) return note.holes;
+  const raw = (note.swara || note.noteName || '').trim();
+  return STANDARD_BANSURI_SWARA_HOLES[raw] || DEFAULT_HOLES;
+}
+
 // Normalized X% centers of the 6 playing holes on `public/assets/instruments/bansuri-3d.png`
 export const FLUTE_HOLE_X_PCT = [47.47, 54.7, 62.0, 69.3, 76.54, 83.78];
 
@@ -111,9 +135,9 @@ export function computeShadedCoverageSpans(
 
 export function isHalfMaTile(note: ArrangementNote): boolean {
   const swara = (note.swara || note.noteName || '').trim();
-  if (swara === 'Ma' || swara.startsWith('Ma ')) return true;
-  const holes = note.holes;
-  return Array.isArray(holes) && holes.length === 6 && holes.some((v) => v > 0.1 && v < 0.9);
+  if (swara === 'Ma' || swara === 'म' || swara.startsWith('Ma ')) return true;
+  const holes = resolveValidatedBansuriHoles(note);
+  return holes.some((v) => v > 0.1 && v < 0.9);
 }
 
 export function formatFingerCoverageLabel(holes: number[]): string {
@@ -170,7 +194,7 @@ export const BansuriFingeringGuide: React.FC<BansuriFingeringGuideProps> = ({
     };
   }, [activeNoteIndex, notes, currentTimeSec]);
 
-  const holes = currentNote?.holes && currentNote.holes.length === 6 ? currentNote.holes : DEFAULT_HOLES;
+  const holes = resolveValidatedBansuriHoles(currentNote);
   const coverageLabel = formatFingerCoverageLabel(holes);
 
   // Contiguous shaded blue region(s) aligned directly to covered hole X% positions (half-width for Ma)
@@ -250,7 +274,7 @@ export const BansuriFingeringGuide: React.FC<BansuriFingeringGuideProps> = ({
 
               {/* Falling Swara Tiles in Their Hole-Aligned Lanes */}
               {visibleNotes.map(({ note, idx }) => {
-                const noteHoles = note.holes && note.holes.length === 6 ? note.holes : DEFAULT_HOLES;
+                const noteHoles = resolveValidatedBansuriHoles(note);
                 const laneIdx = resolveHoleLaneIndex(noteHoles);
                 const xPct = FLUTE_HOLE_X_PCT[laneIdx];
                 const timeToHit = note.startTimeSec - currentTimeSec;

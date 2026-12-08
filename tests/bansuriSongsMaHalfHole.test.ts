@@ -7,6 +7,7 @@ import {
   formatFingerCoverageLabel,
   isHalfMaTile,
   resolveHoleLaneIndex,
+  resolveValidatedBansuriHoles,
 } from '../src/components/songs/BansuriFingeringGuide.tsx';
 
 test('Ma half-hole ([0.5, 0, 0, 0, 0, 0]) terminates shaded blue beam at center dividing line', () => {
@@ -38,4 +39,17 @@ test('BansuriFingeringGuide renders split left-covered / vertical-divider / righ
     isHalfMaTile({ pitch: 'G4', noteName: 'G', octave: 4, midi: 67, freq: 392.0, startTimeSec: 0, durationSec: 0.5, section: 'Intro', swara: 'Pa', holes: [1, 1, 1, 1, 1, 1] }),
     false
   );
+});
+
+test('Global Ma rule applies across multiple Bansuri songs, newly imported notes without explicit holes, and Devanagari म', () => {
+  // Newly imported Bansuri song note with swara='Ma' and no holes array yet
+  const importedMa = { pitch: 'F4', noteName: 'F', octave: 4, midi: 65, freq: 349.23, startTimeSec: 1.0, durationSec: 0.5, section: 'Verse', swara: 'Ma' };
+  const devanagariMa = { pitch: 'F4', noteName: 'F', octave: 4, midi: 65, freq: 349.23, startTimeSec: 2.0, durationSec: 0.5, section: 'Verse', swara: 'म' };
+
+  assert.deepEqual(resolveValidatedBansuriHoles(importedMa), [0.5, 0, 0, 0, 0, 0]);
+  assert.deepEqual(resolveValidatedBansuriHoles(devanagariMa), [0.5, 0, 0, 0, 0, 0]);
+  assert.equal(isHalfMaTile(importedMa), true);
+  assert.equal(isHalfMaTile(devanagariMa), true);
+  assert.equal(resolveHoleLaneIndex(resolveValidatedBansuriHoles(importedMa)), 0);
+  assert.equal(computeShadedCoverageSpans(resolveValidatedBansuriHoles(importedMa))[0].isHalfEnd, true);
 });
