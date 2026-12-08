@@ -645,6 +645,8 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
           <PianoRoll
             notes={notes}
             currentTimeSec={currentTimeSec}
+            durationSec={effectiveDurationSec}
+            tempoBpm={arrangement?.tempo_bpm || 90}
             feedbackMap={feedbackMap}
             activeNoteIndex={activeNoteIndex}
             onTapNote={handleTapNote}
