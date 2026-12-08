@@ -86,6 +86,29 @@ export function getSwaraPillColors(swaraRaw: string): {
   };
 }
 
+export function computeShadedCoverageSpans(
+  holes: number[]
+): Array<{ leftPct: number; widthPct: number; isHalfEnd: boolean }> {
+  const spans: Array<{ leftPct: number; widthPct: number; isHalfEnd: boolean }> = [];
+  let startIdx: number | null = null;
+  for (let i = 0; i <= holes.length; i++) {
+    const covered = i < holes.length && holes[i] > 0.1;
+    if (covered && startIdx === null) {
+      startIdx = i;
+    } else if (!covered && startIdx !== null) {
+      const endIdx = i - 1;
+      const endVal = holes[endIdx] ?? 0;
+      const isHalfEnd = endVal > 0.1 && endVal < 0.9;
+      const leftPct = FLUTE_HOLE_X_PCT[startIdx] - 2.9;
+      // For half-covered Ma hole, terminate the blue shaded beam at the center dividing line (left half only)
+      const rightPct = isHalfEnd ? FLUTE_HOLE_X_PCT[endIdx] : FLUTE_HOLE_X_PCT[endIdx] + 2.9;
+      spans.push({ leftPct, widthPct: Math.max(2.2, rightPct - leftPct), isHalfEnd });
+      startIdx = null;
+    }
+  }
+  return spans;
+}
+
 export function formatFingerCoverageLabel(holes: number[]): string {
   const fullCount = holes.filter((v) => v >= 0.9).length;
   const halfCount = holes.filter((v) => v > 0.1 && v < 0.9).length;
@@ -143,24 +166,8 @@ export const BansuriFingeringGuide: React.FC<BansuriFingeringGuideProps> = ({
   const holes = currentNote?.holes && currentNote.holes.length === 6 ? currentNote.holes : DEFAULT_HOLES;
   const coverageLabel = formatFingerCoverageLabel(holes);
 
-  // Contiguous shaded blue region(s) aligned directly to covered hole X% positions
-  const shadedSpans = useMemo(() => {
-    const spans: Array<{ leftPct: number; widthPct: number }> = [];
-    let startIdx: number | null = null;
-    for (let i = 0; i <= holes.length; i++) {
-      const covered = i < holes.length && holes[i] > 0.1;
-      if (covered && startIdx === null) {
-        startIdx = i;
-      } else if (!covered && startIdx !== null) {
-        const endIdx = i - 1;
-        const leftPct = FLUTE_HOLE_X_PCT[startIdx] - 2.9;
-        const rightPct = FLUTE_HOLE_X_PCT[endIdx] + 2.9;
-        spans.push({ leftPct, widthPct: rightPct - leftPct });
-        startIdx = null;
-      }
-    }
-    return spans;
-  }, [holes]);
+  // Contiguous shaded blue region(s) aligned directly to covered hole X% positions (half-width for Ma)
+  const shadedSpans = useMemo(() => computeShadedCoverageSpans(holes), [holes]);
 
   return (
     <div
@@ -306,17 +313,39 @@ export const BansuriFingeringGuide: React.FC<BansuriFingeringGuideProps> = ({
                 const val = holes[holeIdx] ?? 0;
                 const isClosed = val >= 0.9;
                 const isHalf = val > 0.1 && val < 0.9;
+                if (isHalf) {
+                  return (
+                    <div
+                      key={holeIdx}
+                      data-testid={`bansuri-hole-${holeIdx}`}
+                      data-state="half"
+                      style={{ left: `${xPct}%` }}
+                      className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 border-sky-200/80 overflow-hidden flex items-stretch transition-all duration-200"
+                    >
+                      <span
+                        data-testid={`bansuri-hole-${holeIdx}-left-half`}
+                        className="w-1/2 h-full bg-sky-400/95 shadow-[inset_0_0_8px_rgba(34,211,238,0.95),0_0_10px_rgba(34,211,238,0.8)]"
+                      />
+                      <span
+                        data-testid={`bansuri-hole-${holeIdx}-divider`}
+                        className="w-[1.5px] h-full bg-white/95 shrink-0"
+                      />
+                      <span
+                        data-testid={`bansuri-hole-${holeIdx}-right-half`}
+                        className="flex-1 h-full bg-[#1C0F08]/95"
+                      />
+                    </div>
+                  );
+                }
                 return (
                   <div
                     key={holeIdx}
                     data-testid={`bansuri-hole-${holeIdx}`}
-                    data-state={isClosed ? 'closed' : isHalf ? 'half' : 'open'}
+                    data-state={isClosed ? 'closed' : 'open'}
                     style={{ left: `${xPct}%` }}
                     className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 transition-all duration-200 ${
                       isClosed
                         ? 'bg-sky-400/95 border-sky-100 shadow-[0_0_16px_rgba(56,189,248,0.95)]'
-                        : isHalf
-                        ? 'bg-gradient-to-r from-sky-400/95 from-50% to-[#2A170D]/95 to-50% border-sky-200 shadow-[0_0_12px_rgba(56,189,248,0.75)]'
                         : 'bg-[#2A170D]/95 border-[#5C341E]/80'
                     }`}
                   />
