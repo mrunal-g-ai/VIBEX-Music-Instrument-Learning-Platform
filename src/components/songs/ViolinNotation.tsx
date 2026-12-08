@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrangementNote, NoteFeedbackState } from '../../types/songs';
+import { ViolinFingerboardView } from './ViolinFingerboardView';
 
 interface ViolinNotationProps {
   notes: ArrangementNote[];
@@ -50,6 +51,7 @@ export const ViolinNotation: React.FC<ViolinNotationProps> = ({
   activeNoteIndex,
   onTapNote,
 }) => {
+  const [viewMode, setViewMode] = useState<'fingerboard' | 'sheet'>('fingerboard');
   const WINDOW_PAST = 2.0;
   const WINDOW_FUTURE = 3.8;
   const PLAYHEAD_X = 240;
@@ -78,8 +80,48 @@ export const ViolinNotation: React.FC<ViolinNotationProps> = ({
   return (
     <div
       data-testid="violin-notation-stage"
-      className="flex-1 min-h-0 w-full flex flex-col lg:flex-row items-stretch gap-3 select-none"
+      className="flex-1 min-h-0 w-full flex flex-col gap-2 select-none"
     >
+      {/* View Switch: Fingerboard (Default) | Music Sheet */}
+      <div className="flex items-center justify-end px-1 shrink-0">
+        <div className="inline-flex items-center rounded-full bg-[#1C1245]/90 border border-[#A48BFF]/35 p-0.5 text-xs font-bold">
+          <button
+            type="button"
+            data-testid="violin-mode-fingerboard"
+            onClick={() => setViewMode('fingerboard')}
+            className={`px-3.5 py-1 rounded-full transition-colors ${
+              viewMode === 'fingerboard'
+                ? 'bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white shadow-sm'
+                : 'text-white/70 hover:text-white'
+            }`}
+          >
+            Fingerboard
+          </button>
+          <button
+            type="button"
+            data-testid="violin-mode-sheet"
+            onClick={() => setViewMode('sheet')}
+            className={`px-3.5 py-1 rounded-full transition-colors ${
+              viewMode === 'sheet'
+                ? 'bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white shadow-sm'
+                : 'text-white/70 hover:text-white'
+            }`}
+          >
+            Music Sheet
+          </button>
+        </div>
+      </div>
+
+      {viewMode === 'fingerboard' ? (
+        <ViolinFingerboardView
+          notes={notes}
+          currentTimeSec={currentTimeSec}
+          feedbackMap={feedbackMap}
+          activeNoteIndex={activeNoteIndex}
+          onTapNote={onTapNote}
+        />
+      ) : (
+        <div className="flex-1 min-h-0 w-full flex flex-col lg:flex-row items-stretch gap-3">
       {/* Left 3D Classical Violin Edge Asset on Tablet & Laptop */}
       <div className="hidden md:flex w-20 lg:w-28 shrink-0 items-center justify-center pointer-events-none">
         <img
@@ -244,6 +286,8 @@ export const ViolinNotation: React.FC<ViolinNotationProps> = ({
           })}
         </div>
       </div>
+        </div>
+      )}
     </div>
   );
 };
