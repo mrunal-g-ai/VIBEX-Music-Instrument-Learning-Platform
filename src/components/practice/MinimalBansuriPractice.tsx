@@ -692,6 +692,16 @@ export const MinimalBansuriPractice: React.FC = () => {
                     ).noteName,
                   ]
             }
+            expectedTargetLabel={
+              activeSwaraSpec.isRest
+                ? 'Rest / Breathe'
+                : `${activeStep.displayLabel} (Holes ${
+                    activeSwaraSpec.holes
+                      .map((c, idx) => (c ? idx + 1 : activeSwaraSpec.halfHoleIndex === idx ? `${idx + 1}½` : null))
+                      .filter(Boolean)
+                      .join(',') || 'Open'
+                  })`
+            }
             stepStartedAtMs={
               stepDeadlineRef.current -
               computeBansuriStepDurationMs(tempoBpm, activeStep?.durationBeats ?? 1)

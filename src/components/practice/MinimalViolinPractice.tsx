@@ -693,6 +693,11 @@ export const MinimalViolinPractice: React.FC = () => {
           <PracticeDetectionControls
             instrument="violin"
             expectedNotes={activeStep ? [activeStep.noteLabel] : []}
+            expectedTargetLabel={
+              activeStep
+                ? `${activeStep.stringId} String · ${activeStep.noteLabel} (F${activeStep.finger})`
+                : undefined
+            }
             stepStartedAtMs={
               stepDeadlineRef.current -
               computeViolinStepDurationMs(tempoBpm, activeStep?.durationBeats ?? 1)

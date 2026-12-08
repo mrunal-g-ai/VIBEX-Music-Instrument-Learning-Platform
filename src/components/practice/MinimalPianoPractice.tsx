@@ -692,6 +692,9 @@ export const MinimalPianoPractice: React.FC = () => {
             <PracticeDetectionControls
               instrument="keyboard"
               expectedNotes={currentStep ? currentStep.keys.map((k) => k.note) : []}
+              expectedTargetLabel={
+                currentStep ? formatStepSummary(currentStep.keys) : undefined
+              }
               stepStartedAtMs={
                 stepDeadlineRef.current -
                 computePianoStepDurationMs(tempoBpm, currentStep?.durationBeats ?? 1)

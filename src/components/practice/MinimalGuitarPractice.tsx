@@ -846,6 +846,19 @@ export const MinimalGuitarPractice: React.FC = () => {
                 ? [currentSeqStep.noteName]
                 : []
             }
+            expectedTargetLabel={
+              category === 'chords'
+                ? `${currentChordVoicing.name} (${getVoicingActivePositions(
+                    currentChordVoicing.frets,
+                    currentChordVoicing.fingers
+                  )
+                    .map((p) => `S${6 - p.stringIndex} F${p.fret}`)
+                    .slice(0, 3)
+                    .join(', ')})`
+                : currentSeqStep
+                ? `${currentSeqStep.noteName} · String ${6 - currentSeqStep.stringIndex} · Fret ${currentSeqStep.fret} (F${currentSeqStep.finger})`
+                : undefined
+            }
             stepStartedAtMs={
               stepDeadlineRef.current -
               computeStepDurationMs(category === 'chords' ? 2 : 1, tempoBpm)

@@ -2,38 +2,46 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Practice Studio Real-Time Audio & Optional Camera Detection Controls
+ * Practice Studio Real-Time Audio & Live Camera AI Visual Detection Controls
  *
- * Designed to sit cleanly inside the existing Play/Pause + BPM control bar
- * without altering instrument layouts or adding permanent panels/video areas.
+ * Sits compactly inside the existing Play/Pause + BPM control bar without
+ * altering instrument layouts or adding permanent video sections/dashboards.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, CameraOff, Mic, MicOff, X } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Camera, CameraOff, Maximize2, Mic, MicOff, Minimize2, Move, X } from 'lucide-react';
 import { InstrumentType } from '../../types/vibex';
 import { VibexAudioEngine } from '../../services/audioEngine';
 import {
   computeAudioRms,
   evaluateAudioDetectionFrame,
-  formatConciseVisionFeedback,
 } from '../../services/practiceDetectionEvaluator';
 import {
   DynamicMediaPipeLoader,
   VisionBiomechanicsService,
   VisionCameraManager,
 } from '../../services/visionBiomechanicsService';
+import {
+  buildVisionOverlayStatus,
+  drawVisionOverlay,
+  estimateInstrumentRegion,
+  extractHandOverlayGeometry,
+  smoothLandmarks,
+  VisionOverlayStatus,
+} from '../../services/practiceVisionOverlay';
 import { LandmarkList } from '../../types/vision';
 
 export interface PracticeDetectionControlsProps {
   instrument: InstrumentType;
-  /** Expected target note names for the current active exercise step (e.g. ['C4'] or ['E3', 'G3', 'B3']) */
+  /** Expected target note names for the current active exercise step */
   expectedNotes: string[];
+  /** Human-readable expected note/finger target for comparison inside the camera preview */
+  expectedTargetLabel?: string;
   /** Timestamp (performance.now()) when the current step started */
   stepStartedAtMs: number;
 }
 
 interface FeedbackBadgeState {
-  source: 'audio' | 'vision' | 'system';
   tone: 'good' | 'warn' | 'bad' | 'neutral';
   message: string;
 }
@@ -41,35 +49,69 @@ interface FeedbackBadgeState {
 export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps> = ({
   instrument,
   expectedNotes,
+  expectedTargetLabel,
   stepStartedAtMs,
 }) => {
   // Microphone state
   const [isMicActive, setIsMicActive] = useState<boolean>(false);
   const [showMicPrompt, setShowMicPrompt] = useState<boolean>(false);
 
-  // Camera state
+  // Camera preview state
   const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [isCameraActive, setIsCameraActive] = useState<boolean>(false);
-  const [isVisionAnalysisOn, setIsVisionAnalysisOn] = useState<boolean>(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [visionModelNotice, setVisionModelNotice] = useState<string | null>(null);
 
-  // Temporary feedback pill
+  // Draggable offset for movable floating preview
+  const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragStateRef = useRef<{
+    dragging: boolean;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+  }>({ dragging: false, startX: 0, startY: 0, originX: 0, originY: 0 });
+
+  // Live detection status inside preview
+  const expectedDisplay = useMemo(
+    () => expectedTargetLabel || (expectedNotes.length > 0 ? expectedNotes.join(' + ') : '—'),
+    [expectedTargetLabel, expectedNotes]
+  );
+
+  const [visionStatus, setVisionStatus] = useState<VisionOverlayStatus>(() =>
+    buildVisionOverlayStatus({
+      isCameraActive: false,
+      instrument,
+      hands: [],
+      instrumentBox: null,
+      biomechanics: null,
+      expectedLabel: expectedDisplay,
+    })
+  );
+
+  // Temporary feedback pill near controls
   const [feedback, setFeedback] = useState<FeedbackBadgeState | null>(null);
 
   const feedbackTimeoutRef = useRef<number | null>(null);
   const audioLoopRef = useRef<number | null>(null);
   const audioBufferRef = useRef<Float32Array>(new Float32Array(2048));
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const hiddenVideoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cameraManagerRef = useRef<VisionCameraManager | null>(null);
   const visionIntervalRef = useRef<number | null>(null);
   const poseInstanceRef = useRef<any>(null);
   const handsInstanceRef = useRef<any>(null);
+
   const latestPoseRef = useRef<LandmarkList | undefined>(undefined);
-  const latestHandsRef = useRef<{ left?: LandmarkList; right?: LandmarkList }>({});
+  const smoothedLeftHandRef = useRef<LandmarkList | undefined>(undefined);
+  const smoothedRightHandRef = useRef<LandmarkList | undefined>(undefined);
 
   const expectedNotesRef = useRef<string[]>(expectedNotes);
   expectedNotesRef.current = expectedNotes;
+  const expectedDisplayRef = useRef<string>(expectedDisplay);
+  expectedDisplayRef.current = expectedDisplay;
   const stepStartedRef = useRef<number>(stepStartedAtMs);
   stepStartedRef.current = stepStartedAtMs;
 
@@ -99,9 +141,22 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
       visionIntervalRef.current = null;
     }
     cameraManagerRef.current?.stopCamera();
+    latestPoseRef.current = undefined;
+    smoothedLeftHandRef.current = undefined;
+    smoothedRightHandRef.current = undefined;
     setIsCameraActive(false);
-    setIsVisionAnalysisOn(false);
-  }, []);
+    setVisionModelNotice(null);
+    setVisionStatus(
+      buildVisionOverlayStatus({
+        isCameraActive: false,
+        instrument,
+        hands: [],
+        instrumentBox: null,
+        biomechanics: null,
+        expectedLabel: expectedDisplayRef.current,
+      })
+    );
+  }, [instrument]);
 
   // Cleanup both streams on unmount
   useEffect(() => {
@@ -113,6 +168,14 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
       stopCamera();
     };
   }, [stopMic, stopCamera]);
+
+  // Keep expected label synced inside status when step advances
+  useEffect(() => {
+    setVisionStatus((prev) => ({
+      ...prev,
+      expectedLabel: expectedDisplay,
+    }));
+  }, [expectedDisplay]);
 
   // Real-time audio pitch detection loop (runs independently of camera)
   useEffect(() => {
@@ -141,7 +204,6 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
 
       if (evalRes.accepted && evalRes.message) {
         pushFeedback({
-          source: 'audio',
           tone:
             evalRes.status === 'correct'
               ? 'good'
@@ -161,37 +223,9 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     };
   }, [isMicActive, pushFeedback]);
 
-  const handleMicButtonClick = () => {
-    if (isMicActive) {
-      stopMic();
-      setShowMicPrompt(false);
-      return;
-    }
-    setShowMicPrompt((v) => !v);
-  };
-
-  const handleAllowMic = async () => {
-    setShowMicPrompt(false);
-    const ok = await VibexAudioEngine.getInstance().startPitchTracking();
-    if (!ok) {
-      pushFeedback({
-        source: 'system',
-        tone: 'bad',
-        message: 'Microphone permission denied or unavailable.',
-      });
-      return;
-    }
-    setIsMicActive(true);
-    pushFeedback({
-      source: 'system',
-      tone: 'neutral',
-      message: 'Microphone active (local pitch detection).',
-    });
-  };
-
-  // Optional local MediaPipe vision analysis loop
+  // Real-time MediaPipe Hands + Pose inference + canvas overlay while camera is active
   useEffect(() => {
-    if (!isCameraActive || !isVisionAnalysisOn) {
+    if (!isCameraActive || !isPreviewOpen) {
       if (visionIntervalRef.current !== null) {
         window.clearInterval(visionIntervalRef.current);
         visionIntervalRef.current = null;
@@ -200,21 +234,17 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     }
 
     let cancelled = false;
+    let busy = false;
 
-    const initVision = async () => {
-      const { poseAvailable, handsAvailable } =
-        await DynamicMediaPipeLoader.loadScripts(6500);
+    const startVisionLoop = async () => {
+      const { poseAvailable, handsAvailable } = await DynamicMediaPipeLoader.loadScripts(6500);
       if (cancelled) return;
 
       if (!poseAvailable && !handsAvailable) {
-        pushFeedback({
-          source: 'vision',
-          tone: 'neutral',
-          message: 'Local vision model unavailable offline.',
-        });
-        setIsVisionAnalysisOn(false);
+        setVisionModelNotice('On-device hand tracking model unavailable offline.');
         return;
       }
+      setVisionModelNotice(null);
 
       const win = window as any;
       if (poseAvailable && win.Pose && !poseInstanceRef.current) {
@@ -236,48 +266,91 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
         });
         hands.setOptions({ maxNumHands: 2, minDetectionConfidence: 0.55 });
         hands.onResults((results: any) => {
-          const list = results?.multiHandLandmarks || [];
-          latestHandsRef.current = {
-            left: list[0],
-            right: list[1],
-          };
+          const rawHands: LandmarkList[] = results?.multiHandLandmarks || [];
+          const handedness = results?.multiHandedness || [];
+          let nextLeft: LandmarkList | undefined;
+          let nextRight: LandmarkList | undefined;
+
+          rawHands.forEach((lm, idx) => {
+            const label = handedness[idx]?.label;
+            if (label === 'Left') nextLeft = lm;
+            else if (label === 'Right') nextRight = lm;
+            else if (!nextLeft) nextLeft = lm;
+            else nextRight = lm;
+          });
+
+          smoothedLeftHandRef.current = smoothLandmarks(smoothedLeftHandRef.current, nextLeft);
+          smoothedRightHandRef.current = smoothLandmarks(smoothedRightHandRef.current, nextRight);
         });
         handsInstanceRef.current = hands;
       }
 
       visionIntervalRef.current = window.setInterval(async () => {
-        const activeVideo = isPreviewOpen ? videoRef.current : hiddenVideoRef.current;
-        if (!activeVideo || activeVideo.readyState < 2) return;
+        if (busy) return;
+        const videoEl = videoRef.current;
+        const canvasEl = canvasRef.current;
+        if (!videoEl || !canvasEl || videoEl.readyState < 2) return;
+
+        busy = true;
         try {
-          if (poseInstanceRef.current) {
-            await poseInstanceRef.current.send({ image: activeVideo });
-          }
           if (handsInstanceRef.current) {
-            await handsInstanceRef.current.send({ image: activeVideo });
+            await handsInstanceRef.current.send({ image: videoEl });
+          }
+          if (poseInstanceRef.current) {
+            await poseInstanceRef.current.send({ image: videoEl });
           }
         } catch {
+          busy = false;
           return;
         }
 
-        const analysis = VisionBiomechanicsService.getInstance().evaluateBiomechanics(
+        // Sync canvas internal resolution to rendered video box
+        const rect = videoEl.getBoundingClientRect();
+        const cw = Math.max(240, Math.round(rect.width || 320));
+        const ch = Math.max(180, Math.round(rect.height || 240));
+        if (canvasEl.width !== cw || canvasEl.height !== ch) {
+          canvasEl.width = cw;
+          canvasEl.height = ch;
+        }
+
+        const handsGeo = [
+          extractHandOverlayGeometry(smoothedLeftHandRef.current, 'Left', instrument),
+          extractHandOverlayGeometry(smoothedRightHandRef.current, 'Right', instrument),
+        ].filter((g): g is NonNullable<typeof g> => g !== null);
+
+        const instrumentBox = estimateInstrumentRegion(instrument, handsGeo);
+        const biomechanics = VisionBiomechanicsService.getInstance().evaluateBiomechanics(
           instrument,
           latestPoseRef.current,
-          latestHandsRef.current.left,
-          latestHandsRef.current.right,
+          smoothedLeftHandRef.current,
+          smoothedRightHandRef.current,
           performance.now()
         );
-        const msg = formatConciseVisionFeedback(instrument, analysis);
-        if (msg) {
-          pushFeedback({
-            source: 'vision',
-            tone: msg.status === 'good' ? 'good' : msg.status === 'adjust' ? 'warn' : 'neutral',
-            message: msg.message,
+
+        const status = buildVisionOverlayStatus({
+          isCameraActive: true,
+          instrument,
+          hands: handsGeo,
+          instrumentBox,
+          biomechanics,
+          expectedLabel: expectedDisplayRef.current,
+        });
+        setVisionStatus(status);
+
+        const ctx = canvasEl.getContext('2d');
+        if (ctx) {
+          drawVisionOverlay(ctx, cw, ch, {
+            hands: handsGeo,
+            instrumentBox,
+            positionStatus: status.position,
+            mirrored: true,
           });
         }
-      }, 900);
+        busy = false;
+      }, 140);
     };
 
-    void initVision();
+    void startVisionLoop();
 
     return () => {
       cancelled = true;
@@ -286,19 +359,45 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
         visionIntervalRef.current = null;
       }
     };
-  }, [isCameraActive, isVisionAnalysisOn, isPreviewOpen, instrument, pushFeedback]);
+  }, [isCameraActive, isPreviewOpen, instrument]);
+
+  const handleMicButtonClick = () => {
+    if (isMicActive) {
+      stopMic();
+      setShowMicPrompt(false);
+      return;
+    }
+    setShowMicPrompt((v) => !v);
+  };
+
+  const handleAllowMic = async () => {
+    setShowMicPrompt(false);
+    const ok = await VibexAudioEngine.getInstance().startPitchTracking();
+    if (!ok) {
+      pushFeedback({
+        tone: 'bad',
+        message: 'Microphone permission denied or unavailable.',
+      });
+      return;
+    }
+    setIsMicActive(true);
+    pushFeedback({
+      tone: 'neutral',
+      message: 'Microphone active (local pitch detection).',
+    });
+  };
 
   const handleAllowCamera = async () => {
     setCameraError(null);
-    const targetVideo = videoRef.current || hiddenVideoRef.current;
+    const targetVideo = videoRef.current;
     if (!targetVideo) return;
 
     if (!cameraManagerRef.current) {
       cameraManagerRef.current = new VisionCameraManager();
     }
     const res = await cameraManagerRef.current.startCamera(targetVideo, {
-      width: 480,
-      height: 360,
+      width: 640,
+      height: 480,
       facingMode: 'user',
     });
 
@@ -308,8 +407,17 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     }
 
     setIsCameraActive(true);
+    setVisionStatus(
+      buildVisionOverlayStatus({
+        isCameraActive: true,
+        instrument,
+        hands: [],
+        instrumentBox: null,
+        biomechanics: null,
+        expectedLabel: expectedDisplayRef.current,
+      })
+    );
     pushFeedback({
-      source: 'system',
       tone: 'neutral',
       message: 'Camera active (processed locally, not recorded).',
     });
@@ -317,27 +425,36 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
 
   const handleClosePreview = () => {
     setIsPreviewOpen(false);
-    // Stop camera stream immediately if technique analysis is not running
-    if (!isVisionAnalysisOn) {
-      stopCamera();
-    } else if (hiddenVideoRef.current && videoRef.current?.srcObject) {
-      hiddenVideoRef.current.srcObject = videoRef.current.srcObject;
-      void hiddenVideoRef.current.play().catch(() => {});
-    }
+    setDragOffset({ x: 0, y: 0 });
+    stopCamera();
   };
 
-  // Re-attach live stream when preview re-opens while analysis is running
-  useEffect(() => {
-    if (
-      isPreviewOpen &&
-      isCameraActive &&
-      videoRef.current &&
-      hiddenVideoRef.current?.srcObject
-    ) {
-      videoRef.current.srcObject = hiddenVideoRef.current.srcObject;
-      void videoRef.current.play().catch(() => {});
-    }
-  }, [isPreviewOpen, isCameraActive]);
+  // Drag handlers for movable floating preview
+  const handleDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    dragStateRef.current = {
+      dragging: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: dragOffset.x,
+      originY: dragOffset.y,
+    };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+
+  const handleDragMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.dragging) return;
+    const dx = e.clientX - dragStateRef.current.startX;
+    const dy = e.clientY - dragStateRef.current.startY;
+    setDragOffset({
+      x: Math.max(-420, Math.min(80, dragStateRef.current.originX + dx)),
+      y: Math.max(-420, Math.min(120, dragStateRef.current.originY + dy)),
+    });
+  };
+
+  const handleDragEnd = () => {
+    dragStateRef.current.dragging = false;
+  };
 
   return (
     <div className="relative flex flex-wrap items-center gap-2">
@@ -365,7 +482,13 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
         aria-label={isPreviewOpen ? 'Close camera preview' : 'Open optional camera preview'}
         aria-pressed={isCameraActive}
         title={isCameraActive ? 'Camera On' : 'Optional Camera Preview'}
-        onClick={() => setIsPreviewOpen((v) => !v)}
+        onClick={() => {
+          if (isPreviewOpen) {
+            handleClosePreview();
+          } else {
+            setIsPreviewOpen(true);
+          }
+        }}
         className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
           isCameraActive
             ? 'bg-[#78C681] text-[#103616] border-white shadow-[0_0_12px_rgba(120,198,129,0.6)]'
@@ -422,42 +545,86 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
         </div>
       )}
 
-      {/* Hidden offscreen video ONLY when preview is closed AND background vision analysis is active */}
-      {!isPreviewOpen && isCameraActive && isVisionAnalysisOn && (
-        <video ref={hiddenVideoRef} playsInline muted className="hidden" />
-      )}
-
-      {/* Optional Floating Camera Preview Overlay (hidden & unmounted when closed) */}
+      {/* Movable & Expandable Floating Camera Preview + AI Visual Overlay */}
       {isPreviewOpen && (
         <div
           data-testid="practice-camera-preview"
-          className="fixed bottom-24 right-4 sm:right-6 xl:bottom-6 xl:right-6 z-40 w-60 sm:w-64 rounded-2xl bg-[#1E194D]/95 border border-white/25 p-3 shadow-2xl backdrop-blur-lg flex flex-col gap-2.5 text-white"
+          style={{
+            transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)`,
+          }}
+          className={`fixed bottom-24 right-4 sm:right-6 xl:bottom-6 xl:right-6 z-40 rounded-2xl bg-[#1E194D]/96 border border-white/25 p-3 shadow-2xl backdrop-blur-xl flex flex-col gap-2.5 text-white transition-[width] duration-200 ${
+            isExpanded ? 'w-[92vw] sm:w-[440px]' : 'w-64 sm:w-72'
+          }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          {/* Draggable Header */}
+          <div
+            onPointerDown={handleDragStart}
+            onPointerMove={handleDragMove}
+            onPointerUp={handleDragEnd}
+            className="flex items-center justify-between gap-2 cursor-move select-none"
+          >
             <span className="text-[11px] font-black flex items-center gap-1.5">
+              <Move className="w-3 h-3 text-white/50" />
               <span
                 className={`w-2 h-2 rounded-full ${
                   isCameraActive ? 'bg-[#78C681]' : 'bg-white/40'
                 }`}
               />
-              {isCameraActive ? 'Camera On' : 'Camera Off'}
+              <span>{isCameraActive ? 'Camera ON · AI Vision' : 'Camera OFF'}</span>
             </span>
-            <button
-              type="button"
-              data-testid="practice-camera-close-btn"
-              aria-label="Close camera preview"
-              onClick={handleClosePreview}
-              className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                data-testid="practice-camera-expand-btn"
+                aria-label={isExpanded ? 'Compact camera preview' : 'Expand camera preview'}
+                onClick={() => setIsExpanded((v) => !v)}
+                className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+              >
+                {isExpanded ? (
+                  <Minimize2 className="w-3 h-3" />
+                ) : (
+                  <Maximize2 className="w-3 h-3" />
+                )}
+              </button>
+              <button
+                type="button"
+                data-testid="practice-camera-close-btn"
+                aria-label="Close camera preview"
+                onClick={handleClosePreview}
+                className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
-          {!isCameraActive ? (
+          {/* Live Video + Canvas Overlay Layer (Video always rendered inside ref when preview open so Allow Camera attaches immediately) */}
+          <div
+            className={`relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-black border border-white/15 ${
+              isCameraActive ? 'block' : 'hidden'
+            }`}
+          >
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              autoPlay
+              className="w-full h-full object-cover scale-x-[-1]"
+            />
+            <canvas
+              ref={canvasRef}
+              data-testid="practice-vision-canvas"
+              className="absolute inset-0 w-full h-full pointer-events-none"
+            />
+          </div>
+
+          {/* Permission Prompt when Camera is Off */}
+          {!isCameraActive && (
             <div className="flex flex-col gap-2 text-[11px] text-white/85">
               <p className="leading-snug">
-                Optional camera lets you check posture &amp; hand position locally. No video is
-                recorded or uploaded.
+                Camera runs on-device to visualize hands, posture &amp; instrument alignment. No
+                video is recorded or uploaded.
               </p>
               {cameraError && (
                 <p data-testid="practice-camera-error" className="text-[#FFB4C2] font-bold">
@@ -473,42 +640,85 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
                 Allow Camera
               </button>
             </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-black border border-white/15">
-                <video
-                  ref={videoRef}
-                  playsInline
-                  muted
-                  autoPlay
-                  className="w-full h-full object-cover scale-x-[-1]"
-                />
-              </div>
+          )}
 
-              <div className="flex items-center justify-between gap-1.5 text-[11px]">
-                <button
-                  type="button"
-                  data-testid="practice-vision-toggle-btn"
-                  onClick={() => setIsVisionAnalysisOn((v) => !v)}
-                  className={`px-2.5 py-1 rounded-full font-extrabold cursor-pointer ${
-                    isVisionAnalysisOn
-                      ? 'bg-[#0EA5E9] text-white'
-                      : 'bg-white/12 text-white/85 hover:bg-white/20'
-                  }`}
+          {/* Compact Detection Status & Expected vs Detected Comparison */}
+          <div
+            data-testid="practice-vision-status"
+            className="rounded-xl bg-black/30 border border-white/12 px-2.5 py-2 text-[10px] flex flex-col gap-1"
+          >
+            <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-semibold">
+              <span>
+                Camera:{' '}
+                <strong className={visionStatus.camera === 'Connected' ? 'text-[#78C681]' : 'text-white/60'}>
+                  {visionStatus.camera}
+                </strong>
+              </span>
+              <span>
+                Instrument:{' '}
+                <strong className={visionStatus.instrument === 'Detected' ? 'text-[#78C681]' : 'text-white/60'}>
+                  {visionStatus.instrument}
+                </strong>
+              </span>
+              <span>
+                Hand:{' '}
+                <strong className={visionStatus.hand === 'Detected' ? 'text-[#78C681]' : 'text-white/60'}>
+                  {visionStatus.hand}
+                </strong>
+              </span>
+              <span>
+                Fingers:{' '}
+                <strong className={visionStatus.fingers === 'Tracking' ? 'text-[#0EA5E9]' : 'text-white/60'}>
+                  {visionStatus.fingers}
+                </strong>
+              </span>
+              <span className="col-span-2">
+                Position:{' '}
+                <strong
+                  className={
+                    visionStatus.position === 'Correct'
+                      ? 'text-[#22C55E]'
+                      : visionStatus.position === 'Needs Adjustment'
+                      ? 'text-[#F97316]'
+                      : 'text-white/70'
+                  }
                 >
-                  {isVisionAnalysisOn ? 'Technique Check: On' : 'Technique Check: Off'}
-                </button>
-                <button
-                  type="button"
-                  data-testid="practice-camera-stop-btn"
-                  onClick={stopCamera}
-                  className="px-2.5 py-1 rounded-full bg-[#F4607B]/25 text-[#FFD0D9] font-bold inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <CameraOff className="w-3 h-3" />
-                  <span>Stop</span>
-                </button>
+                  {visionStatus.position}
+                </strong>
+              </span>
+            </div>
+
+            <div className="border-t border-white/10 pt-1 flex flex-col gap-0.5 text-white/85">
+              <div className="truncate">
+                <span className="text-white/55">Expected: </span>
+                <span className="font-bold text-[#BAE6FD]">{visionStatus.expectedLabel}</span>
+              </div>
+              <div className="truncate">
+                <span className="text-white/55">Detected: </span>
+                <span className="font-bold text-white">{visionStatus.detectedLabel}</span>
               </div>
             </div>
+
+            {(visionModelNotice || visionStatus.correction) && (
+              <p
+                data-testid="practice-vision-correction"
+                className="text-[10px] font-bold text-[#F6D781] leading-snug pt-0.5"
+              >
+                {visionModelNotice || visionStatus.correction}
+              </p>
+            )}
+          </div>
+
+          {isCameraActive && (
+            <button
+              type="button"
+              data-testid="practice-camera-stop-btn"
+              onClick={stopCamera}
+              className="self-end px-2.5 py-1 rounded-full bg-[#F4607B]/25 text-[#FFD0D9] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+            >
+              <CameraOff className="w-3 h-3" />
+              <span>Stop Camera</span>
+            </button>
           )}
         </div>
       )}
