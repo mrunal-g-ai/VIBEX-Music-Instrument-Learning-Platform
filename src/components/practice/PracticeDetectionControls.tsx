@@ -2,16 +2,32 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Practice Studio Real-Time Audio & Live Camera AI Visual Detection Controls
+ * Practice Studio Real-Time Audio & Optional Camera Detection Controls
  *
- * Sits compactly inside the existing Play/Pause + BPM control bar without
- * altering instrument layouts or adding permanent video sections/dashboards.
+ * Strictly enforces per-instrument capabilities:
+ *  - Guitar, Violin, Bansuri: Camera + Microphone enabled
+ *  - Piano (keyboard): Microphone ONLY (Camera completely disabled)
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, CameraOff, Maximize2, Mic, MicOff, Minimize2, Move, X } from 'lucide-react';
+import {
+  Camera,
+  CameraOff,
+  Maximize2,
+  Mic,
+  MicOff,
+  Minimize2,
+  Move,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { InstrumentType } from '../../types/vibex';
 import { VibexAudioEngine } from '../../services/audioEngine';
+import {
+  DetectionStatusColor,
+  estimateBansuriBreathConsistency,
+  getInstrumentDetectionConfig,
+} from '../../services/detectionConfig';
 import {
   combineAudioAndVisionEvaluation,
   ComparisonResultLabel,
@@ -34,6 +50,7 @@ import {
   smoothLandmarks,
   VisionOverlayStatus,
 } from '../../services/practiceVisionOverlay';
+import { vibexApiClient } from '../../services/vibexApiClient';
 import { LandmarkList } from '../../types/vision';
 
 export interface PracticeDetectionControlsProps {
@@ -49,7 +66,7 @@ export interface PracticeDetectionControlsProps {
 }
 
 interface FeedbackBadgeState {
-  tone: 'good' | 'warn' | 'bad' | 'neutral';
+  color: DetectionStatusColor;
   message: string;
 }
 
@@ -58,7 +75,23 @@ interface LiveNoteStatus {
   detected: string;
   centsDeviation?: number;
   timing?: TimingStatus;
+  breathConsistency?: 'Steady' | 'Fluctuating' | 'Insufficient data';
   result: ComparisonResultLabel;
+  color: DetectionStatusColor;
+}
+
+function getFeedbackColorClasses(color: DetectionStatusColor): string {
+  switch (color) {
+    case 'GREEN':
+      return 'bg-[#22C55E]/22 border-[#22C55E]/70 text-[#BBF7D0]';
+    case 'RED':
+      return 'bg-[#EF4444]/22 border-[#EF4444]/75 text-[#FECACA]';
+    case 'YELLOW':
+      return 'bg-[#F59E0B]/22 border-[#F59E0B]/75 text-[#FDE68A]';
+    case 'GREY':
+    default:
+      return 'bg-white/12 border-white/25 text-white/85';
+  }
 }
 
 export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps> = ({
@@ -68,16 +101,25 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
   saFrequencyHz = 261.63,
   stepStartedAtMs,
 }) => {
+  const detectionConfig = useMemo(
+    () => getInstrumentDetectionConfig(instrument),
+    [instrument]
+  );
+
   // Microphone state
   const [isMicActive, setIsMicActive] = useState<boolean>(false);
   const [showMicPrompt, setShowMicPrompt] = useState<boolean>(false);
 
-  // Camera preview state
+  // Camera preview state (never enabled for Piano)
   const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [isCameraActive, setIsCameraActive] = useState<boolean>(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [visionModelNotice, setVisionModelNotice] = useState<string | null>(null);
+
+  // AI Mentor coaching state
+  const [mentorTip, setMentorTip] = useState<string | null>(null);
+  const [isAskingMentor, setIsAskingMentor] = useState<boolean>(false);
 
   // Draggable offset for movable floating preview
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -89,7 +131,6 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     originY: number;
   }>({ dragging: false, startX: 0, startY: 0, originX: 0, originY: 0 });
 
-  // Live detection status inside preview
   const expectedDisplay = useMemo(
     () => expectedTargetLabel || (expectedNotes.length > 0 ? expectedNotes.join(' + ') : '—'),
     [expectedTargetLabel, expectedNotes]
@@ -106,7 +147,6 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     })
   );
 
-  // Temporary feedback pill near controls & compact live note status
   const [feedback, setFeedback] = useState<FeedbackBadgeState | null>(null);
   const [liveNoteStatus, setLiveNoteStatus] = useState<LiveNoteStatus | null>(null);
 
@@ -114,8 +154,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
   const audioLoopRef = useRef<number | null>(null);
   const audioBufferRef = useRef<Float32Array>(new Float32Array(2048));
   const magBufferRef = useRef<Float32Array>(new Float32Array(1024));
-  const visionPositionRef = useRef(visionStatus.position);
-  visionPositionRef.current = visionStatus.position;
+  const bansuriRmsHistoryRef = useRef<number[]>([]);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -128,6 +167,8 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
   const smoothedLeftHandRef = useRef<LandmarkList | undefined>(undefined);
   const smoothedRightHandRef = useRef<LandmarkList | undefined>(undefined);
 
+  const visionPositionRef = useRef(visionStatus.position);
+  visionPositionRef.current = visionStatus.position;
   const expectedNotesRef = useRef<string[]>(expectedNotes);
   expectedNotesRef.current = expectedNotes;
   const expectedDisplayRef = useRef<string>(expectedDisplay);
@@ -143,7 +184,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     feedbackTimeoutRef.current = window.setTimeout(() => {
       setFeedback(null);
       feedbackTimeoutRef.current = null;
-    }, 3200);
+    }, 3400);
   }, []);
 
   const stopMic = useCallback(() => {
@@ -152,7 +193,9 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
       audioLoopRef.current = null;
     }
     VibexAudioEngine.getInstance().stopPitchTracking();
+    bansuriRmsHistoryRef.current = [];
     setIsMicActive(false);
+    setLiveNoteStatus(null);
   }, []);
 
   const stopCamera = useCallback(() => {
@@ -178,6 +221,14 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     );
   }, [instrument]);
 
+  // If instrument switches to Piano (cameraEnabled === false), ensure any camera state is stopped
+  useEffect(() => {
+    if (!detectionConfig.cameraEnabled) {
+      setIsPreviewOpen(false);
+      stopCamera();
+    }
+  }, [detectionConfig.cameraEnabled, stopCamera]);
+
   // Cleanup both streams on unmount
   useEffect(() => {
     return () => {
@@ -189,7 +240,6 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     };
   }, [stopMic, stopCamera]);
 
-  // Keep expected label synced inside status when step advances
   useEffect(() => {
     setVisionStatus((prev) => ({
       ...prev,
@@ -197,7 +247,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     }));
   }, [expectedDisplay]);
 
-  // Real-time audio pitch detection loop (runs independently of camera)
+  // Real-time audio pitch / chord detection loop (runs for all 4 instruments)
   useEffect(() => {
     if (!isMicActive) return;
 
@@ -209,12 +259,19 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
       const targets = expectedNotesRef.current;
       const elapsed = Math.max(0, performance.now() - stepStartedRef.current);
 
+      const buf = audioBufferRef.current;
+      engine.getAudioTimeData(buf);
+      const rms = computeAudioRms(buf);
+
+      if (instrument === 'bansuri') {
+        bansuriRmsHistoryRef.current = [...bansuriRmsHistoryRef.current.slice(-11), rms];
+      }
+
       let evalRes;
       let detectedDisplay = '—';
       let centsVal: number | undefined;
 
-      if (targets.length > 1) {
-        // Polyphonic chord detection (Guitar chords / Piano chords)
+      if (targets.length > 1 && detectionConfig.supportsPolyphonic) {
         const mags = magBufferRef.current;
         engine.getAudioLinearMagnitudes(mags);
         evalRes = evaluatePolyphonicChordFrame({
@@ -225,14 +282,11 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
         });
         detectedDisplay = evalRes.detectedNote || '—';
       } else {
-        // Monophonic YIN pitch detection
-        const buf = audioBufferRef.current;
-        engine.getAudioTimeData(buf);
-        const rms = computeAudioRms(buf);
         const { frequency, clarity } = engine.detectPitchYIN(buf, sampleRate, 0.15);
         const noteInfo = frequency ? engine.frequencyToNote(frequency) : null;
 
         evalRes = evaluateAudioDetectionFrame({
+          instrument,
           rms,
           detectedFreq: frequency,
           clarity,
@@ -254,25 +308,28 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
       }
 
       if (evalRes.accepted) {
-        const unified = combineAudioAndVisionEvaluation(
-          evalRes,
-          visionPositionRef.current
-        );
+        const effectiveVisionPos = detectionConfig.cameraEnabled
+          ? visionPositionRef.current
+          : 'Unable to Assess';
+        const unified = combineAudioAndVisionEvaluation(evalRes, effectiveVisionPos);
+        const breath =
+          instrument === 'bansuri'
+            ? estimateBansuriBreathConsistency(bansuriRmsHistoryRef.current)
+            : undefined;
+
         setLiveNoteStatus({
           expected: targets.join('+') || '—',
           detected: detectedDisplay,
           centsDeviation: centsVal,
           timing: evalRes.timingStatus,
+          breathConsistency: breath,
           result: unified.resultLabel,
+          color: unified.statusColor,
         });
+
         if (unified.message) {
           pushFeedback({
-            tone:
-              evalRes.status === 'correct'
-                ? 'good'
-                : evalRes.status === 'timing_off'
-                ? 'warn'
-                : 'bad',
+            color: unified.statusColor,
             message: unified.message,
           });
         }
@@ -285,11 +342,18 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
         audioLoopRef.current = null;
       }
     };
-  }, [isMicActive, instrument, saFrequencyHz, pushFeedback]);
+  }, [
+    isMicActive,
+    instrument,
+    detectionConfig.cameraEnabled,
+    detectionConfig.supportsPolyphonic,
+    saFrequencyHz,
+    pushFeedback,
+  ]);
 
-  // Real-time MediaPipe Hands + Pose inference + canvas overlay while camera is active
+  // Real-time MediaPipe Hands + Pose inference + canvas overlay (Guitar, Violin, Bansuri ONLY)
   useEffect(() => {
-    if (!isCameraActive || !isPreviewOpen) {
+    if (!detectionConfig.cameraEnabled || !isCameraActive || !isPreviewOpen) {
       if (visionIntervalRef.current !== null) {
         window.clearInterval(visionIntervalRef.current);
         visionIntervalRef.current = null;
@@ -368,7 +432,6 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
           return;
         }
 
-        // Sync canvas internal resolution to rendered video box
         const rect = videoEl.getBoundingClientRect();
         const cw = Math.max(240, Math.round(rect.width || 320));
         const ch = Math.max(180, Math.round(rect.height || 240));
@@ -423,7 +486,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
         visionIntervalRef.current = null;
       }
     };
-  }, [isCameraActive, isPreviewOpen, instrument]);
+  }, [detectionConfig.cameraEnabled, isCameraActive, isPreviewOpen, instrument]);
 
   const handleMicButtonClick = () => {
     if (isMicActive) {
@@ -439,19 +502,20 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     const ok = await VibexAudioEngine.getInstance().startPitchTracking();
     if (!ok) {
       pushFeedback({
-        tone: 'bad',
+        color: 'RED',
         message: 'Microphone permission denied or unavailable.',
       });
       return;
     }
     setIsMicActive(true);
     pushFeedback({
-      tone: 'neutral',
+      color: 'GREY',
       message: 'Microphone active (local pitch detection).',
     });
   };
 
   const handleAllowCamera = async () => {
+    if (!detectionConfig.cameraEnabled) return;
     setCameraError(null);
     const targetVideo = videoRef.current;
     if (!targetVideo) return;
@@ -482,7 +546,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
       })
     );
     pushFeedback({
-      tone: 'neutral',
+      color: 'GREY',
       message: 'Camera active (processed locally, not recorded).',
     });
   };
@@ -493,7 +557,38 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
     stopCamera();
   };
 
-  // Drag handlers for movable floating preview
+  const handleAskMentor = async () => {
+    if (!feedback || isAskingMentor) return;
+    setIsAskingMentor(true);
+    setMentorTip(null);
+    const contextText = [
+      `Expected: ${expectedDisplay}`,
+      liveNoteStatus ? `Detected audio: ${liveNoteStatus.detected}` : null,
+      typeof liveNoteStatus?.centsDeviation === 'number'
+        ? `Pitch deviation: ${liveNoteStatus.centsDeviation} cents`
+        : null,
+      `Detection feedback: ${feedback.message}`,
+      detectionConfig.cameraEnabled && isCameraActive
+        ? `Posture: ${visionStatus.position}${visionStatus.correction ? ` (${visionStatus.correction})` : ''}`
+        : null,
+      'Give one concise coaching correction.',
+    ]
+      .filter(Boolean)
+      .join(' | ');
+
+    const res = await vibexApiClient.requestDetectionCoaching({
+      instrument,
+      exerciseName: expectedDisplay,
+      questionOrContext: contextText,
+    });
+    setIsAskingMentor(false);
+    if (!res.ok || !res.data?.response) {
+      setMentorTip(res.error || 'AI Mentor unavailable right now.');
+      return;
+    }
+    setMentorTip(res.data.response);
+  };
+
   const handleDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
     dragStateRef.current = {
@@ -522,7 +617,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
 
   return (
     <div className="relative flex flex-wrap items-center gap-2">
-      {/* Compact Microphone Toggle */}
+      {/* Compact Microphone Toggle (All 4 Instruments) */}
       <button
         type="button"
         data-testid="practice-mic-btn"
@@ -539,37 +634,42 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
         {isMicActive ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
       </button>
 
-      {/* ONE Small Optional Lucide Camera Icon */}
-      <button
-        type="button"
-        data-testid="practice-camera-btn"
-        aria-label={isPreviewOpen ? 'Close camera preview' : 'Open optional camera preview'}
-        aria-pressed={isCameraActive}
-        title={isCameraActive ? 'Camera On' : 'Optional Camera Preview'}
-        onClick={() => {
-          if (isPreviewOpen) {
-            handleClosePreview();
-          } else {
-            setIsPreviewOpen(true);
-          }
-        }}
-        className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
-          isCameraActive
-            ? 'bg-[#78C681] text-[#103616] border-white shadow-[0_0_12px_rgba(120,198,129,0.6)]'
-            : 'bg-white/12 text-white/85 border-white/20 hover:bg-white/20'
-        }`}
-      >
-        <Camera className="w-4 h-4" />
-      </button>
+      {/* ONE Small Camera Icon (Guitar, Violin, Bansuri ONLY; completely absent for Piano) */}
+      {detectionConfig.cameraEnabled && (
+        <button
+          type="button"
+          data-testid="practice-camera-btn"
+          aria-label={isPreviewOpen ? 'Close camera preview' : 'Open optional camera preview'}
+          aria-pressed={isCameraActive}
+          title={isCameraActive ? 'Camera On' : 'Optional Camera Preview'}
+          onClick={() => {
+            if (isPreviewOpen) {
+              handleClosePreview();
+            } else {
+              setIsPreviewOpen(true);
+            }
+          }}
+          className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+            isCameraActive
+              ? 'bg-[#78C681] text-[#103616] border-white shadow-[0_0_12px_rgba(120,198,129,0.6)]'
+              : 'bg-white/12 text-white/85 border-white/20 hover:bg-white/20'
+          }`}
+        >
+          <Camera className="w-4 h-4" />
+        </button>
+      )}
 
-      {/* Compact Real-Time Musical Note Status (shown when Mic is active) */}
+      {/* Compact Real-Time Musical Note Status */}
       {isMicActive && liveNoteStatus && (
         <div
           data-testid="practice-note-status"
-          className="flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/18 text-[11px] font-bold text-white/90"
+          data-status-color={liveNoteStatus.color}
+          className={`flex flex-wrap items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-bold ${getFeedbackColorClasses(
+            liveNoteStatus.color
+          )}`}
         >
           <span>
-            Expected: <strong className="text-[#BAE6FD]">{liveNoteStatus.expected}</strong>
+            Expected: <strong className="text-white">{liveNoteStatus.expected}</strong>
           </span>
           <span>
             Detected: <strong className="text-white">{liveNoteStatus.detected}</strong>
@@ -581,35 +681,46 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
             </span>
           )}
           {liveNoteStatus.timing && <span>· {liveNoteStatus.timing}</span>}
-          <span
-            className={
-              liveNoteStatus.result === 'Correct'
-                ? 'text-[#78C681] font-black'
-                : liveNoteStatus.result === 'Incorrect'
-                ? 'text-[#F4607B] font-black'
-                : 'text-white/75 font-black'
-            }
-          >
-            · {liveNoteStatus.result}
-          </span>
+          {liveNoteStatus.breathConsistency && (
+            <span>· Breath: {liveNoteStatus.breathConsistency}</span>
+          )}
+          <span className="font-black">· {liveNoteStatus.result}</span>
         </div>
       )}
 
-      {/* Concise Temporary Detection Feedback Pill */}
+      {/* Concise 4-Color Detection Feedback Pill + Optional AI Mentor Coaching */}
       {feedback && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span
+            data-testid="practice-detection-feedback"
+            data-status-color={feedback.color}
+            className={`px-3 py-1 rounded-full text-[11px] font-extrabold border ${getFeedbackColorClasses(
+              feedback.color
+            )}`}
+          >
+            {feedback.message}
+          </span>
+          {(feedback.color === 'RED' || feedback.color === 'YELLOW') && (
+            <button
+              type="button"
+              data-testid="practice-ask-mentor-btn"
+              onClick={() => void handleAskMentor()}
+              disabled={isAskingMentor}
+              className="px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/20 border border-white/25 text-[10px] font-black text-white inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Sparkles className="w-3 h-3 text-[#F6D781]" />
+              <span>{isAskingMentor ? 'Asking...' : 'Ask Mentor'}</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {mentorTip && (
         <span
-          data-testid="practice-detection-feedback"
-          className={`px-3 py-1 rounded-full text-[11px] font-extrabold border ${
-            feedback.tone === 'good'
-              ? 'bg-[#78C681]/25 border-[#78C681]/70 text-[#B8F7BF]'
-              : feedback.tone === 'warn'
-              ? 'bg-[#F6D781]/20 border-[#F6D781]/70 text-[#F6D781]'
-              : feedback.tone === 'bad'
-              ? 'bg-[#F4607B]/25 border-[#F4607B]/70 text-[#FFD0D9]'
-              : 'bg-white/12 border-white/25 text-white/90'
-          }`}
+          data-testid="practice-mentor-tip"
+          className="px-3 py-1 rounded-full bg-[#594EAD]/45 border border-white/25 text-[11px] font-semibold text-white/95"
         >
-          {feedback.message}
+          {mentorTip}
         </span>
       )}
 
@@ -642,8 +753,8 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
         </div>
       )}
 
-      {/* Movable & Expandable Floating Camera Preview + AI Visual Overlay */}
-      {isPreviewOpen && (
+      {/* Movable & Expandable Floating Camera Preview (Guitar, Violin, Bansuri ONLY) */}
+      {detectionConfig.cameraEnabled && isPreviewOpen && (
         <div
           data-testid="practice-camera-preview"
           style={{
@@ -696,7 +807,6 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
             </div>
           </div>
 
-          {/* Live Video + Canvas Overlay Layer (Video always rendered inside ref when preview open so Allow Camera attaches immediately) */}
           <div
             className={`relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-black border border-white/15 ${
               isCameraActive ? 'block' : 'hidden'
@@ -716,7 +826,6 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
             />
           </div>
 
-          {/* Permission Prompt when Camera is Off */}
           {!isCameraActive && (
             <div className="flex flex-col gap-2 text-[11px] text-white/85">
               <p className="leading-snug">

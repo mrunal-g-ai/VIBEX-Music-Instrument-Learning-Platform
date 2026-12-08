@@ -20,6 +20,7 @@ import {
   PITCH_CLASS_NAMES,
 } from './polyphonicChordAnalyzer';
 import { PositionAssessment } from './practiceVisionOverlay';
+import { DetectionStatusColor } from './detectionConfig';
 
 export const AUDIO_RMS_NOISE_GATE = 0.015;
 export const AUDIO_CLARITY_THRESHOLD = 0.85;
@@ -27,6 +28,7 @@ export const MIN_INSTRUMENT_FREQ_HZ = 65;
 export const MAX_INSTRUMENT_FREQ_HZ = 1500;
 
 export interface AudioFrameInput {
+  instrument?: InstrumentType;
   rms: number;
   detectedFreq: number | null;
   clarity: number;
@@ -47,6 +49,7 @@ export interface AudioEvaluationResult {
   accepted: boolean;
   reason?: 'noise_gated' | 'low_confidence' | 'out_of_range' | 'no_target';
   status?: 'correct' | 'timing_off' | 'retry';
+  statusColor: DetectionStatusColor;
   resultLabel: ComparisonResultLabel;
   timingStatus?: TimingStatus;
   centsDeviation?: number;
@@ -94,7 +97,12 @@ export function evaluateAudioDetectionFrame(
   input: AudioFrameInput
 ): AudioEvaluationResult {
   if (input.rms < AUDIO_RMS_NOISE_GATE) {
-    return { accepted: false, reason: 'noise_gated', resultLabel: 'Unable to detect' };
+    return {
+      accepted: false,
+      reason: 'noise_gated',
+      statusColor: 'GREY',
+      resultLabel: 'Unable to detect',
+    };
   }
 
   if (
@@ -102,15 +110,30 @@ export function evaluateAudioDetectionFrame(
     input.detectedFreq < MIN_INSTRUMENT_FREQ_HZ ||
     input.detectedFreq > MAX_INSTRUMENT_FREQ_HZ
   ) {
-    return { accepted: false, reason: 'out_of_range', resultLabel: 'Unable to detect' };
+    return {
+      accepted: false,
+      reason: 'out_of_range',
+      statusColor: 'GREY',
+      resultLabel: 'Unable to detect',
+    };
   }
 
   if (input.clarity < AUDIO_CLARITY_THRESHOLD || !input.detectedNoteName) {
-    return { accepted: false, reason: 'low_confidence', resultLabel: 'Unable to detect' };
+    return {
+      accepted: false,
+      reason: 'low_confidence',
+      statusColor: 'GREY',
+      resultLabel: 'Unable to detect',
+    };
   }
 
   if (input.expectedNoteNames.length === 0) {
-    return { accepted: false, reason: 'no_target', resultLabel: 'Unable to detect' };
+    return {
+      accepted: false,
+      reason: 'no_target',
+      statusColor: 'GREY',
+      resultLabel: 'Unable to detect',
+    };
   }
 
   const detectedPitchClass = normalizePitchClass(input.detectedNoteName);
@@ -118,21 +141,44 @@ export function evaluateAudioDetectionFrame(
   const pitchMatched = expectedPitchClasses.includes(detectedPitchClass);
   const timingStatus = computeTimingStatus(input.stepElapsedMs);
 
+  // Check exact octave mismatch for Piano when expected notes specify octaves (e.g. C4 vs C3)
+  const expectedHasOctave = input.expectedNoteNames.some((n) => /[0-9]/.test(n));
+  const exactOctaveMatched =
+    !expectedHasOctave ||
+    input.expectedNoteNames.some(
+      (n) => n.trim().toUpperCase() === input.detectedNoteName!.trim().toUpperCase()
+    );
+
+  if (input.instrument === 'keyboard' && pitchMatched && !exactOctaveMatched) {
+    return {
+      accepted: true,
+      status: 'retry',
+      statusColor: 'YELLOW',
+      resultLabel: 'Incorrect',
+      timingStatus,
+      centsDeviation: input.centsDeviation,
+      message: `Octave error (heard ${input.detectedNoteName}, expected ${input.expectedNoteNames[0]}).`,
+      detectedNote: input.detectedNoteName,
+    };
+  }
+
   if (pitchMatched && Math.abs(input.centsDeviation) <= 35) {
     if (timingStatus === 'Late') {
       return {
         accepted: true,
         status: 'timing_off',
+        statusColor: 'YELLOW',
         resultLabel: 'Correct',
         timingStatus,
         centsDeviation: input.centsDeviation,
-        message: 'Timing is slightly late.',
+        message: 'Timing needs improvement.',
         detectedNote: input.detectedNoteName,
       };
     }
     return {
       accepted: true,
       status: 'correct',
+      statusColor: 'GREEN',
       resultLabel: 'Correct',
       timingStatus,
       centsDeviation: input.centsDeviation,
@@ -142,21 +188,32 @@ export function evaluateAudioDetectionFrame(
   }
 
   // Pitch direction hint when slightly flat/sharp or adjacent semitone
-  let directionHint = `Try the note again (heard ${input.detectedNoteName}).`;
+  let directionHint = `Wrong note detected (${input.detectedNoteName}).`;
   if (pitchMatched) {
-    directionHint =
-      input.centsDeviation < 0
-        ? 'Play the next note slightly higher.'
-        : 'Play the next note slightly lower.';
+    if (input.instrument === 'violin') {
+      directionHint =
+        input.centsDeviation < 0 ? 'Note is flat.' : 'Note is sharp.';
+    } else {
+      directionHint =
+        input.centsDeviation < 0
+          ? 'Pitch is too low — play slightly higher.'
+          : 'Pitch is too high — play slightly lower.';
+    }
   } else {
     const detIdx = getPitchClassSemitone(input.detectedNoteName);
     const expIdx = getPitchClassSemitone(input.expectedNoteNames[0]);
     if (detIdx >= 0 && expIdx >= 0) {
       const diff = (expIdx - detIdx + 12) % 12;
       if (diff > 0 && diff <= 5) {
-        directionHint = 'Play the next note slightly higher.';
+        directionHint =
+          input.instrument === 'violin'
+            ? `Note is flat (heard ${input.detectedNoteName}).`
+            : 'Play the next note slightly higher.';
       } else if (diff >= 7) {
-        directionHint = 'Play the next note slightly lower.';
+        directionHint =
+          input.instrument === 'violin'
+            ? `Note is sharp (heard ${input.detectedNoteName}).`
+            : 'Play the next note slightly lower.';
       }
     }
   }
@@ -164,6 +221,7 @@ export function evaluateAudioDetectionFrame(
   return {
     accepted: true,
     status: 'retry',
+    statusColor: pitchMatched ? 'YELLOW' : 'RED',
     resultLabel: 'Incorrect',
     timingStatus,
     centsDeviation: input.centsDeviation,
@@ -183,7 +241,12 @@ export function evaluatePolyphonicChordFrame(opts: {
 }): AudioEvaluationResult {
   const chroma = extractChromagram(opts.magnitudes, opts.sampleRate);
   if (!chroma.isVoiced || opts.expectedNoteNames.length === 0) {
-    return { accepted: false, reason: 'noise_gated', resultLabel: 'Unable to detect' };
+    return {
+      accepted: false,
+      reason: 'noise_gated',
+      statusColor: 'GREY',
+      resultLabel: 'Unable to detect',
+    };
   }
 
   const expectedClasses = Array.from(
@@ -196,35 +259,55 @@ export function evaluatePolyphonicChordFrame(opts: {
     const idx = PITCH_CLASS_NAMES.indexOf(cls as (typeof PITCH_CLASS_NAMES)[number]);
     return idx >= 0 && chroma.bins[idx] >= 0.14;
   });
+  const missingClasses = expectedClasses.filter((cls) => !matchedClasses.includes(cls));
 
   const coverageRatio = matchedClasses.length / expectedClasses.length;
   const timingStatus = computeTimingStatus(opts.stepElapsedMs);
   const detectedSummary = candidate ? candidate.displayName : matchedClasses.join('+') || 'Chord';
 
-  if (coverageRatio >= 0.66) {
+  if (coverageRatio >= 0.99) {
     return {
       accepted: true,
       status: timingStatus === 'Late' ? 'timing_off' : 'correct',
+      statusColor: timingStatus === 'Late' ? 'YELLOW' : 'GREEN',
       resultLabel: 'Correct',
       timingStatus,
       message:
         timingStatus === 'Late'
-          ? `Chord matched (${detectedSummary}) — timing slightly late.`
+          ? `Correct chord (${detectedSummary}) — timing needs improvement.`
           : `Correct chord (${detectedSummary}).`,
       detectedNote: detectedSummary,
     };
   }
 
+  if (coverageRatio >= 0.5 && missingClasses.length > 0) {
+    return {
+      accepted: true,
+      status: 'retry',
+      statusColor: 'YELLOW',
+      resultLabel: 'Incorrect',
+      timingStatus,
+      message: `Missing note: ${missingClasses.join(', ')}.`,
+      detectedNote: detectedSummary,
+    };
+  }
+
   if (!candidate || candidate.confidence < 0.45) {
-    return { accepted: false, reason: 'low_confidence', resultLabel: 'Unable to detect' };
+    return {
+      accepted: false,
+      reason: 'low_confidence',
+      statusColor: 'GREY',
+      resultLabel: 'Unable to detect',
+    };
   }
 
   return {
     accepted: true,
     status: 'retry',
+    statusColor: 'RED',
     resultLabel: 'Incorrect',
     timingStatus,
-    message: `Heard ${candidate.displayName} — check chord fingering.`,
+    message: `Incorrect chord (heard ${candidate.displayName}).`,
     detectedNote: candidate.displayName,
   };
 }
@@ -238,15 +321,17 @@ export function combineAudioAndVisionEvaluation(
   visionPosition: PositionAssessment
 ): {
   resultLabel: ComparisonResultLabel;
+  statusColor: DetectionStatusColor;
   message: string;
 } {
   if (!audioEval.accepted) {
     return {
       resultLabel: 'Unable to detect',
+      statusColor: 'GREY',
       message:
         visionPosition === 'Needs Adjustment' || visionPosition === 'Incorrect'
           ? 'Adjust posture — play note to verify audio.'
-          : 'Listening for note audio...',
+          : 'Unable to detect note clearly.',
     };
   }
 
@@ -256,12 +341,14 @@ export function combineAudioAndVisionEvaluation(
   ) {
     return {
       resultLabel: 'Correct',
+      statusColor: 'YELLOW',
       message: 'Pitch matched, though camera suggests adjusting posture/hand position.',
     };
   }
 
   return {
     resultLabel: audioEval.resultLabel,
+    statusColor: audioEval.statusColor,
     message: audioEval.message || '',
   };
 }

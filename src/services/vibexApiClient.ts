@@ -1448,6 +1448,29 @@ export async function saveGuitarFretboardProgress(
   return fetchGuitarFretboardProgress();
 }
 
+export interface DetectionCoachingReply {
+  mentor_name: string;
+  response: string;
+  actionable_tip: string;
+  provider: string;
+}
+
+export async function requestDetectionCoaching(payload: {
+  instrument: InstrumentType;
+  exerciseName?: string;
+  questionOrContext: string;
+}): Promise<ApiResult<DetectionCoachingReply>> {
+  return requestJson<DetectionCoachingReply>('/api/ai-mentor/chat', {
+    method: 'POST',
+    timeoutMs: 12000,
+    body: {
+      instrument: payload.instrument,
+      current_lesson: payload.exerciseName || 'Practice Studio',
+      question_or_context: payload.questionOrContext,
+    },
+  });
+}
+
 export const vibexApiClient = {
   API_BASE_URL,
   getAuthToken,
@@ -1471,6 +1494,7 @@ export const vibexApiClient = {
   saveLessonProgress,
   fetchGuitarFretboardProgress,
   saveGuitarFretboardProgress,
+  requestDetectionCoaching,
   adminCreateLesson,
   adminCreateSong,
   adminCreateMedia,

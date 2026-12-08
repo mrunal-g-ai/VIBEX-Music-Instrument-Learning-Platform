@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  estimateBansuriBreathConsistency,
+  getInstrumentDetectionConfig,
+} from '../src/services/detectionConfig';
+import {
   AUDIO_CLARITY_THRESHOLD,
   AUDIO_RMS_NOISE_GATE,
   combineAudioAndVisionEvaluation,
@@ -164,7 +168,12 @@ test('Polyphonic chord evaluator & unified audio-vision combiner work accurately
 
   // Never mark Correct from vision alone when audio is unaccepted
   const visionOnly = combineAudioAndVisionEvaluation(
-    { accepted: false, reason: 'noise_gated', resultLabel: 'Unable to detect' },
+    {
+      accepted: false,
+      reason: 'noise_gated',
+      statusColor: 'GREY',
+      resultLabel: 'Unable to detect',
+    },
     'Correct'
   );
   assert.equal(visionOnly.resultLabel, 'Unable to detect');
@@ -172,5 +181,46 @@ test('Polyphonic chord evaluator & unified audio-vision combiner work accurately
   // Report posture adjustment when audio matches but vision flags adjustment
   const mixed = combineAudioAndVisionEvaluation(chordRes, 'Needs Adjustment');
   assert.equal(mixed.resultLabel, 'Correct');
+  assert.equal(mixed.statusColor, 'YELLOW');
   assert.match(mixed.message, /adjusting posture/i);
+});
+
+test('Instrument detection config strictly disables camera for Piano and enables for Guitar, Violin, Bansuri', () => {
+  assert.equal(getInstrumentDetectionConfig('keyboard').cameraEnabled, false);
+  assert.equal(getInstrumentDetectionConfig('keyboard').micEnabled, true);
+  assert.equal(getInstrumentDetectionConfig('guitar').cameraEnabled, true);
+  assert.equal(getInstrumentDetectionConfig('violin').cameraEnabled, true);
+  assert.equal(getInstrumentDetectionConfig('bansuri').cameraEnabled, true);
+});
+
+test('Piano octave error, Violin sharp/flat, and Bansuri breath consistency work accurately', () => {
+  const octaveErr = evaluateAudioDetectionFrame({
+    instrument: 'keyboard',
+    rms: 0.08,
+    detectedFreq: 130.81,
+    clarity: 0.94,
+    detectedNoteName: 'C3',
+    centsDeviation: 0,
+    expectedNoteNames: ['C4'],
+    stepElapsedMs: 250,
+  });
+  assert.equal(octaveErr.statusColor, 'YELLOW');
+  assert.match(octaveErr.message || '', /Octave error/i);
+
+  const violinSharp = evaluateAudioDetectionFrame({
+    instrument: 'violin',
+    rms: 0.08,
+    detectedFreq: 452,
+    clarity: 0.94,
+    detectedNoteName: 'A4',
+    centsDeviation: 46,
+    expectedNoteNames: ['A4'],
+    stepElapsedMs: 250,
+  });
+  assert.equal(violinSharp.statusColor, 'YELLOW');
+  assert.equal(violinSharp.message, 'Note is sharp.');
+
+  assert.equal(estimateBansuriBreathConsistency([0.08, 0.082, 0.079, 0.081]), 'Steady');
+  assert.equal(estimateBansuriBreathConsistency([0.02, 0.15, 0.03, 0.14]), 'Fluctuating');
+  assert.equal(estimateBansuriBreathConsistency([0.002, 0.003, 0.002, 0.001]), 'Insufficient data');
 });
