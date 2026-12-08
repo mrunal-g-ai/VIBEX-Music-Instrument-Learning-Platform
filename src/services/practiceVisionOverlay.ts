@@ -17,13 +17,17 @@ import { HAND_LANDMARKS, LandmarkList, LandmarkPoint, VisionAnalysisResult } fro
 export const MIN_LANDMARK_CONFIDENCE = 0.55;
 export const EMA_ALPHA = 0.45;
 
-export type PositionAssessment = 'Correct' | 'Needs Adjustment' | 'Unable to Assess';
+export type PositionAssessment =
+  | 'Correct'
+  | 'Needs Adjustment'
+  | 'Incorrect'
+  | 'Unable to Assess';
 
 export interface VisionOverlayStatus {
-  camera: 'Connected' | 'Not Connected';
+  camera: 'Active' | 'Inactive';
   instrument: 'Detected' | 'Not Detected';
   hand: 'Detected' | 'Not Detected';
-  fingers: 'Tracking' | 'Tracking Lost';
+  fingers: 'Active' | 'Lost';
   position: PositionAssessment;
   expectedLabel: string;
   detectedLabel: string;
@@ -232,10 +236,10 @@ export function buildVisionOverlayStatus(opts: {
 }): VisionOverlayStatus {
   if (!opts.isCameraActive) {
     return {
-      camera: 'Not Connected',
+      camera: 'Inactive',
       instrument: 'Not Detected',
       hand: 'Not Detected',
-      fingers: 'Tracking Lost',
+      fingers: 'Lost',
       position: 'Unable to Assess',
       expectedLabel: opts.expectedLabel || '—',
       detectedLabel: 'Unable to assess',
@@ -252,7 +256,7 @@ export function buildVisionOverlayStatus(opts: {
   let correction: string | null = null;
 
   if (!handDetected) {
-    correction = 'Please adjust your camera angle so your hands are visible.';
+    correction = 'Move your camera to show your fingers clearly.';
   } else if (!fingersTracking) {
     correction = 'Unable to detect your fingers clearly.';
   } else if (opts.biomechanics && opts.biomechanics.status === 'tracking') {
@@ -261,22 +265,22 @@ export function buildVisionOverlayStatus(opts: {
       detectedLabel = `${opts.hands.length} hand${opts.hands.length > 1 ? 's' : ''} · ${totalTips} fingertips`;
       correction = 'Finger position looks correct.';
     } else {
-      position = 'Needs Adjustment';
       const top = opts.biomechanics.violations[0];
+      position = top.severity === 'critical' ? 'Incorrect' : 'Needs Adjustment';
       detectedLabel = top.title;
       correction = top.correction;
     }
   } else {
     position = 'Unable to Assess';
     detectedLabel = `${totalTips} fingertips tracked`;
-    correction = 'Step back slightly so upper-body posture and hands are visible.';
+    correction = 'Move your camera to show your hands and posture clearly.';
   }
 
   return {
-    camera: 'Connected',
+    camera: 'Active',
     instrument: opts.instrumentBox ? 'Detected' : 'Not Detected',
     hand: handDetected ? 'Detected' : 'Not Detected',
-    fingers: fingersTracking ? 'Tracking' : 'Tracking Lost',
+    fingers: fingersTracking ? 'Active' : 'Lost',
     position,
     expectedLabel: opts.expectedLabel || '—',
     detectedLabel,
@@ -318,7 +322,9 @@ export function drawVisionOverlay(
       ? '#22C55E'
       : opts.positionStatus === 'Needs Adjustment'
       ? '#F97316'
-      : '#0EA5E9';
+      : opts.positionStatus === 'Incorrect'
+      ? '#EF4444'
+      : '#94A3B8';
 
   // 1. Instrument bounding box (when reliably detected)
   if (opts.instrumentBox) {

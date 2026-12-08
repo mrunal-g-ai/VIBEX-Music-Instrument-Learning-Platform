@@ -650,7 +650,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
             <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-semibold">
               <span>
                 Camera:{' '}
-                <strong className={visionStatus.camera === 'Connected' ? 'text-[#78C681]' : 'text-white/60'}>
+                <strong className={visionStatus.camera === 'Active' ? 'text-[#78C681]' : 'text-white/60'}>
                   {visionStatus.camera}
                 </strong>
               </span>
@@ -667,19 +667,21 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
                 </strong>
               </span>
               <span>
-                Fingers:{' '}
-                <strong className={visionStatus.fingers === 'Tracking' ? 'text-[#0EA5E9]' : 'text-white/60'}>
+                Finger Tracking:{' '}
+                <strong className={visionStatus.fingers === 'Active' ? 'text-[#0EA5E9]' : 'text-white/60'}>
                   {visionStatus.fingers}
                 </strong>
               </span>
               <span className="col-span-2">
-                Position:{' '}
+                Posture:{' '}
                 <strong
                   className={
                     visionStatus.position === 'Correct'
                       ? 'text-[#22C55E]'
                       : visionStatus.position === 'Needs Adjustment'
                       ? 'text-[#F97316]'
+                      : visionStatus.position === 'Incorrect'
+                      ? 'text-[#EF4444]'
                       : 'text-white/70'
                   }
                 >

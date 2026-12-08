@@ -56,10 +56,10 @@ test('estimateInstrumentRegion and buildVisionOverlayStatus remain honest when h
     biomechanics: null,
     expectedLabel: 'E3 · String 6 · Fret 0 (F0)',
   });
-  assert.equal(disconnected.camera, 'Not Connected');
+  assert.equal(disconnected.camera, 'Inactive');
   assert.equal(disconnected.instrument, 'Not Detected');
   assert.equal(disconnected.hand, 'Not Detected');
-  assert.equal(disconnected.fingers, 'Tracking Lost');
+  assert.equal(disconnected.fingers, 'Lost');
   assert.equal(disconnected.position, 'Unable to Assess');
 
   const validHand = makeValidHand(0.3, 0.4, 0.9);
@@ -94,10 +94,10 @@ test('estimateInstrumentRegion and buildVisionOverlayStatus remain honest when h
     biomechanics: trackingOk,
     expectedLabel: 'E3 · String 6 · Fret 0 (F0)',
   });
-  assert.equal(activeStatus.camera, 'Connected');
+  assert.equal(activeStatus.camera, 'Active');
   assert.equal(activeStatus.instrument, 'Detected');
   assert.equal(activeStatus.hand, 'Detected');
-  assert.equal(activeStatus.fingers, 'Tracking');
+  assert.equal(activeStatus.fingers, 'Active');
   assert.equal(activeStatus.position, 'Correct');
 });
 
