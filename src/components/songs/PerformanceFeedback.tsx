@@ -38,6 +38,10 @@ export const PerformanceFeedback: React.FC<PerformanceFeedbackProps> = ({
   let label = latestFeedbackLabel;
   let icon = <Music2 className="w-3.5 h-3.5" />;
 
+  if (!hasRealInput && !isListeningMic && mode !== 'learn') {
+    return null;
+  }
+
   if (!hasRealInput) {
     if (isListeningMic) {
       borderColor = 'border-[#5A9AD6]/70 bg-[#231954]/92';
@@ -50,16 +54,11 @@ export const PerformanceFeedback: React.FC<PerformanceFeedbackProps> = ({
           : 'Listening via mic...';
       }
       icon = <Mic className="w-3.5 h-3.5 animate-pulse" />;
-    } else if (mode === 'learn') {
+    } else {
       borderColor = 'border-[#78C681]/65 bg-[#231954]/92';
       iconBg = 'bg-[#78C681] text-[#0E2F14]';
       label = isPlaying ? 'Follow the highlighted note' : 'Ready to learn';
       icon = <Sparkles className="w-3.5 h-3.5" />;
-    } else {
-      borderColor = 'border-[#5A9AD6]/65 bg-[#231954]/92';
-      iconBg = 'bg-[#5A9AD6] text-white';
-      label = 'Tap notes or enable mic';
-      icon = <Music2 className="w-3.5 h-3.5" />;
     }
   } else if (latestFeedbackColor === 'green') {
     borderColor = 'border-[#78C681] bg-[#1F2E48]/92 shadow-[0_0_20px_rgba(120,198,129,0.28)]';

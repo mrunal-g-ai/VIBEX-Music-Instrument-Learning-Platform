@@ -605,19 +605,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
         </div>
       </header>
 
-      {/* SECTION TIMELINE PILLS ROW (Removed on Guitar Play-Along for direct unobstructed tablature height) */}
-      {instrument !== 'guitar' && (
-        <div className="relative z-20 px-2 sm:px-6 shrink-0">
-          <SongSectionTimeline
-            sections={sections}
-            activeSectionName={activeSectionObj?.name ?? null}
-            completedSections={completedSections}
-            onSelectSection={handleSelectSection}
-          />
-        </div>
-      )}
-
-      {/* MAIN INSTRUMENT STAGE (Clean distraction-free musical notes across Mobile, Tablet, Laptop) */}
+      {/* MAIN INSTRUMENT STAGE (Expanded upward with section timeline removed globally) */}
       <main className="relative z-10 flex-1 min-h-0 px-2 sm:px-6 py-1.5 sm:py-2 flex flex-col">
         {notes.length === 0 ? (
           <div className="flex-1 rounded-[24px] bg-[#211552]/85 border border-white/15 flex flex-col items-center justify-center p-6 text-center gap-3">
@@ -705,16 +693,18 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
           />
         </div>
 
-        <div className="flex justify-center sm:justify-end">
-          <PerformanceFeedback
-            evaluation={evaluation}
-            mode={mode}
-            isListeningMic={micActive}
-            isPlaying={isPlaying}
-            lastDetectedNote={lastDetectedNote}
-            conciseMicStatus={instrument === 'guitar' || instrument === 'keyboard'}
-          />
-        </div>
+        {(evaluation.hasRealInput || micActive || mode === 'learn') && (
+          <div className="flex justify-center sm:justify-end">
+            <PerformanceFeedback
+              evaluation={evaluation}
+              mode={mode}
+              isListeningMic={micActive}
+              isPlaying={isPlaying}
+              lastDetectedNote={lastDetectedNote}
+              conciseMicStatus={instrument === 'guitar' || instrument === 'keyboard'}
+            />
+          </div>
+        )}
       </footer>
 
       {/* SETTINGS DRAWER OVERLAY (Preserved for Piano/Violin/Bansuri; removed from Guitar Play-Along) */}

@@ -28,11 +28,18 @@ test('PianoSheetMusic renders Grand Staff (Treble + Bass clefs), measure bars, a
   assert.match(src, /𝄢/);
 });
 
-test('SongLearningShell passes durationSec and tempoBpm to PianoRoll with zero camera code', () => {
-  const src = fs.readFileSync(
+test('SongLearningShell removes section timeline globally and PerformanceFeedback omits Tap notes or enable mic', () => {
+  const shellSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/songs/SongLearningShell.tsx'),
     'utf8'
   );
-  assert.match(src, /<PianoRoll[\s\S]*durationSec=\{effectiveDurationSec\}[\s\S]*tempoBpm=/);
-  assert.doesNotMatch(src, /getUserMedia|MediaPipe|VisionCamera/i);
+  assert.match(shellSrc, /<PianoRoll[\s\S]*durationSec=\{effectiveDurationSec\}[\s\S]*tempoBpm=/);
+  assert.doesNotMatch(shellSrc, /<SongSectionTimeline/);
+  assert.doesNotMatch(shellSrc, /getUserMedia|MediaPipe|VisionCamera/i);
+
+  const fbSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/songs/PerformanceFeedback.tsx'),
+    'utf8'
+  );
+  assert.doesNotMatch(fbSrc, /Tap notes or enable mic/i);
 });
