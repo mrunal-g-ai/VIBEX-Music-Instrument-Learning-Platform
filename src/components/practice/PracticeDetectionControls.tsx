@@ -1,0 +1,517 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Practice Studio Real-Time Audio & Optional Camera Detection Controls
+ *
+ * Designed to sit cleanly inside the existing Play/Pause + BPM control bar
+ * without altering instrument layouts or adding permanent panels/video areas.
+ */
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Camera, CameraOff, Mic, MicOff, X } from 'lucide-react';
+import { InstrumentType } from '../../types/vibex';
+import { VibexAudioEngine } from '../../services/audioEngine';
+import {
+  computeAudioRms,
+  evaluateAudioDetectionFrame,
+  formatConciseVisionFeedback,
+} from '../../services/practiceDetectionEvaluator';
+import {
+  DynamicMediaPipeLoader,
+  VisionBiomechanicsService,
+  VisionCameraManager,
+} from '../../services/visionBiomechanicsService';
+import { LandmarkList } from '../../types/vision';
+
+export interface PracticeDetectionControlsProps {
+  instrument: InstrumentType;
+  /** Expected target note names for the current active exercise step (e.g. ['C4'] or ['E3', 'G3', 'B3']) */
+  expectedNotes: string[];
+  /** Timestamp (performance.now()) when the current step started */
+  stepStartedAtMs: number;
+}
+
+interface FeedbackBadgeState {
+  source: 'audio' | 'vision' | 'system';
+  tone: 'good' | 'warn' | 'bad' | 'neutral';
+  message: string;
+}
+
+export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps> = ({
+  instrument,
+  expectedNotes,
+  stepStartedAtMs,
+}) => {
+  // Microphone state
+  const [isMicActive, setIsMicActive] = useState<boolean>(false);
+  const [showMicPrompt, setShowMicPrompt] = useState<boolean>(false);
+
+  // Camera state
+  const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
+  const [isCameraActive, setIsCameraActive] = useState<boolean>(false);
+  const [isVisionAnalysisOn, setIsVisionAnalysisOn] = useState<boolean>(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+
+  // Temporary feedback pill
+  const [feedback, setFeedback] = useState<FeedbackBadgeState | null>(null);
+
+  const feedbackTimeoutRef = useRef<number | null>(null);
+  const audioLoopRef = useRef<number | null>(null);
+  const audioBufferRef = useRef<Float32Array>(new Float32Array(2048));
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const hiddenVideoRef = useRef<HTMLVideoElement | null>(null);
+  const cameraManagerRef = useRef<VisionCameraManager | null>(null);
+  const visionIntervalRef = useRef<number | null>(null);
+  const poseInstanceRef = useRef<any>(null);
+  const handsInstanceRef = useRef<any>(null);
+  const latestPoseRef = useRef<LandmarkList | undefined>(undefined);
+  const latestHandsRef = useRef<{ left?: LandmarkList; right?: LandmarkList }>({});
+
+  const expectedNotesRef = useRef<string[]>(expectedNotes);
+  expectedNotesRef.current = expectedNotes;
+  const stepStartedRef = useRef<number>(stepStartedAtMs);
+  stepStartedRef.current = stepStartedAtMs;
+
+  const pushFeedback = useCallback((next: FeedbackBadgeState) => {
+    setFeedback(next);
+    if (feedbackTimeoutRef.current !== null) {
+      window.clearTimeout(feedbackTimeoutRef.current);
+    }
+    feedbackTimeoutRef.current = window.setTimeout(() => {
+      setFeedback(null);
+      feedbackTimeoutRef.current = null;
+    }, 3200);
+  }, []);
+
+  const stopMic = useCallback(() => {
+    if (audioLoopRef.current !== null) {
+      window.clearInterval(audioLoopRef.current);
+      audioLoopRef.current = null;
+    }
+    VibexAudioEngine.getInstance().stopPitchTracking();
+    setIsMicActive(false);
+  }, []);
+
+  const stopCamera = useCallback(() => {
+    if (visionIntervalRef.current !== null) {
+      window.clearInterval(visionIntervalRef.current);
+      visionIntervalRef.current = null;
+    }
+    cameraManagerRef.current?.stopCamera();
+    setIsCameraActive(false);
+    setIsVisionAnalysisOn(false);
+  }, []);
+
+  // Cleanup both streams on unmount
+  useEffect(() => {
+    return () => {
+      if (feedbackTimeoutRef.current !== null) {
+        window.clearTimeout(feedbackTimeoutRef.current);
+      }
+      stopMic();
+      stopCamera();
+    };
+  }, [stopMic, stopCamera]);
+
+  // Real-time audio pitch detection loop (runs independently of camera)
+  useEffect(() => {
+    if (!isMicActive) return;
+
+    const engine = VibexAudioEngine.getInstance();
+    const ctx = engine.getAudioContext();
+    const sampleRate = ctx.sampleRate || 44100;
+
+    audioLoopRef.current = window.setInterval(() => {
+      const buf = audioBufferRef.current;
+      engine.getAudioTimeData(buf);
+      const rms = computeAudioRms(buf);
+      const { frequency, clarity } = engine.detectPitchYIN(buf, sampleRate, 0.15);
+      const noteInfo = frequency ? engine.frequencyToNote(frequency) : null;
+
+      const evalRes = evaluateAudioDetectionFrame({
+        rms,
+        detectedFreq: frequency,
+        clarity,
+        detectedNoteName: noteInfo?.noteName || null,
+        centsDeviation: noteInfo?.centsDeviation ?? 999,
+        expectedNoteNames: expectedNotesRef.current,
+        stepElapsedMs: Math.max(0, performance.now() - stepStartedRef.current),
+      });
+
+      if (evalRes.accepted && evalRes.message) {
+        pushFeedback({
+          source: 'audio',
+          tone:
+            evalRes.status === 'correct'
+              ? 'good'
+              : evalRes.status === 'timing_off'
+              ? 'warn'
+              : 'bad',
+          message: evalRes.message,
+        });
+      }
+    }, 110);
+
+    return () => {
+      if (audioLoopRef.current !== null) {
+        window.clearInterval(audioLoopRef.current);
+        audioLoopRef.current = null;
+      }
+    };
+  }, [isMicActive, pushFeedback]);
+
+  const handleMicButtonClick = () => {
+    if (isMicActive) {
+      stopMic();
+      setShowMicPrompt(false);
+      return;
+    }
+    setShowMicPrompt((v) => !v);
+  };
+
+  const handleAllowMic = async () => {
+    setShowMicPrompt(false);
+    const ok = await VibexAudioEngine.getInstance().startPitchTracking();
+    if (!ok) {
+      pushFeedback({
+        source: 'system',
+        tone: 'bad',
+        message: 'Microphone permission denied or unavailable.',
+      });
+      return;
+    }
+    setIsMicActive(true);
+    pushFeedback({
+      source: 'system',
+      tone: 'neutral',
+      message: 'Microphone active (local pitch detection).',
+    });
+  };
+
+  // Optional local MediaPipe vision analysis loop
+  useEffect(() => {
+    if (!isCameraActive || !isVisionAnalysisOn) {
+      if (visionIntervalRef.current !== null) {
+        window.clearInterval(visionIntervalRef.current);
+        visionIntervalRef.current = null;
+      }
+      return;
+    }
+
+    let cancelled = false;
+
+    const initVision = async () => {
+      const { poseAvailable, handsAvailable } =
+        await DynamicMediaPipeLoader.loadScripts(6500);
+      if (cancelled) return;
+
+      if (!poseAvailable && !handsAvailable) {
+        pushFeedback({
+          source: 'vision',
+          tone: 'neutral',
+          message: 'Local vision model unavailable offline.',
+        });
+        setIsVisionAnalysisOn(false);
+        return;
+      }
+
+      const win = window as any;
+      if (poseAvailable && win.Pose && !poseInstanceRef.current) {
+        const pose = new win.Pose({
+          locateFile: (file: string) =>
+            `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`,
+        });
+        pose.setOptions({ modelComplexity: 0, minDetectionConfidence: 0.55 });
+        pose.onResults((results: any) => {
+          latestPoseRef.current = results?.poseLandmarks;
+        });
+        poseInstanceRef.current = pose;
+      }
+
+      if (handsAvailable && win.Hands && !handsInstanceRef.current) {
+        const hands = new win.Hands({
+          locateFile: (file: string) =>
+            `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,
+        });
+        hands.setOptions({ maxNumHands: 2, minDetectionConfidence: 0.55 });
+        hands.onResults((results: any) => {
+          const list = results?.multiHandLandmarks || [];
+          latestHandsRef.current = {
+            left: list[0],
+            right: list[1],
+          };
+        });
+        handsInstanceRef.current = hands;
+      }
+
+      visionIntervalRef.current = window.setInterval(async () => {
+        const activeVideo = isPreviewOpen ? videoRef.current : hiddenVideoRef.current;
+        if (!activeVideo || activeVideo.readyState < 2) return;
+        try {
+          if (poseInstanceRef.current) {
+            await poseInstanceRef.current.send({ image: activeVideo });
+          }
+          if (handsInstanceRef.current) {
+            await handsInstanceRef.current.send({ image: activeVideo });
+          }
+        } catch {
+          return;
+        }
+
+        const analysis = VisionBiomechanicsService.getInstance().evaluateBiomechanics(
+          instrument,
+          latestPoseRef.current,
+          latestHandsRef.current.left,
+          latestHandsRef.current.right,
+          performance.now()
+        );
+        const msg = formatConciseVisionFeedback(instrument, analysis);
+        if (msg) {
+          pushFeedback({
+            source: 'vision',
+            tone: msg.status === 'good' ? 'good' : msg.status === 'adjust' ? 'warn' : 'neutral',
+            message: msg.message,
+          });
+        }
+      }, 900);
+    };
+
+    void initVision();
+
+    return () => {
+      cancelled = true;
+      if (visionIntervalRef.current !== null) {
+        window.clearInterval(visionIntervalRef.current);
+        visionIntervalRef.current = null;
+      }
+    };
+  }, [isCameraActive, isVisionAnalysisOn, isPreviewOpen, instrument, pushFeedback]);
+
+  const handleAllowCamera = async () => {
+    setCameraError(null);
+    const targetVideo = videoRef.current || hiddenVideoRef.current;
+    if (!targetVideo) return;
+
+    if (!cameraManagerRef.current) {
+      cameraManagerRef.current = new VisionCameraManager();
+    }
+    const res = await cameraManagerRef.current.startCamera(targetVideo, {
+      width: 480,
+      height: 360,
+      facingMode: 'user',
+    });
+
+    if (!res.success) {
+      setCameraError(res.errorMessage || 'Camera permission denied.');
+      return;
+    }
+
+    setIsCameraActive(true);
+    pushFeedback({
+      source: 'system',
+      tone: 'neutral',
+      message: 'Camera active (processed locally, not recorded).',
+    });
+  };
+
+  const handleClosePreview = () => {
+    setIsPreviewOpen(false);
+    // Stop camera stream immediately if technique analysis is not running
+    if (!isVisionAnalysisOn) {
+      stopCamera();
+    } else if (hiddenVideoRef.current && videoRef.current?.srcObject) {
+      hiddenVideoRef.current.srcObject = videoRef.current.srcObject;
+      void hiddenVideoRef.current.play().catch(() => {});
+    }
+  };
+
+  // Re-attach live stream when preview re-opens while analysis is running
+  useEffect(() => {
+    if (
+      isPreviewOpen &&
+      isCameraActive &&
+      videoRef.current &&
+      hiddenVideoRef.current?.srcObject
+    ) {
+      videoRef.current.srcObject = hiddenVideoRef.current.srcObject;
+      void videoRef.current.play().catch(() => {});
+    }
+  }, [isPreviewOpen, isCameraActive]);
+
+  return (
+    <div className="relative flex flex-wrap items-center gap-2">
+      {/* Compact Microphone Toggle */}
+      <button
+        type="button"
+        data-testid="practice-mic-btn"
+        aria-label={isMicActive ? 'Stop microphone detection' : 'Enable microphone audio detection'}
+        aria-pressed={isMicActive}
+        title={isMicActive ? 'Mic On (click to stop)' : 'Audio Detection (Mic)'}
+        onClick={handleMicButtonClick}
+        className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+          isMicActive
+            ? 'bg-[#0EA5E9] text-white border-[#BAE6FD] shadow-[0_0_14px_rgba(14,165,233,0.65)]'
+            : 'bg-white/12 text-white/85 border-white/20 hover:bg-white/20'
+        }`}
+      >
+        {isMicActive ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+      </button>
+
+      {/* ONE Small Optional Lucide Camera Icon */}
+      <button
+        type="button"
+        data-testid="practice-camera-btn"
+        aria-label={isPreviewOpen ? 'Close camera preview' : 'Open optional camera preview'}
+        aria-pressed={isCameraActive}
+        title={isCameraActive ? 'Camera On' : 'Optional Camera Preview'}
+        onClick={() => setIsPreviewOpen((v) => !v)}
+        className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+          isCameraActive
+            ? 'bg-[#78C681] text-[#103616] border-white shadow-[0_0_12px_rgba(120,198,129,0.6)]'
+            : 'bg-white/12 text-white/85 border-white/20 hover:bg-white/20'
+        }`}
+      >
+        <Camera className="w-4 h-4" />
+      </button>
+
+      {/* Concise Temporary Detection Feedback Pill */}
+      {feedback && (
+        <span
+          data-testid="practice-detection-feedback"
+          className={`px-3 py-1 rounded-full text-[11px] font-extrabold border ${
+            feedback.tone === 'good'
+              ? 'bg-[#78C681]/25 border-[#78C681]/70 text-[#B8F7BF]'
+              : feedback.tone === 'warn'
+              ? 'bg-[#F6D781]/20 border-[#F6D781]/70 text-[#F6D781]'
+              : feedback.tone === 'bad'
+              ? 'bg-[#F4607B]/25 border-[#F4607B]/70 text-[#FFD0D9]'
+              : 'bg-white/12 border-white/25 text-white/90'
+          }`}
+        >
+          {feedback.message}
+        </span>
+      )}
+
+      {/* Brief Microphone Privacy/Permission Popover */}
+      {showMicPrompt && !isMicActive && (
+        <div
+          data-testid="practice-mic-permission-prompt"
+          className="absolute bottom-12 left-0 w-64 rounded-2xl bg-[#1E194D] border border-white/25 p-3 shadow-2xl z-40 text-xs text-white flex flex-col gap-2"
+        >
+          <p className="text-white/90 leading-snug">
+            Microphone listens locally to check pitch &amp; timing. Audio is never uploaded.
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="practice-mic-allow-btn"
+              onClick={() => void handleAllowMic()}
+              className="px-3 py-1 rounded-full bg-[#0EA5E9] text-white font-black cursor-pointer"
+            >
+              Allow Mic
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowMicPrompt(false)}
+              className="px-3 py-1 rounded-full bg-white/12 text-white/80 font-bold cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Hidden offscreen video ONLY when preview is closed AND background vision analysis is active */}
+      {!isPreviewOpen && isCameraActive && isVisionAnalysisOn && (
+        <video ref={hiddenVideoRef} playsInline muted className="hidden" />
+      )}
+
+      {/* Optional Floating Camera Preview Overlay (hidden & unmounted when closed) */}
+      {isPreviewOpen && (
+        <div
+          data-testid="practice-camera-preview"
+          className="fixed bottom-24 right-4 sm:right-6 xl:bottom-6 xl:right-6 z-40 w-60 sm:w-64 rounded-2xl bg-[#1E194D]/95 border border-white/25 p-3 shadow-2xl backdrop-blur-lg flex flex-col gap-2.5 text-white"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-black flex items-center gap-1.5">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isCameraActive ? 'bg-[#78C681]' : 'bg-white/40'
+                }`}
+              />
+              {isCameraActive ? 'Camera On' : 'Camera Off'}
+            </span>
+            <button
+              type="button"
+              data-testid="practice-camera-close-btn"
+              aria-label="Close camera preview"
+              onClick={handleClosePreview}
+              className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {!isCameraActive ? (
+            <div className="flex flex-col gap-2 text-[11px] text-white/85">
+              <p className="leading-snug">
+                Optional camera lets you check posture &amp; hand position locally. No video is
+                recorded or uploaded.
+              </p>
+              {cameraError && (
+                <p data-testid="practice-camera-error" className="text-[#FFB4C2] font-bold">
+                  {cameraError}
+                </p>
+              )}
+              <button
+                type="button"
+                data-testid="practice-camera-allow-btn"
+                onClick={() => void handleAllowCamera()}
+                className="px-3 py-1.5 rounded-full bg-[#78C681] text-[#103616] font-black text-xs cursor-pointer"
+              >
+                Allow Camera
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-black border border-white/15">
+                <video
+                  ref={videoRef}
+                  playsInline
+                  muted
+                  autoPlay
+                  className="w-full h-full object-cover scale-x-[-1]"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-1.5 text-[11px]">
+                <button
+                  type="button"
+                  data-testid="practice-vision-toggle-btn"
+                  onClick={() => setIsVisionAnalysisOn((v) => !v)}
+                  className={`px-2.5 py-1 rounded-full font-extrabold cursor-pointer ${
+                    isVisionAnalysisOn
+                      ? 'bg-[#0EA5E9] text-white'
+                      : 'bg-white/12 text-white/85 hover:bg-white/20'
+                  }`}
+                >
+                  {isVisionAnalysisOn ? 'Technique Check: On' : 'Technique Check: Off'}
+                </button>
+                <button
+                  type="button"
+                  data-testid="practice-camera-stop-btn"
+                  onClick={stopCamera}
+                  className="px-2.5 py-1 rounded-full bg-[#F4607B]/25 text-[#FFD0D9] font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <CameraOff className="w-3 h-3" />
+                  <span>Stop</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

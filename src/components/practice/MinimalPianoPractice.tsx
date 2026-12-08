@@ -29,6 +29,7 @@ import {
   PianoScaleDirection,
 } from '../../data/pianoMinimalPracticeExercises';
 import { VibexAudioEngine } from '../../services/audioEngine';
+import { PracticeDetectionControls } from './PracticeDetectionControls';
 
 const WHITE_KEYS = PIANO_KEYBOARD_KEYS.filter((k) => !k.isBlack);
 const BLACK_KEYS = PIANO_KEYBOARD_KEYS.filter((k) => k.isBlack);
@@ -687,6 +688,15 @@ export const MinimalPianoPractice: React.FC = () => {
                 <Plus className="w-3.5 h-3.5" />
               </button>
             </div>
+
+            <PracticeDetectionControls
+              instrument="keyboard"
+              expectedNotes={currentStep ? currentStep.keys.map((k) => k.note) : []}
+              stepStartedAtMs={
+                stepDeadlineRef.current -
+                computePianoStepDurationMs(tempoBpm, currentStep?.durationBeats ?? 1)
+              }
+            />
           </div>
 
           {/* Minimal Finger Legend */}

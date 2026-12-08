@@ -29,6 +29,7 @@ import {
   getBansuriExerciseSteps,
 } from '../../data/bansuriMinimalPracticeExercises';
 import { VibexAudioEngine } from '../../services/audioEngine';
+import { PracticeDetectionControls } from './PracticeDetectionControls';
 
 function getStepVelocity(step: BansuriExerciseStep): number {
   if (step.dynamic === 'soft') return 0.45;
@@ -676,6 +677,26 @@ export const MinimalBansuriPractice: React.FC = () => {
               <Plus className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          <PracticeDetectionControls
+            instrument="bansuri"
+            expectedNotes={
+              activeSwaraSpec.isRest
+                ? []
+                : [
+                    VibexAudioEngine.getInstance().frequencyToNote(
+                      computeBansuriSwaraFrequency(
+                        activeStep.swaraId,
+                        activeScale.baseFrequency
+                      )
+                    ).noteName,
+                  ]
+            }
+            stepStartedAtMs={
+              stepDeadlineRef.current -
+              computeBansuriStepDurationMs(tempoBpm, activeStep?.durationBeats ?? 1)
+            }
+          />
         </div>
       </div>
     </section>

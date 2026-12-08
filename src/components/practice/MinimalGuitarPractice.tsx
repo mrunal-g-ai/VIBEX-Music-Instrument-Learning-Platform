@@ -37,6 +37,7 @@ import {
   GuitarSequenceExercise,
 } from '../../data/guitarMinimalPracticeExercises';
 import { GuitarFretboardAudioEngine } from '../../services/guitarFretboardAudio';
+import { PracticeDetectionControls } from './PracticeDetectionControls';
 
 const FRETS_0_TO_12 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 const INLAY_SINGLE = new Set([3, 5, 7, 9]);
@@ -830,6 +831,26 @@ export const MinimalGuitarPractice: React.FC = () => {
               <Plus className="w-3 h-3" />
             </button>
           </div>
+
+          <PracticeDetectionControls
+            instrument="guitar"
+            expectedNotes={
+              category === 'chords'
+                ? getVoicingActivePositions(
+                    currentChordVoicing.frets,
+                    currentChordVoicing.fingers
+                  ).map(
+                    (pos) => getFretPosition(pos.stringIndex, pos.fret, 'sharp').displayNote
+                  )
+                : currentSeqStep
+                ? [currentSeqStep.noteName]
+                : []
+            }
+            stepStartedAtMs={
+              stepDeadlineRef.current -
+              computeStepDurationMs(category === 'chords' ? 2 : 1, tempoBpm)
+            }
+          />
         </div>
       </div>
     </section>

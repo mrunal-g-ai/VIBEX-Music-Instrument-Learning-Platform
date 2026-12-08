@@ -30,6 +30,7 @@ import {
   ViolinStringId,
 } from '../../data/violinMinimalPracticeExercises';
 import { VibexAudioEngine } from '../../services/audioEngine';
+import { PracticeDetectionControls } from './PracticeDetectionControls';
 
 const FINGER_COLUMNS: Array<0 | 1 | 2 | 3 | 4> = [0, 1, 2, 3, 4];
 
@@ -688,6 +689,15 @@ export const MinimalViolinPractice: React.FC = () => {
               <Plus className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          <PracticeDetectionControls
+            instrument="violin"
+            expectedNotes={activeStep ? [activeStep.noteLabel] : []}
+            stepStartedAtMs={
+              stepDeadlineRef.current -
+              computeViolinStepDurationMs(tempoBpm, activeStep?.durationBeats ?? 1)
+            }
+          />
         </div>
       </div>
     </section>
