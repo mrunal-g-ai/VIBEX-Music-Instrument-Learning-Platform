@@ -90,23 +90,53 @@ def _call_gemini_server_side(payload: MentorChatRequest) -> MentorChatResponse:
             },
         )
 
+    inst_lower = (payload.instrument or "").strip().lower()
+    if inst_lower in ("violin", "bansuri"):
+        resolved_mentor = "Echo"
+    else:
+        resolved_mentor = "Vibe"
+
     system_prompt = (
-        "You are Vibe AI, an encouraging music pedagogy mentor for the VIBEX platform "
-        "(Guitar, Piano/Keyboard, Violin, and Bansuri). Give concise, accurate, practical technique coaching "
-        "in 2-4 sentences followed by a single actionable practice tip."
+        f"You are {resolved_mentor}, an encouraging, concise AI music mentor for the VIBEX platform. "
+        f"You are currently coaching the learner on {payload.instrument}. "
+        "Give practical, accurate technique and music-theory answers in 2-4 clear sentences. "
+        "Use the provided screen, category, exercise, song, or step context when relevant. "
+        "Never invent or fabricate the learner's practice scores, streaks, accuracy, or progress."
     )
-    user_prompt = (
-        f"Instrument: {payload.instrument}\n"
-        f"Lesson: {payload.current_lesson or 'General Practice'}\n"
-        f"Recent Accuracy: {payload.recent_accuracy if payload.recent_accuracy is not None else 'N/A'}\n"
-        f"Learner Question: {payload.question_or_context}"
-    )
+
+    context_lines = [f"Instrument: {payload.instrument}", f"Mentor: {resolved_mentor}"]
+    if payload.screen_name:
+        context_lines.append(f"Current Screen: {payload.screen_name}")
+    if payload.practice_category:
+        context_lines.append(f"Practice Category: {payload.practice_category}")
+    if payload.selected_exercise:
+        context_lines.append(f"Selected Exercise: {payload.selected_exercise}")
+    if payload.selected_song:
+        context_lines.append(f"Selected Song: {payload.selected_song}")
+    if payload.current_lesson:
+        context_lines.append(f"Current Lesson: {payload.current_lesson}")
+    if payload.current_step:
+        context_lines.append(f"Current Step/Note: {payload.current_step}")
+    if payload.recent_accuracy is not None:
+        context_lines.append(f"Recent Accuracy: {payload.recent_accuracy}")
+
+    user_prompt = "\n".join(context_lines) + f"\nLearner Message: {payload.question_or_context}"
+
+    contents = []
+    if payload.history:
+        for item in payload.history[-10:]:
+            text = (item.content or "").strip()
+            if not text:
+                continue
+            role = "model" if item.role in ("assistant", "model") else "user"
+            contents.append({"role": role, "parts": [{"text": text}]})
+    contents.append({"role": "user", "parts": [{"text": user_prompt}]})
 
     endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
     request_body = {
         "system_instruction": {"parts": [{"text": system_prompt}]},
-        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-        "generationConfig": {"temperature": 0.6, "maxOutputTokens": 300},
+        "contents": contents,
+        "generationConfig": {"temperature": 0.6, "maxOutputTokens": 320},
     }
 
     try:
@@ -141,7 +171,7 @@ def _call_gemini_server_side(payload: MentorChatRequest) -> MentorChatResponse:
         )
 
     return MentorChatResponse(
-        mentor_name="Vibe AI Mentor",
+        mentor_name=resolved_mentor,
         response=reply_text,
         recommended_exercise="Guided Slow-Tempo Articulation Drill",
         actionable_tip="Practice slowly at 60 BPM with clean tone before increasing tempo.",

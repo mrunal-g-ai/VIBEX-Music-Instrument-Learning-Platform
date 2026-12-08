@@ -21,6 +21,7 @@ import { useInstrument } from './contexts/InstrumentContext';
 import { VibexUnityWorldExplorer } from './components/worlds/VibexUnityWorldExplorer';
 import { InstrumentTransitionOverlay } from './components/theme/InstrumentTransitionOverlay';
 import { MagicalFloatingNotes } from './components/common/MagicalFloatingNotes';
+import { FloatingMentorChatbot } from './components/common/FloatingMentorChatbot';
 import { UnifiedKingdomProgressService } from './services/unifiedKingdomProgressService';
 import { getKingdomByInstrument } from './data/kingdoms/kingdomRegistry';
 
@@ -254,6 +255,8 @@ export default function App() {
           }}
         />
       ) : null}
+
+      <FloatingMentorChatbot currentTab={currentTab} />
     </div>
   );
 }
