@@ -45,9 +45,9 @@ export function getSwaraPillColors(swaraRaw: string): {
   const s = swaraRaw.trim();
   if (s.startsWith('Ga')) {
     return {
-      body: 'from-fuchsia-500/95 to-pink-600/95 border-fuchsia-300',
-      cap: 'bg-fuchsia-500 border-pink-200',
-      glow: 'shadow-[0_0_16px_rgba(217,70,239,0.65)]',
+      body: 'from-purple-500/95 to-fuchsia-600/95 border-purple-300',
+      cap: 'bg-purple-500 border-purple-200',
+      glow: 'shadow-[0_0_16px_rgba(168,85,247,0.65)]',
     };
   }
   if (s.startsWith('Re')) {
@@ -107,6 +107,13 @@ export function computeShadedCoverageSpans(
     }
   }
   return spans;
+}
+
+export function isHalfMaTile(note: ArrangementNote): boolean {
+  const swara = (note.swara || note.noteName || '').trim();
+  if (swara === 'Ma' || swara.startsWith('Ma ')) return true;
+  const holes = note.holes;
+  return Array.isArray(holes) && holes.length === 6 && holes.some((v) => v > 0.1 && v < 0.9);
 }
 
 export function formatFingerCoverageLabel(holes: number[]): string {
@@ -256,6 +263,7 @@ export const BansuriFingeringGuide: React.FC<BansuriFingeringGuideProps> = ({
                 const state = feedbackMap.get(idx);
                 const swaraLabel = note.swara || note.noteName || '';
                 const colors = getSwaraPillColors(swaraLabel);
+                const isMaHalf = isHalfMaTile(note);
 
                 let bodyStyle = `bg-gradient-to-b ${colors.body} ${colors.glow}`;
                 let capStyle = colors.cap;
@@ -268,8 +276,31 @@ export const BansuriFingeringGuide: React.FC<BansuriFingeringGuideProps> = ({
                 } else if (state === 'timing_warn') {
                   bodyStyle = 'bg-gradient-to-b from-slate-400 to-slate-600 border-slate-300 opacity-80';
                   capStyle = 'bg-slate-500 border-slate-200';
-                } else if (isNow) {
+                } else if (isNow && !isMaHalf) {
                   bodyStyle = `${bodyStyle} ring-2 ring-amber-300`;
+                }
+
+                if (isMaHalf) {
+                  return (
+                    <button
+                      key={`${idx}-${note.startTimeSec}-${note.midi}`}
+                      type="button"
+                      data-testid={`bansuri-tile-${idx}`}
+                      data-active={isNow ? 'true' : 'false'}
+                      data-half-tile="true"
+                      onClick={() => onTapNote(note)}
+                      style={{
+                        left: `${xPct}%`,
+                        bottom: `${bottomPct}%`,
+                        height: `${heightPct}%`,
+                      }}
+                      className={`absolute -translate-x-full w-[2.2%] min-w-[16px] rounded-l-full rounded-r-none border-l border-t border-b border-r-0 flex flex-col justify-end items-center pb-1.5 cursor-pointer z-20 transition-shadow overflow-hidden ${bodyStyle}`}
+                    >
+                      <span className="text-white font-extrabold text-[10px] sm:text-[11px] leading-none tracking-tight drop-shadow-sm">
+                        {swaraLabel}
+                      </span>
+                    </button>
+                  );
                 }
 
                 return (
