@@ -353,13 +353,12 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 
   const advanceOnMatch = (note: string) => {
     flashKeyFeedback('correct', note);
+    setToast(null);
     const next = seqIdx + 1;
     if (next >= activeSequence.length) {
       setPracticalDone(true);
-      showToast('Great playing!', 'success');
     } else {
       setSeqIdx(next);
-      showToast(next === 1 ? 'Correct! Play the next key.' : 'Great playing!', 'success');
     }
   };
 
@@ -393,13 +392,11 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       const targetTaps = activeVariant.requiredTapCount ?? 8;
       if (allowedSet.has(note)) {
         flashKeyFeedback('correct', note);
+        setToast(null);
         const nextCount = improvCount + 1;
         setImprovCount(nextCount);
         if (nextCount >= targetTaps) {
           setPracticalDone(true);
-          showToast('Great playing!', 'success');
-        } else {
-          showToast(`Nice! (${nextCount}/${targetTaps} notes)`, 'success');
         }
       } else {
         flashKeyFeedback('incorrect', note);
@@ -462,14 +459,12 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           const allowed = new Set(activeVariant.freeNotes);
           if (allowed.has(noteInfo.noteName)) {
             flashKeyFeedback('correct', noteInfo.noteName);
+            setToast(null);
             const targetTaps = activeVariant.requiredTapCount ?? 8;
             setImprovCount((prev) => {
               const next = prev + 1;
               if (next >= targetTaps) {
                 setPracticalDone(true);
-                showToast('Great playing!', 'success');
-              } else {
-                showToast(`Nice! (${next}/${targetTaps} notes)`, 'success');
               }
               return next;
             });
@@ -485,14 +480,13 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
             : [targetStep.pitch];
         if (noteInfo.noteName === targetStep.pitch || expectedNotes.includes(noteInfo.noteName)) {
           flashKeyFeedback('correct', noteInfo.noteName);
+          setToast(null);
           setSeqIdx((prev) => {
             const next = prev + 1;
             if (next >= activeSequence.length) {
               setPracticalDone(true);
-              showToast('Great playing!', 'success');
               return prev;
             }
-            showToast('Correct! Play the next key.', 'success');
             return next;
           });
         } else if (res.clarity > 0.88) {
@@ -514,8 +508,8 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       lessonIntro={lesson.shortInstruction}
       xpReward={lesson.xpReward}
       onBackToMap={onBackToMap}
-      aiFeedbackMessage={toast?.msg || null}
-      aiFeedbackTone={toast?.tone || 'neutral'}
+      aiFeedbackMessage={null}
+      aiFeedbackTone="neutral"
       micActive={micActive}
     >
       <div data-testid="piano-interactive-lesson" className="w-full min-w-0 max-w-full flex flex-col gap-3.5">
@@ -552,26 +546,36 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 
             <div
               data-testid="piano-required-keys"
-              className="inline-flex flex-wrap items-center gap-1 px-3 py-1 rounded-2xl bg-[#1D124B]/80 border border-[#A48BFF]/40"
+              className="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-2xl bg-[#1D124B]/80 border border-[#A48BFF]/40"
             >
-              {requiredKeys.map((k, idx) => {
+              {requiredKeys.map((k) => {
                 const isCurrent = !practicalDone && targetStep.pitch === k.pitch;
                 return (
-                  <React.Fragment key={k.pitch}>
-                    {idx > 0 && <span className="text-purple-300/60 font-bold">–</span>}
-                    <span
-                      className={`px-2 py-0.5 rounded-xl text-xs font-black transition-all ${
-                        isCurrent
-                          ? 'bg-[#0EA5E9] text-white shadow-[0_0_12px_rgba(14,165,233,0.75)]'
-                          : 'bg-[#78C681]/25 text-[#A7F3D0] border border-[#78C681]/50'
-                      }`}
-                    >
-                      {k.displayPitch} ({k.finger})
-                    </span>
-                  </React.Fragment>
+                  <span
+                    key={k.pitch}
+                    className={`px-2 py-0.5 rounded-xl text-xs font-black transition-all ${
+                      isCurrent
+                        ? 'bg-[#0EA5E9] text-white shadow-[0_0_12px_rgba(14,165,233,0.75)]'
+                        : 'bg-[#78C681]/25 text-[#A7F3D0] border border-[#78C681]/50'
+                    }`}
+                  >
+                    {k.displayPitch} ({k.finger})
+                  </span>
                 );
               })}
             </div>
+            {toast && (
+              <span
+                data-testid="piano-inline-feedback"
+                className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                  toast.tone === 'correction'
+                    ? 'text-[#FDE68A] bg-[#F26B4F]/20'
+                    : 'text-[#BAE6FD] bg-white/10'
+                }`}
+              >
+                {toast.msg}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

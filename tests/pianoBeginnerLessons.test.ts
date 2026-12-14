@@ -133,6 +133,9 @@ test('Lessons 31–40 implement early advanced harmony & improvisation without e
     /Registration Memory|Strings|Organ|Flute|Clavinet|Electric Piano|Synthesizer|Auto Accompaniment|Split Mode|Syncro Start|Drum Pattern|Backing Track|Fill-In|weeklyGuidance|Mary Had a Little Lamb|Twinkle|Ode to Joy|Jingle Bells|When the Saints|I Got Rhythm|Gershwin/i
   );
   assert.doesNotMatch(viewSrc, /getUserMedia|MediaPipe|<video|Knowledge Check/i);
+  assert.doesNotMatch(viewSrc, /Great playing!|Correct! Play the next key\./);
+  assert.match(viewSrc, /aiFeedbackMessage=\{null\}/);
+  assert.match(viewSrc, /piano-inline-feedback/);
   assert.match(viewSrc, /playInstrumentNote\(\s*'keyboard'/);
   assert.match(viewSrc, /SharedPianoKeyboard/);
   assert.match(viewSrc, /Listening clearly — play one note cleanly/);
@@ -432,75 +435,28 @@ test('Lessons 81–90 implement artistry, pedaling, ornaments, studio takes, tea
   assert.equal(l90.hasMetronomeToggle, true);
 });
 
-test('PianoInteractiveLessonView renders clean acoustic UI across L31–L90', () => {
-  const cases: Array<{ lessonNumber: number; expectedMatch: RegExp }> = [
-    { lessonNumber: 31, expectedMatch: /piano-visual-diminished/ },
-    { lessonNumber: 32, expectedMatch: /piano-visual-augmented/ },
-    { lessonNumber: 33, expectedMatch: /piano-visual-suspended/ },
-    { lessonNumber: 34, expectedMatch: /piano-visual-extensions/ },
-    { lessonNumber: 35, expectedMatch: /piano-visual-minor-scales/ },
-    { lessonNumber: 36, expectedMatch: /piano-visual-modes/ },
-    { lessonNumber: 37, expectedMatch: /piano-visual-blues/ },
-    { lessonNumber: 38, expectedMatch: /piano-visual-chord-tones/ },
-    { lessonNumber: 39, expectedMatch: /piano-visual-shells/ },
-    { lessonNumber: 40, expectedMatch: /piano-visual-advanced/ },
-    { lessonNumber: 41, expectedMatch: /piano-visual-tritone/ },
-    { lessonNumber: 42, expectedMatch: /piano-visual-modal-interchange/ },
-    { lessonNumber: 43, expectedMatch: /piano-visual-upper-structure/ },
-    { lessonNumber: 44, expectedMatch: /piano-visual-quartal/ },
-    { lessonNumber: 45, expectedMatch: /piano-visual-stride/ },
-    { lessonNumber: 46, expectedMatch: /piano-visual-gospel/ },
-    { lessonNumber: 47, expectedMatch: /piano-visual-walking-bass/ },
-    { lessonNumber: 48, expectedMatch: /piano-visual-transcription/ },
-    { lessonNumber: 49, expectedMatch: /piano-visual-arranging/ },
-    { lessonNumber: 50, expectedMatch: /piano-visual-performance/ },
-    { lessonNumber: 51, expectedMatch: /piano-visual-guide-tones/ },
-    { lessonNumber: 52, expectedMatch: /piano-visual-drop-voicings/ },
-    { lessonNumber: 53, expectedMatch: /piano-visual-rhythm-changes/ },
-    { lessonNumber: 54, expectedMatch: /piano-visual-comping/ },
-    { lessonNumber: 55, expectedMatch: /piano-visual-solo-arranging/ },
-    { lessonNumber: 56, expectedMatch: /piano-visual-jazz-ballad/ },
-    { lessonNumber: 57, expectedMatch: /piano-visual-odd-meters/ },
-    { lessonNumber: 58, expectedMatch: /piano-visual-latin/ },
-    { lessonNumber: 59, expectedMatch: /piano-visual-funk/ },
-    { lessonNumber: 60, expectedMatch: /piano-visual-personal-style/ },
-    { lessonNumber: 61, expectedMatch: /piano-visual-reharmonization/ },
-    { lessonNumber: 62, expectedMatch: /piano-visual-backdoor/ },
-    { lessonNumber: 63, expectedMatch: /piano-visual-pedal-point/ },
-    { lessonNumber: 64, expectedMatch: /piano-visual-polychords/ },
-    { lessonNumber: 65, expectedMatch: /piano-visual-two-hand-improv/ },
-    { lessonNumber: 66, expectedMatch: /piano-visual-solo-architecture/ },
-    { lessonNumber: 67, expectedMatch: /piano-visual-motif/ },
-    { lessonNumber: 68, expectedMatch: /piano-visual-composition/ },
-    { lessonNumber: 69, expectedMatch: /piano-visual-ensemble/ },
-    { lessonNumber: 70, expectedMatch: /piano-visual-mastery/ },
-    { lessonNumber: 71, expectedMatch: /piano-visual-sight-reading/ },
-    { lessonNumber: 72, expectedMatch: /piano-visual-score-reduction/ },
-    { lessonNumber: 73, expectedMatch: /piano-visual-transposition/ },
-    { lessonNumber: 74, expectedMatch: /piano-visual-memorization/ },
-    { lessonNumber: 75, expectedMatch: /piano-visual-accompaniment/ },
-    { lessonNumber: 76, expectedMatch: /piano-visual-conducting/ },
-    { lessonNumber: 77, expectedMatch: /piano-visual-session/ },
-    { lessonNumber: 78, expectedMatch: /piano-visual-stage-prep/ },
-    { lessonNumber: 79, expectedMatch: /piano-visual-recital/ },
-    { lessonNumber: 80, expectedMatch: /piano-visual-working-musician/ },
-    { lessonNumber: 81, expectedMatch: /piano-visual-interpretation/ },
-    { lessonNumber: 82, expectedMatch: /piano-visual-voicing-balance/ },
-    { lessonNumber: 83, expectedMatch: /piano-visual-phrasing-rubato/ },
-    { lessonNumber: 84, expectedMatch: /piano-visual-pedaling/ },
-    { lessonNumber: 85, expectedMatch: /piano-visual-historical/ },
-    { lessonNumber: 86, expectedMatch: /piano-visual-ornamentation/ },
-    { lessonNumber: 87, expectedMatch: /piano-visual-studio/ },
-    { lessonNumber: 88, expectedMatch: /piano-visual-teaching/ },
-    { lessonNumber: 89, expectedMatch: /piano-visual-portfolio/ },
-    { lessonNumber: 90, expectedMatch: /piano-visual-career/ },
-  ];
+test('PianoInteractiveLessonView renders clean acoustic UI across all 90 lessons without formula overlays or floating feedback popups', () => {
+  const expectedVisualHelpers: Record<number, RegExp> = {
+    1: /piano-visual-black-groups/,
+    2: /piano-visual-octaves/,
+    3: /piano-visual-fingers/,
+    4: /piano-visual-rhythm/,
+    7: /piano-visual-staff/,
+    11: /piano-visual-sharps-touch/,
+    14: /piano-visual-tempo-pulse/,
+    17: /piano-visual-downbeat/,
+    80: /piano-visual-working-musician/,
+    81: /piano-visual-interpretation/,
+    88: /piano-visual-teaching/,
+    89: /piano-visual-portfolio/,
+    90: /piano-visual-career/,
+  };
 
-  for (const c of cases) {
+  for (let lessonNumber = 1; lessonNumber <= 90; lessonNumber++) {
     const html = renderToStaticMarkup(
       React.createElement(PianoInteractiveLessonView, {
-        lessonNumber: c.lessonNumber,
-        lessonId: `pk_${String(c.lessonNumber).padStart(2, '0')}`,
+        lessonNumber,
+        lessonId: `pk_${String(lessonNumber).padStart(2, '0')}`,
         isAlreadyCompleted: true,
         onBackToMap: () => {},
         onCompleteLesson: () => {},
@@ -508,18 +464,40 @@ test('PianoInteractiveLessonView renders clean acoustic UI across L31–L90', ()
       })
     );
 
-    assert.match(html, c.expectedMatch, `Lesson ${c.lessonNumber} missing expected element`);
-    assert.match(html, /piano-lesson-keyboard/);
-    assert.match(html, /Lesson \d+ of 90/);
-    if (c.lessonNumber >= 78 && c.lessonNumber <= 80) {
+    assert.match(html, /piano-lesson-keyboard/, `Lesson ${lessonNumber} missing keyboard`);
+    assert.match(html, /piano-required-keys/, `Lesson ${lessonNumber} missing required keys`);
+    assert.match(html, new RegExp(`Lesson ${lessonNumber} of 90`), `Lesson ${lessonNumber} wrong header`);
+
+    if (expectedVisualHelpers[lessonNumber]) {
+      assert.match(
+        html,
+        expectedVisualHelpers[lessonNumber],
+        `Lesson ${lessonNumber} missing kept diagram/interactive widget`
+      );
+    }
+    if (lessonNumber >= 78 && lessonNumber <= 80) {
       assert.match(html, /piano-record-take-btn/);
     }
-    if (c.lessonNumber === 87 || c.lessonNumber === 89 || c.lessonNumber === 90) {
+    if (lessonNumber === 87 || lessonNumber === 89 || lessonNumber === 90) {
       assert.match(html, /piano-record-take-btn/);
     }
-    if (c.lessonNumber === 90) {
+    if (lessonNumber === 90) {
       assert.match(html, /piano-90-progress-summary/);
     }
+
+    // No floating side feedback popups or per-note congratulatory popups
+    assert.doesNotMatch(html, /adventure-ai-feedback/);
+    assert.doesNotMatch(html, /Great playing!|Correct! Play the next key\./);
+
+    // No unwanted scale formula / finger-pattern reminder overlays or decorative dashes
+    assert.doesNotMatch(
+      html,
+      /W – W – H – W|LH: 5–4–3–2–1|RH: 1–2–3 · thumb under|LH: 5–3–2–1|1–2–3–1–2–3–4–5|5–4–3–2–1–3–2–1|1–2–3–4–5–4–3–2–1|···/
+    );
+    assert.doesNotMatch(
+      html,
+      /data-testid="piano-required-keys"[^>]*>.*?font-bold">–<\/span>/
+    );
     assert.doesNotMatch(html, /piano-lesson-completed-banner|Revisit or advance|min\/day/i);
     assert.doesNotMatch(html, /<video/i);
   }

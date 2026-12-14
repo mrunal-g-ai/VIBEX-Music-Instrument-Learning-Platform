@@ -253,7 +253,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l3_rh',
-        label: 'Right Hand: C4–G4 (1–2–3–4–5)',
+        label: 'Right Hand: C4–G4',
         hand: 'RH',
         steps: [
           step('C4', 'RH', 1, 1),
@@ -265,7 +265,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l3_lh',
-        label: 'Left Hand: C3–G3 (5–4–3–2–1)',
+        label: 'Left Hand: C3–G3',
         hand: 'LH',
         steps: [
           step('C3', 'LH', 5, 1),
@@ -303,7 +303,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     title: 'Your First Right-Hand Melody',
     xpReward: 160,
     mainObjective: 'Play a smooth right-hand melodic exercise using fingers 1–5.',
-    shortInstruction: 'Right hand in C position: C–D–E–F–G–F–E–D–C (1–2–3–4–5–4–3–2–1).',
+    shortInstruction: 'Right hand in C position: play up and down the five-finger C position.',
     visualFocus: 'rh_melody',
     practiceSequence: [
       step('C4', 'RH', 1),
@@ -319,7 +319,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l5_walk',
-        label: 'C–D–E–F–G–F–E–D–C (1–2–3–4–5–4–3–2–1)',
+        label: 'Five-Finger Scale',
         hand: 'RH',
         steps: [
           step('C4', 'RH', 1),
@@ -335,7 +335,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l5_stepwise',
-        label: 'Stepwise Pattern: E–D–C–D–E–E–E (3–2–1–2–3–3–3)',
+        label: 'Stepwise Pattern',
         hand: 'RH',
         steps: [
           step('E4', 'RH', 3),
@@ -356,7 +356,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     title: 'Left-Hand Basics',
     xpReward: 170,
     mainObjective: 'Play the five-finger pattern comfortably with the left hand alone.',
-    shortInstruction: 'Left hand on low C3–G3: C–D–E–F–G–F–E–D–C (5–4–3–2–1–2–3–4–5).',
+    shortInstruction: 'Left hand on low C3–G3: keep all five fingers relaxed and curved.',
     visualFocus: 'lh_basics',
     practiceSequence: [
       step('C3', 'LH', 5),
@@ -394,7 +394,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     title: 'Major Scales – C Major',
     xpReward: 200,
     mainObjective: 'Play one octave of C major, hands separately.',
-    shortInstruction: 'Right hand: 1–2–3, thumb under C4->F4, 1–2–3–4–5 · Left hand: 5–4–3–2–1, cross 3–2–1.',
+    shortInstruction: 'Play the one-octave C major scale smoothly with a relaxed thumb tuck and crossover.',
     visualFocus: 'c_major_scale',
     practiceSequence: [
       step('C4', 'RH', 1),
@@ -409,7 +409,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l8_rh',
-        label: 'Right Hand: 1–2–3–1–2–3–4–5',
+        label: 'Right Hand',
         hand: 'RH',
         steps: [
           step('C4', 'RH', 1),
@@ -424,7 +424,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l8_lh',
-        label: 'Left Hand: 5–4–3–2–1–3–2–1',
+        label: 'Left Hand',
         hand: 'LH',
         steps: [
           step('C3', 'LH', 5),
@@ -457,7 +457,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l9_rh',
-        label: 'Right Hand: C – F – G Major (1–3–5)',
+        label: 'Right Hand: C, F, G Major',
         hand: 'RH',
         steps: [
           step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4']),
@@ -468,7 +468,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l9_lh',
-        label: 'Left Hand: C – F – G Major (5–3–2)',
+        label: 'Left Hand: C, F, G Major',
         hand: 'LH',
         steps: [
           step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'G3']),
@@ -612,7 +612,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     title: 'The G Major Scale and F♯',
     xpReward: 280,
     mainObjective: 'Play one octave of G major cleanly with F♯.',
-    shortInstruction: 'G – A – B – C – D – E – F♯ – G · Right hand: 1–2–3, thumb under, 1–2–3–4–5.',
+    shortInstruction: 'Play the one-octave G major scale cleanly with F♯ on finger 4 (RH) or 2 (LH).',
     visualFocus: 'g_major_scale',
     practiceSequence: [
       step('G3', 'RH', 1, 1),
@@ -627,7 +627,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l12_rh',
-        label: 'Right Hand: 1–2–3, thumb under, 1–2–3–4–5',
+        label: 'Right Hand',
         hand: 'RH',
         steps: [
           step('G3', 'RH', 1, 1),
@@ -642,7 +642,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l12_lh',
-        label: 'Left Hand: 5–4–3–2–1, cross over 3–2–1',
+        label: 'Left Hand',
         hand: 'LH',
         steps: [
           step('G3', 'LH', 5, 1),
@@ -1000,7 +1000,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l23_rh',
-        label: 'Right Hand: C4–E4–G4–C5 (1–2–3–5)',
+        label: 'Right Hand Arpeggio',
         hand: 'RH',
         steps: [
           step('C4', 'RH', 1, 1),
@@ -1014,7 +1014,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l23_lh',
-        label: 'Left Hand: C3–E3–G3–C4 (5–3–2–1)',
+        label: 'Left Hand Arpeggio',
         hand: 'LH',
         steps: [
           step('C3', 'LH', 5, 1),
@@ -1061,7 +1061,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l24_d_major',
-        label: 'D Major (F♯, C♯): 1–2–3–1–2–3–4–5',
+        label: 'D Major (F♯, C♯)',
         hand: 'RH',
         steps: [
           step('D4', 'RH', 1),
@@ -1076,7 +1076,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l24_f_major',
-        label: 'F Major (B♭): 1–2–3–4–1–2–3–4',
+        label: 'F Major (B♭)',
         hand: 'RH',
         steps: [
           step('F3', 'RH', 1),
@@ -1091,7 +1091,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l24_bb_major',
-        label: 'B♭ Major (B♭, E♭): 3–1–2–3–1–2–3–4',
+        label: 'B♭ Major (B♭, E♭)',
         hand: 'RH',
         steps: [
           step('A#3', 'RH', 3, 1, undefined, undefined, undefined, 'B♭3'),
@@ -1503,7 +1503,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l35_nat_rh',
-        label: 'Right Hand: A Natural Minor (1–2–3–1–2–3–4–5)',
+        label: 'Right Hand: A Natural Minor',
         hand: 'RH',
         steps: [
           step('A3', 'RH', 1),
@@ -1533,7 +1533,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l35_harm_lh',
-        label: 'Left Hand: A Harmonic Minor (5–4–3–2–1–3–2–1)',
+        label: 'Left Hand: A Harmonic Minor',
         hand: 'LH',
         steps: [
           step('A3', 'LH', 5),
