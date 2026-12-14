@@ -1287,14 +1287,18 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   const n30 = sortedLessonNodes.find((n) => n.lessonNumber === 30);
                   const n31 = sortedLessonNodes.find((n) => n.lessonNumber === 31);
                   const n40 = sortedLessonNodes.find((n) => n.lessonNumber === 40);
+                  const n41 = sortedLessonNodes.find((n) => n.lessonNumber === 41);
+                  const n50 = sortedLessonNodes.find((n) => n.lessonNumber === 50);
                   const beginnerTopPct =
                     n10 && n11 ? ((n10.y + n11.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage2TopPct =
                     n20 && n21 ? ((n20.y + n21.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage3TopPct =
                     n30 && n31 ? ((n30.y + n31.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage4TopPct = n40
-                    ? (Math.max(40, n40.y - 46) / layout.totalHeight) * 100
+                  const stage4TopPct =
+                    n40 && n41 ? ((n40.y + n41.y) / 2 / layout.totalHeight) * 100 : null;
+                  const stage5TopPct = n50
+                    ? (Math.max(40, n50.y - 78) / layout.totalHeight) * 100
                     : null;
                   return (
                     <>
@@ -1379,6 +1383,27 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                           </div>
                           <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
                             Dim/Aug/Sus, 6th/9th, Minor, Modes, Blues, Shells &amp; Soloing
+                          </p>
+                        </div>
+                      )}
+                      {stage5TopPct !== null && (
+                        <div
+                          data-testid="piano-advanced-banner"
+                          style={{
+                            top: `${stage5TopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(48,27,108,0.96) 0%, rgba(103,146,224,0.92) 52%, rgba(246,215,129,0.94) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[370px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_26px_rgba(246,215,129,0.6),0_12px_26px_rgba(32,12,68,0.55)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>🏆</span>
+                            <span>ADVANCED PIANO – Lessons 41–50</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                            Tritone Sub, Modal Interchange, Upper Structures, Stride, Gospel &amp; Concert Performance
                           </p>
                         </div>
                       )}

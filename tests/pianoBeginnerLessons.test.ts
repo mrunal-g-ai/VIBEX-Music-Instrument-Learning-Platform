@@ -52,11 +52,21 @@ const EXPECTED_TITLES = [
   'Chord-Tone Soloing',
   'Shell Voicings and Rootless Chords',
   'Advanced Piano Technique and Expression',
+  'Tritone Substitution',
+  'Modal Interchange',
+  'Upper-Structure Triads',
+  'Quartal and Quintal Voicings',
+  'Stride Piano',
+  'Gospel Piano Harmony',
+  'Walking Bass',
+  'Transcription and Ear Training',
+  'Arranging for Solo Piano',
+  'Advanced Piano Performance',
 ];
 
-test('Acoustic Piano course defines all 40 sequential lessons synced with Piano Kingdom', () => {
-  assert.equal(PIANO_BEGINNER_LESSONS.length, 40);
-  assert.equal(PIANO_KINGDOM_CONFIG.lessons.length, 40);
+test('Acoustic Piano course defines all 50 sequential lessons synced with Piano Kingdom', () => {
+  assert.equal(PIANO_BEGINNER_LESSONS.length, 50);
+  assert.equal(PIANO_KINGDOM_CONFIG.lessons.length, 50);
 
   EXPECTED_TITLES.forEach((expectedTitle, idx) => {
     const lessonNumber = idx + 1;
@@ -126,7 +136,60 @@ test('Lessons 31–40 implement early advanced harmony & improvisation without e
   assert.ok(l40.variants?.some((v) => (v.requiredTapCount ?? 0) >= 8));
 });
 
-test('PianoInteractiveLessonView renders clean acoustic UI across L31–L40', () => {
+test('Lessons 41–50 implement advanced harmony & style playing without electronic features', () => {
+  const l41 = getPianoBeginnerLesson(41);
+  assert.equal(l41.visualFocus, 'tritone_substitution');
+  assert.ok(l41.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'C#3-F4-G#4-B4')));
+
+  const l42 = getPianoBeginnerLesson(42);
+  assert.equal(l42.visualFocus, 'modal_interchange');
+  assert.ok(l42.variants?.some((v) => v.steps.length === 6));
+
+  const l43 = getPianoBeginnerLesson(43);
+  assert.equal(l43.visualFocus, 'upper_structure_triads');
+  assert.ok(
+    l43.variants?.some((v) =>
+      v.steps.some((s) => s.chordNotes?.join('-') === 'C3-E3-A#3-D4-F#4-A4')
+    )
+  );
+
+  const l44 = getPianoBeginnerLesson(44);
+  assert.equal(l44.visualFocus, 'quartal_quintal_voicings');
+  assert.ok(l44.practiceSequence.some((s) => s.chordNotes?.join('-') === 'D3-G3-C4-F4'));
+  assert.ok(l44.practiceSequence.some((s) => s.chordNotes?.join('-') === 'C3-G3-D4-A4'));
+
+  const l45 = getPianoBeginnerLesson(45);
+  assert.equal(l45.visualFocus, 'stride_piano');
+  assert.equal(l45.hasMetronomeToggle, true);
+  assert.equal(l45.variants?.length, 3);
+
+  const l46 = getPianoBeginnerLesson(46);
+  assert.equal(l46.visualFocus, 'gospel_harmony');
+  assert.ok(l46.practiceSequence.some((s) => s.chordNotes?.join('-') === 'C#3-E4-G4-A#4'));
+
+  const l47 = getPianoBeginnerLesson(47);
+  assert.equal(l47.visualFocus, 'walking_bass');
+  assert.equal(l47.hasMetronomeToggle, true);
+  assert.equal(l47.variants?.length, 3);
+
+  const l48 = getPianoBeginnerLesson(48);
+  assert.equal(l48.visualFocus, 'transcription_ear_training');
+  assert.equal(l48.variants?.length, 3);
+
+  const l49 = getPianoBeginnerLesson(49);
+  assert.equal(l49.visualFocus, 'solo_arranging');
+  assert.equal(l49.hasDynamicsToggle, true);
+  assert.equal(l49.hasPedalToggle, true);
+
+  const l50 = getPianoBeginnerLesson(50);
+  assert.equal(l50.visualFocus, 'advanced_performance');
+  assert.equal(l50.hasDynamicsToggle, true);
+  assert.equal(l50.hasPedalToggle, true);
+  assert.equal(l50.hasMetronomeToggle, true);
+  assert.ok(l50.variants?.some((v) => (v.requiredTapCount ?? 0) >= 12));
+});
+
+test('PianoInteractiveLessonView renders clean acoustic UI across L31–L50', () => {
   const cases: Array<{ lessonNumber: number; expectedMatch: RegExp }> = [
     { lessonNumber: 31, expectedMatch: /piano-visual-diminished/ },
     { lessonNumber: 32, expectedMatch: /piano-visual-augmented/ },
@@ -138,6 +201,16 @@ test('PianoInteractiveLessonView renders clean acoustic UI across L31–L40', ()
     { lessonNumber: 38, expectedMatch: /piano-visual-chord-tones/ },
     { lessonNumber: 39, expectedMatch: /piano-visual-shells/ },
     { lessonNumber: 40, expectedMatch: /piano-visual-advanced/ },
+    { lessonNumber: 41, expectedMatch: /piano-visual-tritone/ },
+    { lessonNumber: 42, expectedMatch: /piano-visual-modal-interchange/ },
+    { lessonNumber: 43, expectedMatch: /piano-visual-upper-structure/ },
+    { lessonNumber: 44, expectedMatch: /piano-visual-quartal/ },
+    { lessonNumber: 45, expectedMatch: /piano-visual-stride/ },
+    { lessonNumber: 46, expectedMatch: /piano-visual-gospel/ },
+    { lessonNumber: 47, expectedMatch: /piano-visual-walking-bass/ },
+    { lessonNumber: 48, expectedMatch: /piano-visual-transcription/ },
+    { lessonNumber: 49, expectedMatch: /piano-visual-arranging/ },
+    { lessonNumber: 50, expectedMatch: /piano-visual-performance/ },
   ];
 
   for (const c of cases) {
@@ -154,7 +227,7 @@ test('PianoInteractiveLessonView renders clean acoustic UI across L31–L40', ()
 
     assert.match(html, c.expectedMatch, `Lesson ${c.lessonNumber} missing expected element`);
     assert.match(html, /piano-lesson-keyboard/);
-    assert.match(html, /Lesson \d+ of 40/);
+    assert.match(html, /Lesson \d+ of 50/);
     assert.doesNotMatch(html, /piano-lesson-completed-banner|Revisit or advance|min\/day/i);
     assert.doesNotMatch(html, /<video/i);
   }

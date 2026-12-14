@@ -688,5 +688,156 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
     );
   }
 
+  if (lesson.visualFocus === 'tritone_substitution') {
+    return (
+      <div
+        data-testid="piano-visual-tritone"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          G7 → D♭7 → Cmaj7
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Shared Guide Tones: B (C♭) &amp; F
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'modal_interchange') {
+    return (
+      <div
+        data-testid="piano-visual-modal-interchange"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          C Minor Borrowings: Cm · E♭ · Fm · Gm · A♭ · B♭
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          C → A♭ (♭VI) → B♭ (♭VII) → C
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'upper_structure_triads') {
+    return (
+      <div
+        data-testid="piano-visual-upper-structure"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          LH: C7 Shell (C–E–B♭)
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          RH: D Triad (D–F♯–A) → 9 · ♯11 · 13
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'quartal_quintal_voicings') {
+    return (
+      <div
+        data-testid="piano-visual-quartal"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Quartal (4ths): D–G–C–F
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Quintal (5ths): C–G–D–A
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'stride_piano') {
+    return (
+      <div
+        data-testid="piano-visual-stride"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#594EAD]/70 border border-[#A48BFF]/60 text-white">
+          Beats 1 &amp; 3: Low Bass Note
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/25 border border-[#F4607B]/60 text-[#FECDD3]">
+          Beats 2 &amp; 4: Mid-Range Chord
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'gospel_harmony') {
+    return (
+      <div
+        data-testid="piano-visual-gospel"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          C → C♯dim7 → Dm7 → G7 → C
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#78C681]/20 border border-[#78C681]/60 text-[#BBF7D0]">
+          Passing Dim · 9th &amp; 13th Voicings
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'walking_bass') {
+    return (
+      <div
+        data-testid="piano-visual-walking-bass"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          | Cmaj7 | C–E–G–A | Am7 | A–C–E–G
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Steady Quarter Notes + Half-Step Approaches
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'transcription_ear_training') {
+    return (
+      <div
+        data-testid="piano-visual-transcription"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#A48BFF]/45 text-purple-100">
+          Listen → Sing Back → Anchor Note → Trace Intervals → Recreate → Compare
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'solo_arranging') {
+    return (
+      <div
+        data-testid="piano-visual-arranging"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#C4B5FD]/45 text-purple-100">
+          Key &amp; Tempo · LH Bass · Voicings · Melody · Fills · Pedal &amp; Dynamics
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'advanced_performance') {
+    return (
+      <div
+        data-testid="piano-visual-performance"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/60 text-[#FEF08A]">
+          Three-Part Set: Modal Intro · Gospel/Stride/Sub Showcase · Reharmonized Ending
+        </span>
+      </div>
+    );
+  }
+
   return null;
 };

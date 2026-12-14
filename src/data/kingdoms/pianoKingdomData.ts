@@ -165,6 +165,45 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       targetY: 200,
       lessonIds: ['pk_37', 'pk_38', 'pk_39', 'pk_40'],
     },
+    {
+      regionNumber: 11,
+      id: 'piano_region_11',
+      name: 'Harmonic Sky Spire',
+      subtitle: 'Substitutions, Modal Interchange & Modern Voicings',
+      description: 'Command tritone substitutions, borrowed parallel-minor chords, upper-structure triads, and quartal/quintal harmonies.',
+      icon: '✨',
+      accentColor: '#6792E0',
+      bossTitle: 'Modern Harmony Virtuoso: Quartal & Upper-Structure Mastery',
+      bossSkill: 'Tritone Substitutions, Modal Borrowing & Modern Quartal Voicings',
+      targetY: 160,
+      lessonIds: ['pk_41', 'pk_42', 'pk_43', 'pk_44'],
+    },
+    {
+      regionNumber: 12,
+      id: 'piano_region_12',
+      name: 'Gospel & Jazz Pavilion',
+      subtitle: 'Stride, Gospel Harmony, Walking Bass & Ear Training',
+      description: 'Master alternating left-hand stride jumps, gospel passing diminished chords, walking bass lines, and transcription by ear.',
+      icon: '🎶',
+      accentColor: '#F68586',
+      bossTitle: 'Style & Ear Laureate: Stride, Gospel, Bass & Transcription',
+      bossSkill: 'Stylistic Left-Hand Rhythmic Authority & Interval Ear Transcription',
+      targetY: 110,
+      lessonIds: ['pk_45', 'pk_46', 'pk_47', 'pk_48'],
+    },
+    {
+      regionNumber: 13,
+      id: 'piano_region_13',
+      name: 'Celestial Soloist Crown',
+      subtitle: 'Solo Arranging & Three-Part Concert Performance',
+      description: 'Arrange complete solo-piano repertoire from lead concepts and deliver an expressive three-part performance.',
+      icon: '🏆',
+      accentColor: '#F9C30C',
+      bossTitle: 'Piano Kingdom Grandmaster: Advanced Concert Performance',
+      bossSkill: 'Complete Solo Arranging, Reharmonization & Expressive Pedal Craft',
+      targetY: 70,
+      lessonIds: ['pk_49', 'pk_50'],
+    },
   ],
   lessons: [
     // =========================================================================
@@ -2229,7 +2268,6 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       durationMinutes: 25,
       xpReward: 850,
       isBoss: true,
-      isFinalPerformance: true,
       bossTitle: 'Grand Kingdom Laureate: Advanced Piano Technique & Improvisation Showcase',
       concept: 'Comprehensive acoustic mastery: altered/extended chords, modes, blues soloing, LH shells, pedal & dynamics',
       mentorDialogue:
@@ -2261,9 +2299,523 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
         independentPractice:
           'Perform straight through without stopping from Intro to final Cmaj9 cadence.',
         shortAssessment:
-          'Piano Kingdom Finale: Perform the complete advanced technique & improvisation piece cleanly.',
+          'Piano Kingdom Boss: Perform the complete advanced technique & improvisation piece cleanly.',
         completionCriteria:
           'Complete Lesson 40 showcase accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_41',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 41,
+      regionNumber: 11,
+      regionName: 'Harmonic Sky Spire',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Tritone Substitution',
+      subtitle: 'G7 → D♭7 → Cmaj7 · Shared Guide Tones B & F',
+      durationMinutes: 20,
+      xpReward: 880,
+      isBoss: false,
+      concept: 'Replacing a dominant chord with the dominant seventh chord a tritone away preserves shared guide tones for chromatic bass motion',
+      mentorDialogue:
+        'Look closely at G7 and D♭7 — they share B and F! That lets your bass slide down chromatically: D → D♭ → C!',
+      practiceTarget: 'Play Dm7 → G7 → Cmaj7 and tritone-substituted Dm7 → D♭7 → Cmaj7 smoothly',
+      targetBpm: 72,
+      passingAccuracy: 85,
+      pedagogy: {
+        learningObjective:
+          'Substitute D♭7 for G7 in a ii–V–I progression using smooth guide-tone voice leading.',
+        stepByStepExplanation: [
+          'Play standard Dm7 → G7 → Cmaj7 and hear the root movement D–G–C.',
+          'Identify the guide tones of G7: B (3rd) and F (7th).',
+          'Note that D♭7 contains F (3rd) and C♭/B (7th) — the exact same tritone!',
+          'Play Dm7 → D♭7 → Cmaj7 to create silky chromatic bass resolution.',
+        ],
+        instrumentDemonstration:
+          'Vibe contrasts standard Dm7–G7–Cmaj7 with tritone-substituted Dm7–D♭7–Cmaj7.',
+        practicalExercise:
+          'Practise Standard ii–V–I, Tritone Sub ii–♭II7–I, LH Guide Tones, and RH Voice Leading.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Rebuilding the whole chord shape manually when switching from G7 to D♭7.',
+            correction: 'Keep F and B right under your fingers and simply shift the bass note down to D♭.',
+          },
+        ],
+        guidedPractice:
+          'Cycle Dm7 → D♭7 → Cmaj7 slowly while holding shared guide tones smoothly.',
+        independentPractice:
+          'Alternate G7 and D♭7 on repeated ii–V–I cycles.',
+        shortAssessment:
+          'Perform a clean ii–V–I using tritone substitution.',
+        completionCriteria:
+          'Complete Lesson 41 tritone substitution accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_42',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 42,
+      regionNumber: 11,
+      regionName: 'Harmonic Sky Spire',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Modal Interchange',
+      subtitle: 'Borrowing Cm, E♭, Fm, Gm, A♭ & B♭ from Parallel C Minor',
+      durationMinutes: 20,
+      xpReward: 900,
+      isBoss: false,
+      concept: 'Borrowing chords from the parallel minor key brings dramatic harmonic colour into major-key progressions',
+      mentorDialogue:
+        'Borrowing ♭VI (A♭) and ♭VII (B♭) from C minor gives an ordinary C major progression instant cinematic lift!',
+      practiceTarget: 'Play C → A♭ → B♭ → C and explore borrowed parallel-minor triads cleanly',
+      targetBpm: 72,
+      passingAccuracy: 85,
+      pedagogy: {
+        learningObjective:
+          'Borrow parallel-minor chords (Cm, E♭, Fm, Gm, A♭, B♭) in C major and perform C–A♭–B♭–C.',
+        stepByStepExplanation: [
+          'Compare C major with parallel C minor chords: Cm, E♭, Fm, Gm, A♭, and B♭.',
+          'Practise common borrowings iv (Fm), ♭VI (A♭), and ♭VII (B♭).',
+          'Play C → A♭ → B♭ → C smoothly with clean LH bass movement.',
+          'Listen to how the borrowed minor-key colours darken then brighten back into C.',
+        ],
+        instrumentDemonstration:
+          'Vibe demonstrates C → A♭ → B♭ → C and all six parallel C-minor borrowed triads.',
+        practicalExercise:
+          'Complete the C–A♭–B♭–C progression, RH borrowed triad palette, and LH root motion.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Mixing up A♭ major (A♭–C–E♭) with A minor.',
+            correction: 'Anchor the lowered root A♭ with E♭ on top before stepping up a whole tone to B♭.',
+          },
+        ],
+        guidedPractice:
+          'Play C → A♭ → B♭ → C calmly listening to every voice transition.',
+        independentPractice:
+          'Compare C → F → G → C against C → Fm → G → C and C → A♭ → B♭ → C.',
+        shortAssessment:
+          'Perform C–A♭–B♭–C with clean balance and borrowed chords.',
+        completionCriteria:
+          'Complete Lesson 42 modal interchange accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_43',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 43,
+      regionNumber: 11,
+      regionName: 'Harmonic Sky Spire',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Upper-Structure Triads',
+      subtitle: 'RH D Major Triad (D–F♯–A) over LH C7 Shell → 9, ♯11 & 13',
+      durationMinutes: 22,
+      xpReward: 920,
+      isBoss: false,
+      concept: 'Placing a bright major triad in the right hand above a left-hand seventh shell unlocks rich jazz/gospel extensions effortlessly',
+      mentorDialogue:
+        'A simple D major triad in your right hand over a C7 shell in your left gives instant 9th, ♯11th, and 13th harmony!',
+      practiceTarget: 'Play LH C7 shell + RH D major triad and resolve smoothly to Cmaj7',
+      targetBpm: 72,
+      passingAccuracy: 85,
+      pedagogy: {
+        learningObjective:
+          'Combine a left-hand C7 shell (C–E–B♭) with a right-hand D major triad (D–F♯–A) and resolve to Cmaj7.',
+        stepByStepExplanation: [
+          'Play LH C7 shell (C3–E3–B♭3) alone first until effortless.',
+          'Play RH D major triad (D4–F♯4–A4): D = 9th, F♯ = ♯11th, A = 13th of C7.',
+          'Sound both hands together to hear crisp upper-structure brilliance.',
+          'Resolve cleanly into open Cmaj7 (C–G–E–B).',
+        ],
+        instrumentDemonstration:
+          'Vibe isolates the LH C7 shell, RH D triad, combined upper structure, and Cmaj7 resolution.',
+        practicalExercise:
+          'Practise Left Hand Shell, Right Hand Upper Triad, and Both Hands Resolution.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Playing heavy LH triads underneath an upper-structure RH triad.',
+            correction: 'Keep the LH to a transparent C–E–B♭ shell so the RH D triad rings clearly.',
+          },
+        ],
+        guidedPractice:
+          'Hold LH C7 shell softly while placing RH D major triad cleanly on top.',
+        independentPractice:
+          'Resolve C7(D triad) → Cmaj7 slowly at 68–72 BPM.',
+        shortAssessment:
+          'Perform upper-structure C7 + D triad resolving to Cmaj7.',
+        completionCriteria:
+          'Complete Lesson 43 upper-structure triads accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_44',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 44,
+      regionNumber: 11,
+      regionName: 'Harmonic Sky Spire',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Quartal and Quintal Voicings',
+      subtitle: 'Quartal (D–G–C–F) & Quintal (C–G–D–A) Open Piano Harmonies',
+      durationMinutes: 22,
+      xpReward: 950,
+      isBoss: true,
+      bossTitle: 'Modern Harmony Virtuoso: Quartal & Upper-Structure Mastery',
+      concept: 'Stacking fourths (quartal) or fifths (quintal) replaces traditional thirds with spacious, modern harmonic resonance',
+      mentorDialogue:
+        'Stacking fourths (D–G–C–F) and fifths (C–G–D–A) gives your acoustic piano an open, modern concert warmth!',
+      practiceTarget: 'Play quartal and quintal voicings and perform a quartal ii–V–I progression',
+      targetBpm: 72,
+      passingAccuracy: 86,
+      pedagogy: {
+        learningObjective:
+          'Construct quartal (D–G–C–F) and quintal (C–G–D–A) shapes and play a ii–V–I using RH quartal voicings.',
+        stepByStepExplanation: [
+          'Build a Quartal stack in fourths: D3–G3–C4–F4.',
+          'Build a Quintal stack in fifths: C3–G3–D4–A4.',
+          'Move to RH three-note quartal shapes: E4–A4–D5 (Dm11) → D4–G4–C5 (G7sus4) → E4–A4–D5 (Cmaj6/9).',
+          'Add LH roots (D3 → G3 → C3) underneath for an effortless modern ii–V–I.',
+        ],
+        instrumentDemonstration:
+          'Vibe compares quartal vs. quintal resonance and demonstrates a quartal ii–V–I.',
+        practicalExercise:
+          'Practise Quartal vs. Quintal stacks, RH quartal shapes, and Both Hands ii–V–I.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Collapsing fourth shapes back into familiar major/minor triads.',
+            correction: 'Check the interval spacing visually: every adjacent pair spans four white keys.',
+          },
+        ],
+        guidedPractice:
+          'Listen closely to the open fourths moving between Dm11, G7sus4, and Cmaj6/9.',
+        independentPractice:
+          'Slide quartal three-note shapes diatonically along C major.',
+        shortAssessment:
+          'Harmonic Boss: Perform Quartal/Quintal voicings and a quartal ii–V–I cleanly.',
+        completionCriteria:
+          'Complete Lesson 44 quartal & quintal voicings accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_45',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 45,
+      regionNumber: 12,
+      regionName: 'Gospel & Jazz Pavilion',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Stride Piano',
+      subtitle: 'Alternating Bass (Beats 1 & 3) & Mid-Range Chord (Beats 2 & 4)',
+      durationMinutes: 22,
+      xpReward: 980,
+      isBoss: false,
+      concept: 'Traditional stride piano divides the left hand between a grounded low bass note on beats 1 & 3 and a crisp chord on beats 2 & 4',
+      mentorDialogue:
+        'Keep your left hand relaxed and low on the keys — aim cleanly for Bass on 1 & 3 and Chord on 2 & 4 before adding any speed!',
+      practiceTarget: 'Play an eight-bar slow stride exercise with LH bass-chord jumps and RH melody',
+      targetBpm: 68,
+      passingAccuracy: 85,
+      pedagogy: {
+        learningObjective:
+          'Perform a steady alternating LH stride pattern (Beats 1 & 3 bass, Beats 2 & 4 chord) beneath a simple RH melody.',
+        stepByStepExplanation: [
+          'Lock the LH pulse slowly: Beat 1 (C3) → Beat 2 (C chord E3–G3–C4) → Beat 3 (G3) → Beat 4 (C chord).',
+          'Continue smoothly into F bass/chord and G bass/G7 chord across 8 slow beats.',
+          'Practise the simple RH melody phrase separately.',
+          'Combine both hands slowly with steady metronome support.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs LH stride alone, RH melody alone, and both hands together at 68 BPM.',
+        practicalExercise:
+          'Practise LH 8-Bar Stride Jump, RH Stride Melody Phrase, and Both Hands Together.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Rushing the jump from low bass to chord and clipping beat 1 short.',
+            correction: 'Give beat 1 its full gentle weight and prepare your hand position smoothly over the chord.',
+          },
+        ],
+        guidedPractice:
+          'Practise LH stride jumps first without looking down rapidly; trust key landmarks.',
+        independentPractice:
+          'Hold a steady 68 BPM pulse through all 8 stride bars.',
+        shortAssessment:
+          'Perform the 8-bar stride exercise with even rhythm.',
+        completionCriteria:
+          'Complete Lesson 45 stride piano accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_46',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 46,
+      regionNumber: 12,
+      regionName: 'Gospel & Jazz Pavilion',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Gospel Piano Harmony',
+      subtitle: 'Passing Diminished Chords: C → C♯dim7 → Dm7 → G7 → C',
+      durationMinutes: 22,
+      xpReward: 1000,
+      isBoss: false,
+      concept: 'Chromatic passing diminished chords, walk-ups, and 9th/13th extensions create expressive gospel motion',
+      mentorDialogue:
+        'Listen to how C♯dim7 lifts C straight into Dm7 — that chromatic bridge paired with rich 9th and 13th voicings is pure gospel warmth!',
+      practiceTarget: 'Play I–vi–ii–V and C → C♯dim7 → Dm7 → G7 → C with chromatic passing diminished chords',
+      targetBpm: 72,
+      passingAccuracy: 86,
+      pedagogy: {
+        learningObjective:
+          'Play gospel chord transitions using C♯dim7 chromatic passing chords and 9th/13th extensions.',
+        stepByStepExplanation: [
+          'Start on warm Cadd9 (C–E–G–D).',
+          'Step chromatically through C♯dim7 (C♯–E–G–B♭) right into Dm9 (D–F–A–E).',
+          'Move to rich G13 (G–F–B–E) and resolve home to Cmaj9.',
+          'Apply C♯dim7 inside the full I–vi–ii–V progression: C → C♯dim7 → Am7 → Dm9 → G13 → C.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs the chromatic walk-up, I–vi–ii–V progression, and rolled RH 9th/13th extensions.',
+        practicalExercise:
+          'Complete Chromatic Passing Dim, Gospel I–vi–ii–V, and RH Extended Voicings.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Dropping the common tone E–G when shifting from C to C♯dim7.',
+            correction: 'Keep E and G lightly anchored in the RH while the bass steps C → C♯ → D.',
+          },
+        ],
+        guidedPractice:
+          'Roll the 9th and 13th voicings gently like an acoustic church piano.',
+        independentPractice:
+          'Play C → C♯dim7 → Dm9 → G13 → C continuously with singing top voice D→E→E→D.',
+        shortAssessment:
+          'Perform a I–vi–ii–V gospel progression with passing diminished chord.',
+        completionCriteria:
+          'Complete Lesson 46 gospel harmony accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_47',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 47,
+      regionNumber: 12,
+      regionName: 'Gospel & Jazz Pavilion',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Walking Bass',
+      subtitle: 'Cmaj7 (C–E–G–A) · Am7 (A–C–E–G) & 12-Bar Blues Walking Line',
+      durationMinutes: 22,
+      xpReward: 1020,
+      isBoss: false,
+      concept: 'Quarter-note walking bass lines propel jazz and blues forward using chord tones, scale steps, and half-step approaches',
+      mentorDialogue:
+        'Feel the steady quarter-note swing in your left hand! Aim each beat 4 half step cleanly into the next bar root!',
+      practiceTarget: 'Play a steady quarter-note walking bass across Cmaj7–Am7 and a 12-bar blues with RH shells',
+      targetBpm: 76,
+      passingAccuracy: 86,
+      pedagogy: {
+        learningObjective:
+          'Play steady LH quarter-note walking bass lines outlining chord tones and chromatic half-step approaches over 12 bars.',
+        stepByStepExplanation: [
+          'Play the foundational bar pattern: | Cmaj7 | C–E–G–A | Am7 | A–C–E–G.',
+          'Walk through C7 (C–E–G–F♯) using F♯ as a half-step approach up/down toward F7.',
+          'Connect F7 → D♭3 → C7 → G7 → F7 → G7 across the 12-bar blues structure.',
+          'Add light RH shell chords on beats 1 and 3 over the walking bass.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs the Cmaj7–Am7 pattern, 12-bar walking line, and two-hand blues comping.',
+        practicalExercise:
+          'Practise Pattern Drill, 12-Bar LH Walking Line, and Both Hands Blues Shells.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Breaking the steady quarter-note pulse between bar transitions.',
+            correction: 'Practise with the acoustic metronome at 76 BPM and plan beat 4 approach notes early.',
+          },
+        ],
+        guidedPractice:
+          'Loop Cmaj7 (C–E–G–A) → Am7 (A–C–E–G) cleanly before walking all 12 bars.',
+        independentPractice:
+          'Keep LH bass legato-quarter steady while RH punctuates light shells.',
+        shortAssessment:
+          'Perform a 12-bar blues with steady left-hand walking bass.',
+        completionCriteria:
+          'Complete Lesson 47 walking bass accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_48',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 48,
+      regionNumber: 12,
+      regionName: 'Gospel & Jazz Pavilion',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Transcription and Ear Training',
+      subtitle: 'Listen · Sing Back · Trace Intervals · Recreate 8-Bar Phrases',
+      durationMinutes: 25,
+      xpReward: 1050,
+      isBoss: true,
+      bossTitle: 'Style & Ear Laureate: Stride, Gospel, Bass & Transcription',
+      concept: 'Active ear transcription turns listening into musical vocabulary: hear, sing, anchor, measure intervals, and play',
+      mentorDialogue:
+        'Always listen twice and sing the phrase out loud before touching a key — your ear is the sharpest musician in the room!',
+      practiceTarget: 'Recreate intervals and an 8-bar melodic phrase accurately by ear',
+      targetBpm: 72,
+      passingAccuracy: 86,
+      pedagogy: {
+        learningObjective:
+          'Apply the six-step transcription workflow to hear, sing, identify intervals, and recreate an 8-bar melody.',
+        stepByStepExplanation: [
+          'Click Listen on the 2-bar motif without looking at note labels first.',
+          'Sing or hum the melodic rise and fall clearly.',
+          'Anchor the starting note (C4) on the keyboard, then test each interval (m3, M3, P4, P5, M6).',
+          'Expand phrase by phrase to complete all 8 bars and compare closely with the audio.',
+        ],
+        instrumentDemonstration:
+          'Vibe demonstrates the 2-bar call motif, interval steps, and 8-bar two-hand recreated phrase.',
+        practicalExercise:
+          'Work through Step 1 (Two-Bar Motif), Step 2 (Interval Recognition), and Step 3 (8-Bar Checkpoints).',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Stabbing keys randomly instead of hearing whether pitch moves up or down.',
+            correction: 'Pause and hum the interval direction first, then step from C4 by ear.',
+          },
+        ],
+        guidedPractice:
+          'Close your eyes during Listen, sing back, then match every pitch.',
+        independentPractice:
+          'Recreate all 8 bars smoothly in Step 3.',
+        shortAssessment:
+          'Ear Boss: Recreate intervals and the 8-bar phrase accurately by ear.',
+        completionCriteria:
+          'Complete Lesson 48 transcription & ear training accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_49',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 49,
+      regionNumber: 13,
+      regionName: 'Celestial Soloist Crown',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Arranging for Solo Piano',
+      subtitle: 'From Lead Melody to Full 32-Bar Acoustic Arrangement',
+      durationMinutes: 25,
+      xpReward: 1080,
+      isBoss: false,
+      concept: 'Arranging turns a melody and chord symbols into a balanced solo piece with bass, voicings, fills, pedal, and dynamic shape',
+      mentorDialogue:
+        'Great arranging supports the melody without burying it! Craft your Intro, expressive A & B sections, subtle fills, and gentle ending.',
+      practiceTarget: 'Arrange and play a full solo structure with LH bass, voicings, fills, pedal, and dynamics',
+      targetBpm: 74,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Build a balanced solo-piano arrangement featuring Intro, LH bass & shell voicings, RH melody with fills, pedal, dynamics, and ending.',
+        stepByStepExplanation: [
+          'Choose C major and a relaxed 74 BPM lyrical tempo.',
+          'Design a supportive LH bass & extended shell foundation (Cmaj7–Am7–Dm7–G7).',
+          'Voice the RH melody on top, adding light phrase fills during sustained notes.',
+          'Map soft (p) Intro/Ending, resonant Bridge dynamics, and clean sustain pedal changes.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs the LH arranger pattern followed by the full arranged sequence with dynamics and sustain pedal.',
+        practicalExercise:
+          'Practise Left Hand Arranger Pattern and Full Solo Arrangement with Dynamics & Pedal.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Playing LH accompanying voicings louder than the RH melody.',
+            correction: 'Let the pinky/upper fingers of the RH sing softly above lighter LH shells.',
+          },
+        ],
+        guidedPractice:
+          'Toggle Soft (p), Loud (f), and Sustain Pedal to hear how dynamics shape the arrangement.',
+        independentPractice:
+          'Play cleanly from Intro through Bridge and final Cmaj9 fade.',
+        shortAssessment:
+          'Present a balanced solo-piano arrangement with clear melody and dynamic shape.',
+        completionCriteria:
+          'Complete Lesson 49 solo arranging accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_50',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 50,
+      regionNumber: 13,
+      regionName: 'Celestial Soloist Crown',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Advanced Piano Performance',
+      subtitle: 'Three-Part Concert Finale: Harmony, Styles, Improv & Expression',
+      durationMinutes: 30,
+      xpReward: 1200,
+      isBoss: true,
+      isFinalPerformance: true,
+      bossTitle: 'Piano Kingdom Grandmaster: Three-Part Advanced Concert Performance',
+      concept: 'Grand synthesis of all 50 lessons: substitutions, modal interchange, upper structures, quartal, stride, gospel, walking bass & expression',
+      mentorDialogue:
+        'Welcome to the Celestial Soloist Crown! Deliver your three-part acoustic performance with fearless musicality, clean pedal, and expression!',
+      practiceTarget: 'Perform a structured three-part acoustic solo including improvisation & dynamic resolution',
+      targetBpm: 76,
+      passingAccuracy: 90,
+      pedagogy: {
+        learningObjective:
+          'Perform a complete three-part acoustic concert piece integrating advanced harmony, stylistic LH patterns, improvisation, and expressive craft.',
+        stepByStepExplanation: [
+          'Part I (Intro & Lyrical Theme): Play Cmaj9, borrowed A♭ & B♭ modal interchange, and quartal Cmaj6/9 with clean pedal.',
+          'Part II (Harmony & Style Showcase): Unite Gospel C♯dim7 walk-up, Quartal Dm11, Upper-Structure C7+D triad, and Tritone Sub D♭7 → Cmaj7.',
+          'Part III (Improvised & Reharmonized Section): Improvise cleanly across extended tones and taper smoothly to your final pedal cadence.',
+          'Recover calmly from any slip without stopping the musical flow.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs Parts I, II, and III seamlessly on concert acoustic piano.',
+        practicalExercise:
+          'Complete Part I (Modal & Quartal Intro), Part II (Gospel/Upper Structure/Tritone Showcase), and Part III (Reharmonized Solo Ending).',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Stopping or restarting mid-phrase when a single note feels uncertain.',
+            correction: 'Maintain your musical pulse and resolve into the next strong chord tone effortlessly.',
+          },
+        ],
+        guidedPractice:
+          'Rehearse Parts I and II separately before launching into Part III.',
+        independentPractice:
+          'Perform your full three-part showcase from memory with intentional rubato and pedal.',
+        shortAssessment:
+          'Piano Kingdom Grand Finale: Perform your three-part advanced solo showcase cleanly.',
+        completionCriteria:
+          'Complete Lesson 50 concert performance accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -2313,12 +2865,25 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
     33: { x: 455, y: 520, landmarkNear: 'conservatoryColonnade' },
     34: { x: 350, y: 410 },
     35: { x: 225, y: 300 },
-    36: { x: 300, y: 190, isBoss: true, landmarkNear: 'conservatoryColonnade' },
-    // Region 10 · Grand Recital Hall (Act IV)
-    37: { x: 430, y: 155 },
-    38: { x: 445, y: 120 },
-    39: { x: 320, y: 90 },
-    40: { x: 250, y: 60, isBoss: true, landmarkNear: 'royalConcertHall' },
+    36: { x: 300, y: 240, isBoss: true, landmarkNear: 'conservatoryColonnade' },
+    // Region 10 · Grand Recital Hall (Act III)
+    37: { x: 410, y: 215 },
+    38: { x: 450, y: 195 },
+    39: { x: 340, y: 175 },
+    40: { x: 230, y: 155, isBoss: true, landmarkNear: 'royalConcertHall' },
+    // Region 11 · Harmonic Sky Spire (Act III)
+    41: { x: 190, y: 138 },
+    42: { x: 280, y: 122 },
+    43: { x: 400, y: 106 },
+    44: { x: 455, y: 92, isBoss: true },
+    // Region 12 · Gospel & Jazz Pavilion (Act III)
+    45: { x: 375, y: 80 },
+    46: { x: 250, y: 70 },
+    47: { x: 195, y: 62 },
+    48: { x: 285, y: 56, isBoss: true },
+    // Region 13 · Celestial Soloist Crown (Act III)
+    49: { x: 390, y: 52 },
+    50: { x: 320, y: 50, isBoss: true, landmarkNear: 'royalConcertHall' },
   },
   nodeStyle: {
     shape: 'piano_key',

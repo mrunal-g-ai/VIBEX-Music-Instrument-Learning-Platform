@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Interactive 20-Lesson Acoustic Piano Experience (Lessons 1–20)
+ * Interactive Acoustic Piano Experience (Lessons 1–50)
  *
  * Features:
  * - Reuses the exact SharedPianoKeyboard from Practice/Songs (zero duplicate keyboard)
@@ -10,7 +10,7 @@
  * - Authentic natural acoustic piano sound only (zero electronic voices/arranger controls)
  * - Audio-only mic pitch verification + direct key tap feedback (green correct / red incorrect)
  * - Audio-only detection (no webcam stream, video element, or computer-vision landmarks)
- * - Previous / Next navigation across Lessons 1–20 + persistent progress saving
+ * - Previous / Next navigation across Lessons 1–50 + persistent progress saving
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -35,6 +35,39 @@ import { PianoLessonVisualHelpers } from './PianoLessonVisualHelpers';
 import { PianoKeyHighlight, SharedPianoKeyboard } from '../piano/SharedPianoKeyboard';
 
 const vibexAudio = VibexAudioEngine.getInstance();
+
+function fingerListForCount(count: number, hand: 'RH' | 'LH', lessonNumber: number): number[] {
+  if (count === 5) return hand === 'LH' ? [5, 4, 3, 2, 1] : [1, 2, 3, 4, 5];
+  if (count === 4) return hand === 'LH' ? [5, 3, 2, 1] : [1, 2, 3, 5];
+  if (count === 3) return hand === 'LH' ? (lessonNumber === 9 ? [5, 3, 2] : [5, 3, 1]) : [1, 3, 5];
+  if (count === 2) return hand === 'LH' ? [5, 1] : [1, 5];
+  return [hand === 'LH' ? 5 : 1];
+}
+
+function getChordFingers(
+  pitches: string[],
+  hand: 'RH' | 'LH' | 'BOTH',
+  fallbackFinger: number,
+  lessonNumber: number
+): number[] {
+  if (pitches.length <= 1) return [fallbackFinger];
+  if (hand === 'BOTH') {
+    const lhIdx = pitches.reduce<number[]>((acc, p, i) => (p.endsWith('3') ? [...acc, i] : acc), []);
+    const rhIdx = pitches.reduce<number[]>((acc, p, i) => (!p.endsWith('3') ? [...acc, i] : acc), []);
+    const lhFingers = fingerListForCount(lhIdx.length, 'LH', lessonNumber);
+    const rhFingers = fingerListForCount(rhIdx.length, 'RH', lessonNumber);
+    const result = new Array<number>(pitches.length).fill(fallbackFinger);
+    lhIdx.forEach((pos, idx) => {
+      result[pos] = lhFingers[idx] ?? fallbackFinger;
+    });
+    rhIdx.forEach((pos, idx) => {
+      result[pos] = rhFingers[idx] ?? fallbackFinger;
+    });
+    return result;
+  }
+  const list = fingerListForCount(pitches.length, hand, lessonNumber);
+  return pitches.map((_, idx) => list[idx] ?? fallbackFinger);
+}
 
 interface PianoInteractiveLessonViewProps {
   lessonNumber: number;
@@ -98,6 +131,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     const list: Array<{ pitch: string; displayPitch: string; hand: 'RH' | 'LH' | 'BOTH'; finger: number }> = [];
     for (const step of activeSequence) {
       const pitches = step.chordNotes && step.chordNotes.length > 0 ? step.chordNotes : [step.pitch];
+      const fingers = getChordFingers(pitches, step.hand, step.finger, lesson.lessonNumber);
       pitches.forEach((p, idx) => {
         if (!seen.has(p)) {
           seen.add(p);
@@ -105,17 +139,9 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
             pitches.length === 1 && step.displayPitch
               ? step.displayPitch
               : p.replace('#', '♯');
-          const finger =
-            pitches.length === 5
-              ? (step.hand === 'LH' ? [5, 4, 3, 2, 1] : [1, 2, 3, 4, 5])[idx] ?? step.finger
-              : pitches.length === 4
-              ? (step.hand === 'LH' ? [5, 3, 2, 1] : [1, 2, 3, 5])[idx] ?? step.finger
-              : pitches.length === 3
-              ? (step.hand === 'LH' ? (lesson.lessonNumber === 9 ? [5, 3, 2] : [5, 3, 1]) : [1, 3, 5])[idx] ?? step.finger
-              : pitches.length === 2
-              ? (step.hand === 'LH' ? [5, 1] : [1, 5])[idx] ?? step.finger
-              : step.finger;
-          list.push({ pitch: p, displayPitch, hand: step.hand, finger });
+          const keyHand: 'RH' | 'LH' =
+            step.hand === 'BOTH' ? (p.endsWith('3') ? 'LH' : 'RH') : step.hand;
+          list.push({ pitch: p, displayPitch, hand: keyHand, finger: fingers[idx] ?? step.finger });
         }
       });
     }
@@ -148,21 +174,13 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           : [targetStep.pitch]
         : [];
 
+    const targetFingers = targetStep
+      ? getChordFingers(targetList, targetStep.hand, targetStep.finger, lesson.lessonNumber)
+      : [];
+
     targetList.forEach((p, i) => {
       const matchStep = activeSequence.find((s) => s.pitch === p) || targetStep;
-      const chordLen = targetStep.chordNotes?.length ?? 0;
-      const fingerForNote =
-        chordLen === 5
-          ? (matchStep.hand === 'LH' ? [5, 4, 3, 2, 1] : [1, 2, 3, 4, 5])[i] ?? matchStep.finger
-          : chordLen === 4
-          ? (matchStep.hand === 'LH' ? [5, 3, 2, 1] : [1, 2, 3, 5])[i] ?? matchStep.finger
-          : chordLen === 3
-          ? matchStep.hand === 'LH'
-            ? (lesson.lessonNumber === 9 ? [5, 3, 2] : [5, 3, 1])[i] ?? matchStep.finger
-            : [1, 3, 5][i] ?? matchStep.finger
-          : chordLen === 2
-          ? (matchStep.hand === 'LH' ? [5, 1] : [1, 5])[i] ?? matchStep.finger
-          : matchStep.finger;
+      const fingerForNote = targetFingers[i] ?? matchStep.finger;
 
       map.set(p, {
         rhFinger:
