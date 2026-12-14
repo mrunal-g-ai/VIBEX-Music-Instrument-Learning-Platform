@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ADVENTURE_STAGES } from '../src/components/lessons/AdventureLessonShell.tsx';
 
-test('Music Adventure Studio defines the 6-stage vertical Lesson Journey', () => {
+test('Redesigned Lesson Shell defines the 5-stage sequential learning experience', () => {
   assert.deepEqual(
     ADVENTURE_STAGES.map((s) => s.label),
-    ['Warm Up', 'Learn', 'Watch & Listen', 'Play with Me', 'Mini Challenge', 'Lesson Recap']
+    ['Warm-up', 'Learn', 'Watch and Listen', 'Play with Me', 'Mini Challenge']
   );
 });
 
@@ -16,7 +16,8 @@ test('All 4 instrument lesson views use AdventureLessonShell and Piano forbids c
     path.resolve('src/components/lessons/AdventureLessonShell.tsx'),
     'utf8'
   );
-  assert.ok(shellSrc.includes("const allowCamera = instrument !== 'keyboard'"));
+  assert.ok(shellSrc.includes('mentor-speech-bubble'), 'Shell must display mentor speech bubble');
+  assert.ok(!shellSrc.includes('getUserMedia'), 'Shell must not invoke camera directly');
 
   for (const rel of [
     'src/components/lessons/PianoInteractiveLessonView.tsx',

@@ -2,23 +2,15 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Dedicated Interactive Piano Beginner Lesson Screen (Lessons 1–5)
+ * Redesigned 5-Stage Sequential Piano Lesson Screen (Lessons 1–5)
  *
  * CRITICAL: Audio-only detection (NO webcam, NO camera permission, NO MediaPipe).
- * Finger numbers are instructional guidance only.
+ * Displays ONLY the active stage's content (Warm-up -> Learn -> Watch and Listen
+ * -> Play with Me -> Mini Challenge).
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Mic,
-  MicOff,
-  Play,
-  Volume2,
-} from 'lucide-react';
+import { ArrowRight, Mic, MicOff, Play, RotateCcw, Volume2 } from 'lucide-react';
 import {
   PIANO_BEGINNER_LESSONS,
   PIANO_NOTE_FREQ,
@@ -28,6 +20,7 @@ import { VibexAudioEngine } from '../../services/audioEngine';
 import {
   AdventureLessonShell,
   AdventureStageId,
+  MentorExpression,
 } from './AdventureLessonShell';
 
 const vibexAudio = VibexAudioEngine.getInstance();
@@ -66,27 +59,33 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 }) => {
   const lesson = useMemo(() => getPianoBeginnerLesson(lessonNumber), [lessonNumber]);
 
+  const [activeStage, setActiveStage] = useState<AdventureStageId>('warmup');
   const [teachIdx, setTeachIdx] = useState(0);
   const [seqIdx, setSeqIdx] = useState(0);
   const [practicalDone, setPracticalDone] = useState(false);
+  const [watchedDemo, setWatchedDemo] = useState(false);
   const [micActive, setMicActive] = useState(false);
   const [isDemoPlaying, setIsDemoPlaying] = useState(false);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [quizPassed, setQuizPassed] = useState(false);
-  const [toast, setToast] = useState<{ msg: string; tone: 'success' | 'error' | 'neutral' } | null>(null);
-  const [activeStage, setActiveStage] = useState<AdventureStageId>('learn');
-  const [watchedDemo, setWatchedDemo] = useState(false);
+  const [toast, setToast] = useState<{ msg: string; tone: 'success' | 'correction' | 'neutral' } | null>(null);
 
   const pitchTimerRef = useRef<number | null>(null);
   const demoTimerRef = useRef<number | null>(null);
 
   const targetStep = lesson.practiceSequence[seqIdx] || lesson.practiceSequence[0];
   const currentTeach = lesson.teachingSteps[teachIdx] || lesson.teachingSteps[0];
+  const relevantPitches = useMemo(
+    () => new Set(lesson.practiceSequence.map((s) => s.pitch)),
+    [lesson]
+  );
 
   useEffect(() => {
+    setActiveStage('warmup');
     setTeachIdx(0);
     setSeqIdx(0);
     setPracticalDone(false);
+    setWatchedDemo(false);
     setAnswers({});
     setQuizPassed(false);
     setToast(null);
@@ -102,36 +101,36 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 
   const handleKeyPress = (pitch: string, freq: number) => {
     vibexAudio.playInstrumentNote('keyboard', freq, 600);
-    if (practicalDone) return;
+    if (activeStage !== 'play' || practicalDone) return;
 
     if (pitch === targetStep.pitch) {
       setToast({
-        msg: `Correct! You played ${pitch} (Finger ${targetStep.finger}).`,
+        msg: `Correct! ${pitch} with finger ${targetStep.finger}.`,
         tone: 'success',
       });
       if (seqIdx + 1 >= lesson.practiceSequence.length) {
         setPracticalDone(true);
-        setToast({ msg: 'Great! Practical sequence completed.', tone: 'success' });
+        setToast({ msg: 'Great playing! Ready for the Mini Challenge.', tone: 'success' });
       } else {
         setSeqIdx((prev) => prev + 1);
       }
     } else {
       const hint = targetStep.pitch.startsWith('C')
         ? 'Try again. C is just left of the two black keys.'
-        : `Expected ${targetStep.pitch} with finger ${targetStep.finger}.`;
-      setToast({ msg: hint, tone: 'error' });
+        : `Almost! Try ${targetStep.pitch} with finger ${targetStep.finger}.`;
+      setToast({ msg: hint, tone: 'correction' });
     }
   };
 
   const handlePlayDemo = () => {
     if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
-    setActiveStage('watch');
     setIsDemoPlaying(true);
     let i = 0;
     const playNext = () => {
       if (i >= lesson.practiceSequence.length) {
         setIsDemoPlaying(false);
         setWatchedDemo(true);
+        setSeqIdx(0);
         return;
       }
       const st = lesson.practiceSequence[i];
@@ -185,24 +184,52 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     );
     if (score >= 4) {
       setQuizPassed(true);
-      setToast({ msg: `Knowledge check passed (${score}/5)!`, tone: 'success' });
+      setToast({ msg: `Challenge passed (${score}/5)!`, tone: 'success' });
     } else {
-      setToast({
-        msg: `Not yet ready (${score}/5). Review and answer at least 4/5 correctly.`,
-        tone: 'error',
-      });
+      setToast({ msg: `You got ${score}/5. Try again to reach 4/5!`, tone: 'correction' });
     }
   };
 
-  const canComplete = practicalDone && quizPassed;
+  const mentorSpeech = useMemo(() => {
+    if (activeStage === 'warmup') {
+      return 'Sit tall with relaxed shoulders and curve your fingers as if holding a small soft ball.';
+    }
+    if (activeStage === 'learn') {
+      return currentTeach.explanation;
+    }
+    if (activeStage === 'watch') {
+      return 'Watch the highlighted keys and listen closely to the melody and steady beat.';
+    }
+    if (activeStage === 'play') {
+      return practicalDone
+        ? 'Awesome job! You played the whole phrase cleanly!'
+        : `Your turn! Play ${targetStep.pitch} using finger ${targetStep.finger}.`;
+    }
+    return quizPassed
+      ? `Bravo! You completed ${lesson.shortTitle} and earned +${lesson.xpReward} XP!`
+      : 'Answer these quick questions to finish your Mini Challenge.';
+  }, [activeStage, currentTeach, practicalDone, targetStep, quizPassed, lesson]);
+
+  const mentorExpression: MentorExpression =
+    quizPassed || practicalDone
+      ? 'celebrating'
+      : activeStage === 'watch'
+      ? 'pointing'
+      : activeStage === 'play'
+      ? 'encouraging'
+      : 'talking';
+
   const completedStages: AdventureStageId[] = [
-    'warmup',
-    ...(teachIdx > 0 || watchedDemo || practicalDone ? (['learn'] as AdventureStageId[]) : []),
+    ...(activeStage !== 'warmup' ? (['warmup'] as AdventureStageId[]) : []),
+    ...(activeStage === 'watch' || activeStage === 'play' || activeStage === 'challenge'
+      ? (['learn'] as AdventureStageId[])
+      : []),
     ...(watchedDemo ? (['watch'] as AdventureStageId[]) : []),
     ...(practicalDone ? (['play'] as AdventureStageId[]) : []),
     ...(quizPassed ? (['challenge'] as AdventureStageId[]) : []),
-    ...(canComplete ? (['recap'] as AdventureStageId[]) : []),
   ];
+
+  const showKeyboard = activeStage === 'learn' || activeStage === 'watch' || activeStage === 'play';
 
   return (
     <AdventureLessonShell
@@ -214,155 +241,203 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       completedStages={completedStages}
       onSelectStage={setActiveStage}
       onBackToMap={onBackToMap}
+      mentorSpeech={mentorSpeech}
+      mentorExpression={mentorExpression}
       aiFeedbackMessage={toast?.msg || null}
-      aiFeedbackTone={toast?.tone === 'error' ? 'correction' : toast?.tone === 'success' ? 'success' : 'neutral'}
-      aiSuggestion={currentTeach.instruction}
+      aiFeedbackTone={toast?.tone || 'neutral'}
       micActive={micActive}
     >
-      <div data-testid="piano-interactive-lesson" className="flex flex-col gap-3">
-          {/* Header & Progressive Step Card */}
-          <div className="rounded-3xl bg-[#F5F0FC] border border-[#D6C9EE] p-4 sm:p-5 shadow-[0_10px_28px_rgba(89,78,173,0.12)] space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#594EAD]/70">
-                  {lesson.shortTitle}
-                </p>
-                <h1 className="text-lg sm:text-xl font-black text-[#231B4D]">{lesson.title}</h1>
-              </div>
-              <span className="px-2.5 py-1 rounded-full bg-[#5A9AD6]/15 text-[#594EAD] text-xs font-bold shrink-0">
-                Step {teachIdx + 1}/{lesson.teachingSteps.length}
-              </span>
-            </div>
+      <div data-testid="piano-interactive-lesson" className="flex flex-col gap-4">
+        {/* Stage 1: Warm-up */}
+        {activeStage === 'warmup' && (
+          <div className="rounded-3xl bg-white border border-[#D6C9EE] p-6 sm:p-8 shadow-sm text-center space-y-4">
+            <h2 className="text-xl font-black text-[#231B4D]">Quick Warm-up</h2>
+            <p className="text-sm text-[#594EAD] max-w-lg mx-auto">{lesson.mainObjective}</p>
+            <button
+              type="button"
+              onClick={() => setActiveStage('learn')}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#F4607B] text-white font-extrabold text-sm shadow-md cursor-pointer"
+            >
+              <span>Let&apos;s Learn</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
-            <div className="p-3.5 rounded-2xl bg-white border border-[#D6C9EE] space-y-1.5">
-              <h2 className="text-sm font-extrabold text-[#594EAD]">{currentTeach.title}</h2>
-              <p className="text-xs sm:text-sm text-[#231B4D]/85">{currentTeach.explanation}</p>
-              <p className="text-xs font-bold text-[#F4607B]">{currentTeach.instruction}</p>
+        {/* Stage 2: Learn (One concise concept at a time) */}
+        {activeStage === 'learn' && (
+          <div className="rounded-3xl bg-white border border-[#D6C9EE] p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-black text-[#231B4D]">{currentTeach.title}</h2>
+              <p className="text-xs font-bold text-[#F4607B] mt-0.5">{currentTeach.instruction}</p>
             </div>
+            <div className="flex items-center gap-2">
+              {teachIdx < lesson.teachingSteps.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setTeachIdx((i) => i + 1)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#594EAD] text-white font-bold text-xs cursor-pointer"
+                >
+                  <span>Next Tip</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setActiveStage('watch')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#F4607B] text-white font-bold text-xs cursor-pointer"
+                >
+                  <span>Watch &amp; Listen</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
-            <div className="flex items-center justify-between gap-2">
+        {/* Stage 3: Watch and Listen */}
+        {activeStage === 'watch' && (
+          <div className="rounded-3xl bg-white border border-[#D6C9EE] p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-black text-[#231B4D]">Watch &amp; Listen</h2>
+              <p className="text-xs font-semibold text-[#594EAD]/80">
+                Follow the glowing keys as Vibe plays the phrase.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                disabled={teachIdx === 0}
-                onClick={() => setTeachIdx((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#D6C9EE] text-xs font-bold disabled:opacity-40 cursor-pointer"
+                onClick={handlePlayDemo}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#5A9AD6] text-white font-bold text-xs cursor-pointer"
               >
-                <ChevronLeft className="w-3.5 h-3.5" /> Prev Concept
+                {isDemoPlaying ? <Volume2 className="w-4 h-4 animate-pulse" /> : <Play className="w-4 h-4" />}
+                <span>{isDemoPlaying ? 'Playing...' : watchedDemo ? 'Replay Demo' : 'Play Demo'}</span>
               </button>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handlePlayDemo}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#5A9AD6] text-white text-xs font-bold cursor-pointer"
-                >
-                  {isDemoPlaying ? <Volume2 className="w-3.5 h-3.5 animate-pulse" /> : <Play className="w-3.5 h-3.5" />}
-                  {isDemoPlaying ? 'Playing...' : 'Watch Demo'}
-                </button>
-                <button
-                  type="button"
-                  data-testid="piano-mic-btn"
-                  onClick={handleToggleMic}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                    micActive ? 'bg-[#78C681] text-white' : 'bg-[#594EAD] text-white'
-                  }`}
-                >
-                  {micActive ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-                  {micActive ? 'Stop Mic' : 'Mic Practice'}
-                </button>
-              </div>
               <button
                 type="button"
-                disabled={teachIdx >= lesson.teachingSteps.length - 1}
-                onClick={() => setTeachIdx((i) => Math.min(lesson.teachingSteps.length - 1, i + 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#D6C9EE] text-xs font-bold disabled:opacity-40 cursor-pointer"
+                onClick={() => {
+                  setSeqIdx(0);
+                  setActiveStage('play');
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#F4607B] text-white font-bold text-xs cursor-pointer"
               >
-                Next Concept <ChevronRight className="w-3.5 h-3.5" />
+                <span>Play with Me</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
+        )}
 
-          {/* Interactive Playable Piano Keyboard (Audio-Only, Instructional Finger Numbers) */}
-          <div className="rounded-3xl bg-[#F5F0FC] border border-[#D6C9EE] p-4 shadow-[0_10px_28px_rgba(89,78,173,0.12)] space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span>
-                Target: <strong className="text-[#F4607B]">{targetStep.pitch}</strong> · Finger{' '}
-                <strong className="text-[#594EAD]">{targetStep.finger}</strong> ({targetStep.hand})
-              </span>
-              <span className={practicalDone ? 'text-[#78C681]' : 'text-[#594EAD]/75'}>
-                {practicalDone ? 'Practical Complete ✓' : `Note ${seqIdx + 1} / ${lesson.practiceSequence.length}`}
-              </span>
+        {/* Stage 4: Play with Me */}
+        {activeStage === 'play' && (
+          <div className="rounded-3xl bg-white border border-[#D6C9EE] p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs sm:text-sm font-bold text-[#231B4D]">
+              Next Note: <span className="text-[#F4607B]">{targetStep.pitch}</span> · Finger{' '}
+              <span className="text-[#594EAD]">{targetStep.finger}</span> ({seqIdx + 1}/
+              {lesson.practiceSequence.length})
             </div>
-
-            <div className="overflow-x-auto pb-1">
-              <div
-                data-testid="piano-lesson-keyboard"
-                className="relative flex h-40 min-w-[540px] select-none rounded-2xl overflow-hidden border border-[#594EAD]/25 bg-[#231B4D] p-1"
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                data-testid="piano-mic-btn"
+                onClick={handleToggleMic}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold cursor-pointer ${
+                  micActive ? 'bg-[#78C681] text-white' : 'bg-[#594EAD] text-white'
+                }`}
               >
-                {WHITE_KEYS.map((wk) => {
-                  const info = PIANO_NOTE_FREQ[wk];
-                  const isTarget = !practicalDone && targetStep.pitch === wk;
-                  const black = BLACK_KEY_AFTER[wk];
+                {micActive ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                <span>{micActive ? 'Stop Mic' : 'Use Mic'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSeqIdx(0);
+                  setPracticalDone(false);
+                  setToast(null);
+                }}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-2xl bg-[#E8E0F5] text-[#594EAD] text-xs font-bold cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> Retry
+              </button>
+              {practicalDone && (
+                <button
+                  type="button"
+                  onClick={() => setActiveStage('challenge')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#78C681] text-white font-bold text-xs cursor-pointer"
+                >
+                  <span>Mini Challenge</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
-                  return (
-                    <div key={wk} className="relative flex-1 flex">
+        {/* Prominent Playable Piano Keyboard (Audio-Only, Relevant Keys Highlighted) */}
+        {showKeyboard && (
+          <div className="rounded-3xl bg-white border border-[#D6C9EE] p-4 shadow-sm overflow-x-auto">
+            <div
+              data-testid="piano-lesson-keyboard"
+              className="relative flex h-48 sm:h-52 min-w-[540px] select-none rounded-2xl overflow-hidden border border-[#594EAD]/25 bg-[#231B4D] p-1.5"
+            >
+              {WHITE_KEYS.map((wk) => {
+                const info = PIANO_NOTE_FREQ[wk];
+                const isTarget = !practicalDone && targetStep.pitch === wk;
+                const isRelevant = relevantPitches.has(wk);
+                const black = BLACK_KEY_AFTER[wk];
+
+                return (
+                  <div key={wk} className="relative flex-1 flex">
+                    <button
+                      type="button"
+                      data-testid={`piano-key-${wk}`}
+                      onClick={() => handleKeyPress(wk, info.freq)}
+                      className={`flex-1 h-full mx-[1px] rounded-b-lg flex flex-col justify-end items-center pb-2.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                        isTarget
+                          ? 'bg-[#78C681] text-white ring-2 ring-[#594EAD]'
+                          : isRelevant
+                          ? 'bg-[#F6D781]/45 text-[#231B4D] hover:bg-[#F6D781]/70'
+                          : 'bg-white text-[#594EAD]/40 hover:bg-[#F5F0FC]'
+                      }`}
+                    >
+                      {isTarget && (
+                        <span className="mb-1 w-6 h-6 rounded-full bg-[#594EAD] text-white flex items-center justify-center text-xs font-black">
+                          {targetStep.finger}
+                        </span>
+                      )}
+                      {isRelevant && <span>{wk}</span>}
+                    </button>
+
+                    {black && (
                       <button
                         type="button"
-                        data-testid={`piano-key-${wk}`}
-                        onClick={() => handleKeyPress(wk, info.freq)}
-                        className={`flex-1 h-full mx-[1px] rounded-b-lg flex flex-col justify-end items-center pb-2 text-[10px] font-bold transition-colors cursor-pointer ${
-                          isTarget
-                            ? 'bg-[#78C681] text-white ring-2 ring-[#594EAD]'
-                            : 'bg-white text-[#594EAD] hover:bg-[#F5F0FC]'
-                        }`}
-                      >
-                        {isTarget && (
-                          <span className="mb-1 w-5 h-5 rounded-full bg-[#594EAD] text-white flex items-center justify-center text-[10px] font-black">
-                            {targetStep.finger}
-                          </span>
-                        )}
-                        <span>{wk}</span>
-                      </button>
-
-                      {black && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleKeyPress(black.pitch, black.freq);
-                          }}
-                          className="absolute right-[-28%] top-0 w-[56%] h-[60%] bg-[#231B4D] hover:bg-[#3A2E7A] text-white/70 rounded-b-md z-10 border border-black/40 cursor-pointer"
-                          aria-label={black.pitch}
-                        />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleKeyPress(black.pitch, black.freq);
+                        }}
+                        className="absolute right-[-28%] top-0 w-[56%] h-[60%] bg-[#231B4D] hover:bg-[#3A2E7A] rounded-b-md z-10 border border-black/40 cursor-pointer"
+                        aria-label={black.pitch}
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
+        )}
 
-          {toast && (
-            <div
-              data-testid="piano-lesson-toast"
-              className={`px-3.5 py-2.5 rounded-2xl border text-xs font-bold flex items-center gap-2 shadow-sm ${
-                toast.tone === 'success'
-                  ? 'bg-[#78C681] text-white border-[#78C681]'
-                  : toast.tone === 'error'
-                  ? 'bg-[#F4607B] text-white border-[#F4607B]'
-                  : 'bg-[#F5F0FC] text-[#594EAD] border-[#D6C9EE]'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{toast.msg}</span>
+        {/* Stage 5: Mini Challenge (Only shown in the final stage) */}
+        {activeStage === 'challenge' && (
+          <div className="rounded-3xl bg-white border border-[#D6C9EE] p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-black text-[#231B4D]">Mini Challenge</h2>
+              <span className="text-xs font-bold text-[#594EAD]">4/5 needed · +{lesson.xpReward} XP</span>
             </div>
-          )}
 
-          <div className="rounded-3xl bg-[#F5F0FC] border border-[#D6C9EE] p-4 shadow-[0_10px_28px_rgba(89,78,173,0.12)] space-y-3">
-            <h3 className="text-sm font-black text-[#231B4D]">Knowledge Check (4/5 required)</h3>
-            <div className="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {lesson.questions.map((q, qi) => (
-                <div key={q.id} className="space-y-1">
-                  <p className="text-xs font-bold text-[#594EAD]">
+                <div key={q.id} className="p-3 rounded-2xl bg-[#F5F0FC] border border-[#D6C9EE] space-y-1.5">
+                  <p className="text-xs font-bold text-[#231B4D]">
                     {qi + 1}. {q.question}
                   </p>
                   <div className="flex flex-col gap-1">
@@ -374,7 +449,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
                         className={`text-left px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-colors cursor-pointer ${
                           answers[q.id] === oi
                             ? 'bg-[#594EAD] text-white border-[#594EAD]'
-                            : 'bg-white text-[#231B4D] border-[#D6C9EE] hover:bg-white/80'
+                            : 'bg-white text-[#231B4D] border-[#D6C9EE]'
                         }`}
                       >
                         {opt}
@@ -385,25 +460,29 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
               ))}
             </div>
 
-            <button
-              type="button"
-              data-testid="piano-check-quiz-btn"
-              onClick={handleCheckQuiz}
-              className="w-full py-2 rounded-2xl bg-[#594EAD] text-white font-bold text-xs cursor-pointer"
-            >
-              Check Answers
-            </button>
-
-            <button
-              type="button"
-              disabled={!canComplete}
-              data-testid="piano-complete-lesson-btn"
-              onClick={() => onCompleteLesson(lessonId, 96)}
-              className="w-full py-2.5 rounded-2xl bg-[#F4607B] text-white font-extrabold text-xs disabled:opacity-40 cursor-pointer"
-            >
-              {canComplete ? `Complete Lesson (+${lesson.xpReward} XP)` : 'Finish Keyboard & Quiz to Unlock Next'}
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                data-testid="piano-check-quiz-btn"
+                onClick={handleCheckQuiz}
+                className="px-5 py-2.5 rounded-2xl bg-[#594EAD] text-white font-bold text-xs cursor-pointer"
+              >
+                Check Answers
+              </button>
+              <button
+                type="button"
+                disabled={!practicalDone || !quizPassed}
+                data-testid="piano-complete-lesson-btn"
+                onClick={() => onCompleteLesson(lessonId, 96)}
+                className="px-6 py-2.5 rounded-2xl bg-[#F4607B] text-white font-extrabold text-xs disabled:opacity-40 cursor-pointer"
+              >
+                {practicalDone && quizPassed
+                  ? `Complete Lesson (+${lesson.xpReward} XP)`
+                  : 'Finish Play with Me & Quiz to Complete'}
+              </button>
+            </div>
           </div>
+        )}
       </div>
     </AdventureLessonShell>
   );

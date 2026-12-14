@@ -266,11 +266,13 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
       : [];
 
   const completedStages: AdventureStageId[] = [
-    'warmup',
-    'learn',
+    ...(activeStage !== 'warmup' ? (['warmup'] as AdventureStageId[]) : []),
+    ...(activeStage === 'watch' || activeStage === 'play' || activeStage === 'challenge'
+      ? (['learn'] as AdventureStageId[])
+      : []),
     ...(showAnimatedDemo ? (['watch'] as AdventureStageId[]) : []),
     ...(selfCheckConfirmed ? (['play'] as AdventureStageId[]) : []),
-    ...(quizSubmitted ? (['challenge', 'recap'] as AdventureStageId[]) : []),
+    ...(quizSubmitted ? (['challenge'] as AdventureStageId[]) : []),
   ];
 
   return (
@@ -283,6 +285,11 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
       completedStages={completedStages}
       onSelectStage={setActiveStage}
       onBackToMap={onBackToMap}
+      mentorSpeech={
+        ped?.commonMistakesAndCorrections?.[0]?.correction ||
+        `Focus on ${lesson.practiceTarget || lesson.title} with relaxed posture.`
+      }
+      mentorExpression={quizSubmitted ? 'celebrating' : showAnimatedDemo ? 'pointing' : 'talking'}
       aiFeedbackMessage={
         quizSubmitted
           ? 'Great job completing the Mini Challenge!'
@@ -291,10 +298,6 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
           : null
       }
       aiFeedbackTone={quizSubmitted || selfCheckConfirmed ? 'success' : 'neutral'}
-      aiSuggestion={
-        ped?.commonMistakesAndCorrections?.[0]?.correction ||
-        `Focus on ${lesson.practiceTarget || lesson.title} with relaxed posture.`
-      }
     >
       <div
         className="w-full flex flex-col gap-5 animate-in fade-in duration-300"

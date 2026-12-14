@@ -205,11 +205,13 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   };
 
   const completedStages: AdventureStageId[] = [
-    'warmup',
-    'learn',
+    ...(activeStage !== 'warmup' ? (['warmup'] as AdventureStageId[]) : []),
+    ...(activeStage === 'watch' || activeStage === 'play' || activeStage === 'challenge'
+      ? (['learn'] as AdventureStageId[])
+      : []),
     ...(watchedDemo ? (['watch'] as AdventureStageId[]) : []),
     ...(isPracticing || practicePassed ? (['play'] as AdventureStageId[]) : []),
-    ...(practicePassed ? (['challenge', 'recap'] as AdventureStageId[]) : []),
+    ...(practicePassed ? (['challenge'] as AdventureStageId[]) : []),
   ];
 
   return (
@@ -222,11 +224,11 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       completedStages={completedStages}
       onSelectStage={setActiveStage}
       onBackToMap={onBackToMap}
+      mentorSpeech={lesson.currentInstruction}
+      mentorExpression={practicePassed ? 'celebrating' : isPlayingDemo ? 'pointing' : isPracticing ? 'encouraging' : 'talking'}
       aiFeedbackMessage={toast?.message || null}
       aiFeedbackTone={toast?.tone || 'neutral'}
-      aiSuggestion={lesson.currentInstruction}
       micActive={isPracticing}
-      cameraActive={cameraActive}
     >
       <div data-testid="bansuri-interactive-lesson" className="flex flex-col gap-3">
         {/* Main Learning Area: Large Interactive 6-Hole Bansuri */}
