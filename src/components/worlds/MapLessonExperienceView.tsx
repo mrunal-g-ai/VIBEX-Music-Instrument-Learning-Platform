@@ -28,6 +28,7 @@ interface MapLessonExperienceViewProps {
   onBackToMap: () => void;
   onNavigateToPractice: () => void;
   onNavigateToSong?: (songId: string) => void;
+  onSelectLessonNumber?: (lessonNumber: number) => void;
 }
 
 /**
@@ -40,6 +41,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
   onCompleteLesson,
   onBackToMap,
   onNavigateToSong,
+  onSelectLessonNumber,
 }) => {
   const kingdom = getKingdomByInstrument(node.lesson.instrument);
   const totalLessons = kingdom.lessons.length;
@@ -63,8 +65,10 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
       <PianoInteractiveLessonView
         lessonNumber={node.lessonNumber}
         lessonId={node.lesson.id}
+        isAlreadyCompleted={node.status === 'completed'}
         onBackToMap={onBackToMap}
         onCompleteLesson={onCompleteLesson}
+        onSelectLessonNumber={onSelectLessonNumber}
       />
     );
   }

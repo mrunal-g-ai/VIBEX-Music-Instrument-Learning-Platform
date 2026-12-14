@@ -31,6 +31,10 @@ export interface SharedPianoKeyboardProps {
   exerciseKeyBadges?: Map<string, PianoKeyHighlight>;
   /** Key just tapped by the user */
   tappedKey?: string | null;
+  /** Temporarily highlighted green on correct note */
+  correctKey?: string | null;
+  /** Temporarily highlighted red on confidently incorrect note */
+  incorrectKey?: string | null;
   /** Handler when a white or black key is clicked */
   onKeyTap: (note: string) => void;
   containerTestId?: string;
@@ -41,6 +45,8 @@ export const SharedPianoKeyboard: React.FC<SharedPianoKeyboardProps> = ({
   highlightedKeys,
   exerciseKeyBadges,
   tappedKey = null,
+  correctKey = null,
+  incorrectKey = null,
   onKeyTap,
   containerTestId = 'piano-keyboard-container',
 }) => {
@@ -60,6 +66,8 @@ export const SharedPianoKeyboard: React.FC<SharedPianoKeyboardProps> = ({
             const isRequired = Boolean(lessonHighlight);
             const isInExercise = Boolean(base) || isRequired;
             const isTapped = tappedKey === keySpec.note;
+            const isCorrect = correctKey === keySpec.note;
+            const isIncorrect = incorrectKey === keySpec.note;
 
             const showRh = active?.rhFinger ?? lessonHighlight?.rhFinger ?? base?.rhFinger;
             const showLh = active?.lhFinger ?? lessonHighlight?.lhFinger ?? base?.lhFinger;
@@ -72,10 +80,15 @@ export const SharedPianoKeyboard: React.FC<SharedPianoKeyboardProps> = ({
                 data-active={isActive ? 'true' : 'false'}
                 data-held={active?.isHeld ? 'true' : 'false'}
                 data-in-exercise={isInExercise ? 'true' : 'false'}
+                data-feedback={isCorrect ? 'correct' : isIncorrect ? 'incorrect' : undefined}
                 aria-label={`Piano key ${keySpec.note}`}
                 onClick={() => onKeyTap(keySpec.note)}
                 className={`relative flex-1 h-full rounded-b-xl border flex flex-col items-center justify-end pb-2 transition-all cursor-pointer ${
-                  isActive
+                  isIncorrect
+                    ? 'bg-[#EF4444] text-white border-[#FECACA] shadow-[0_0_22px_rgba(239,68,68,0.9)] z-20'
+                    : isCorrect
+                    ? 'bg-[#22C55E] text-white border-[#DCFCE7] shadow-[0_0_22px_rgba(34,197,94,0.9)] z-20'
+                    : isActive
                     ? 'bg-[#0EA5E9] text-white border-[#BAE6FD] shadow-[0_0_20px_rgba(14,165,233,0.85)] z-10'
                     : isTapped
                     ? 'bg-[#DBEAFE] text-[#1E194D] border-[#93C5FD]'
@@ -146,17 +159,24 @@ export const SharedPianoKeyboard: React.FC<SharedPianoKeyboardProps> = ({
             const isActive = activeKeys.has(keySpec.note);
             const isRequired = highlightedKeys?.has(keySpec.note) ?? false;
             const isTapped = tappedKey === keySpec.note;
+            const isCorrect = correctKey === keySpec.note;
+            const isIncorrect = incorrectKey === keySpec.note;
 
             return (
               <button
                 key={keySpec.note}
                 type="button"
                 data-testid={`piano-key-${keySpec.note}`}
+                data-feedback={isCorrect ? 'correct' : isIncorrect ? 'incorrect' : undefined}
                 aria-label={`Piano key ${keySpec.note}`}
                 onClick={() => onKeyTap(keySpec.note)}
                 style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                 className={`absolute top-0 h-[58%] rounded-b-lg border border-[#3E376E] z-20 flex items-end justify-center pb-1.5 shadow-md transition-colors cursor-pointer ${
-                  isActive || isTapped
+                  isIncorrect
+                    ? 'bg-[#EF4444] text-white border-[#FECACA]'
+                    : isCorrect
+                    ? 'bg-[#22C55E] text-white border-[#DCFCE7]'
+                    : isActive || isTapped
                     ? 'bg-[#0EA5E9] text-white border-[#BAE6FD]'
                     : isRequired
                     ? 'bg-[#78C681] text-[#110E2D] border-[#D8F5E0]'

@@ -1008,6 +1008,12 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           setProgressTick((t) => t + 1);
           if (onNavigateToSong) onNavigateToSong(songId);
         }}
+        onSelectLessonNumber={(targetNum) => {
+          const target = sortedLessonNodes.find((n) => n.lessonNumber === targetNum);
+          if (target) {
+            handleOpenLesson(target);
+          }
+        }}
       />
     );
   }
@@ -1272,6 +1278,35 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 
             {/* 3. ALL CLEAN SCULPTED PROGRESSION NODES + INTERMEDIATE BANNER ALONG THE S-CURVE */}
             <div className="absolute inset-0 z-[15]">
+              {activeInstrument === 'keyboard' &&
+                (() => {
+                  const n10 = sortedLessonNodes.find((n) => n.lessonNumber === 10);
+                  const n11 = sortedLessonNodes.find((n) => n.lessonNumber === 11);
+                  const beginnerTopPct =
+                    n10 && n11 ? ((n10.y + n11.y) / 2 / layout.totalHeight) * 100 : null;
+                  if (beginnerTopPct === null) return null;
+                  return (
+                    <div
+                      data-testid="piano-beginner-banner"
+                      style={{
+                        top: `${beginnerTopPct}%`,
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        background:
+                          'linear-gradient(135deg, rgba(89,78,173,0.95) 0%, rgba(124,58,237,0.92) 55%, rgba(246,215,129,0.94) 100%)',
+                      }}
+                      className="pointer-events-none absolute z-[18] w-[88%] max-w-[360px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_24px_rgba(246,215,129,0.5),0_10px_24px_rgba(32,12,68,0.5)] backdrop-blur-md"
+                    >
+                      <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
+                        <span>🎹</span>
+                        <span>BEGINNER PIANO COURSE – Lessons 1–10</span>
+                      </div>
+                      <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                        Keyboard Geography, Note Reading, C Major, Chords & Both Hands
+                      </p>
+                    </div>
+                  );
+                })()}
               {activeInstrument === 'bansuri' &&
                 (() => {
                   const n20 = sortedLessonNodes.find((n) => n.lessonNumber === 20);
