@@ -39,6 +39,7 @@ interface AdventureLessonShellProps {
   aiFeedbackMessage?: string | null;
   aiFeedbackTone?: 'success' | 'correction' | 'neutral';
   micActive?: boolean;
+  hideMentorAndReminder?: boolean;
   learningPanel?: React.ReactNode;
   children: React.ReactNode;
 }
@@ -67,6 +68,7 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
   aiFeedbackMessage = null,
   aiFeedbackTone = 'neutral',
   micActive = false,
+  hideMentorAndReminder = false,
   learningPanel,
   children,
 }) => {
@@ -143,39 +145,43 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
         <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-sm">
           {lessonTitle}
         </h1>
-        <p className="text-xs sm:text-sm font-medium text-purple-200/90 mt-1">{lessonIntro}</p>
+        {!hideMentorAndReminder && (
+          <p className="text-xs sm:text-sm font-medium text-purple-200/90 mt-1">{lessonIntro}</p>
+        )}
       </div>
 
       {/* 3. Mentor (Left) + Learning Panel (Center) + Reminder Panel (Right) */}
-      <div className="w-full max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        {/* Left: Mentor Character Illustration */}
-        <div className="md:col-span-3 flex flex-col items-center justify-center">
-          <img
-            src={mentorImg}
-            alt={mentorName}
-            className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-[#A48BFF]/60 shadow-[0_0_28px_rgba(164,139,255,0.45)] bg-[#25165E]"
-          />
-          <span className="mt-1.5 px-3 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-extrabold text-purple-100">
-            {mentorName}
-          </span>
-        </div>
-
-        {/* Center: Learning / Concept Panel */}
-        <div className="md:col-span-6 rounded-3xl bg-[#2D1C6E]/75 border border-[#A48BFF]/40 backdrop-blur-md p-4 sm:p-5 shadow-[0_12px_32px_rgba(12,6,42,0.45)]">
-          {learningPanel || (
-            <p className="text-sm font-semibold text-purple-100 text-center">{lessonIntro}</p>
-          )}
-        </div>
-
-        {/* Right: Small Reminder Panel */}
-        <div className="md:col-span-3 rounded-3xl bg-[#2D1C6E]/65 border border-[#A48BFF]/35 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(12,6,42,0.35)]">
-          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#F6D781] mb-1">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Reminder</span>
+      {!hideMentorAndReminder && (
+        <div className="w-full max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          {/* Left: Mentor Character Illustration */}
+          <div className="md:col-span-3 flex flex-col items-center justify-center">
+            <img
+              src={mentorImg}
+              alt={mentorName}
+              className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-[#A48BFF]/60 shadow-[0_0_28px_rgba(164,139,255,0.45)] bg-[#25165E]"
+            />
+            <span className="mt-1.5 px-3 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-extrabold text-purple-100">
+              {mentorName}
+            </span>
           </div>
-          <p className="text-xs font-medium text-purple-100/90 leading-relaxed">{reminderText}</p>
+
+          {/* Center: Learning / Concept Panel */}
+          <div className="md:col-span-6 rounded-3xl bg-[#2D1C6E]/75 border border-[#A48BFF]/40 backdrop-blur-md p-4 sm:p-5 shadow-[0_12px_32px_rgba(12,6,42,0.45)]">
+            {learningPanel || (
+              <p className="text-sm font-semibold text-purple-100 text-center">{lessonIntro}</p>
+            )}
+          </div>
+
+          {/* Right: Small Reminder Panel */}
+          <div className="md:col-span-3 rounded-3xl bg-[#2D1C6E]/65 border border-[#A48BFF]/35 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(12,6,42,0.35)]">
+            <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#F6D781] mb-1">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Reminder</span>
+            </div>
+            <p className="text-xs font-medium text-purple-100/90 leading-relaxed">{reminderText}</p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 4. Lower-Middle: Large Interactive Instrument Panel + Compact Right Feedback Bubble */}
       <div className="w-full max-w-6xl mx-auto flex-1 flex flex-col md:flex-row items-stretch gap-3">

@@ -21,7 +21,6 @@ import {
   Level7PatternMode,
   PIANO_CATEGORY_META,
   PIANO_KEY_MAP,
-  PIANO_KEYBOARD_KEYS,
   PianoHandMode,
   PianoKeyAction,
   PianoPracticeCategory,
@@ -30,10 +29,7 @@ import {
 } from '../../data/pianoMinimalPracticeExercises';
 import { VibexAudioEngine } from '../../services/audioEngine';
 import { PracticeDetectionControls } from './PracticeDetectionControls';
-
-const WHITE_KEYS = PIANO_KEYBOARD_KEYS.filter((k) => !k.isBlack);
-const BLACK_KEYS = PIANO_KEYBOARD_KEYS.filter((k) => k.isBlack);
-const WHITE_KEY_COUNT = WHITE_KEYS.length; // 17 (C3..E5)
+import { SharedPianoKeyboard } from '../piano/SharedPianoKeyboard';
 
 function formatStepSummary(actions: PianoKeyAction[]): string {
   if (actions.length === 0) return '—';
@@ -518,121 +514,13 @@ export const MinimalPianoPractice: React.FC = () => {
         </div>
 
         {/* Interactive Piano Keyboard (C3 - E5) */}
-        <div
-          data-testid="piano-keyboard-container"
-          className="w-full overflow-x-auto pb-1"
-        >
-          <div className="relative min-w-[680px] h-52 sm:h-60 rounded-2xl bg-[#110E2D] border border-white/18 p-2.5 shadow-inner">
-            <div className="relative w-full h-full flex gap-[3px]">
-              {/* White Keys */}
-              {WHITE_KEYS.map((keySpec) => {
-                const base = exerciseKeyBadges.get(keySpec.note);
-                const active = activeKeyMap.get(keySpec.note);
-                const isActive = Boolean(active);
-                const isInExercise = Boolean(base);
-                const isTapped = tappedKey === keySpec.note;
-
-                const showRh = active?.rhFinger ?? base?.rhFinger;
-                const showLh = active?.lhFinger ?? base?.lhFinger;
-
-                return (
-                  <button
-                    key={keySpec.note}
-                    type="button"
-                    data-testid={`piano-key-${keySpec.note}`}
-                    data-active={isActive ? 'true' : 'false'}
-                    data-held={active?.isHeld ? 'true' : 'false'}
-                    data-in-exercise={isInExercise ? 'true' : 'false'}
-                    aria-label={`Piano key ${keySpec.note}`}
-                    onClick={() => handleKeyTap(keySpec.note)}
-                    className={`relative flex-1 h-full rounded-b-xl border flex flex-col items-center justify-end pb-2 transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#0EA5E9] text-white border-[#BAE6FD] shadow-[0_0_20px_rgba(14,165,233,0.8)] z-10'
-                        : isTapped
-                        ? 'bg-[#DBEAFE] text-[#1E194D] border-[#93C5FD]'
-                        : 'bg-[#FFFDF9] hover:bg-[#F3F0FF] text-[#594EAD] border-[#D8D4EE]'
-                    }`}
-                  >
-                    {/* Finger Badges (RH / LH clearly distinguished) */}
-                    {(showLh !== undefined || showRh !== undefined) && (
-                      <div className="flex flex-col items-center gap-0.5 mb-1.5">
-                        {showRh !== undefined && (
-                          <span
-                            data-testid={`piano-finger-rh-${keySpec.note}`}
-                            className={`px-1.5 py-0.5 rounded-full text-[9px] font-black leading-none ${
-                              active?.rhFinger !== undefined
-                                ? 'bg-white text-[#0369A1]'
-                                : 'bg-[#F4607B] text-white'
-                            }`}
-                          >
-                            R{showRh}
-                          </span>
-                        )}
-                        {showLh !== undefined && (
-                          <span
-                            data-testid={`piano-finger-lh-${keySpec.note}`}
-                            className={`px-1.5 py-0.5 rounded-full text-[9px] font-black leading-none ${
-                              active?.lhFinger !== undefined
-                                ? 'bg-[#F6D781] text-[#594EAD]'
-                                : 'bg-[#594EAD] text-white'
-                            }`}
-                          >
-                            L{showLh}
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Held indicator */}
-                    {active?.isHeld && (
-                      <span className="mb-1 px-1 py-0.5 rounded bg-white/25 text-[8px] font-black uppercase tracking-wider text-white">
-                        Hold
-                      </span>
-                    )}
-
-                    {/* Key Label */}
-                    <span
-                      className={`text-[10px] font-black ${
-                        isActive
-                          ? 'text-white'
-                          : keySpec.note === 'C4'
-                          ? 'text-[#F4607B]'
-                          : 'text-[#594EAD]/80'
-                      }`}
-                    >
-                      {keySpec.note}
-                    </span>
-                  </button>
-                );
-              })}
-
-              {/* Black Keys Overlay */}
-              {BLACK_KEYS.map((keySpec) => {
-                const leftPct = ((keySpec.whiteIndex + 0.68) / WHITE_KEY_COUNT) * 100;
-                const widthPct = (0.62 / WHITE_KEY_COUNT) * 100;
-                const isTapped = tappedKey === keySpec.note;
-
-                return (
-                  <button
-                    key={keySpec.note}
-                    type="button"
-                    data-testid={`piano-key-${keySpec.note}`}
-                    aria-label={`Piano key ${keySpec.note}`}
-                    onClick={() => handleKeyTap(keySpec.note)}
-                    style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
-                    className={`absolute top-0 h-[58%] rounded-b-lg border border-[#3E376E] z-20 flex items-end justify-center pb-1.5 shadow-md transition-colors cursor-pointer ${
-                      isTapped
-                        ? 'bg-[#0EA5E9] text-white'
-                        : 'bg-gradient-to-b from-[#2B2552] to-[#13102B] text-white/60 hover:from-[#3A326E]'
-                    }`}
-                  >
-                    <span className="text-[8px] font-bold">{keySpec.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <SharedPianoKeyboard
+          containerTestId="piano-keyboard-container"
+          activeKeys={activeKeyMap}
+          exerciseKeyBadges={exerciseKeyBadges}
+          tappedKey={tappedKey}
+          onKeyTap={handleKeyTap}
+        />
 
         {/* Minimal Hand Legend + Play/Pause & BPM Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3">
