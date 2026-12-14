@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Interactive Acoustic Piano Experience (Lessons 1–60)
+ * Interactive Acoustic Piano Experience (Lessons 1–70)
  *
  * Features:
  * - Reuses the exact SharedPianoKeyboard from Practice/Songs (zero duplicate keyboard)
@@ -10,7 +10,7 @@
  * - Authentic natural acoustic piano sound only (zero electronic voices/arranger controls)
  * - Audio-only mic pitch verification + direct key tap feedback (green correct / red incorrect)
  * - Audio-only detection (no webcam stream, video element, or computer-vision landmarks)
- * - Previous / Next navigation across Lessons 1–60 + persistent progress saving
+ * - Previous / Next navigation across Lessons 1–70 + persistent progress saving
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -116,6 +116,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const toastTimerRef = useRef<number | null>(null);
   const tapTimerRef = useRef<number | null>(null);
   const feedbackFlashTimerRef = useRef<number | null>(null);
+  const uncertainToastAtRef = useRef<number>(0);
   const completedFiredRef = useRef(false);
 
   const activeVariant = lesson.variants?.[variantIdx] || null;
@@ -429,9 +430,42 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       pitchTimerRef.current = window.setInterval(() => {
         vibexAudio.getAudioTimeData(buf);
         const res = vibexAudio.detectPitchYIN(buf, vibexAudio.getAudioContext().sampleRate);
-        if (!res.frequency || res.clarity < 0.82) return;
+        if (!res.frequency || res.clarity < 0.55) return;
+        if (res.clarity < 0.82) {
+          const now = Date.now();
+          if (now - uncertainToastAtRef.current > 1800) {
+            uncertainToastAtRef.current = now;
+            showToast('Listening clearly — play one note cleanly.', 'neutral');
+          }
+          return;
+        }
         const noteInfo = vibexAudio.frequencyToNote(res.frequency);
-        if (noteInfo.noteName === targetStep.pitch) {
+        if (activeVariant?.freeNotes && activeVariant.freeNotes.length > 0) {
+          const allowed = new Set(activeVariant.freeNotes);
+          if (allowed.has(noteInfo.noteName)) {
+            flashKeyFeedback('correct', noteInfo.noteName);
+            const targetTaps = activeVariant.requiredTapCount ?? 8;
+            setImprovCount((prev) => {
+              const next = prev + 1;
+              if (next >= targetTaps) {
+                setPracticalDone(true);
+                showToast('Great playing!', 'success');
+              } else {
+                showToast(`Nice! (${next}/${targetTaps} notes)`, 'success');
+              }
+              return next;
+            });
+          } else if (res.clarity > 0.88) {
+            flashKeyFeedback('incorrect', noteInfo.noteName);
+            showToast('Try a note inside the scale.', 'correction');
+          }
+          return;
+        }
+        const expectedNotes =
+          targetStep.chordNotes && targetStep.chordNotes.length > 0
+            ? targetStep.chordNotes
+            : [targetStep.pitch];
+        if (noteInfo.noteName === targetStep.pitch || expectedNotes.includes(noteInfo.noteName)) {
           flashKeyFeedback('correct', noteInfo.noteName);
           setSeqIdx((prev) => {
             const next = prev + 1;

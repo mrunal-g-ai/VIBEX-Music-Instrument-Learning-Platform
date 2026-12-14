@@ -227,8 +227,47 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       accentColor: '#DE85B9',
       bossTitle: 'Piano Kingdom Virtuoso: Professional Personal Style Capstone',
       bossSkill: 'Cross-Genre Acoustic Mastery & Signature Solo Performance',
-      targetY: 50,
+      targetY: 110,
       lessonIds: ['pk_57', 'pk_58', 'pk_59', 'pk_60'],
+    },
+    {
+      regionNumber: 16,
+      id: 'piano_region_16',
+      name: 'Prism Harmony Observatory',
+      subtitle: 'Reharmonization, Dominant Chains, Pedal Points & Polychords',
+      description: 'Command rich chord substitutions, backdoor & extended dominants, sustained bass pedal tension, and layered polychords.',
+      icon: '🔭',
+      accentColor: '#6792E0',
+      bossTitle: 'Harmonic Alchemist: Polychords & Modern Reharmonization',
+      bossSkill: 'Layered Polychord Resolution, Pedal Tension & Dominant Chains',
+      targetY: 85,
+      lessonIds: ['pk_61', 'pk_62', 'pk_63', 'pk_64'],
+    },
+    {
+      regionNumber: 17,
+      id: 'piano_region_17',
+      name: 'Master Improviser Amphitheatre',
+      subtitle: 'Two-Hand Interplay, Solo Architecture, Motifs & Form',
+      description: 'Trade melodic lines across both hands, sculpt solo arcs, transform three-note motifs, and compose complete A–B–A pieces.',
+      icon: '🎭',
+      accentColor: '#F68586',
+      bossTitle: 'Architectural Improviser: Motifs, Two-Hand Lines & Original Form',
+      bossSkill: 'Two-Hand Melodic Independence & Thematic Composition',
+      targetY: 65,
+      lessonIds: ['pk_65', 'pk_66', 'pk_67', 'pk_68'],
+    },
+    {
+      regionNumber: 18,
+      id: 'piano_region_18',
+      name: 'Elysian Grand Piano Pantheon',
+      subtitle: 'Ensemble Arranging & Artistic Performance Mastery',
+      description: 'Score clear ensemble roles on solo piano and deliver your complete 70-lesson acoustic performance mastery showcase.',
+      icon: '👑',
+      accentColor: '#F9C30C',
+      bossTitle: 'Piano Kingdom Grand Laureate: 70-Lesson Mastery & Artistic Identity',
+      bossSkill: 'Complete Acoustic Artistry, Arrangement & Signature Repertoire',
+      targetY: 50,
+      lessonIds: ['pk_69', 'pk_70'],
     },
   ],
   lessons: [
@@ -3320,7 +3359,6 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       durationMinutes: 30,
       xpReward: 1800,
       isBoss: true,
-      isFinalPerformance: true,
       bossTitle: 'Piano Kingdom Virtuoso: Professional Personal Style Capstone',
       concept: 'True musicianship unites guide tones, Drop-2 voicings, rhythm changes, ballad poetry, odd meters, Latin/funk grooves, and original voice',
       mentorDialogue:
@@ -3355,6 +3393,520 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
           'Piano Kingdom Professional Capstone: Perform your complete three-movement solo presentation.',
         completionCriteria:
           'Complete Lesson 60 professional capstone accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_61',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 61,
+      regionNumber: 16,
+      regionName: 'Prism Harmony Observatory',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Reharmonization Fundamentals',
+      subtitle: 'Original (C – Am – F – G) → Reharmonized (Cmaj7 – A7 – Dm7 – G7)',
+      durationMinutes: 25,
+      xpReward: 1850,
+      isBoss: false,
+      concept: 'Replacing basic chords with richer seventh, secondary dominant, and tritone substitutions keeps the melody recognizable while transforming mood',
+      mentorDialogue:
+        'Keep the melody shining right on top while swapping simple triads for rich Cmaj7 – A7 – Dm7 – G7 and chromatic substitutions!',
+      practiceTarget: 'Reharmonize an 8-bar phrase preserving melody and phrase structure',
+      targetBpm: 72,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Substitute richer chords under an existing melody without obscuring phrase shape or melodic clarity.',
+        stepByStepExplanation: [
+          'Play Original chords: C – Am – F – G supporting a clear top melody.',
+          'Swap in richer harmonies: Cmaj7 – A7 – Dm7 – G7.',
+          'Expand to an 8-bar phrase with Em7, A7, and D♭9 tritone substitutions.',
+          'Check that every new chord embraces the active melody note naturally.',
+        ],
+        instrumentDemonstration:
+          'Vibe contrasts Original C–Am–F–G with Reharmonized Cmaj7–A7–Dm7–G7 and 8-bar substitutions.',
+        practicalExercise:
+          'Practise Original Chords, Reharmonized Progression, and 8-Bar Substitution Phrase.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Choosing exotic chords that clash harshly against sustained melody notes.',
+            correction: 'Verify the melody tone functions as a 3rd, 5th, 7th, or 9th of your substitute chord.',
+          },
+        ],
+        guidedPractice:
+          'Sing the top melody while switching between Original and Reharmonized variants.',
+        independentPractice:
+          'Try replacing G7 with D♭9 cleanly at bar 7.',
+        shortAssessment:
+          'Reharmonize an eight-bar phrase using at least three chord substitutions.',
+        completionCriteria:
+          'Complete Lesson 61 reharmonization accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_62',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 62,
+      regionNumber: 16,
+      regionName: 'Prism Harmony Observatory',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Backdoor and Extended Dominants',
+      subtitle: 'Backdoor (B♭7 → Cmaj7) & Extended Chain (E7 → A7 → D7 → G7 → C)',
+      durationMinutes: 25,
+      xpReward: 1900,
+      isBoss: false,
+      concept: 'Backdoor dominants resolve smoothly from a whole step below tonic, while extended dominant chains build forward harmonic momentum in fourths',
+      mentorDialogue:
+        'Approach home from a whole step below with B♭7 → Cmaj7, then ride the sweeping circle-of-fourths pull through E7 → A7 → D7 → G7 → C!',
+      practiceTarget: 'Play both a backdoor dominant cadence and an extended dominant chain smoothly',
+      targetBpm: 74,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Perform the backdoor dominant progression (Fm7–B♭7–Cmaj7) and an extended dominant chain (E7–A7–D7–G7–Cmaj7).',
+        stepByStepExplanation: [
+          'Play the backdoor dominant resolution: Fm7 → B♭9 → Cmaj7.',
+          'Listen to how B♭ steps cleanly upward into C while inner voices glide downward.',
+          'Play the extended dominant chain: E7 → A7 → D7 → G7 → Cmaj7.',
+          'Combine both harmonic devices smoothly across one sequence.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs the backdoor cadence, extended chain, and combined harmonic study.',
+        practicalExercise:
+          'Complete Backdoor Cadence, Extended Chain, and Combined Progression.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Jumping awkwardly between unrelated dominant inversions across the chain.',
+            correction: 'Keep alternating 3rds and 7ths smooth while the LH bass cycles by fourths.',
+          },
+        ],
+        guidedPractice:
+          'Notice how each dominant 7th steps gently down a half step into the next chord’s 3rd.',
+        independentPractice:
+          'Use the backdoor cadence at phrase endings to add warm harmonic surprise.',
+        shortAssessment:
+          'Perform a backdoor dominant and extended dominant chain cleanly.',
+        completionCriteria:
+          'Complete Lesson 62 backdoor & extended dominants accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_63',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 63,
+      regionNumber: 16,
+      regionName: 'Prism Harmony Observatory',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Pedal Points and Harmonic Tension',
+      subtitle: 'Held C Bass Pedal Under Moving Chords (Cmaj7 – Fmaj7 – Dm7 – G7)',
+      durationMinutes: 25,
+      xpReward: 1950,
+      isBoss: false,
+      concept: 'Holding one persistent bass pedal note builds dramatic harmonic tension as shifting chords rub against it before resolving home',
+      mentorDialogue:
+        'Keep C ringing steadily in your left hand! Even Dm7 and G7 shimmer with suspense over a C pedal before resolving peacefully back to Cmaj7!',
+      practiceTarget: 'Sustain a C bass pedal beneath moving chords and improvise over the tension',
+      targetBpm: 74,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Maintain a continuous C3 pedal point while shifting upper-hand harmonies and improvising lyrical 16-bar tensions.',
+        stepByStepExplanation: [
+          'Anchor C3 cleanly in the LH with gentle sustain pedal.',
+          'Move RH voicings smoothly: Cmaj7 → Fmaj7 → Dm7 → G7 → Cmaj7.',
+          'Hear tension peak on G7/C (B and F clashing softly above C) and release onto E and B.',
+          'Improvise over the C pedal using clean chord tones and rhythmic space.',
+        ],
+        instrumentDemonstration:
+          'Vibe holds the C pedal while changing upper harmonies and improvising phrases.',
+        practicalExercise:
+          'Practise Upper Chords Over C Pedal, RH Moving Harmonies, and 16-Bar Improvisation.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Flooding the sustain pedal continuously until upper triads blur.',
+            correction: 'Re-strike C3 softly when refreshing pedal or use crisp half-pedal control.',
+          },
+        ],
+        guidedPractice:
+          'Listen closely to the brightness of Fmaj7/C versus the pull of G7/C.',
+        independentPractice:
+          'Shape a 16-bar solo over C3 building smoothly into G7/C before resolving.',
+        shortAssessment:
+          'Play pedal-point changes and improvise cleanly over C3.',
+        completionCriteria:
+          'Complete Lesson 63 pedal points accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_64',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 64,
+      regionNumber: 16,
+      regionName: 'Prism Harmony Observatory',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Polychords',
+      subtitle: 'D/C (LH C–E–G + RH D–F♯–A) & G/F Resolving to Stable Chords',
+      durationMinutes: 26,
+      xpReward: 2000,
+      isBoss: true,
+      bossTitle: 'Harmonic Alchemist: Polychords & Modern Reharmonization',
+      concept: 'Polychords superimpose two distinct triads simultaneously (slash notation D/C) to produce shimmering modern colours that resolve cleanly',
+      mentorDialogue:
+        'Stack two simple triads at once — C major below, D major above! Keep both shapes distinct and resolve each polychord cleanly home!',
+      practiceTarget: 'Play two polychord voicings (D/C and G/F) and resolve each to a stable chord',
+      targetBpm: 72,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Balance lower and upper triads in two polychords (D/C and G/F) and resolve each cleanly to Cmaj7.',
+        stepByStepExplanation: [
+          'Play LH C major triad cleanly (C3–E3–G3) without mud.',
+          'Layer RH D major triad cleanly on top (D4–F♯4–A4) to hear D/C.',
+          'Play second polychord G/F (LH F3–A3–C3 + RH G4–B4–D5).',
+          'Resolve both crisp modern colours smoothly into warm Cmaj7.',
+        ],
+        instrumentDemonstration:
+          'Vibe isolates each triad then sounds D/C and G/F polychord resolutions.',
+        practicalExercise:
+          'Complete Polychord 1 (D/C → Cmaj7), Polychord 2 (G/F → Cmaj7), and RH Upper Triads.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Playing both triads too close together in the middle register.',
+            correction: 'Keep space between LH C3–G3 and RH D4–A4 so every harmonic overtone sparkles.',
+          },
+        ],
+        guidedPractice:
+          'Listen to how D/C sounds bright and Lydian before settling onto Cmaj7.',
+        independentPractice:
+          'Balance LH subtly quieter than the bright top notes of the RH triad.',
+        shortAssessment:
+          'Boss Check: Play two distinct polychords and resolve each cleanly.',
+        completionCriteria:
+          'Complete Lesson 64 polychords accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_65',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 65,
+      regionNumber: 17,
+      regionName: 'Master Improviser Amphitheatre',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Two-Hand Improvisation',
+      subtitle: 'Trading Melodic Phrases & Independent Left-Hand Melodic Lines',
+      durationMinutes: 26,
+      xpReward: 2050,
+      isBoss: false,
+      concept: 'True contrapuntal improvisation treats left and right hands as equal conversational partners trading melodies and accompaniment',
+      mentorDialogue:
+        'Don’t let your right hand hog every solo! Let your left hand sing independent phrases while your right hand responds and accompanies!',
+      practiceTarget: 'Trade call-and-response phrases between hands and lead multiple melodic lines in LH',
+      targetBpm: 76,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Develop two-hand melodic independence by trading phrases and improvising melodies in the left hand under right-hand patterns.',
+        stepByStepExplanation: [
+          'Play a short 3-note RH call phrase cleanly.',
+          'Answer immediately with a 3-note melodic phrase in the left hand.',
+          'Hold a light recurring RH chord pulse while LH steps melodically through C–D–E–G–A.',
+          'Improvise freely across 8 bars featuring at least two clear LH melodic statements.',
+        ],
+        instrumentDemonstration:
+          'Vibe demonstrates RH call → LH response, LH melody under RH pulse, and free two-hand improv.',
+        practicalExercise:
+          'Practise Alternating Phrases, Left Hand Melody Lead, and Free Two-Hand Improvisation.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Both hands mimicking the exact same rhythm simultaneously without independence.',
+            correction: 'Hold steady pulses in one hand while the other speaks rhythmically distinct phrases.',
+          },
+        ],
+        guidedPractice:
+          'Keep phrases conversational and leave short pauses after each answer.',
+        independentPractice:
+          'Improvise eight bars featuring clear LH counter-melodies.',
+        shortAssessment:
+          'Perform an eight-bar two-hand improvisation with at least two LH melodies.',
+        completionCriteria:
+          'Complete Lesson 65 two-hand improvisation accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_66',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 66,
+      regionNumber: 17,
+      regionName: 'Master Improviser Amphitheatre',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Solo Architecture',
+      subtitle: 'Start Simply → Build Intensity → Reach Peak → Resolve with Space',
+      durationMinutes: 26,
+      xpReward: 2100,
+      isBoss: false,
+      concept: 'Master soloists plan an emotional arc using space, motif density, register climb, dynamic curve, and a clear landing',
+      mentorDialogue:
+        'Every unforgettable solo tells a story: begin sparsely in piano (p), build intensity into your climax (f), and land peacefully with open space!',
+      practiceTarget: 'Shape a complete solo arc from sparse opening to climax peak and quiet space resolution',
+      targetBpm: 74,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Design and perform a structured improvisational solo arc demonstrating beginning sparsity, developmental build, climax, and resolution.',
+        stepByStepExplanation: [
+          'Beginning (p): Open calmly with few notes and generous silence.',
+          'Build (mp → cresc.): Develop motif density and step upward in pitch.',
+          'Peak (f): Reach highest register D5 over strong G9 harmony.',
+          'Ending (p): Taper energy and land peacefully onto sustained E4 over Cmaj7.',
+        ],
+        instrumentDemonstration:
+          'Vibe shapes the four-phase solo arc with live dynamics and sustain pedal.',
+        practicalExercise:
+          'Complete the Structured Solo Arc and Two-Chorus Dynamic Solo Improvisation.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Playing at maximum speed and volume from measure 1 onward.',
+            correction: 'Save upper registers and forte touch strictly for the solo peak.',
+          },
+        ],
+        guidedPractice:
+          'Use the Soft (p) and Loud (f) dynamics controls to feel clear contrast.',
+        independentPractice:
+          'Identify exact start, climax peak, and resting point in your solo.',
+        shortAssessment:
+          'Deliver a shaped solo clearly exhibiting beginning, peak, and ending.',
+        completionCriteria:
+          'Complete Lesson 66 solo architecture accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_67',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 67,
+      regionNumber: 17,
+      regionName: 'Master Improviser Amphitheatre',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Motif Development',
+      subtitle: 'Repetition · Transposition · Rhythm · Inversion · Fragmentation',
+      durationMinutes: 26,
+      xpReward: 2150,
+      isBoss: false,
+      concept: 'Transforming one three-note motif systematically makes improvised solos sound composed, cohesive, and memorable',
+      mentorDialogue:
+        'Three notes are plenty! Take C–D–G, lift it up a fourth to F–G–C, flip it upside down to G–F–C, and watch a full solo unfold naturally!',
+      practiceTarget: 'Develop a three-note motif through transposition, inversion, fragmentation, and 8 variations',
+      targetBpm: 76,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Apply repetition, transposition, rhythmic variation, inversion, and fragmentation to turn a 3-note motif into eight variations.',
+        stepByStepExplanation: [
+          'Establish the core 3-note motif cleanly: C4 – D4 – G4.',
+          'Transpose the shape upward to F4 – G4 – C5.',
+          'Invert the contour downward: G4 – F4 – C4.',
+          'Create eight connected rhythmic and harmonic variations over static Cmaj7.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs each transformation step before demonstrating connected motif variations.',
+        practicalExercise:
+          'Practise Motif Transformations and 8 Motif Variations Over Static Cmaj7.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Abandoning the opening idea after bar 1 in favor of unrelated scales.',
+            correction: 'Refer back audibly to the 2nd + 4th interval shape on every new phrase.',
+          },
+        ],
+        guidedPractice:
+          'Count how many variations you can spin solely from C–D–G.',
+        independentPractice:
+          'Improvise 8 distinct transformations keeping tempo relaxed and lyrical.',
+        shortAssessment:
+          'Create eight recognizable variations from a three-note motif.',
+        completionCriteria:
+          'Complete Lesson 67 motif development accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_68',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 68,
+      regionNumber: 17,
+      regionName: 'Master Improviser Amphitheatre',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Composition and Musical Form',
+      subtitle: 'Intro → A Section (Theme) → B Section (Contrast) → Return → Ending',
+      durationMinutes: 28,
+      xpReward: 2200,
+      isBoss: true,
+      bossTitle: 'Architectural Improviser: Motifs, Two-Hand Lines & Original Form',
+      concept: 'Writing a complete A–B–A composition balances familiar thematic statements with contrasting bridge energy and a satisfying ending',
+      mentorDialogue:
+        'Welcome composer! Sketch an atmospheric Intro, state your A melody, lift into a contrasting B bridge, then bring A home cleanly!',
+      practiceTarget: 'Compose and perform an original A–B–A solo piano structure with Intro and Ending',
+      targetBpm: 74,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Compose and play an original 32-bar A–B–A piece featuring Intro, A main theme, B contrast, Return, and Ending.',
+        stepByStepExplanation: [
+          'Intro: Set the quiet harmonic mood (Cmaj7).',
+          'A Section: Introduce your singable main theme clearly.',
+          'B Section: Move to Fmaj7 and G7 for harmonic & dynamic contrast.',
+          'Return & Ending: Restate A calmly and taper softly to Cmaj9.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs the complete A–B–A blueprint then opens the composition canvas.',
+        practicalExercise:
+          'Practise the 32-Bar A–B–A Blueprint and Compose Original A–B–A Theme.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Making the B section sound completely identical to the A theme.',
+            correction: 'Shift harmony upward toward Fmaj7/G7 and lift register to create clear contrast.',
+          },
+        ],
+        guidedPractice:
+          'Trace all five form sections (Intro, A, B, Return, Ending) cleanly.',
+        independentPractice:
+          'Use dynamics and sustain pedal deliberately across section boundaries.',
+        shortAssessment:
+          'Boss Check: Present an original A–B–A piano piece cleanly.',
+        completionCriteria:
+          'Complete Lesson 68 composition & form accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_69',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 69,
+      regionNumber: 18,
+      regionName: 'Elysian Grand Piano Pantheon',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Arranging for Ensemble',
+      subtitle: 'Piano-Focused Roles: Melody · Bass Line · Chords · Hits · Solo Space',
+      durationMinutes: 28,
+      xpReward: 2250,
+      isBoss: false,
+      concept: 'Arranging clarity separates lead melody, bass motion, inner rhythmic hits, solo space, and dynamic build cleanly across piano registers',
+      mentorDialogue:
+        'Think like a musical director right at the acoustic piano! Keep your bass smooth, your hits crisp, your melody clear, and leave room for contrast!',
+      practiceTarget: 'Arrange clear lead, smooth bass, inner hits, and dynamic contrast cleanly on acoustic piano',
+      targetBpm: 76,
+      passingAccuracy: 89,
+      pedagogy: {
+        learningObjective:
+          'Organize ensemble-inspired musical roles cleanly on solo piano with smooth bass, inner chord hits, space, and cross-section dynamics.',
+        stepByStepExplanation: [
+          'Assign clear root-fifth-step LH bass lines connecting sections.',
+          'Project the RH lead melody above light inner voicings.',
+          'Place crisp rhythmic hits selectively rather than filling every bar.',
+          'Build dynamics progressively across A and B sections before leaving calm solo space.',
+        ],
+        instrumentDemonstration:
+          'Vibe contrasts bass & rhythmic hits roles against the full multi-section piano arrangement.',
+        practicalExercise:
+          'Complete Bass Lines & Inner Hits Role and Full Contrast Arrangement.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Over-orchestrating every measure so inner voices crowd out lead phrasing.',
+            correction: 'Simplify texture during busy melody bars and place hits only inside phrase breaks.',
+          },
+        ],
+        guidedPractice:
+          'Listen to how clearly each register speaks when bass, hits, and melody never collide.',
+        independentPractice:
+          'Draft a clear dynamic map from soft intro to full climactic peak.',
+        shortAssessment:
+          'Perform an ensemble-structured arrangement cleanly on acoustic piano.',
+        completionCriteria:
+          'Complete Lesson 69 ensemble arranging accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_70',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 70,
+      regionNumber: 18,
+      regionName: 'Elysian Grand Piano Pantheon',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Performance Mastery and Artistic Identity',
+      subtitle: '70-Lesson Grand Finale: Reharmonization, Polychords, Two-Hand Improv & Original Voice',
+      durationMinutes: 30,
+      xpReward: 2500,
+      isBoss: true,
+      isFinalPerformance: true,
+      bossTitle: 'Piano Kingdom Grand Laureate: 70-Lesson Mastery & Artistic Identity',
+      concept: 'Artistic maturity unites every element of the 70-lesson acoustic piano journey into your own unmistakable musical voice',
+      mentorDialogue:
+        'You have reached Lesson 70 — the Elysian Grand Piano Pantheon! Perform with fearless expression, polished touch, and your own unique artistic voice!',
+      practiceTarget: 'Perform a comprehensive three-part mastery showcase & original improvisation',
+      targetBpm: 76,
+      passingAccuracy: 90,
+      pedagogy: {
+        learningObjective:
+          'Demonstrate mastery across ballad phrasing, reharmonization, backdoor & extended dominants, pedal points, polychords, two-hand improvisation, and original composition.',
+        stepByStepExplanation: [
+          'Part I (Ballad & Tension): Unite C pedal point, backdoor B♭9, and lyrical phrasing with clean pedal.',
+          'Part II (Harmony & Two-Hand Motif): Perform D/C polychord, A7 reharmonization chain, and rhythmic motif build.',
+          'Part III (Signature Expression): Improvise your original artistic statement across both hands and resolve gracefully.',
+          'Record and listen critically to timing, touch balance, and dynamic storytelling.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs Parts I, II, and III seamlessly on grand acoustic piano.',
+        practicalExercise:
+          'Complete Part I (Ballad/Pedal), Part II (Polychord/Reharm Motif), and Part III (Original Signature Expression).',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Playing technical devices mechanically without personal phrasing or intention.',
+            correction: 'Breathe at phrase boundaries and shape every chord toward your melodic goal.',
+          },
+        ],
+        guidedPractice:
+          'Rehearse transitions between sustained ballad sections and crisp rhythmic passages.',
+        independentPractice:
+          'Deliver your full original concert presentation from start to finish cleanly.',
+        shortAssessment:
+          'Piano Kingdom Mastery Finale: Perform your 70-lesson mastery showcase cleanly.',
+        completionCriteria:
+          'Complete Lesson 70 mastery performance accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -3402,39 +3954,52 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
     32: { x: 420, y: 630, isBoss: true, landmarkNear: 'baroquePipeOrganSpire' },
     // Region 9 · Royal Concert Conservatory (Act III)
     33: { x: 455, y: 520, landmarkNear: 'conservatoryColonnade' },
-    34: { x: 350, y: 410 },
-    35: { x: 225, y: 310 },
-    36: { x: 300, y: 255, isBoss: true, landmarkNear: 'conservatoryColonnade' },
+    34: { x: 350, y: 420 },
+    35: { x: 225, y: 350 },
+    36: { x: 300, y: 310, isBoss: true, landmarkNear: 'conservatoryColonnade' },
     // Region 10 · Grand Recital Hall (Act III)
-    37: { x: 410, y: 235 },
-    38: { x: 450, y: 225 },
-    39: { x: 340, y: 215 },
-    40: { x: 230, y: 205, isBoss: true, landmarkNear: 'royalConcertHall' },
+    37: { x: 410, y: 295 },
+    38: { x: 450, y: 285 },
+    39: { x: 340, y: 275 },
+    40: { x: 230, y: 265, isBoss: true, landmarkNear: 'royalConcertHall' },
     // Region 11 · Harmonic Sky Spire (Act III)
-    41: { x: 190, y: 195 },
-    42: { x: 280, y: 185 },
-    43: { x: 400, y: 175 },
-    44: { x: 455, y: 165, isBoss: true },
+    41: { x: 190, y: 255 },
+    42: { x: 280, y: 245 },
+    43: { x: 400, y: 235 },
+    44: { x: 455, y: 225, isBoss: true },
     // Region 12 · Gospel & Jazz Pavilion (Act III)
-    45: { x: 375, y: 155 },
-    46: { x: 250, y: 145 },
-    47: { x: 195, y: 135 },
-    48: { x: 285, y: 125, isBoss: true },
+    45: { x: 375, y: 215 },
+    46: { x: 250, y: 205 },
+    47: { x: 195, y: 195 },
+    48: { x: 285, y: 185, isBoss: true },
     // Region 13 · Celestial Soloist Crown (Act III)
-    49: { x: 390, y: 115 },
-    50: { x: 450, y: 108, isBoss: true },
-    51: { x: 380, y: 100 },
-    52: { x: 260, y: 92, isBoss: true },
+    49: { x: 390, y: 175 },
+    50: { x: 450, y: 166, isBoss: true },
+    51: { x: 380, y: 158 },
+    52: { x: 260, y: 150, isBoss: true },
     // Region 14 · Jazz Mastery Sanctuary (Act III)
-    53: { x: 190, y: 84 },
-    54: { x: 265, y: 78 },
-    55: { x: 390, y: 72 },
-    56: { x: 455, y: 66, isBoss: true },
+    53: { x: 190, y: 142 },
+    54: { x: 265, y: 134 },
+    55: { x: 390, y: 126 },
+    56: { x: 455, y: 118, isBoss: true },
     // Region 15 · Pinnacle Concert Summit (Act III)
-    57: { x: 375, y: 61 },
-    58: { x: 250, y: 57 },
-    59: { x: 210, y: 53 },
-    60: { x: 320, y: 50, isBoss: true, landmarkNear: 'royalConcertHall' },
+    57: { x: 375, y: 110 },
+    58: { x: 250, y: 102 },
+    59: { x: 210, y: 95 },
+    60: { x: 320, y: 88, isBoss: true },
+    // Region 16 · Prism Harmony Observatory (Act III)
+    61: { x: 425, y: 82 },
+    62: { x: 450, y: 76 },
+    63: { x: 335, y: 71 },
+    64: { x: 220, y: 66, isBoss: true },
+    // Region 17 · Master Improviser Amphitheatre (Act III)
+    65: { x: 195, y: 62 },
+    66: { x: 285, y: 58 },
+    67: { x: 405, y: 55 },
+    68: { x: 450, y: 53, isBoss: true },
+    // Region 18 · Elysian Grand Piano Pantheon (Act III)
+    69: { x: 370, y: 51 },
+    70: { x: 315, y: 50, isBoss: true, landmarkNear: 'royalConcertHall' },
   },
   nodeStyle: {
     shape: 'piano_key',

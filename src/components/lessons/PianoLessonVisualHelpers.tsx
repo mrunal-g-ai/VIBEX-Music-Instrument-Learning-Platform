@@ -996,5 +996,150 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
     );
   }
 
+  if (lesson.visualFocus === 'reharmonization') {
+    return (
+      <div
+        data-testid="piano-visual-reharmonization"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-white/12 border border-white/25 text-purple-100">
+          Original: C – Am – F – G
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Reharmonized: Cmaj7 – A7 – Dm7 – G7
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'backdoor_extended_dominants') {
+    return (
+      <div
+        data-testid="piano-visual-backdoor"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          Backdoor: B♭7 → Cmaj7
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Chain: E7 → A7 → D7 → G7 → C
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'pedal_points') {
+    return (
+      <div
+        data-testid="piano-visual-pedal-point"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#594EAD]/70 border border-[#A48BFF]/60 text-white">
+          Held Bass: C3 Pedal
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Moving Chords: Cmaj7 – Fmaj7 – Dm7 – G7
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'polychords') {
+    return (
+      <div
+        data-testid="piano-visual-polychords"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          D/C: LH C–E–G + RH D–F♯–A
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          G/F: LH F–A–C + RH G–B–D → Cmaj7
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'two_hand_improvisation') {
+    return (
+      <div
+        data-testid="piano-visual-two-hand-improv"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#A48BFF]/45 text-purple-100">
+          Trade Phrases: RH Call ↔ LH Melodic Answer · Independent Two-Hand Voices
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'solo_architecture') {
+    return (
+      <div
+        data-testid="piano-visual-solo-architecture"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/55 text-[#FEF08A]">
+          Start Simply (p) → Build Intensity (mp) → Peak (f) → Resolve with Space (p)
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'motif_development') {
+    return (
+      <div
+        data-testid="piano-visual-motif"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Motif: C–D–G
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Repetition · Transposition · Rhythm · Inversion · Fragmentation
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'composition_form') {
+    return (
+      <div
+        data-testid="piano-visual-composition"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#C4B5FD]/45 text-purple-100">
+          A–B–A Form: Intro → A (Theme) → B (Contrast) → Return → Ending
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'ensemble_arranging') {
+    return (
+      <div
+        data-testid="piano-visual-ensemble"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#78C681]/55 text-[#BBF7D0]">
+          Piano Roles: RH Melody · Smooth LH Bass · Inner Hits · Solo Space · Dynamic Contrast
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'performance_mastery') {
+    return (
+      <div
+        data-testid="piano-visual-mastery"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/65 text-[#FEF08A]">
+          Mastery Showcase: Reharmonization · Pedal Point · Polychords · Two-Hand Motif &amp; Identity
+        </span>
+      </div>
+    );
+  }
+
   return null;
 };

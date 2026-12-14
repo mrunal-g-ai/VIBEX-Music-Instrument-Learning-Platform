@@ -1291,6 +1291,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   const n50 = sortedLessonNodes.find((n) => n.lessonNumber === 50);
                   const n51 = sortedLessonNodes.find((n) => n.lessonNumber === 51);
                   const n60 = sortedLessonNodes.find((n) => n.lessonNumber === 60);
+                  const n61 = sortedLessonNodes.find((n) => n.lessonNumber === 61);
+                  const n70 = sortedLessonNodes.find((n) => n.lessonNumber === 70);
                   const beginnerTopPct =
                     n10 && n11 ? ((n10.y + n11.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage2TopPct =
@@ -1301,8 +1303,10 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                     n40 && n41 ? ((n40.y + n41.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage5TopPct =
                     n50 && n51 ? ((n50.y + n51.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage6TopPct = n60
-                    ? (Math.max(40, n60.y - 78) / layout.totalHeight) * 100
+                  const stage6TopPct =
+                    n60 && n61 ? ((n60.y + n61.y) / 2 / layout.totalHeight) * 100 : null;
+                  const stage7TopPct = n70
+                    ? (Math.max(40, n70.y - 78) / layout.totalHeight) * 100
                     : null;
                   return (
                     <>
@@ -1429,6 +1433,27 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                           </div>
                           <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
                             Guide Tones, Drop 2/3, Rhythm Changes, Comping, Odd Meters, Latin, Funk &amp; Style
+                          </p>
+                        </div>
+                      )}
+                      {stage7TopPct !== null && (
+                        <div
+                          data-testid="piano-mastery-banner"
+                          style={{
+                            top: `${stage7TopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(24,14,68,0.97) 0%, rgba(103,146,224,0.94) 48%, rgba(246,215,129,0.96) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[390px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_30px_rgba(246,215,129,0.7),0_12px_28px_rgba(32,12,68,0.6)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>👑</span>
+                            <span>MASTERY PIANO – Lessons 61–70</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                            Reharmonization, Backdoor/Extended Dominants, Pedal Points, Polychords, Composition &amp; Performance
                           </p>
                         </div>
                       )}
