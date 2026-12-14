@@ -66,6 +66,7 @@ import {
 interface VibexUnityWorldExplorerProps {
   activeInstrument: InstrumentType;
   onNavigateToPractice?: () => void;
+  onNavigateToSong?: (songId: string) => void;
 }
 
 interface WorldVisualTheme {
@@ -533,6 +534,7 @@ SculptedLessonPlatform.displayName = 'SculptedLessonPlatform';
 export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = ({
   activeInstrument,
   onNavigateToPractice,
+  onNavigateToSong,
 }) => {
   const progressService = useRef(UnifiedKingdomProgressService.getInstance());
   const outerFrameRef = useRef<HTMLDivElement | null>(null);
@@ -914,7 +916,11 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     [handleOpenLesson]
   );
 
-  const handleCompleteLesson = (lessonId: string, accuracyScore: number) => {
+  const handleCompleteLesson = (
+    lessonId: string,
+    accuracyScore: number,
+    options?: { keepLessonOpen?: boolean }
+  ) => {
     const result = progressService.current.recordLessonCompletion(
       activeInstrument,
       lessonId,
@@ -930,9 +936,17 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       xpEarned: result.xpAwarded,
     });
     shouldPanToActiveOnReturnRef.current = Boolean(result.unlockedNextLessonId);
-    setActiveLessonNode(null);
     setProgressTick((t) => t + 1);
     window.dispatchEvent(new Event('vibex:progress-updated'));
+
+    if (options?.keepLessonOpen) {
+      setActiveLessonNode((prev) =>
+        prev ? { ...prev, status: 'completed', stars: Math.max(prev.stars, result.stars) } : prev
+      );
+      return;
+    }
+
+    setActiveLessonNode(null);
     if (activeInstrument === 'bansuri' && lessonId === 'bb_70') {
       setShowProfessionalAchievementModal(true);
     }
@@ -977,12 +991,22 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         node={activeLessonNode}
         onCompleteLesson={handleCompleteLesson}
         onBackToMap={() => {
+          const closingId = activeLessonNode.lesson.id;
+          const wasCompleted = activeLessonNode.status === 'completed';
           setActiveLessonNode(null);
           setProgressTick((t) => t + 1);
+          if (activeInstrument === 'bansuri' && closingId === 'bb_80' && wasCompleted) {
+            setShowIndependentMusicianModal(true);
+          }
         }}
         onNavigateToPractice={() => {
           setActiveLessonNode(null);
           if (onNavigateToPractice) onNavigateToPractice();
+        }}
+        onNavigateToSong={(songId) => {
+          setActiveLessonNode(null);
+          setProgressTick((t) => t + 1);
+          if (onNavigateToSong) onNavigateToSong(songId);
         }}
       />
     );

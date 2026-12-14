@@ -25,6 +25,7 @@ import {
 import { InstrumentType } from '../../types/vibex';
 import { AudioAssetManager } from '../../services/songs/AudioAssetManager';
 import { PlaybackSynchronizer } from '../../services/songs/PlaybackSynchronizer';
+import { resolveSwarStep } from '../../services/bansuriCreativeStudioStorage';
 import {
   EvaluatedPerformanceMetrics,
   PerformanceEvaluator,
@@ -104,6 +105,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
   const [noiseGateRms, setNoiseGateRms] = useState(0.015);
   const [showPerfModal, setShowPerfModal] = useState(false);
   const [savedToServer, setSavedToServer] = useState(false);
+  const [refGuideSwara, setRefGuideSwara] = useState<string>('Sa');
 
   const initialCompleted = useMemo(
     () => song.learningProgress?.[instrument]?.completed_sections ?? ['Intro'],
@@ -606,8 +608,131 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
       </header>
 
       {/* MAIN INSTRUMENT STAGE (Expanded upward with section timeline removed globally) */}
-      <main className="relative z-10 flex-1 min-h-0 px-2 sm:px-6 py-1.5 sm:py-2 flex flex-col">
-        {notes.length === 0 ? (
+      <main className="relative z-10 flex-1 min-h-0 px-2 sm:px-6 py-1.5 sm:py-2 flex flex-col gap-2">
+        {instrument === 'bansuri' && song.sargamDisplayLines && song.sargamDisplayLines.length > 0 && (
+          <div
+            data-testid="bansuri-song-sargam-strip"
+            className="rounded-2xl bg-[#271768]/85 border border-white/15 px-3.5 py-2 text-xs text-purple-100 flex flex-wrap items-center justify-between gap-2 shrink-0"
+          >
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="font-black text-[#F6D781] shrink-0">Sargam:</span>
+              <span className="font-bold text-white truncate">
+                {song.sargamDisplayLines.join('  |  ')}
+              </span>
+            </div>
+            {song.taal && (
+              <span className="px-2 py-0.5 rounded-full bg-white/10 text-[11px] font-bold text-purple-200 shrink-0">
+                {song.taal} · {song.bpm} BPM
+              </span>
+            )}
+          </div>
+        )}
+
+        {notes.length === 0 && song.notationStatus === 'external_reference' ? (
+          <div
+            data-testid="song-external-notation-view"
+            className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-y-auto"
+          >
+            <div className="rounded-[24px] bg-[#211552]/90 border border-[#F6D781]/35 p-4 sm:p-5 flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-[11px] font-black uppercase tracking-wider text-[#F6D781]">
+                    Authorized External Notation Reference
+                    {song.suggestedLessonMilestone ? ` · Lesson ${song.suggestedLessonMilestone} Milestone` : ''}
+                  </div>
+                  <p className="text-xs sm:text-sm text-purple-100 mt-1">
+                    {song.description}
+                  </p>
+                </div>
+                {song.authorizedNotationUrl && (
+                  <a
+                    href={song.authorizedNotationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="authorized-notation-link"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-r from-[#F6D781] to-[#F4607B] text-[#1E104E] font-black text-xs shadow-md hover:brightness-105 shrink-0"
+                  >
+                    Open Authorized Notation ↗
+                  </a>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 font-bold text-white">
+                  Difficulty: {song.difficulty}
+                </span>
+                {song.taal && (
+                  <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 font-bold text-white">
+                    Taal: {song.taal}
+                  </span>
+                )}
+                <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 font-bold text-white">
+                  Tempo: {song.bpm} BPM
+                </span>
+              </div>
+
+              {song.fingeringInstructions && (
+                <p className="text-xs text-purple-200 font-medium">
+                  <strong className="text-white">Fingering Guide:</strong> {song.fingeringInstructions}
+                </p>
+              )}
+
+              {song.requiredSwaras && song.requiredSwaras.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-black text-[#F6D781] mr-1">Swara Fingering Check:</span>
+                  {song.requiredSwaras.map((sw) => {
+                    const step = resolveSwarStep(sw);
+                    const active = refGuideSwara === sw;
+                    return (
+                      <button
+                        key={sw}
+                        type="button"
+                        onClick={() => {
+                          setRefGuideSwara(sw);
+                          VibexAudioEngine.getInstance().playInstrumentNote('bansuri', step.freq, 650);
+                        }}
+                        className={`px-3 py-1 rounded-full text-xs font-black border cursor-pointer ${
+                          active
+                            ? 'bg-[#38BDF8] text-[#0C2D48] border-white'
+                            : 'bg-white/12 text-white border-white/20 hover:bg-white/20'
+                        }`}
+                      >
+                        {step.swara}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {instrument === 'bansuri' && (() => {
+              const step = resolveSwarStep(refGuideSwara);
+              const previewNote: ArrangementNote = {
+                pitch: step.pitch,
+                noteName: step.pitch.replace(/[0-9]/g, ''),
+                octave: 4,
+                midi: 60,
+                freq: step.freq,
+                startTimeSec: 0,
+                durationSec: 2,
+                section: 'Reference',
+                swara: step.swara,
+                holes: [...step.holes],
+              };
+              return (
+                <div className="flex-1 min-h-0 flex">
+                  <BansuriFingeringGuide
+                    notes={[previewNote]}
+                    currentTimeSec={0}
+                    feedbackMap={feedbackMap}
+                    activeNoteIndex={0}
+                    onTapNote={handleTapNote}
+                  />
+                </div>
+              );
+            })()}
+          </div>
+        ) : notes.length === 0 ? (
           <div className="flex-1 rounded-[24px] bg-[#211552]/85 border border-white/15 flex flex-col items-center justify-center p-6 text-center gap-3">
             <p className="text-sm sm:text-base font-black text-white">
               {instMeta.label} arrangement unavailable for this song

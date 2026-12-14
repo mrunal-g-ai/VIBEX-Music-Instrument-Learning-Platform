@@ -20,9 +20,14 @@ type EnrichedLesson = KingdomLesson & {
 
 interface MapLessonExperienceViewProps {
   node: ResolvedMapLessonNode;
-  onCompleteLesson: (lessonId: string, accuracyScore: number) => void;
+  onCompleteLesson: (
+    lessonId: string,
+    accuracyScore: number,
+    options?: { keepLessonOpen?: boolean }
+  ) => void;
   onBackToMap: () => void;
   onNavigateToPractice: () => void;
+  onNavigateToSong?: (songId: string) => void;
 }
 
 /**
@@ -34,6 +39,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
   node,
   onCompleteLesson,
   onBackToMap,
+  onNavigateToSong,
 }) => {
   const kingdom = getKingdomByInstrument(node.lesson.instrument);
   const totalLessons = kingdom.lessons.length;
@@ -44,8 +50,10 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
       <BansuriInteractiveLessonView
         lessonNumber={node.lessonNumber}
         lessonId={node.lesson.id}
+        isAlreadyCompleted={node.status === 'completed'}
         onBackToMap={onBackToMap}
         onCompleteLesson={onCompleteLesson}
+        onNavigateToSong={onNavigateToSong}
       />
     );
   }

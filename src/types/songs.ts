@@ -118,6 +118,15 @@ export interface SongRecord {
   emoji: string;
   stars: number;
   isFavorite: boolean;
+  // Structured Bansuri & Educational Metadata
+  requiredSwaras?: string[];
+  taal?: string;
+  suggestedLessonMilestone?: number;
+  fingeringInstructions?: string;
+  authorizedNotationUrl?: string;
+  authorizedNotationLabel?: string;
+  notationStatus?: 'verified' | 'external_reference' | 'unavailable';
+  sargamDisplayLines?: string[];
   arrangements?: Partial<Record<InstrumentType, SongArrangement>>;
   learningProgress?: Partial<Record<InstrumentType, SongLearningProgressRecord>>;
   recentPerformances?: SongPerformanceSummary[];

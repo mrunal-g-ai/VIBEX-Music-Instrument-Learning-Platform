@@ -11,6 +11,7 @@ import {
   SongSectionData,
 } from '../../types/songs';
 import { TUM_HI_HO_GUITAR_ARRANGEMENT } from './guitarSongArrangements';
+import { BANSURI_CATALOG_SONGS } from './bansuriSongCatalog';
 
 const NOTE_INDEX: Record<string, number> = {
   C: 0,
@@ -328,6 +329,14 @@ export const FALLBACK_SONG_RECORDS: SongRecord[] = [
     emoji: '🌅',
     stars: 3,
     isFavorite: false,
+    requiredSwaras: ['Ga', 'Ma#', 'Pa', 'Dha', 'Ni', "Sa'", "Ga'"],
+    taal: '4/4 (Slow Keherwa)',
+    suggestedLessonMilestone: 20,
+    fingeringInstructions:
+      'Use smooth meend slides into Dha and Ni, lifting all fingers cleanly for Tivra Ma#.',
+    authorizedNotationUrl: 'https://flutesangam.com/notations/tum-hi-ho-flute-notes',
+    authorizedNotationLabel: 'FluteSangam Sargam Reference',
+    notationStatus: 'verified',
     arrangements: {
       guitar: TUM_HI_HO_GUITAR_ARRANGEMENT,
       keyboard: {
@@ -377,6 +386,7 @@ export const FALLBACK_SONG_RECORDS: SongRecord[] = [
       },
     },
   },
+  ...BANSURI_CATALOG_SONGS,
 ];
 
 /**

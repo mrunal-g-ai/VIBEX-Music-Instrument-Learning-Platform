@@ -86,6 +86,7 @@ export default function App() {
   );
   const [activeFullScreenLesson, setActiveFullScreenLesson] = useState<GuitarLesson | null>(null);
   const [activeLessonInitialStep, setActiveLessonInitialStep] = useState<number>(0);
+  const [pendingSongIdToOpen, setPendingSongIdToOpen] = useState<string | null>(null);
 
   const { isAuthenticated } = useAuth();
   const { activeInstrument, hasSelectedInstrument, theme } = useInstrument();
@@ -195,6 +196,10 @@ export default function App() {
               <VibexUnityWorldExplorer
                 activeInstrument={activeInstrument}
                 onNavigateToPractice={() => handleSelectTab('practice')}
+                onNavigateToSong={(songId) => {
+                  setPendingSongIdToOpen(songId);
+                  handleSelectTab('songs');
+                }}
               />
             )}
 
@@ -205,7 +210,12 @@ export default function App() {
               />
             )}
 
-            {currentTab === 'songs' && <SongsView />}
+            {currentTab === 'songs' && (
+              <SongsView
+                initialSongId={pendingSongIdToOpen}
+                onConsumedInitialSong={() => setPendingSongIdToOpen(null)}
+              />
+            )}
 
             {currentTab === 'achievements' && (
               <AchievementsView

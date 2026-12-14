@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { InstrumentType } from '../types/vibex';
 import { useInstrument } from '../contexts/InstrumentContext';
 import { SongArrangement, SongLearningMode, SongRecord } from '../types/songs';
@@ -237,18 +237,35 @@ function mergeDtoWithBase(
     emoji: existing?.emoji || meta.emoji,
     stars: dto.stars ?? existing?.stars ?? (diff === 'Beginner' ? 1 : diff === 'Intermediate' ? 2 : 3),
     isFavorite: Boolean(dto.isFavorite || existing?.isFavorite),
+    requiredSwaras: existing?.requiredSwaras,
+    taal: existing?.taal,
+    suggestedLessonMilestone: existing?.suggestedLessonMilestone,
+    fingeringInstructions: existing?.fingeringInstructions,
+    authorizedNotationUrl: existing?.authorizedNotationUrl,
+    authorizedNotationLabel: existing?.authorizedNotationLabel,
+    notationStatus: existing?.notationStatus,
+    sargamDisplayLines: existing?.sargamDisplayLines,
     arrangements,
     learningProgress: dto.learningProgress || existing?.learningProgress,
     recentPerformances: dto.recentPerformances || existing?.recentPerformances,
   };
 }
 
-export const SongsView: React.FC = () => {
+interface SongsViewProps {
+  initialSongId?: string | null;
+  onConsumedInitialSong?: () => void;
+}
+
+export const SongsView: React.FC<SongsViewProps> = ({
+  initialSongId = null,
+  onConsumedInitialSong,
+}) => {
   const { activeInstrument } = useInstrument();
   const seedRecords = useMemo(() => buildLocalSeedRecords(), []);
   const [songs, setSongs] = useState<SongRecord[]>(seedRecords);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const prevInstrumentRef = useRef<InstrumentType>(activeInstrument);
 
   // Library Filters (All Songs & Favorites + Search; never switch primary instrument here)
   const [searchQuery, setSearchQuery] = useState('');
@@ -303,12 +320,15 @@ export const SongsView: React.FC = () => {
     setLoading(false);
   }, [seedRecords, activeInstrument]);
 
-  // Reset active detail/learning state and re-query catalog when primary instrument switches
+  // Reset active detail/learning state ONLY when primary instrument switches
   useEffect(() => {
-    setStage('library');
-    setActiveSongSlug(null);
+    if (prevInstrumentRef.current !== activeInstrument) {
+      prevInstrumentRef.current = activeInstrument;
+      setStage('library');
+      setActiveSongSlug(null);
+    }
     void loadCatalog();
-  }, [loadCatalog]);
+  }, [loadCatalog, activeInstrument]);
 
   const activeSong = useMemo(
     () => songs.find((s) => s.slug === activeSongSlug) || null,
@@ -343,8 +363,8 @@ export const SongsView: React.FC = () => {
         artworkEmoji: song.emoji || meta.emoji,
       });
 
-      // Open song learning immediately when arrangement is already available; otherwise hydrate seamlessly
-      if (song.arrangements?.[instrument]) {
+      // Open song learning immediately when arrangement is already available or song uses an authorized external notation reference
+      if (song.arrangements?.[instrument] || song.notationStatus === 'external_reference') {
         setStage('learning');
         void hydrateSongDetail(song);
         return;
@@ -377,6 +397,18 @@ export const SongsView: React.FC = () => {
     },
     [hydrateSongDetail, activeInstrument]
   );
+
+  // Automatically open an exact recommended song when navigated from a milestone lesson
+  useEffect(() => {
+    if (!initialSongId) return;
+    const match =
+      songs.find((s) => s.id === initialSongId || s.slug === initialSongId) ||
+      seedRecords.find((s) => s.id === initialSongId || s.slug === initialSongId);
+    if (match) {
+      onConsumedInitialSong?.();
+      void handleLaunchLearning(match, 'practice');
+    }
+  }, [initialSongId, songs, seedRecords, handleLaunchLearning, onConsumedInitialSong]);
 
   const handleToggleFavorite = useCallback(async (songId: string) => {
     setSongs((prev) =>

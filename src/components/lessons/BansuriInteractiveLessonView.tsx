@@ -12,7 +12,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Mic, MicOff, Play, Volume2 } from 'lucide-react';
+import { ArrowRight, Camera, Mic, MicOff, Play, Volume2 } from 'lucide-react';
 import {
   ALL_BANSURI_LESSONS,
   BANSURI_SWARA_STEPS,
@@ -20,16 +20,24 @@ import {
   getBansuriBeginnerLesson,
 } from '../../data/bansuriBeginnerLessons';
 import { VibexAudioEngine } from '../../services/audioEngine';
+import { getLessonSongRecommendation } from '../../services/songs/lessonSongRecommendations';
 import { AdventureLessonShell } from './AdventureLessonShell';
 import { BansuriCreativeMasteryStudios } from './BansuriCreativeMasteryStudios';
+import { EchoSongRecommendationPopup } from './EchoSongRecommendationPopup';
 
 const vibexAudio = VibexAudioEngine.getInstance();
 
 interface BansuriInteractiveLessonViewProps {
   lessonNumber: number;
   lessonId: string;
+  isAlreadyCompleted?: boolean;
   onBackToMap: () => void;
-  onCompleteLesson: (lessonId: string, accuracyScore: number) => void;
+  onCompleteLesson: (
+    lessonId: string,
+    accuracyScore: number,
+    options?: { keepLessonOpen?: boolean }
+  ) => void;
+  onNavigateToSong?: (songId: string) => void;
 }
 
 const FLUTE_HOLE_X_PCT = [47.47, 54.7, 62.0, 69.3, 76.54, 83.78];
@@ -74,10 +82,16 @@ function getSwaraStyle(swara: string): SwaraTheme {
 export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonViewProps> = ({
   lessonNumber,
   lessonId,
+  isAlreadyCompleted = false,
   onBackToMap,
   onCompleteLesson,
+  onNavigateToSong,
 }) => {
   const lesson = useMemo(() => getBansuriBeginnerLesson(lessonNumber), [lessonNumber]);
+  const recommendation = useMemo(
+    () => getLessonSongRecommendation('bansuri', lessonId, lessonNumber),
+    [lessonId, lessonNumber]
+  );
 
   const [stepIdx, setStepIdx] = useState(0);
   const [isPlayingDemo, setIsPlayingDemo] = useState(false);
@@ -85,6 +99,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   const [cameraActive, setCameraActive] = useState(false);
   const [holdProgressSec, setHoldProgressSec] = useState(0);
   const [practicePassed, setPracticePassed] = useState(false);
+  const [showEchoPopup, setShowEchoPopup] = useState(false);
   const [toast, setToast] = useState<FeedbackToast | null>(null);
 
   // Professional Performance Stage (Lessons 66–70) compact interactive controls
@@ -192,6 +207,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     setIsPracticing(false);
     setHoldProgressSec(0);
     setPracticePassed(false);
+    setShowEchoPopup(false);
     setToast(null);
     setTanpuraOn(false);
     setCustomSwarasOverride(null);
@@ -202,11 +218,25 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   useEffect(() => {
     if (!practicePassed || completedFiredRef.current) return;
     completedFiredRef.current = true;
+
+    if (recommendation) {
+      // Save completion immediately while keeping milestone screen open so learner can click Next
+      if (pitchTimerRef.current) {
+        window.clearInterval(pitchTimerRef.current);
+        pitchTimerRef.current = null;
+      }
+      vibexAudio.stopPitchTracking();
+      setIsPracticing(false);
+      onCompleteLesson(lessonId, 95, { keepLessonOpen: true });
+      showToast('Lesson completed! Click Next to see Echo’s song recommendation.', 'success');
+      return;
+    }
+
     showToast('Lesson completed! Returning to map...', 'success');
     completeNavTimerRef.current = window.setTimeout(() => {
       onCompleteLesson(lessonId, 95);
     }, 900);
-  }, [practicePassed, lessonId, onCompleteLesson]);
+  }, [practicePassed, lessonId, onCompleteLesson, recommendation]);
 
   useEffect(() => {
     return () => {
@@ -831,21 +861,49 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
             <span>{isPlayingDemo ? 'Listening...' : 'Listen'}</span>
           </button>
 
-          <button
-            type="button"
-            data-testid="bansuri-start-practice-btn"
-            onClick={handleTogglePractice}
-            className={`inline-flex items-center gap-2 px-5 py-2 rounded-2xl font-black text-xs sm:text-sm shadow-md transition-colors cursor-pointer ${
-              isPracticing
-                ? 'bg-[#78C681] text-white'
-                : 'bg-gradient-to-b from-[#FF758F] to-[#E64866] text-white'
-            }`}
-          >
-            {isPracticing ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-            <span>{isPracticing ? 'Stop Practice' : 'Start Practice'}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="bansuri-start-practice-btn"
+              onClick={handleTogglePractice}
+              className={`inline-flex items-center gap-2 px-5 py-2 rounded-2xl font-black text-xs sm:text-sm shadow-md transition-colors cursor-pointer ${
+                isPracticing
+                  ? 'bg-[#78C681] text-white'
+                  : 'bg-gradient-to-b from-[#FF758F] to-[#E64866] text-white'
+              }`}
+            >
+              {isPracticing ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              <span>{isPracticing ? 'Stop Practice' : 'Start Practice'}</span>
+            </button>
+
+            {recommendation && (practicePassed || isAlreadyCompleted) && (
+              <button
+                type="button"
+                data-testid="lesson-song-next-btn"
+                onClick={() => setShowEchoPopup(true)}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-2xl bg-gradient-to-r from-[#F6D781] to-[#F4607B] text-[#1E104E] font-black text-xs sm:text-sm shadow-lg hover:brightness-105 cursor-pointer"
+              >
+                <span>Next</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
+
+      {recommendation && showEchoPopup && (
+        <EchoSongRecommendationPopup
+          recommendation={recommendation}
+          onLearnSong={(songId) => {
+            setShowEchoPopup(false);
+            if (onNavigateToSong) {
+              onNavigateToSong(songId);
+            }
+          }}
+          onBackToMap={onBackToMap}
+          onClose={() => setShowEchoPopup(false)}
+        />
+      )}
     </AdventureLessonShell>
   );
 };
