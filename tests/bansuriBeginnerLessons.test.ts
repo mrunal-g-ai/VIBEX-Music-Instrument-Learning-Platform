@@ -7,8 +7,8 @@ import {
   getBansuriBeginnerLesson,
 } from '../src/data/bansuriBeginnerLessons.ts';
 
-test('Bansuri Beginner Curriculum defines all 10 lessons in exact sequence', () => {
-  assert.equal(BANSURI_BEGINNER_LESSONS.length, 10);
+test('Bansuri Beginner Curriculum defines all 20 lessons in exact sequence', () => {
+  assert.equal(BANSURI_BEGINNER_LESSONS.length, 20);
   const titles = BANSURI_BEGINNER_LESSONS.map((l) => l.title);
   assert.deepEqual(titles, [
     'Holding and Posture',
@@ -21,7 +21,27 @@ test('Bansuri Beginner Curriculum defines all 10 lessons in exact sequence', () 
     'Long Notes Across the Scale',
     'Basic Alankars',
     'Rhythm and First Melody',
+    'Faster Sargam with a Metronome',
+    'Four-Note Alankars',
+    'Skip-Note Alankars',
+    'Palta Practice',
+    'Breath Stamina',
+    'Introduction to Teentaal',
+    'Sargam in Teentaal',
+    'Alankars in Rhythm',
+    'First Raga: Bhoopali',
+    'Simple Melody and Self-Review',
   ]);
+});
+
+test('Bansuri Lesson 19 Bhoopali omits Ma and Ni, and Lesson 17 preserves half-hole Ma', () => {
+  const l17 = getBansuriBeginnerLesson(17);
+  const ma17 = l17.targetSwaras.find((s) => s.swara === 'Ma');
+  assert.ok(ma17);
+  assert.deepEqual(ma17.holes, [0.5, 0, 0, 0, 0, 0]);
+
+  const l19 = getBansuriBeginnerLesson(19);
+  assert.ok(!l19.targetSwaras.some((s) => s.swara === 'Ma' || s.swara === 'Ni'), 'Bhoopali must omit Ma and Ni');
 });
 
 test('Bansuri Beginner Lessons 4, 6, 7, and 9 use validated 6-hole fingerings including half-hole Ma', () => {
