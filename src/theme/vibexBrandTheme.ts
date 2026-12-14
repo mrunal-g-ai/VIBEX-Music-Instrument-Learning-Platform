@@ -87,9 +87,9 @@ export const VIBEX_UNIFIED_PALETTE: PaletteTokens = {
   plumPurple: VIBEX_OFFICIAL_COLORS.plumPurple,   // #183B63
 
   // Surfaces & backgrounds
-  bgMain: '#183B63',                              // #183B63 (Deep Navy)
-  bgCard: 'rgba(24, 59, 99, 0.65)',               // glassmorphic card
-  bgSurface: 'rgba(255,255,255,0.18)',            // slightly more opaque surface
+  bgMain: '#FFF1A8',                              // #FFF1A8 (Lemon Cream)
+  bgCard: 'rgba(255, 255, 255, 0.92)',            // clean white card surface
+  bgSurface: 'rgba(255, 248, 214, 0.94)',         // subtle Lemon Cream surface
   bgSurfaceHover: 'rgba(255,255,255,0.22)',
   bgSurfaceActive: 'rgba(255,255,255,0.28)',
 

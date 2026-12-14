@@ -1424,7 +1424,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
           {micActive && (
             <div className="flex items-center gap-3">
-              <div className="px-3 py-1 rounded-xl bg-[#183B63] text-white font-black text-sm min-w-[68px] text-center">
+              <div className="px-3 py-1 rounded-xl bg-[#FFF1A8] text-[#183B63] text-white font-black text-sm min-w-[68px] text-center">
                 {detectedPitch ? detectedPitch.noteName : '--'}
               </div>
               <div className="text-right">

@@ -574,7 +574,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
               data-testid="header-speed-pill"
               onClick={cycleSpeed}
               title="Cycle speed"
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#463694]/85 hover:bg-[#183B63] border border-white/20 text-xs font-extrabold tabular-nums transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#463694]/85 hover:bg-[#FFF1A8] text-[#183B63] border border-white/20 text-xs font-extrabold tabular-nums transition-colors"
             >
               <span>{speed}×</span>
               <ChevronDown className="w-3.5 h-3.5 opacity-80" />
@@ -587,7 +587,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
               data-testid="learning-settings-btn"
               aria-label="Open learning settings"
               onClick={() => setShowSettings((prev) => !prev)}
-              className="w-9 h-9 rounded-full bg-[#463694]/85 hover:bg-[#183B63] border border-white/20 flex items-center justify-center transition-colors"
+              className="w-9 h-9 rounded-full bg-[#463694]/85 hover:bg-[#FFF1A8] text-[#183B63] border border-white/20 flex items-center justify-center transition-colors"
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -598,7 +598,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
             data-testid="learning-fullscreen-btn"
             aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
             onClick={() => void toggleFullscreen()}
-            className="w-9 h-9 rounded-full bg-[#463694]/85 hover:bg-[#183B63] border border-white/20 flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-full bg-[#463694]/85 hover:bg-[#FFF1A8] text-[#183B63] border border-white/20 flex items-center justify-center transition-colors"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>

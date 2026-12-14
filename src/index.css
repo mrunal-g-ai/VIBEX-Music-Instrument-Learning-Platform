@@ -17,18 +17,18 @@
     --vibex-deep-text-muted: #4A6687;
 
     /* Semantic Defaults */
-    --bg-main: #183B63;
-    --surface-navy: rgba(24, 59, 99, 0.72);
-    --surface-slate: rgba(255, 255, 255, 0.14);
+    --bg-main: #FFF1A8;
+    --surface-navy: rgba(255, 255, 255, 0.88);
+    --surface-slate: rgba(255, 248, 214, 0.92);
     --brand-violet: #F26B4F;
     --highlight-lavender: #A83F73;
     --accent-coral: #F26B4F;
     --accent-mint: #79C9A5;
     --accent-green: #79C9A5;
     --accent-amber: #FFF1A8;
-    --text-white: #FFFFFF;
-    --text-muted: rgba(255, 255, 255, 0.75);
-    --border-slate: rgba(255, 255, 255, 0.2);
+    --text-white: #183B63;
+    --text-muted: rgba(24, 59, 99, 0.72);
+    --border-slate: rgba(24, 59, 99, 0.16);
 
     /* Clay Shadows */
     --clay-shadow-card: 8px 12px 24px rgba(10, 26, 46, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
@@ -44,9 +44,9 @@
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background: linear-gradient(160deg, #183B63 0%, #143254 55%, #1E2D4D 100%);
+    background: #FFF1A8;
     background-attachment: fixed;
-    color: #FFFFFF;
+    color: #183B63;
     overflow-x: hidden;
     min-height: 100vh;
   }
@@ -54,10 +54,11 @@
 
 /* Premium Claymorphism Utility Classes */
 .clay-card {
-  background: rgba(255,255,255,0.15);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(16px);
   border-radius: 1.5rem;
-  border: 1px solid rgba(255,255,255,0.25);
+  border: 1px solid rgba(24, 59, 99, 0.14);
+  color: #183B63;
   box-shadow: var(--clay-shadow-card);
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
 }

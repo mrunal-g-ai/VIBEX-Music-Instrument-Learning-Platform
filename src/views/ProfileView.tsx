@@ -893,7 +893,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
               <button
                 type="button"
                 onClick={() => setShowPrivacyModal(false)}
-                className="px-5 py-2 rounded-full text-xs font-black text-white bg-[#183B63] cursor-pointer"
+                className="px-5 py-2 rounded-full text-xs font-black text-white bg-[#FFF1A8] text-[#183B63] cursor-pointer"
               >
                 Done
               </button>
@@ -997,7 +997,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                       <div className="flex items-center justify-between">
                         <span className="text-3xl">{inst.emoji}</span>
                         {isCurrent ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#183B63] text-white">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#FFF1A8] text-[#183B63] text-white">
                             Current
                           </span>
                         ) : (
@@ -1055,7 +1055,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                         data-testid="confirm-instrument-switch-btn"
                         disabled={isSwitchingInstrument}
                         onClick={() => void handleConfirmInstrumentSwitch()}
-                        className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F26B4F] to-[#183B63] text-white font-black text-xs shadow-md hover:brightness-105 disabled:opacity-60 cursor-pointer"
+                        className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F26B4F] to-[#FFF1A8] text-white font-black text-xs shadow-md hover:brightness-105 disabled:opacity-60 cursor-pointer"
                       >
                         {isSwitchingInstrument
                           ? 'Switching...'

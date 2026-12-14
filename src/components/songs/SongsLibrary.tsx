@@ -73,7 +73,7 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
   return (
     <div className="min-h-full w-full pb-24 md:pb-10">
       {/* Clean Purple Header Band with Heading, Selected Instrument Badge, and Search */}
-      <div className="rounded-b-[28px] md:rounded-3xl bg-gradient-to-br from-[#4B399E] via-[#183B63] to-[#7D58C8] px-4 sm:px-6 pt-5 pb-5 text-white shadow-[0_14px_36px_rgba(89,78,173,0.28)]">
+      <div className="rounded-b-[28px] md:rounded-3xl bg-gradient-to-br from-[#4B399E] via-[#FFF8D6] to-[#7D58C8] px-4 sm:px-6 pt-5 pb-5 text-white shadow-[0_14px_36px_rgba(89,78,173,0.28)]">
         <div className="flex items-center gap-3 flex-wrap">
           <img
             src="/assets/brand/vibex-logo.png"
@@ -128,7 +128,7 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
                 onClick={() => onCollectionTabChange(tab.id)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
                   active
-                    ? 'bg-[#183B63] text-white border-[#183B63] shadow-sm'
+                    ? 'bg-[#FFF1A8] text-[#183B63] text-white border-[#183B63] shadow-sm'
                     : 'bg-white/85 text-[#183B63] border-purple-200 hover:bg-white'
                 }`}
               >
@@ -208,7 +208,7 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
                 onSearchChange('');
                 onCollectionTabChange('all');
               }}
-              className="mt-4 px-4 py-2 rounded-xl bg-[#183B63] text-white text-xs font-bold hover:bg-[#493E96] transition-colors cursor-pointer"
+              className="mt-4 px-4 py-2 rounded-xl bg-[#FFF1A8] text-[#183B63] text-white text-xs font-bold hover:bg-[#493E96] transition-colors cursor-pointer"
             >
               Show All Songs
             </button>

@@ -165,7 +165,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
               type="submit"
               disabled={submitting}
               data-testid="signin-submit-btn"
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#F26B4F] to-[#183B63] text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 disabled:opacity-60 cursor-pointer"
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#F26B4F] to-[#FFF1A8] text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 disabled:opacity-60 cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
               <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
