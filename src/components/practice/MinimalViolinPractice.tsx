@@ -274,7 +274,7 @@ export const MinimalViolinPractice: React.FC = () => {
                 onClick={() => handleSelectCategory(tab.id)}
                 className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#F26B4F] text-white shadow-[0_6px_18px_rgba(244,96,123,0.45)]'
+                    ? 'bg-[#F4607B] text-white shadow-[0_6px_18px_rgba(244,96,123,0.45)]'
                     : 'bg-white/12 text-white/85 border border-white/18 hover:bg-white/20'
                 }`}
               >
@@ -292,11 +292,11 @@ export const MinimalViolinPractice: React.FC = () => {
             aria-haspopup="listbox"
             aria-expanded={dropdownOpen}
             onClick={() => setDropdownOpen((v) => !v)}
-            className="min-w-[230px] sm:min-w-[260px] px-4 py-2.5 rounded-full bg-white text-[#183B63] text-xs sm:text-sm font-black shadow-md flex items-center justify-between gap-2 cursor-pointer"
+            className="min-w-[230px] sm:min-w-[260px] px-4 py-2.5 rounded-full bg-white text-[#594EAD] text-xs sm:text-sm font-black shadow-md flex items-center justify-between gap-2 cursor-pointer"
           >
             <span className="truncate">{activeExercise.name}</span>
             <ChevronDown
-              className={`w-4 h-4 text-[#183B63] shrink-0 transition-transform ${
+              className={`w-4 h-4 text-[#594EAD] shrink-0 transition-transform ${
                 dropdownOpen ? 'rotate-180' : ''
               }`}
             />
@@ -306,7 +306,7 @@ export const MinimalViolinPractice: React.FC = () => {
             <div
               role="listbox"
               aria-label="Select Violin Exercise"
-              className="absolute right-0 mt-2 w-72 rounded-2xl bg-white text-[#183B63] shadow-2xl border border-[#183B63]/15 py-1.5 z-40"
+              className="absolute right-0 mt-2 w-72 rounded-2xl bg-white text-[#594EAD] shadow-2xl border border-[#594EAD]/15 py-1.5 z-40"
             >
               {categoryExercises.map((ex) => {
                 const selected = ex.id === activeExercise.id;
@@ -320,12 +320,12 @@ export const MinimalViolinPractice: React.FC = () => {
                     onClick={() => handleSelectExercise(ex)}
                     className={`w-full px-4 py-2 text-left text-xs sm:text-sm font-bold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-[#F26B4F]/12 text-[#F26B4F]'
-                        : 'hover:bg-[#183B63]/10 text-[#183B63]'
+                        ? 'bg-[#F4607B]/12 text-[#F4607B]'
+                        : 'hover:bg-[#594EAD]/10 text-[#594EAD]'
                     }`}
                   >
                     <span className="truncate">{ex.name}</span>
-                    {selected && <Check className="w-4 h-4 shrink-0 text-[#F26B4F]" />}
+                    {selected && <Check className="w-4 h-4 shrink-0 text-[#F4607B]" />}
                   </button>
                 );
               })}
@@ -461,8 +461,8 @@ export const MinimalViolinPractice: React.FC = () => {
                   data-bow-direction={activeStep.bow}
                   className={`px-3 py-1 rounded-full text-xs font-black border flex items-center gap-1.5 ${
                     activeStep.bow === 'down'
-                      ? 'bg-[#F26B4F]/25 border-[#F26B4F]/70 text-white'
-                      : 'bg-[#FFF1A8]/20 border-[#FFF1A8]/70 text-[#FFF1A8]'
+                      ? 'bg-[#F4607B]/25 border-[#F4607B]/70 text-white'
+                      : 'bg-[#F6D781]/20 border-[#F6D781]/70 text-[#F6D781]'
                   }`}
                 >
                   <span className="font-mono text-sm leading-none">
@@ -492,7 +492,7 @@ export const MinimalViolinPractice: React.FC = () => {
                   className={`px-2.5 py-1 rounded-full text-xs font-black transition-all cursor-pointer flex items-center gap-1 ${
                     isActive
                       ? 'bg-[#0EA5E9] text-white border border-[#BAE6FD] scale-105 shadow-[0_0_14px_rgba(14,165,233,0.75)]'
-                      : 'bg-[#F26B4F]/85 text-white border border-white/25 hover:bg-[#F26B4F]'
+                      : 'bg-[#F4607B]/85 text-white border border-white/25 hover:bg-[#F4607B]'
                   }`}
                 >
                   <span>{st.noteLabel}</span>
@@ -607,11 +607,11 @@ export const MinimalViolinPractice: React.FC = () => {
                               className={`relative z-10 px-2 py-1 rounded-full text-[10px] sm:text-xs font-black flex items-center gap-1 transition-all ${
                                 isActivePos
                                   ? 'bg-[#0EA5E9] text-white border border-[#BAE6FD] scale-110 shadow-[0_0_16px_rgba(14,165,233,0.9)]'
-                                  : 'bg-[#F26B4F] text-white border border-white/80'
+                                  : 'bg-[#F4607B] text-white border border-white/80'
                               }`}
                             >
                               <span>{pos.shortNote}</span>
-                              <span className="px-1 rounded-full bg-black/30 text-[9px] text-[#FFF1A8]">
+                              <span className="px-1 rounded-full bg-black/30 text-[9px] text-[#F6D781]">
                                 {finger}
                               </span>
                             </span>
@@ -619,8 +619,8 @@ export const MinimalViolinPractice: React.FC = () => {
                             <span
                               className={`relative z-10 px-1.5 py-0.5 rounded-full text-[9px] font-bold transition-opacity ${
                                 isTapped
-                                  ? 'opacity-100 bg-white text-[#183B63]'
-                                  : 'opacity-0 group-hover:opacity-75 bg-white/80 text-[#183B63]'
+                                  ? 'opacity-100 bg-white text-[#594EAD]'
+                                  : 'opacity-0 group-hover:opacity-75 bg-white/80 text-[#594EAD]'
                               }`}
                             >
                               {pos.shortNote}
@@ -644,7 +644,7 @@ export const MinimalViolinPractice: React.FC = () => {
             onClick={handlePlayPause}
             className="px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-white flex items-center gap-2 cursor-pointer shadow-md transition-transform hover:scale-[1.02]"
             style={{
-              background: isPlaying ? '#183B63' : '#F26B4F',
+              background: isPlaying ? '#594EAD' : '#F4607B',
               boxShadow: isPlaying
                 ? '0 4px 14px rgba(89, 78, 173, 0.45)'
                 : '0 4px 14px rgba(244, 96, 123, 0.45)',
@@ -675,7 +675,7 @@ export const MinimalViolinPractice: React.FC = () => {
             </button>
             <span
               data-testid="violin-tempo-value"
-              className="font-mono font-black min-w-[58px] text-center text-[#FFF1A8]"
+              className="font-mono font-black min-w-[58px] text-center text-[#F6D781]"
             >
               {tempoBpm} BPM
             </span>

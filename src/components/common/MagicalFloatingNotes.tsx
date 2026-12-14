@@ -27,12 +27,12 @@ export const MagicalFloatingNotes: React.FC<MagicalFloatingNotesProps> = ({
 }) => {
   const symbols = ['♪', '♫', '♩', '♬', '✧', '★', '✨'];
   const colors = [
-    '#F26B4F', // Dusty Red
-    '#F26B4F', // Dreamcicle
-    '#FFF1A8', // Dandelion
-    '#79C9A5', // Spring Green
-    '#79C9A5', // Blue Lagoon
-    '#183B63', // Plum Purple
+    '#F4607B', // Dusty Red
+    '#F4607B', // Dreamcicle
+    '#F6D781', // Dandelion
+    '#78C681', // Spring Green
+    '#78C681', // Blue Lagoon
+    '#594EAD', // Plum Purple
   ];
 
   const items = useMemo<FloatingItem[]>(() => {

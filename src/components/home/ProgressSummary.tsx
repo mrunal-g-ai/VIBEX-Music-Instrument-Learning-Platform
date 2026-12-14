@@ -36,7 +36,7 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
     <section aria-label="Your progress" className="h-full">
       {/* ─── MOBILE & TABLET (< xl): Bold Dark-Plum Heading + 3 Reusable Pastel Clay Tiles ─── */}
       <div className="xl:hidden">
-        <h2 className="text-[16px] sm:text-[18px] font-black text-[#183B63] tracking-tight mb-2.5 sm:mb-3 px-0.5">
+        <h2 className="text-[16px] sm:text-[18px] font-black text-[#594EAD] tracking-tight mb-2.5 sm:mb-3 px-0.5">
           Your Progress
         </h2>
 
@@ -69,7 +69,7 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
             '0 14px 32px rgba(89, 78, 173, 0.13), 0 2px 6px rgba(89, 78, 173, 0.06), inset 0 2px 0 rgba(255, 255, 255, 1)',
         }}
       >
-        <h2 className="text-xl font-black tracking-tight text-[#183B63]">
+        <h2 className="text-xl font-black tracking-tight text-[#594EAD]">
           Your Progress
         </h2>
 
@@ -85,8 +85,8 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
             >
               <defs>
                 <linearGradient id="vibexProgressRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#F26B4F" />
-                  <stop offset="100%" stopColor="#F26B4F" />
+                  <stop offset="0%" stopColor="#F4607B" />
+                  <stop offset="100%" stopColor="#F4607B" />
                 </linearGradient>
               </defs>
               <circle
@@ -111,7 +111,7 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-2xl font-black text-[#183B63] leading-none tabular-nums">
+              <span className="text-2xl font-black text-[#594EAD] leading-none tabular-nums">
                 {safePercent}%
               </span>
               <span className="text-[11px] font-bold text-[#625B84] mt-1">
@@ -124,10 +124,10 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
           <div className="flex-1 min-w-0 flex flex-col gap-2.5">
             <div className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-xl bg-[#FFF0EC] flex items-center justify-center shrink-0">
-                <Flame className="w-4 h-4 text-[#F26B4F]" strokeWidth={2.5} />
+                <Flame className="w-4 h-4 text-[#F4607B]" strokeWidth={2.5} />
               </span>
               <div className="min-w-0 flex items-baseline gap-1.5">
-                <span className="text-[15px] font-black text-[#183B63] tabular-nums">
+                <span className="text-[15px] font-black text-[#594EAD] tabular-nums">
                   {safeStreak}
                 </span>
                 <span className="text-xs font-bold text-[#625B84] truncate">
@@ -138,10 +138,10 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
 
             <div className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-xl bg-[#EBF5FF] flex items-center justify-center shrink-0">
-                <Clock className="w-4 h-4 text-[#79C9A5]" strokeWidth={2.5} />
+                <Clock className="w-4 h-4 text-[#78C681]" strokeWidth={2.5} />
               </span>
               <div className="min-w-0 flex items-baseline gap-1.5">
-                <span className="text-[15px] font-black text-[#183B63] tabular-nums">
+                <span className="text-[15px] font-black text-[#594EAD] tabular-nums">
                   {safeMinutes}
                 </span>
                 <span className="text-xs font-bold text-[#625B84] truncate">
@@ -155,7 +155,7 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
                 <CheckCircle2 className="w-4 h-4 text-[#58B064]" strokeWidth={2.5} />
               </span>
               <div className="min-w-0 flex items-baseline gap-1.5">
-                <span className="text-[15px] font-black text-[#183B63] tabular-nums">
+                <span className="text-[15px] font-black text-[#594EAD] tabular-nums">
                   {safeLessons}
                 </span>
                 <span className="text-xs font-bold text-[#625B84] truncate">

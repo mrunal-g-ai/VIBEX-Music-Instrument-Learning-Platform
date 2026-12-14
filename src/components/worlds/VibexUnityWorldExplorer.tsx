@@ -15,8 +15,8 @@
  * persisted scroll position, and compact lesson preview popup / mobile bottom sheet.
  *
  * Official 6-Colour VIBEX Palette:
- * Dusty Red #F26B4F | Dreamcicle #F26B4F | Dandelion #FFF1A8
- * Spring Green #79C9A5 | Blue Lagoon #79C9A5 | Plum Purple #183B63
+ * Dusty Red #F4607B | Dreamcicle #F4607B | Dandelion #F6D781
+ * Spring Green #78C681 | Blue Lagoon #78C681 | Plum Purple #594EAD
  */
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
@@ -104,7 +104,7 @@ const WORLDS: WorldVisualTheme[] = [
     mentorName: 'Vibe',
     mentorCheer: "Let's play!",
     icon: '🎹',
-    ribbonGradient: 'linear-gradient(135deg, #F26B4F 0%, #183B63 100%)',
+    ribbonGradient: 'linear-gradient(135deg, #F4607B 0%, #594EAD 100%)',
     mistTint: 'rgba(255, 241, 228, 0.56)',
     fallbackBackdrop: '#4E5B8C',
   },
@@ -128,7 +128,7 @@ const WORLDS: WorldVisualTheme[] = [
     mentorName: 'Vibe',
     mentorCheer: 'Your turn!',
     icon: '🎸',
-    ribbonGradient: 'linear-gradient(135deg, #79C9A5 0%, #79C9A5 100%)',
+    ribbonGradient: 'linear-gradient(135deg, #78C681 0%, #78C681 100%)',
     mistTint: 'rgba(255, 246, 218, 0.54)',
     fallbackBackdrop: '#3D6B59',
   },
@@ -152,7 +152,7 @@ const WORLDS: WorldVisualTheme[] = [
     mentorName: 'Echo',
     mentorCheer: "Let's play!",
     icon: '🎻',
-    ribbonGradient: 'linear-gradient(135deg, #183B63 0%, #79C9A5 100%)',
+    ribbonGradient: 'linear-gradient(135deg, #594EAD 0%, #78C681 100%)',
     mistTint: 'rgba(244, 236, 255, 0.56)',
     fallbackBackdrop: '#4B4C86',
   },
@@ -176,7 +176,7 @@ const WORLDS: WorldVisualTheme[] = [
     mentorName: 'Echo',
     mentorCheer: 'Your turn!',
     icon: '🪈',
-    ribbonGradient: 'linear-gradient(135deg, #79C9A5 0%, #79C9A5 100%)',
+    ribbonGradient: 'linear-gradient(135deg, #78C681 0%, #78C681 100%)',
     mistTint: 'rgba(232, 250, 248, 0.56)',
     fallbackBackdrop: '#3B6F82',
   },
@@ -312,7 +312,7 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
 
     const discStyle: React.CSSProperties = isCompleted
       ? {
-          background: 'linear-gradient(160deg, #FFF2BC 0%, #FFF1A8 42%, #F26B4F 100%)',
+          background: 'linear-gradient(160deg, #FFF2BC 0%, #F6D781 42%, #F4607B 100%)',
           borderTop: '2.5px solid #FFFDF2',
           borderLeft: '2.5px solid #FBE3A1',
           borderRight: '2.5px solid #F9AE8B',
@@ -323,7 +323,7 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
         }
       : isInProgress
       ? {
-          background: 'linear-gradient(155deg, #86C8FF 0%, #79C9A5 48%, #183B63 100%)',
+          background: 'linear-gradient(155deg, #86C8FF 0%, #78C681 48%, #594EAD 100%)',
           borderTop: '2.5px solid #FFFFFF',
           borderLeft: '2.5px solid #C5E4FF',
           borderRight: '2.5px solid #8D84DA',
@@ -334,7 +334,7 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
         }
       : isAvailable || isCurrentActive
       ? {
-          background: 'linear-gradient(155deg, #FF839B 0%, #F26B4F 48%, #F26B4F 100%)',
+          background: 'linear-gradient(155deg, #FF839B 0%, #F4607B 48%, #F4607B 100%)',
           borderTop: '3px solid #FFFFFF',
           borderLeft: '2.5px solid #FFD3DC',
           borderRight: '2.5px solid #FFBDA8',
@@ -900,7 +900,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
             color: '#FFFFFF',
           }}
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#FFF1A8] shrink-0" />
+          <Sparkles className="w-3.5 h-3.5 text-[#F6D781] shrink-0" />
           <span className="text-xs font-extrabold truncate">{statusToast}</span>
         </div>
       )}
@@ -1083,7 +1083,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   <path
                     d={unlockedTrailD}
                     fill="none"
-                    stroke="#F26B4F"
+                    stroke="#F4607B"
                     strokeWidth="5.5"
                     strokeDasharray="3 15"
                     strokeLinecap="round"
@@ -1167,7 +1167,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
             className="relative w-full max-w-md rounded-[28px] p-5 sm:p-6 flex flex-col gap-4 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 max-h-[88dvh] overflow-y-auto"
             style={{
               background: 'linear-gradient(180deg, #FFFBF7 0%, #F5F1FF 100%)',
-              color: '#183B63',
+              color: '#594EAD',
               border: '2px solid #FFFFFF',
               boxShadow:
                 '0 24px 54px rgba(34, 22, 78, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.96)',
@@ -1175,7 +1175,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
             onClick={(e) => e.stopPropagation()}
           >
             {/* Mobile Sheet Drag Handle Accent */}
-            <div className="sm:hidden w-10 h-1 rounded-full bg-[#183B63]/25 mx-auto -mt-1.5" />
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#594EAD]/25 mx-auto -mt-1.5" />
 
             {/* Close Button */}
             <button
@@ -1184,7 +1184,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer"
               style={{
                 background: '#EDE8FA',
-                color: '#183B63',
+                color: '#594EAD',
                 border: '1px solid rgba(89, 78, 173, 0.2)',
               }}
               aria-label="Close lesson preview"
@@ -1199,22 +1199,22 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                 style={
                   previewNode.status === 'completed'
                     ? {
-                        background: 'linear-gradient(155deg, #FFF0B3, #FFF1A8, #F26B4F)',
+                        background: 'linear-gradient(155deg, #FFF0B3, #F6D781, #F4607B)',
                         border: '3px solid #FFFFFF',
                         borderBottom: '5px solid #B86B2B',
                         boxShadow: '0 6px 16px rgba(246,215,129,0.55)',
-                        color: '#183B63',
+                        color: '#594EAD',
                       }
                     : previewNode.status === 'in_progress'
                     ? {
-                        background: 'linear-gradient(155deg, #79C9A5, #183B63)',
+                        background: 'linear-gradient(155deg, #78C681, #594EAD)',
                         border: '3px solid #FFFFFF',
                         borderBottom: '5px solid #365E99',
                         boxShadow: '0 6px 16px rgba(90,154,214,0.55)',
                         color: '#FFFFFF',
                       }
                     : {
-                        background: 'linear-gradient(155deg, #F26B4F, #F26B4F)',
+                        background: 'linear-gradient(155deg, #F4607B, #F4607B)',
                         border: '3px solid #FFFFFF',
                         borderBottom: '5px solid #B8294A',
                         boxShadow: '0 6px 16px rgba(244,96,123,0.48)',
@@ -1229,13 +1229,13 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span
                     className="text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-full"
-                    style={{ background: '#EDE8FA', color: '#183B63' }}
+                    style={{ background: '#EDE8FA', color: '#594EAD' }}
                   >
                     Lesson {previewNode.lessonNumber} · {previewNode.actLabel}
                   </span>
                   <span
                     className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full"
-                    style={{ background: 'rgba(90, 154, 214, 0.14)', color: '#79C9A5' }}
+                    style={{ background: 'rgba(90, 154, 214, 0.14)', color: '#78C681' }}
                   >
                     {activeWorld.worldName}
                   </span>
@@ -1244,14 +1244,14 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                       className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full flex items-center gap-1"
                       style={{ background: 'rgba(120,198,129,0.22)', color: '#2B6E34' }}
                     >
-                      <CheckCircle2 className="w-3 h-3 text-[#79C9A5]" />
+                      <CheckCircle2 className="w-3 h-3 text-[#78C681]" />
                       Completed
                     </span>
                   )}
                   {previewNode.status === 'in_progress' && (
                     <span
                       className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full text-white"
-                      style={{ background: '#79C9A5' }}
+                      style={{ background: '#78C681' }}
                     >
                       In Progress
                     </span>
@@ -1259,19 +1259,19 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   {previewNode.isBoss && (
                     <span
                       className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-full"
-                      style={{ background: 'rgba(246,215,129,0.45)', color: '#183B63' }}
+                      style={{ background: 'rgba(246,215,129,0.45)', color: '#594EAD' }}
                     >
                       ★ Milestone
                     </span>
                   )}
                 </div>
-                <h2 className="text-lg font-black mt-1 leading-snug text-[#183B63]">
+                <h2 className="text-lg font-black mt-1 leading-snug text-[#594EAD]">
                   {previewNode.lesson.title}
                 </h2>
               </div>
             </div>
 
-            <p className="text-xs font-medium leading-relaxed text-[#183B63]/85">
+            <p className="text-xs font-medium leading-relaxed text-[#594EAD]/85">
               {previewNode.lesson.subtitle}
             </p>
 
@@ -1284,17 +1284,17 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                 boxShadow: 'inset 0 2px 5px rgba(89, 78, 173, 0.06)',
               }}
             >
-              <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#183B63]">
-                <Target className="w-3.5 h-3.5 text-[#F26B4F]" />
+              <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#594EAD]">
+                <Target className="w-3.5 h-3.5 text-[#F4607B]" />
                 <span>Lesson Focus & Objective</span>
               </div>
               <ul className="flex flex-col gap-1">
                 {previewObjectives.map((obj, idx) => (
                   <li
                     key={idx}
-                    className="text-xs font-semibold text-[#183B63] flex items-start gap-2"
+                    className="text-xs font-semibold text-[#594EAD] flex items-start gap-2"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#79C9A5] mt-1.5 shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#78C681] mt-1.5 shrink-0" />
                     <span>{obj}</span>
                   </li>
                 ))}
@@ -1311,8 +1311,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   boxShadow: '0 3px 10px rgba(89, 78, 173, 0.08)',
                 }}
               >
-                <Clock className="w-4 h-4 text-[#79C9A5]" />
-                <span className="font-mono text-[11px] font-extrabold text-[#183B63]">
+                <Clock className="w-4 h-4 text-[#78C681]" />
+                <span className="font-mono text-[11px] font-extrabold text-[#594EAD]">
                   {previewNode.lesson.durationMinutes} min
                 </span>
               </div>
@@ -1324,8 +1324,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   boxShadow: '0 3px 10px rgba(89, 78, 173, 0.08)',
                 }}
               >
-                <Sparkles className="w-4 h-4 text-[#79C9A5]" />
-                <span className="font-mono text-[11px] font-extrabold text-[#183B63]">
+                <Sparkles className="w-4 h-4 text-[#78C681]" />
+                <span className="font-mono text-[11px] font-extrabold text-[#594EAD]">
                   +{previewNode.lesson.xpReward} XP
                 </span>
               </div>
@@ -1337,8 +1337,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   boxShadow: '0 3px 10px rgba(89, 78, 173, 0.08)',
                 }}
               >
-                <Star className="w-4 h-4 fill-[#FFF1A8] text-[#F26B4F]" />
-                <span className="font-mono text-[11px] font-extrabold text-[#183B63]">
+                <Star className="w-4 h-4 fill-[#F6D781] text-[#F4607B]" />
+                <span className="font-mono text-[11px] font-extrabold text-[#594EAD]">
                   {previewNode.stars}/3 Stars
                 </span>
               </div>
@@ -1363,10 +1363,10 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                 />
               </div>
               <div className="text-xs leading-relaxed min-w-0">
-                <span className="font-black block text-[#183B63]">
+                <span className="font-black block text-[#594EAD]">
                   {activeWorld.mentorName} · {activeWorld.shortLabel} Mentor
                 </span>
-                <span className="text-[#183B63]/85 font-medium">
+                <span className="text-[#594EAD]/85 font-medium">
                   {previewNode.lesson.mentorDialogue ||
                     `Focus on ${previewNode.lesson.concept} at a relaxed tempo.`}
                 </span>
@@ -1382,8 +1382,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                 style={{
                   background:
                     previewNode.status === 'in_progress'
-                      ? 'linear-gradient(135deg, #79C9A5 0%, #183B63 100%)'
-                      : 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
+                      ? 'linear-gradient(135deg, #78C681 0%, #594EAD 100%)'
+                      : 'linear-gradient(135deg, #F4607B 0%, #F4607B 100%)',
                   boxShadow:
                     previewNode.status === 'in_progress'
                       ? '0 5px 0 #365E99, 0 8px 20px rgba(90, 154, 214, 0.48)'
@@ -1419,12 +1419,12 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   className="py-3.5 px-4 rounded-2xl font-extrabold text-xs flex items-center justify-center gap-1.5 transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer"
                   style={{
                     background: '#EDE8FA',
-                    color: '#183B63',
+                    color: '#594EAD',
                     border: '1.5px solid rgba(89, 78, 173, 0.22)',
                   }}
                   title="Practice independently in Practice Studio"
                 >
-                  <Zap className="w-4 h-4 text-[#F26B4F]" />
+                  <Zap className="w-4 h-4 text-[#F4607B]" />
                   <span>Practice</span>
                 </button>
               )}

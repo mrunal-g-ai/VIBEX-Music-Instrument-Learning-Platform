@@ -20,13 +20,14 @@ import {
 } from '../src/services/unityWorldBridge';
 
 describe('VIBEX — Four Empty Interactive Musical Worlds & Unity C# Architecture', () => {
-  it('should define the exact official five-colour VIBEX palette', () => {
-    assert.strictEqual(VIBEX_SIX_COLOR_SWATCHES.length, 5);
-    assert.strictEqual(VIBEX_OFFICIAL_COLORS.coralOrange, '#F26B4F');
-    assert.strictEqual(VIBEX_OFFICIAL_COLORS.mintGreen, '#79C9A5');
-    assert.strictEqual(VIBEX_OFFICIAL_COLORS.deepNavy, '#183B63');
-    assert.strictEqual(VIBEX_OFFICIAL_COLORS.lemonCream, '#FFF1A8');
-    assert.strictEqual(VIBEX_OFFICIAL_COLORS.plumPink, '#A83F73');
+  it('should define the exact official six-colour VIBEX palette', () => {
+    assert.strictEqual(VIBEX_SIX_COLOR_SWATCHES.length, 6);
+    assert.strictEqual(VIBEX_OFFICIAL_COLORS.dustyRed, '#F4607B');
+    assert.strictEqual(VIBEX_OFFICIAL_COLORS.dreamcicle, '#F99E85');
+    assert.strictEqual(VIBEX_OFFICIAL_COLORS.dandelion, '#F6D781');
+    assert.strictEqual(VIBEX_OFFICIAL_COLORS.springGreen, '#78C681');
+    assert.strictEqual(VIBEX_OFFICIAL_COLORS.blueLagoon, '#5A9AD6');
+    assert.strictEqual(VIBEX_OFFICIAL_COLORS.plumPurple, '#594EAD');
   });
 
   it('should define all four distinct empty musical worlds with strict mentor assignments', () => {

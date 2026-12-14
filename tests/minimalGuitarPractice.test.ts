@@ -214,7 +214,7 @@ test('Minimal Guitar Practice keeps notes pink by default, highlights active pla
   assert.ok(uiSrc.includes('Select Exercise'));
   assert.ok(uiSrc.includes('Pause'));
   assert.ok(uiSrc.includes('Play'));
-  assert.ok(uiSrc.includes('#F26B4F'));
+  assert.ok(uiSrc.includes('#F4607B'));
   assert.ok(uiSrc.includes('#0EA5E9'));
   assert.ok(uiSrc.includes('hasStartedPlayback'));
   assert.ok(uiSrc.includes('vibex-active-note-glow'));
@@ -226,7 +226,7 @@ test('Minimal Guitar Practice keeps notes pink by default, highlights active pla
   assert.ok(!uiSrc.includes('guitar-current-target'));
   assert.ok(!uiSrc.includes('guitar-next-target'));
   assert.ok(!uiSrc.includes('Active Note (Glow)'));
-  assert.ok(!uiSrc.includes('#79C9A5'));
+  assert.ok(!uiSrc.includes('#78C681'));
   assert.ok(!uiSrc.includes('#5E4FA2'));
   assert.ok(!uiSrc.includes("markerKind === 'next'"));
   assert.ok(!uiSrc.includes("markerKind === 'completed'"));

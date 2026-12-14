@@ -241,8 +241,8 @@ export const OfficialMentorSprite: React.FC<OfficialMentorSpriteProps> = ({
   if (fallbackLevel === 2) {
     const gradient =
       mentor === 'vibe'
-        ? 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)'
-        : 'linear-gradient(135deg, #79C9A5 0%, #183B63 100%)';
+        ? 'linear-gradient(135deg, #F4607B 0%, #F4607B 100%)'
+        : 'linear-gradient(135deg, #78C681 0%, #594EAD 100%)';
 
     return (
       <div

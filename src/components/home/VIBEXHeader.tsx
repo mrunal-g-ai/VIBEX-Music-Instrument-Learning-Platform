@@ -113,7 +113,7 @@ export const VIBEXHeader: React.FC<VIBEXHeaderProps> = ({
               aria-hidden="true"
               className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full"
               style={{
-                background: '#F26B4F',
+                background: '#F4607B',
                 border: '2px solid #FFFFFF',
               }}
             />
@@ -127,7 +127,7 @@ export const VIBEXHeader: React.FC<VIBEXHeaderProps> = ({
           onClick={onNavigateToProfile}
           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden flex items-center justify-center font-black text-sm text-white transition-transform hover:scale-105 active:scale-95 cursor-pointer"
           style={{
-            background: 'linear-gradient(135deg, #F26B4F 0%, #183B63 100%)',
+            background: 'linear-gradient(135deg, #F4607B 0%, #594EAD 100%)',
             border: '2.5px solid rgba(255, 255, 255, 0.94)',
             boxShadow: '0 6px 18px rgba(45, 30, 98, 0.28)',
           }}
@@ -149,7 +149,7 @@ export const VIBEXHeader: React.FC<VIBEXHeaderProps> = ({
           <div
             role="dialog"
             aria-label="Notifications and practice tips"
-            className="absolute right-0 top-full mt-2.5 w-[290px] sm:w-80 rounded-[24px] bg-[#FFFDFE]/98 text-[#183B63] p-4 border border-white z-50"
+            className="absolute right-0 top-full mt-2.5 w-[290px] sm:w-80 rounded-[24px] bg-[#FFFDFE]/98 text-[#594EAD] p-4 border border-white z-50"
             style={{
               boxShadow:
                 '0 18px 42px rgba(45, 38, 84, 0.28), inset 0 2px 0 rgba(255, 255, 255, 1)',
@@ -157,8 +157,8 @@ export const VIBEXHeader: React.FC<VIBEXHeaderProps> = ({
           >
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#F26B4F]" />
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#183B63]">
+                <Sparkles className="w-4 h-4 text-[#F4607B]" />
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[#594EAD]">
                   Updates &amp; Tips
                 </span>
               </div>
@@ -166,7 +166,7 @@ export const VIBEXHeader: React.FC<VIBEXHeaderProps> = ({
                 type="button"
                 aria-label="Close notifications"
                 onClick={() => setShowNotifications(false)}
-                className="w-6 h-6 rounded-full bg-[#183B63]/10 hover:bg-[#183B63]/20 flex items-center justify-center text-[#183B63] cursor-pointer"
+                className="w-6 h-6 rounded-full bg-[#594EAD]/10 hover:bg-[#594EAD]/20 flex items-center justify-center text-[#594EAD] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -184,7 +184,7 @@ export const VIBEXHeader: React.FC<VIBEXHeaderProps> = ({
                       style={{ backgroundColor: item.accent }}
                     />
                     <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-[#183B63] leading-snug">
+                      <p className="text-xs font-extrabold text-[#594EAD] leading-snug">
                         {item.title}
                       </p>
                       <p className="text-[11px] font-medium text-[#625B84] leading-snug mt-0.5">
@@ -199,7 +199,7 @@ export const VIBEXHeader: React.FC<VIBEXHeaderProps> = ({
                         setShowNotifications(false);
                         item.onAction?.();
                       }}
-                      className="text-[11px] font-extrabold text-[#F26B4F] hover:underline shrink-0 cursor-pointer pt-0.5"
+                      className="text-[11px] font-extrabold text-[#F4607B] hover:underline shrink-0 cursor-pointer pt-0.5"
                     >
                       {item.actionLabel}
                     </button>

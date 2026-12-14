@@ -43,13 +43,13 @@ export const SongSectionTimeline: React.FC<SongSectionTimelineProps> = ({
         const isVisuallyLocked = !isCompleted && !isActive && idx > Math.max(2, highestDone + 2);
 
         let pillClass =
-          'bg-[#183B63]/80 text-white/90 border border-white/15 hover:bg-[#6E60CA]';
+          'bg-[#594EAD]/80 text-white/90 border border-white/15 hover:bg-[#6E60CA]';
         if (isCompleted) {
           pillClass =
-            'bg-gradient-to-r from-[#F26B4F] to-[#EE538D] text-white border border-pink-300/40 shadow-[0_0_16px_rgba(244,96,123,0.45)]';
+            'bg-gradient-to-r from-[#F4607B] to-[#EE538D] text-white border border-pink-300/40 shadow-[0_0_16px_rgba(244,96,123,0.45)]';
         } else if (isActive) {
           pillClass =
-            'bg-gradient-to-r from-[#FFE3B3] via-[#F9C694] to-[#F26B4F] text-[#4E1F47] border border-white/60 shadow-[0_0_20px_rgba(249,158,133,0.6)]';
+            'bg-gradient-to-r from-[#FFE3B3] via-[#F9C694] to-[#F4607B] text-[#4E1F47] border border-white/60 shadow-[0_0_20px_rgba(249,158,133,0.6)]';
         } else if (isVisuallyLocked) {
           pillClass =
             'bg-[#392878]/85 text-white/65 border border-white/10 hover:bg-[#4B3696]/90';
@@ -62,8 +62,8 @@ export const SongSectionTimeline: React.FC<SongSectionTimelineProps> = ({
                 aria-hidden="true"
                 className={`h-[3px] w-4 sm:w-7 shrink-0 rounded-full transition-colors ${
                   idx <= highestDone + 1 || isActive
-                    ? 'bg-gradient-to-r from-[#F26B4F] to-[#F26B4F]'
-                    : 'bg-[#183B63]/55'
+                    ? 'bg-gradient-to-r from-[#F4607B] to-[#F4607B]'
+                    : 'bg-[#594EAD]/55'
                 }`}
               />
             )}

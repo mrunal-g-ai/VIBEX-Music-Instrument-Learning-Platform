@@ -34,7 +34,7 @@ export const INSTRUMENT_PREFERENCE_LIST: InstrumentPreferenceMeta[] = [
     mentorId: 'vibe',
     mentorName: 'Vibe',
     emoji: '🎹',
-    accentHex: '#F26B4F',
+    accentHex: '#F4607B',
     description: 'Learn keys, harmony, melodies & falling-note piano rolls.',
   },
   {
@@ -44,7 +44,7 @@ export const INSTRUMENT_PREFERENCE_LIST: InstrumentPreferenceMeta[] = [
     mentorId: 'vibe',
     mentorName: 'Vibe',
     emoji: '🎸',
-    accentHex: '#F26B4F',
+    accentHex: '#F4607B',
     description: 'Master chords, strumming rhythms & 6-string tablature.',
   },
   {
@@ -54,7 +54,7 @@ export const INSTRUMENT_PREFERENCE_LIST: InstrumentPreferenceMeta[] = [
     mentorId: 'echo',
     mentorName: 'Echo',
     emoji: '🎻',
-    accentHex: '#183B63',
+    accentHex: '#594EAD',
     description: 'Develop bowing technique, intonation & treble notation.',
   },
   {
@@ -64,7 +64,7 @@ export const INSTRUMENT_PREFERENCE_LIST: InstrumentPreferenceMeta[] = [
     mentorId: 'echo',
     mentorName: 'Echo',
     emoji: '🪈',
-    accentHex: '#79C9A5',
+    accentHex: '#78C681',
     description: 'Explore breath control, ragas & 6-hole bamboo swaras.',
   },
 ];

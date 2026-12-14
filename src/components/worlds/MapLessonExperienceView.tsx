@@ -108,7 +108,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
               onClick={onBackToMap}
               className="clay-btn-neutral px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 cursor-pointer"
             >
-              <ArrowLeft className="w-4 h-4 text-[#183B63]" />
+              <ArrowLeft className="w-4 h-4 text-[#594EAD]" />
               <span>Back to {theme.kingdomName}</span>
             </button>
 
@@ -118,7 +118,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                 style={{
                   backgroundColor: p.bgSurface,
                   borderColor: p.borderSubtle,
-                  color: '#183B63',
+                  color: '#594EAD',
                 }}
               >
                 Lesson {node.lessonNumber} of {totalLessons} · {lesson.actName || node.actLabel}
@@ -137,7 +137,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                 onClick={onNavigateToPractice}
                 className="clay-btn-secondary px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
-                <Zap className="w-3.5 h-3.5 text-[#FFF1A8]" />
+                <Zap className="w-3.5 h-3.5 text-[#F6D781]" />
                 <span>Practice Studio</span>
               </button>
             </div>
@@ -253,7 +253,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
             onClick={onBackToMap}
             className="clay-btn-neutral px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4 text-[#183B63]" />
+            <ArrowLeft className="w-4 h-4 text-[#594EAD]" />
             <span>Back to {theme.kingdomName}</span>
           </button>
 
@@ -263,19 +263,19 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
               style={{
                 backgroundColor: p.bgSurface,
                 borderColor: p.borderSubtle,
-                color: '#183B63',
+                color: '#594EAD',
               }}
             >
               Lesson {node.lessonNumber} of {totalLessons} · {theme.name}
             </span>
             <span
               className="px-2.5 py-1 rounded-full text-[10px] font-mono font-black uppercase"
-              style={{ backgroundColor: 'rgba(90, 154, 214, 0.16)', color: '#79C9A5' }}
+              style={{ backgroundColor: 'rgba(90, 154, 214, 0.16)', color: '#78C681' }}
             >
               {actDisplay} · {difficultyLabel}
             </span>
             {node.isBoss && (
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-black uppercase bg-[#183B63] text-white">
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-black uppercase bg-[#594EAD] text-white">
                 ★ Milestone
               </span>
             )}
@@ -293,25 +293,25 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-3 py-1 rounded-full text-[11px] font-mono font-black uppercase bg-[#F26B4F] text-white">
+                <span className="px-3 py-1 rounded-full text-[11px] font-mono font-black uppercase bg-[#F4607B] text-white">
                   Lesson {node.lessonNumber}
                 </span>
                 <span
                   className="clay-pill px-3 py-1 rounded-full text-[11px] font-mono font-bold flex items-center gap-1"
-                  style={{ backgroundColor: p.bgSurface, color: '#79C9A5' }}
+                  style={{ backgroundColor: p.bgSurface, color: '#78C681' }}
                 >
                   <Clock className="w-3.5 h-3.5" />
                   {node.lesson.durationMinutes} min
                 </span>
                 <span
                   className="clay-pill px-3 py-1 rounded-full text-[11px] font-mono font-bold flex items-center gap-1"
-                  style={{ backgroundColor: p.bgSurface, color: '#79C9A5' }}
+                  style={{ backgroundColor: p.bgSurface, color: '#78C681' }}
                 >
                   <Sparkles className="w-3.5 h-3.5" />+{node.lesson.xpReward} XP
                 </span>
                 <span
                   className="clay-pill px-3 py-1 rounded-full text-[11px] font-mono font-bold flex items-center gap-1"
-                  style={{ backgroundColor: p.bgSurface, color: '#183B63' }}
+                  style={{ backgroundColor: p.bgSurface, color: '#594EAD' }}
                 >
                   <Music className="w-3.5 h-3.5" />
                   {node.lesson.targetBpm} BPM
@@ -334,7 +334,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                 <span className="text-xs font-black block" style={{ color: p.textPrimary }}>
                   {theme.mentorName}
                 </span>
-                <span className="text-[11px] font-mono font-bold" style={{ color: '#F26B4F' }}>
+                <span className="text-[11px] font-mono font-bold" style={{ color: '#F4607B' }}>
                   {theme.mentorRole}
                 </span>
               </div>
@@ -346,7 +346,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
             className="clay-inset p-4 rounded-2xl text-xs sm:text-sm leading-relaxed font-medium"
             style={{ backgroundColor: p.bgSurface, color: p.textPrimary }}
           >
-            <span className="font-black text-[#183B63]">{theme.mentorName} says: </span>“
+            <span className="font-black text-[#594EAD]">{theme.mentorName} says: </span>“
             {node.lesson.mentorDialogue ||
               `Let's focus on ${node.lesson.concept}. Take your time with clean posture and relaxed motion!`}
             ”
@@ -359,12 +359,12 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
               style={{ backgroundColor: p.bgSurface, borderColor: p.borderSubtle }}
             >
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-black uppercase tracking-wider flex items-center gap-2 text-[#183B63]">
-                  <Video className="w-4 h-4 text-[#F26B4F]" />
+                <span className="text-xs font-black uppercase tracking-wider flex items-center gap-2 text-[#594EAD]">
+                  <Video className="w-4 h-4 text-[#F4607B]" />
                   <span>Instrument Demonstration</span>
                 </span>
                 {ped?.mediaStatus && (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#79C9A5]/15 text-[#79C9A5]">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#78C681]/15 text-[#78C681]">
                     {ped.mediaStatus === 'video_available'
                       ? 'Video Ready'
                       : ped.mediaStatus === 'interactive_synth_demo'
@@ -410,8 +410,8 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
             className="clay-card p-6 rounded-3xl border flex flex-col gap-3"
             style={{ backgroundColor: p.bgCard, borderColor: p.borderSubtle }}
           >
-            <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#183B63]">
-              <Target className="w-4 h-4 text-[#F26B4F]" />
+            <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#594EAD]">
+              <Target className="w-4 h-4 text-[#F4607B]" />
               <span>Learning Objective</span>
             </h2>
             <ul className="flex flex-col gap-2 text-xs sm:text-sm font-medium">
@@ -420,7 +420,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                   className="clay-inset p-3.5 rounded-2xl flex items-start gap-2.5"
                   style={{ backgroundColor: p.bgSurface }}
                 >
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#79C9A5]" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#78C681]" />
                   <span>{ped.learningObjective}</span>
                 </li>
               ) : null}
@@ -435,7 +435,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                     className="clay-inset p-3 rounded-2xl flex items-start gap-2.5"
                     style={{ backgroundColor: p.bgSurface }}
                   >
-                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#79C9A5]" />
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#78C681]" />
                     <span>{obj}</span>
                   </li>
                 ))}
@@ -446,8 +446,8 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
             className="clay-card p-6 rounded-3xl border flex flex-col gap-3"
             style={{ backgroundColor: p.bgCard, borderColor: p.borderSubtle }}
           >
-            <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#183B63]">
-              <BookOpen className="w-4 h-4 text-[#79C9A5]" />
+            <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#594EAD]">
+              <BookOpen className="w-4 h-4 text-[#78C681]" />
               <span>Core Musical Concept</span>
             </h2>
             <p className="text-xs sm:text-sm leading-relaxed font-medium" style={{ color: p.textSecondary }}>
@@ -463,14 +463,14 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                 className="clay-inset p-3.5 rounded-2xl mt-auto"
                 style={{ backgroundColor: p.bgSurface }}
               >
-                <span className="text-[11px] font-mono font-bold uppercase text-[#79C9A5] block mb-1">
+                <span className="text-[11px] font-mono font-bold uppercase text-[#78C681] block mb-1">
                   Diagram: {pm.diagram.title}
                 </span>
                 <p className="text-xs font-medium" style={{ color: p.textMuted }}>
                   {pm.diagram.caption}
                 </p>
                 {pm.diagram.asciiDiagram && (
-                  <pre className="mt-2 p-2.5 rounded-xl bg-[#F6F4FC] text-[11px] font-mono overflow-x-auto text-[#183B63]">
+                  <pre className="mt-2 p-2.5 rounded-xl bg-[#F6F4FC] text-[11px] font-mono overflow-x-auto text-[#594EAD]">
                     {pm.diagram.asciiDiagram}
                   </pre>
                 )}
@@ -484,8 +484,8 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
           className="clay-card p-6 rounded-3xl border flex flex-col gap-4"
           style={{ backgroundColor: p.bgCard, borderColor: p.borderSubtle }}
         >
-          <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#183B63]">
-            <Compass className="w-4 h-4 text-[#F26B4F]" />
+          <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#594EAD]">
+            <Compass className="w-4 h-4 text-[#F4607B]" />
             <span>Step-by-Step Explanation</span>
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -496,7 +496,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                 style={{ backgroundColor: p.bgSurface }}
               >
                 <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-[#79C9A5] text-white text-xs font-black flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-full bg-[#78C681] text-white text-xs font-black flex items-center justify-center shrink-0">
                     {step.stepNumber}
                   </span>
                   <h3 className="text-xs sm:text-sm font-black" style={{ color: p.textPrimary }}>
@@ -507,7 +507,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                   {step.instruction}
                 </p>
                 {step.cue && (
-                  <span className="text-[11px] font-bold text-[#79C9A5] mt-1">
+                  <span className="text-[11px] font-bold text-[#78C681] mt-1">
                     Cue: {step.cue}
                   </span>
                 )}
@@ -522,7 +522,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
             className="clay-card p-5 rounded-3xl border flex flex-col gap-2.5"
             style={{ backgroundColor: p.bgCard, borderColor: p.borderSubtle }}
           >
-            <h2 className="text-xs font-black uppercase tracking-wider flex items-center gap-2 text-[#F26B4F]">
+            <h2 className="text-xs font-black uppercase tracking-wider flex items-center gap-2 text-[#F4607B]">
               <Music className="w-4 h-4" />
               <span>Practical Exercise</span>
             </h2>
@@ -535,7 +535,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
             className="clay-card p-5 rounded-3xl border flex flex-col gap-2.5"
             style={{ backgroundColor: p.bgCard, borderColor: p.borderSubtle }}
           >
-            <h2 className="text-xs font-black uppercase tracking-wider flex items-center gap-2 text-[#79C9A5]">
+            <h2 className="text-xs font-black uppercase tracking-wider flex items-center gap-2 text-[#78C681]">
               <Sparkles className="w-4 h-4" />
               <span>Guided Practice</span>
             </h2>
@@ -549,7 +549,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
             className="clay-card p-5 rounded-3xl border flex flex-col gap-2.5"
             style={{ backgroundColor: p.bgCard, borderColor: p.borderSubtle }}
           >
-            <h2 className="text-xs font-black uppercase tracking-wider flex items-center gap-2 text-[#79C9A5]">
+            <h2 className="text-xs font-black uppercase tracking-wider flex items-center gap-2 text-[#78C681]">
               <Zap className="w-4 h-4" />
               <span>Independent Practice</span>
             </h2>
@@ -567,7 +567,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
               className="clay-card p-6 rounded-3xl border flex flex-col gap-3"
               style={{ backgroundColor: p.bgCard, borderColor: p.borderSubtle }}
             >
-              <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#F26B4F]">
+              <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#F4607B]">
                 <AlertTriangle className="w-4 h-4" />
                 <span>Common Mistakes & Corrections</span>
               </h2>
@@ -578,8 +578,8 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                     className="clay-inset p-3.5 rounded-2xl text-xs flex flex-col gap-1"
                     style={{ backgroundColor: p.bgSurface }}
                   >
-                    <span className="font-black text-[#F26B4F]">Mistake: {m.mistake}</span>
-                    <span className="font-semibold text-[#79C9A5]">Correction: {m.correction}</span>
+                    <span className="font-black text-[#F4607B]">Mistake: {m.mistake}</span>
+                    <span className="font-semibold text-[#78C681]">Correction: {m.correction}</span>
                   </div>
                 ))}
               </div>
@@ -590,15 +590,15 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
             className="clay-card p-6 rounded-3xl border flex flex-col gap-3"
             style={{ backgroundColor: p.bgCard, borderColor: p.borderSubtle }}
           >
-            <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#183B63]">
-              <Award className="w-4 h-4 text-[#FFF1A8]" />
+            <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#594EAD]">
+              <Award className="w-4 h-4 text-[#F6D781]" />
               <span>Completion Criteria & Recap</span>
             </h2>
             <div
               className="clay-inset p-3.5 rounded-2xl text-xs font-semibold flex items-start gap-2"
               style={{ backgroundColor: p.bgSurface }}
             >
-              <ClipboardCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#79C9A5]" />
+              <ClipboardCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#78C681]" />
               <span>
                 {ped?.completionCriteria ||
                   `Achieve at least ${node.lesson.passingAccuracy}% accuracy performing ${node.lesson.practiceTarget} at ${node.lesson.targetBpm} BPM.`}
@@ -616,7 +616,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                     className="clay-inset p-3 rounded-2xl flex items-start gap-2"
                     style={{ backgroundColor: p.bgSurface }}
                   >
-                    <Star className="w-3.5 h-3.5 shrink-0 mt-0.5 fill-current text-[#FFF1A8]" />
+                    <Star className="w-3.5 h-3.5 shrink-0 mt-0.5 fill-current text-[#F6D781]" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -630,12 +630,12 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
           style={{ backgroundColor: p.bgCard, borderColor: p.borderMedium }}
         >
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#183B63]">
-              <HelpCircle className="w-4 h-4 text-[#F26B4F]" />
+            <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2 text-[#594EAD]">
+              <HelpCircle className="w-4 h-4 text-[#F4607B]" />
               <span>Short Assessment</span>
             </h2>
             {(quizSubmitted || selfCheckConfirmed) && (
-              <span className="clay-pill px-3 py-1 rounded-full text-xs font-mono font-black bg-[#79C9A5]/20 text-[#183B63]">
+              <span className="clay-pill px-3 py-1 rounded-full text-xs font-mono font-black bg-[#78C681]/20 text-[#594EAD]">
                 Score: {earnedPreviewScore}% · {earnedPreviewStars}/3 Stars ★
               </span>
             )}
@@ -654,8 +654,8 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                 onClick={() => setSelfCheckConfirmed((prev) => !prev)}
                 className={`self-start px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all cursor-pointer ${
                   selfCheckConfirmed
-                    ? 'bg-[#79C9A5] text-white'
-                    : 'bg-[#EDE8FA] text-[#183B63] hover:bg-[#183B63] hover:text-white'
+                    ? 'bg-[#78C681] text-white'
+                    : 'bg-[#EDE8FA] text-[#594EAD] hover:bg-[#594EAD] hover:text-white'
                 }`}
               >
                 <CheckSquare className="w-4 h-4" />
@@ -694,13 +694,13 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                             className={`p-2.5 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
                               quizSubmitted
                                 ? isCorrect
-                                  ? 'bg-[#79C9A5]/25 border-[#79C9A5] text-[#183B63]'
+                                  ? 'bg-[#78C681]/25 border-[#78C681] text-[#594EAD]'
                                   : isPicked
-                                  ? 'bg-[#F26B4F]/20 border-[#F26B4F] text-[#183B63]'
+                                  ? 'bg-[#F4607B]/20 border-[#F4607B] text-[#594EAD]'
                                   : 'border-transparent opacity-60'
                                 : isPicked
-                                ? 'bg-[#183B63] text-white border-[#183B63]'
-                                : 'bg-[#F6F4FC] border-[#183B63]/15 text-[#183B63] hover:border-[#F26B4F]'
+                                ? 'bg-[#594EAD] text-white border-[#594EAD]'
+                                : 'bg-[#F6F4FC] border-[#594EAD]/15 text-[#594EAD] hover:border-[#F4607B]'
                             }`}
                           >
                             {opt}
@@ -709,7 +709,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
                       })}
                     </div>
                     {quizSubmitted && (
-                      <p className="text-[11px] font-semibold text-[#79C9A5] mt-1">
+                      <p className="text-[11px] font-semibold text-[#78C681] mt-1">
                         {q.explanation}
                       </p>
                     )}
@@ -760,7 +760,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
               onClick={onNavigateToPractice}
               className="clay-btn-secondary px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer"
             >
-              <Zap className="w-4 h-4 text-[#FFF1A8]" />
+              <Zap className="w-4 h-4 text-[#F6D781]" />
               <span>Practice Independently</span>
             </button>
           </div>

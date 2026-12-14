@@ -89,7 +89,7 @@ export const MentorHero: React.FC<MentorHeroProps> = ({
       className="relative w-full overflow-hidden"
       style={{
         background:
-          'linear-gradient(165deg, #183B63 0%, #7C66C8 46%, #B98EDD 76%, #F2BBD9 100%)',
+          'linear-gradient(165deg, #594EAD 0%, #7C66C8 46%, #B98EDD 76%, #F2BBD9 100%)',
       }}
     >
       {/* Subtle Magical Sky Sparkles & Floating White Musical Notes */}
@@ -125,7 +125,7 @@ export const MentorHero: React.FC<MentorHeroProps> = ({
           ♪
         </span>
         <span
-          className="hidden md:inline absolute top-[24%] right-[22%] text-[#FFF1A8]/80 text-lg font-bold"
+          className="hidden md:inline absolute top-[24%] right-[22%] text-[#F6D781]/80 text-lg font-bold"
           style={{ transform: 'rotate(8deg)' }}
         >
           ♫
@@ -133,7 +133,7 @@ export const MentorHero: React.FC<MentorHeroProps> = ({
 
         {/* Delicate 4-point sparkles */}
         <svg
-          className="absolute top-12 left-[32%] w-4 h-4 text-[#FFF1A8]/85"
+          className="absolute top-12 left-[32%] w-4 h-4 text-[#F6D781]/85"
           viewBox="0 0 24 24"
           fill="currentColor"
         >

@@ -41,12 +41,12 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({
       }`}
     >
       <div className="flex items-center gap-2">
-        <Target className="w-3.5 h-3.5 text-[#F26B4F]" />
+        <Target className="w-3.5 h-3.5 text-[#F4607B]" />
         <span className="font-bold">
           Practice{activeSection ? `: ${activeSection.name}` : ''}
         </span>
         {evaluation.hasRealInput && (
-          <span className="px-2 py-0.5 rounded-full bg-[#79C9A5]/20 text-[#9CF2A6] font-extrabold tabular-nums">
+          <span className="px-2 py-0.5 rounded-full bg-[#78C681]/20 text-[#9CF2A6] font-extrabold tabular-nums">
             {evaluation.correctCount} hit · {evaluation.timingWarnCount} timing · {Math.round(evaluation.accuracyPct)}%
           </span>
         )}
@@ -60,7 +60,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({
             onClick={() => onSpeedChange(spd)}
             className={`px-2 py-0.5 rounded-full font-bold transition-colors ${
               speedMultiplier === spd
-                ? 'bg-[#F26B4F] text-[#351742]'
+                ? 'bg-[#F4607B] text-[#351742]'
                 : 'bg-white/12 text-white/85 hover:bg-white/22'
             }`}
           >
@@ -73,7 +73,7 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({
           onClick={onToggleLoop}
           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold transition-colors ${
             loopSection
-              ? 'bg-[#F26B4F] text-white'
+              ? 'bg-[#F4607B] text-white'
               : 'bg-white/12 text-white/85 hover:bg-white/22'
           }`}
         >
@@ -86,8 +86,8 @@ export const PracticeMode: React.FC<PracticeModeProps> = ({
           onClick={onToggleMic}
           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold transition-colors ${
             micActive
-              ? 'bg-[#79C9A5] text-[#0E2F14]'
-              : 'bg-[#79C9A5]/30 text-white hover:bg-[#79C9A5]/50'
+              ? 'bg-[#78C681] text-[#0E2F14]'
+              : 'bg-[#78C681]/30 text-white hover:bg-[#78C681]/50'
           }`}
         >
           <Mic className="w-3 h-3" />

@@ -49,7 +49,7 @@ export const VIBEXLogo: React.FC<VIBEXLogoProps> = ({
   className = '',
 }) => {
   const cfg = SIZE_CONFIG[size];
-  const titleColor = tone === 'light' ? 'text-white' : 'text-[#183B63]';
+  const titleColor = tone === 'light' ? 'text-white' : 'text-[#594EAD]';
   const subtitleColor = tone === 'light' ? 'text-white/85' : 'text-[#625B84]';
 
   if (layout === 'icon') {

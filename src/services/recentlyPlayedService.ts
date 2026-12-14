@@ -87,7 +87,7 @@ export function recordSongPlayed(
     instrument: item.instrument || 'keyboard',
     difficulty: item.difficulty || 'Easy',
     artworkGradient:
-      item.artworkGradient || 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
+      item.artworkGradient || 'linear-gradient(135deg, #F4607B 0%, #F4607B 100%)',
     artworkEmoji: item.artworkEmoji || '🎵',
     playedAt: item.playedAt || new Date().toISOString(),
   };

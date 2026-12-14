@@ -49,7 +49,7 @@ interface ProfileViewProps {
 
 const CREAM_CARD_STYLE: React.CSSProperties = {
   background: 'rgba(255, 249, 253, 0.96)',
-  color: '#183B63',
+  color: '#594EAD',
   borderRadius: '24px',
   border: '1px solid rgba(255, 255, 255, 0.92)',
   boxShadow: '0 10px 26px rgba(34, 22, 88, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.95)',
@@ -357,19 +357,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
     {
       label: 'Lessons Completed',
       value: totalLessonsCompleted,
-      icon: <BookOpen className="w-4 h-4 text-[#F26B4F]" />,
+      icon: <BookOpen className="w-4 h-4 text-[#F4607B]" />,
       tint: '#FFF0F3',
     },
     {
       label: 'Stars Earned',
       value: totalStarsEarned,
-      icon: <Star className="w-4 h-4 text-[#D99B00] fill-[#FFF1A8]" />,
+      icon: <Star className="w-4 h-4 text-[#D99B00] fill-[#F6D781]" />,
       tint: '#FFF8E2',
     },
     {
       label: 'Day Streak',
       value: honestDayStreak,
-      icon: <Flame className="w-4 h-4 text-[#E86D4A] fill-[#F26B4F]" />,
+      icon: <Flame className="w-4 h-4 text-[#E86D4A] fill-[#F4607B]" />,
       tint: '#FFF1EC',
     },
   ];
@@ -417,7 +417,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             aria-label="Change profile picture"
             className="group relative p-1 rounded-full shadow-lg cursor-pointer transition-transform hover:scale-[1.03] active:scale-[0.98]"
             style={{
-              background: 'linear-gradient(135deg, #F26B4F 0%, #FFF1A8 100%)',
+              background: 'linear-gradient(135deg, #F4607B 0%, #F6D781 100%)',
             }}
           >
             <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-[#3B2E80] flex items-center justify-center">
@@ -436,7 +436,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
 
             <span
               data-testid="profile-avatar-camera-badge"
-              className="absolute bottom-0.5 right-0.5 w-7 h-7 rounded-full bg-white text-[#183B63] flex items-center justify-center shadow-md border-2 border-[#E9DDFB] group-hover:bg-[#FFF0F3] group-hover:text-[#F26B4F] transition-colors"
+              className="absolute bottom-0.5 right-0.5 w-7 h-7 rounded-full bg-white text-[#594EAD] flex items-center justify-center shadow-md border-2 border-[#E9DDFB] group-hover:bg-[#FFF0F3] group-hover:text-[#F4607B] transition-colors"
             >
               <Camera className="w-3.5 h-3.5" />
             </span>
@@ -476,7 +476,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                 data-testid="profile-username-input"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="px-3 py-1.5 rounded-xl text-sm font-bold text-[#183B63] bg-white border border-white focus:outline-none min-w-[160px]"
+                className="px-3 py-1.5 rounded-xl text-sm font-bold text-[#594EAD] bg-white border border-white focus:outline-none min-w-[160px]"
                 placeholder="Enter username"
                 autoFocus
               />
@@ -484,7 +484,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                 type="submit"
                 data-testid="profile-username-save-btn"
                 disabled={isSavingName}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-[#F26B4F] text-white cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-[#F4607B] text-white cursor-pointer"
               >
                 {isSavingName ? 'Saving...' : 'Save'}
               </button>
@@ -507,7 +507,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             </span>
             <span
               className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-xs font-black shadow-sm"
-              style={{ background: '#FFF1A8', color: '#3C2F7D' }}
+              style={{ background: '#F6D781', color: '#3C2F7D' }}
             >
               <Star className="w-3 h-3 fill-[#D99B00] text-[#D99B00]" />
               <span>{totalXp.toLocaleString()} XP</span>
@@ -526,7 +526,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                 className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${xpPercent}%`,
-                  background: 'linear-gradient(90deg, #E8B5F8 0%, #C69EF8 55%, #F26B4F 100%)',
+                  background: 'linear-gradient(90deg, #E8B5F8 0%, #C69EF8 55%, #F4607B 100%)',
                 }}
               />
             </div>
@@ -552,7 +552,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
               {box.icon}
             </div>
             <div className="min-w-0">
-              <div className="text-lg sm:text-2xl font-black text-[#183B63] leading-none">
+              <div className="text-lg sm:text-2xl font-black text-[#594EAD] leading-none">
                 {box.value}
               </div>
               <div className="text-[10px] sm:text-xs font-bold text-[#6A5D9C] mt-1 leading-tight">
@@ -569,7 +569,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
         data-testid="profile-learning-preferences"
         className="p-4 sm:p-5 flex flex-col gap-3.5"
       >
-        <h2 className="text-sm sm:text-base font-black text-[#183B63] flex items-center gap-2">
+        <h2 className="text-sm sm:text-base font-black text-[#594EAD] flex items-center gap-2">
           <Layers className="w-4 h-4 text-[#7C5EC2]" />
           <span>My Learning Setup</span>
         </h2>
@@ -598,7 +598,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
               <div className="flex items-center gap-2 flex-wrap">
                 <h3
                   data-testid="profile-current-instrument-label"
-                  className="text-lg sm:text-xl font-black text-[#183B63] leading-tight"
+                  className="text-lg sm:text-xl font-black text-[#594EAD] leading-tight"
                 >
                   {activeMeta.label}
                 </h3>
@@ -626,7 +626,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             }}
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-white shadow-md hover:brightness-105 active:scale-95 transition-all cursor-pointer shrink-0"
             style={{
-              background: 'linear-gradient(135deg, #183B63 0%, #F26B4F 100%)',
+              background: 'linear-gradient(135deg, #594EAD 0%, #F4607B 100%)',
             }}
           >
             <RefreshCw className="w-4 h-4" />
@@ -637,7 +637,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
         {instrumentSwitchNotice && (
           <div
             data-testid="instrument-switch-success-banner"
-            className="rounded-2xl bg-[#EBF8EE] border border-[#79C9A5] px-3.5 py-2 flex items-center gap-2 text-xs font-bold text-[#1F6A2D]"
+            className="rounded-2xl bg-[#EBF8EE] border border-[#78C681] px-3.5 py-2 flex items-center gap-2 text-xs font-bold text-[#1F6A2D]"
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{instrumentSwitchNotice}</span>
@@ -652,7 +652,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
         className="p-4 sm:p-5 flex flex-col gap-3.5"
       >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm sm:text-base font-black text-[#183B63] flex items-center gap-2">
+          <h2 className="text-sm sm:text-base font-black text-[#594EAD] flex items-center gap-2">
             <Target className="w-4 h-4 text-[#D83E5C]" />
             <span>My Learning Goal</span>
           </h2>
@@ -667,7 +667,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                 setDraftDuration(preferredDuration);
                 setIsEditingGoals(true);
               }}
-              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#183B63] hover:text-[#F26B4F] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#594EAD] hover:text-[#F4607B] cursor-pointer transition-colors"
             >
               <Pencil className="w-3.5 h-3.5" />
               <span>Edit Goals</span>
@@ -685,7 +685,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                 border: '1px solid rgba(89, 78, 173, 0.12)',
               }}
             >
-              <Target className="w-9 h-9 text-[#F26B4F]" />
+              <Target className="w-9 h-9 text-[#F4607B]" />
             </div>
 
             <div className="flex-1 flex flex-col gap-2.5 text-xs sm:text-sm">
@@ -752,7 +752,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                   step={5}
                   value={draftDailyTarget}
                   onChange={(e) => setDraftDailyTarget(Number(e.target.value))}
-                  className="w-full px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-[#183B63]/25 text-[#183B63] focus:outline-none focus:border-[#F26B4F]"
+                  className="w-full px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-[#594EAD]/25 text-[#594EAD] focus:outline-none focus:border-[#F4607B]"
                 />
               </div>
 
@@ -768,7 +768,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                   data-testid="goal-weekly-input"
                   value={draftWeeklyDays}
                   onChange={(e) => setDraftWeeklyDays(Number(e.target.value))}
-                  className="w-full px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-[#183B63]/25 text-[#183B63] focus:outline-none focus:border-[#F26B4F]"
+                  className="w-full px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-[#594EAD]/25 text-[#594EAD] focus:outline-none focus:border-[#F4607B]"
                 >
                   {[1, 2, 3, 4, 5, 6, 7].map((d) => (
                     <option key={d} value={d}>
@@ -790,7 +790,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                   data-testid="goal-duration-input"
                   value={draftDuration}
                   onChange={(e) => setDraftDuration(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-[#183B63]/25 text-[#183B63] focus:outline-none focus:border-[#F26B4F]"
+                  className="w-full px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-[#594EAD]/25 text-[#594EAD] focus:outline-none focus:border-[#F4607B]"
                 >
                   {DURATION_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -813,7 +813,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                 type="submit"
                 data-testid="goal-save-btn"
                 disabled={isSavingGoals}
-                className="px-5 py-2 rounded-full text-xs font-black text-white bg-[#F26B4F] cursor-pointer"
+                className="px-5 py-2 rounded-full text-xs font-black text-white bg-[#F4607B] cursor-pointer"
               >
                 {isSavingGoals ? 'Saving...' : 'Save Goals'}
               </button>
@@ -846,21 +846,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             className="w-full max-w-md p-5 sm:p-6 flex flex-col gap-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base sm:text-lg font-black text-[#183B63] flex items-center gap-2">
-                <Shield className="w-5 h-5 text-[#183B63]" />
+              <h3 className="text-base sm:text-lg font-black text-[#594EAD] flex items-center gap-2">
+                <Shield className="w-5 h-5 text-[#594EAD]" />
                 <span>Privacy & Security</span>
               </h3>
               <button
                 type="button"
                 aria-label="Close Privacy & Security"
                 onClick={() => setShowPrivacyModal(false)}
-                className="w-8 h-8 rounded-full bg-[#F4F0FA] text-[#183B63] flex items-center justify-center hover:bg-[#E7E0F6] cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#F4F0FA] text-[#594EAD] flex items-center justify-center hover:bg-[#E7E0F6] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="rounded-2xl bg-[#F4F0FA] p-4 space-y-2 text-xs text-[#183B63]">
+            <div className="rounded-2xl bg-[#F4F0FA] p-4 space-y-2 text-xs text-[#594EAD]">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-[#6A5D9C]">Signed-in Name</span>
                 <span className="font-black">{displayName}</span>
@@ -886,14 +886,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                   setShowPrivacyModal(false);
                   setShowSignOutConfirm(true);
                 }}
-                className="px-4 py-2 rounded-full text-xs font-black text-[#C93B58] bg-[#FFF0F3] border border-[#F26B4F]/50 cursor-pointer"
+                className="px-4 py-2 rounded-full text-xs font-black text-[#C93B58] bg-[#FFF0F3] border border-[#F4607B]/50 cursor-pointer"
               >
                 Sign Out
               </button>
               <button
                 type="button"
                 onClick={() => setShowPrivacyModal(false)}
-                className="px-5 py-2 rounded-full text-xs font-black text-white bg-[#FFF1A8] text-[#183B63] cursor-pointer"
+                className="px-5 py-2 rounded-full text-xs font-black text-white bg-[#F6D781] text-[#594EAD] cursor-pointer"
               >
                 Done
               </button>
@@ -912,11 +912,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             style={CREAM_CARD_STYLE}
             className="w-full max-w-sm p-5 sm:p-6 flex flex-col gap-4 text-center"
           >
-            <div className="w-11 h-11 rounded-full bg-[#FFF0F3] text-[#F26B4F] mx-auto flex items-center justify-center">
+            <div className="w-11 h-11 rounded-full bg-[#FFF0F3] text-[#F4607B] mx-auto flex items-center justify-center">
               <LogOut className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-black text-[#183B63]">Sign Out?</h3>
+              <h3 className="text-base font-black text-[#594EAD]">Sign Out?</h3>
               <p className="text-xs font-semibold text-[#6A5D9C] mt-1">
                 Your progress, avatar, and learning goals stay safely saved.
               </p>
@@ -934,7 +934,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                 type="button"
                 data-testid="profile-signout-confirm-btn"
                 onClick={handleConfirmSignOut}
-                className="flex-1 py-2.5 rounded-full text-xs font-black text-white bg-[#F26B4F] cursor-pointer"
+                className="flex-1 py-2.5 rounded-full text-xs font-black text-white bg-[#F4607B] cursor-pointer"
               >
                 Confirm Sign Out
               </button>
@@ -954,7 +954,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             className="w-full max-w-lg p-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-black text-[#183B63]">
+              <h3 className="text-lg font-black text-[#594EAD]">
                 {pendingInstrument ? 'Confirm Instrument Switch' : 'Change Primary Instrument'}
               </h3>
               <button
@@ -963,14 +963,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                   setShowChangeInstrumentModal(false);
                   setPendingInstrument(null);
                 }}
-                className="w-8 h-8 rounded-full bg-[#F4F0FA] text-[#183B63] flex items-center justify-center hover:bg-[#E7E0F6] cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#F4F0FA] text-[#594EAD] flex items-center justify-center hover:bg-[#E7E0F6] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {switchError && (
-              <div className="rounded-2xl bg-[#FFF0F3] border border-[#F26B4F] p-3 flex items-center gap-2 text-xs font-bold text-[#A6233E]">
+              <div className="rounded-2xl bg-[#FFF0F3] border border-[#F4607B] p-3 flex items-center gap-2 text-xs font-bold text-[#A6233E]">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{switchError}</span>
               </div>
@@ -990,14 +990,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                       onClick={() => setPendingInstrument(inst.id)}
                       className={`p-4 rounded-2xl border-2 text-left flex flex-col gap-2 transition-all ${
                         isCurrent
-                          ? 'bg-[#F4F0FA] border-[#183B63]/35 opacity-75 cursor-default'
-                          : 'bg-white border-[#183B63]/20 hover:border-[#F26B4F] hover:shadow-md cursor-pointer'
+                          ? 'bg-[#F4F0FA] border-[#594EAD]/35 opacity-75 cursor-default'
+                          : 'bg-white border-[#594EAD]/20 hover:border-[#F4607B] hover:shadow-md cursor-pointer'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-3xl">{inst.emoji}</span>
                         {isCurrent ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#FFF1A8] text-[#183B63] text-white">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#F6D781] text-[#594EAD] text-white">
                             Current
                           </span>
                         ) : (
@@ -1007,7 +1007,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                         )}
                       </div>
                       <div>
-                        <div className="font-black text-sm text-[#183B63]">{inst.label}</div>
+                        <div className="font-black text-sm text-[#594EAD]">{inst.label}</div>
                         <div className="text-[11px] font-semibold text-[#6A5D9C]">
                           Mentor: {inst.mentorName} · {inst.kingdomName}
                         </div>
@@ -1023,12 +1023,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                 const targetStats = statsByInstrument[pendingInstrument];
                 return (
                   <div className="space-y-4">
-                    <div className="rounded-2xl bg-[#F4F0FA] border border-[#183B63]/20 p-4 space-y-2.5 text-xs text-[#183B63]">
+                    <div className="rounded-2xl bg-[#F4F0FA] border border-[#594EAD]/20 p-4 space-y-2.5 text-xs text-[#594EAD]">
                       <div className="flex items-center justify-center gap-3 text-base font-black">
                         <span>
                           {activeMeta.emoji} {activeMeta.label}
                         </span>
-                        <ArrowRight className="w-4 h-4 text-[#F26B4F]" />
+                        <ArrowRight className="w-4 h-4 text-[#F4607B]" />
                         <span style={{ color: targetMeta.accentHex }}>
                           {targetMeta.emoji} {targetMeta.label}
                         </span>
@@ -1046,7 +1046,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                         type="button"
                         onClick={() => setPendingInstrument(null)}
                         disabled={isSwitchingInstrument}
-                        className="flex-1 py-2.5 px-4 rounded-xl bg-[#F4F0FA] text-[#183B63] font-bold text-xs hover:bg-[#E7E0F6] cursor-pointer"
+                        className="flex-1 py-2.5 px-4 rounded-xl bg-[#F4F0FA] text-[#594EAD] font-bold text-xs hover:bg-[#E7E0F6] cursor-pointer"
                       >
                         Back
                       </button>
@@ -1055,7 +1055,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                         data-testid="confirm-instrument-switch-btn"
                         disabled={isSwitchingInstrument}
                         onClick={() => void handleConfirmInstrumentSwitch()}
-                        className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F26B4F] to-[#FFF1A8] text-white font-black text-xs shadow-md hover:brightness-105 disabled:opacity-60 cursor-pointer"
+                        className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F4607B] to-[#F6D781] text-white font-black text-xs shadow-md hover:brightness-105 disabled:opacity-60 cursor-pointer"
                       >
                         {isSwitchingInstrument
                           ? 'Switching...'

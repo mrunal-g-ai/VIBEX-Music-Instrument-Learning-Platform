@@ -119,7 +119,7 @@ export const ViolinFingerboardView: React.FC<ViolinFingerboardViewProps> = ({
   return (
     <div
       data-testid="violin-fingerboard-view"
-      className="relative flex-1 min-h-[280px] w-full rounded-[26px] bg-gradient-to-b from-[#0F2642] via-[#1C1245] to-[#120A2E] border border-[#A48BFF]/35 overflow-hidden flex flex-col justify-center select-none shadow-[inset_0_1px_24px_rgba(167,139,250,0.18),0_18px_46px_rgba(10,6,34,0.55)]"
+      className="relative flex-1 min-h-[280px] w-full rounded-[26px] bg-gradient-to-b from-[#594EAD] via-[#1C1245] to-[#120A2E] border border-[#A48BFF]/35 overflow-hidden flex flex-col justify-center select-none shadow-[inset_0_1px_24px_rgba(167,139,250,0.18),0_18px_46px_rgba(10,6,34,0.55)]"
     >
       {/* Full-bleed Horizontal Violin + Fingerboard */}
       <svg

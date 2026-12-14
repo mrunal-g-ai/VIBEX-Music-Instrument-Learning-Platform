@@ -73,7 +73,7 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
   return (
     <div className="min-h-full w-full pb-24 md:pb-10">
       {/* Clean Purple Header Band with Heading, Selected Instrument Badge, and Search */}
-      <div className="rounded-b-[28px] md:rounded-3xl bg-gradient-to-br from-[#4B399E] via-[#FFF8D6] to-[#7D58C8] px-4 sm:px-6 pt-5 pb-5 text-white shadow-[0_14px_36px_rgba(89,78,173,0.28)]">
+      <div className="rounded-b-[28px] md:rounded-3xl bg-gradient-to-br from-[#4B399E] via-[#F6D781] to-[#7D58C8] px-4 sm:px-6 pt-5 pb-5 text-white shadow-[0_14px_36px_rgba(89,78,173,0.28)]">
         <div className="flex items-center gap-3 flex-wrap">
           <img
             src="/assets/brand/vibex-logo.png"
@@ -96,14 +96,14 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
 
         {/* Search Input Bar */}
         <div className="relative mt-4">
-          <Search className="w-4 h-4 text-[#183B63]/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#594EAD]/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={`Search ${instMeta.label.toLowerCase()} songs by title, artist or mood...`}
             data-testid="songs-search-input"
-            className="w-full h-11 pl-10 pr-4 rounded-2xl bg-white/95 text-[#231B4D] placeholder:text-[#183B63]/55 text-sm font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-[#FFF1A8]"
+            className="w-full h-11 pl-10 pr-4 rounded-2xl bg-white/95 text-[#231B4D] placeholder:text-[#594EAD]/55 text-sm font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-[#F6D781]"
           />
         </div>
       </div>
@@ -128,8 +128,8 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
                 onClick={() => onCollectionTabChange(tab.id)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
                   active
-                    ? 'bg-[#FFF1A8] text-[#183B63] text-white border-[#183B63] shadow-sm'
-                    : 'bg-white/85 text-[#183B63] border-purple-200 hover:bg-white'
+                    ? 'bg-[#F6D781] text-[#594EAD] text-white border-[#594EAD] shadow-sm'
+                    : 'bg-white/85 text-[#594EAD] border-purple-200 hover:bg-white'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -159,7 +159,7 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
 
         {/* Error Banner */}
         {error && (
-          <div className="rounded-2xl bg-[#F26B4F]/10 border border-[#F26B4F]/35 px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-[#A6233E]">
+          <div className="rounded-2xl bg-[#F4607B]/10 border border-[#F4607B]/35 px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-[#A6233E]">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
@@ -197,7 +197,7 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
             <h3 className="text-base font-black text-[#231B4D]">
               No matching {instMeta.label} songs found
             </h3>
-            <p className="text-xs sm:text-sm text-[#183B63]/80 mt-1">
+            <p className="text-xs sm:text-sm text-[#594EAD]/80 mt-1">
               {collectionTab === 'favorites'
                 ? 'Tap the heart button on any song card to save your favorites.'
                 : 'Try clearing your search query.'}
@@ -208,7 +208,7 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
                 onSearchChange('');
                 onCollectionTabChange('all');
               }}
-              className="mt-4 px-4 py-2 rounded-xl bg-[#FFF1A8] text-[#183B63] text-white text-xs font-bold hover:bg-[#493E96] transition-colors cursor-pointer"
+              className="mt-4 px-4 py-2 rounded-xl bg-[#F6D781] text-[#594EAD] text-white text-xs font-bold hover:bg-[#493E96] transition-colors cursor-pointer"
             >
               Show All Songs
             </button>

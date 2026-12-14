@@ -22,12 +22,12 @@ describe('VIBEX — Map-Based Learning Restructure & Unified 6-Colour System', (
     assert.strictEqual(themes.length, 4);
 
     for (const th of themes) {
-      assert.strictEqual(th.palette.dustyRed, '#F26B4F');
-      assert.strictEqual(th.palette.dreamcicle, '#F26B4F');
-      assert.strictEqual(th.palette.dandelion, '#FFF1A8');
-      assert.strictEqual(th.palette.springGreen, '#79C9A5');
-      assert.strictEqual(th.palette.blueLagoon, '#183B63');
-      assert.strictEqual(th.palette.plumPurple, '#183B63');
+      assert.strictEqual(th.palette.dustyRed, '#F4607B');
+      assert.strictEqual(th.palette.dreamcicle, '#F99E85');
+      assert.strictEqual(th.palette.dandelion, '#F6D781');
+      assert.strictEqual(th.palette.springGreen, '#78C681');
+      assert.strictEqual(th.palette.blueLagoon, '#5A9AD6');
+      assert.strictEqual(th.palette.plumPurple, '#594EAD');
       assert.strictEqual(th.palette.primary, VIBEX_OFFICIAL_COLORS.dustyRed);
       assert.strictEqual(th.palette.secondary, VIBEX_OFFICIAL_COLORS.plumPurple);
     }

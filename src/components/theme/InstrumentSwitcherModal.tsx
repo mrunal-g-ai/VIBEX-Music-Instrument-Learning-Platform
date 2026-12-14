@@ -23,7 +23,7 @@ export const InstrumentSwitcherModal: React.FC<InstrumentSwitcherModalProps> = (
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#183B63]/45 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#594EAD]/45 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         className="clay-card relative max-w-lg w-full rounded-3xl border p-6 flex flex-col gap-6 shadow-2xl animate-in zoom-in-95 duration-200"
         style={{
@@ -78,7 +78,7 @@ export const InstrumentSwitcherModal: React.FC<InstrumentSwitcherModalProps> = (
                   onClose();
                 }}
                 className={`clay-card relative p-4 rounded-2xl border text-left flex flex-col gap-3 transition-all hover:scale-[1.02] cursor-pointer ${
-                  isSelected ? 'ring-2 ring-[#F26B4F]' : ''
+                  isSelected ? 'ring-2 ring-[#F4607B]' : ''
                 }`}
                 style={{
                   backgroundColor: isSelected ? p.bgSurface : p.bgCard,

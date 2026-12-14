@@ -3,30 +3,30 @@
 @layer base {
   :root {
     /* Official VIBEX 5-Colour Brand Tokens */
-    --color-mint: #79C9A5;
-    --color-coral: #F26B4F;
-    --color-navy: #183B63;
-    --color-lemon: #FFF1A8;
-    --color-plum: #A83F73;
+    --color-mint: #78C681;
+    --color-coral: #F4607B;
+    --color-navy: #594EAD;
+    --color-lemon: #F6D781;
+    --color-plum: #F99E85;
 
     /* Supporting Neutrals */
-    --vibex-warm-white: #FFF1A8;
+    --vibex-warm-white: #F6D781;
     --vibex-soft-cloud: #F7F9FC;
     --vibex-pure-surface: #FFFFFF;
-    --vibex-deep-text: #183B63;
+    --vibex-deep-text: #594EAD;
     --vibex-deep-text-muted: #4A6687;
 
     /* Semantic Defaults */
-    --bg-main: #FFF1A8;
+    --bg-main: #F6D781;
     --surface-navy: rgba(255, 255, 255, 0.88);
     --surface-slate: rgba(255, 248, 214, 0.92);
-    --brand-violet: #F26B4F;
-    --highlight-lavender: #A83F73;
-    --accent-coral: #F26B4F;
-    --accent-mint: #79C9A5;
-    --accent-green: #79C9A5;
-    --accent-amber: #FFF1A8;
-    --text-white: #183B63;
+    --brand-violet: #F4607B;
+    --highlight-lavender: #F99E85;
+    --accent-coral: #F4607B;
+    --accent-mint: #78C681;
+    --accent-green: #78C681;
+    --accent-amber: #F6D781;
+    --text-white: #594EAD;
     --text-muted: rgba(24, 59, 99, 0.72);
     --border-slate: rgba(24, 59, 99, 0.16);
 
@@ -44,9 +44,9 @@
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background: #FFF1A8;
+    background: #F6D781;
     background-attachment: fixed;
-    color: #183B63;
+    color: #594EAD;
     overflow-x: hidden;
     min-height: 100vh;
   }
@@ -58,7 +58,7 @@
   backdrop-filter: blur(16px);
   border-radius: 1.5rem;
   border: 1px solid rgba(24, 59, 99, 0.14);
-  color: #183B63;
+  color: #594EAD;
   box-shadow: var(--clay-shadow-card);
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
 }
@@ -75,9 +75,9 @@
   box-shadow: var(--clay-shadow-card);
 }
 
-/* Primary Sculpted Button — Coral Orange (#F26B4F) */
+/* Primary Sculpted Button — Coral Orange (#F4607B) */
 .clay-btn-primary {
-  background-color: #F26B4F;
+  background-color: #F4607B;
   color: #FFFFFF;
   font-weight: 800;
   border-radius: 1rem;
@@ -95,9 +95,9 @@
   box-shadow: 0 2px 0 #C83E59, 0 4px 10px rgba(244, 96, 123, 0.24), inset 0 3px 5px rgba(0, 0, 0, 0.18);
 }
 
-/* Secondary Sculpted Button — Plum Purple (#183B63) */
+/* Secondary Sculpted Button — Plum Purple (#594EAD) */
 .clay-btn-secondary {
-  background-color: #183B63;
+  background-color: #594EAD;
   color: #FFFFFF;
   font-weight: 800;
   border-radius: 1rem;
@@ -115,10 +115,10 @@
   box-shadow: 0 2px 0 #42388C, 0 4px 8px rgba(89, 78, 173, 0.2), inset 0 3px 5px rgba(0, 0, 0, 0.18);
 }
 
-/* Lagoon Sculpted Button — Blue Lagoon (#79C9A5) */
+/* Lagoon Sculpted Button — Blue Lagoon (#78C681) */
 .clay-btn-cyan,
 .clay-btn-lagoon {
-  background-color: #79C9A5;
+  background-color: #78C681;
   color: #FFFFFF;
   font-weight: 800;
   border-radius: 1rem;
@@ -132,10 +132,10 @@
   box-shadow: 0 6px 0 #3E7AB3, 0 12px 22px rgba(90, 154, 214, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.65);
 }
 
-/* Dreamcicle Sculpted Button — Dreamcicle (#F26B4F) */
+/* Dreamcicle Sculpted Button — Dreamcicle (#F4607B) */
 .clay-btn-orange,
 .clay-btn-dreamcicle {
-  background-color: #F26B4F;
+  background-color: #F4607B;
   color: #FFFFFF;
   font-weight: 800;
   border-radius: 1rem;
@@ -338,14 +338,14 @@
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #183B63;
+  background: #594EAD;
 }
 ::-webkit-scrollbar-thumb {
-  background: #183B63;
+  background: #594EAD;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #F26B4F;
+  background: #F4607B;
 }
 
 /* Unified Brand Harmonization Bridges for Legacy Hexes */

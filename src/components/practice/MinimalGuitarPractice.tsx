@@ -5,7 +5,7 @@
  * Simplified Interactive Guitar Practice
  *
  * Strictly Guitar-only Practice interface:
- *  - Complete exercise shown simultaneously on the fretboard in ONE uniform marker colour (#F26B4F)
+ *  - Complete exercise shown simultaneously on the fretboard in ONE uniform marker colour (#F4607B)
  *  - Active note/chord highlighted via bright pulsing outer glow of the same colour
  *  - Zero connecting arrows, dashed lines, multi-colour states, or extra playback buttons
  *  - Single Play / Pause button controls continuous looping playback at accurate BPM
@@ -427,7 +427,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                 style={
                   active
                     ? {
-                        background: '#F26B4F',
+                        background: '#F4607B',
                         color: '#FFFFFF',
                         boxShadow: '0 6px 18px rgba(244, 96, 123, 0.45)',
                       }
@@ -460,13 +460,13 @@ export const MinimalGuitarPractice: React.FC = () => {
             aria-haspopup="listbox"
             aria-expanded={dropdownOpen}
             onClick={() => setDropdownOpen((o) => !o)}
-            className="min-w-[235px] sm:min-w-[265px] px-3.5 py-2 rounded-2xl text-xs font-black text-[#183B63] bg-[#FFF9FD] hover:bg-white flex items-center justify-between gap-2 shadow-lg border border-white cursor-pointer transition-colors"
+            className="min-w-[235px] sm:min-w-[265px] px-3.5 py-2 rounded-2xl text-xs font-black text-[#594EAD] bg-[#FFF9FD] hover:bg-white flex items-center justify-between gap-2 shadow-lg border border-white cursor-pointer transition-colors"
           >
             <span className="truncate flex items-center gap-1.5">
               <span className="truncate">{selectedExerciseName}</span>
             </span>
             <ChevronDown
-              className={`w-4 h-4 text-[#183B63] shrink-0 transition-transform duration-200 ${
+              className={`w-4 h-4 text-[#594EAD] shrink-0 transition-transform duration-200 ${
                 dropdownOpen ? 'rotate-180' : ''
               }`}
             />
@@ -496,8 +496,8 @@ export const MinimalGuitarPractice: React.FC = () => {
                     onClick={() => handleSelectDropdownOption(opt.idx)}
                     className={`w-full px-3.5 py-2.5 text-left text-xs font-extrabold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-[#F26B4F]/14 text-[#D83E5C]'
-                        : 'text-[#183B63] hover:bg-[#F3EFFC]'
+                        ? 'bg-[#F4607B]/14 text-[#D83E5C]'
+                        : 'text-[#594EAD] hover:bg-[#F3EFFC]'
                     }`}
                   >
                     <span className="truncate">{opt.name}</span>
@@ -542,9 +542,9 @@ export const MinimalGuitarPractice: React.FC = () => {
                       <span
                         className={
                           isOctave
-                            ? 'px-1.5 py-0.5 rounded bg-[#FFF1A8]/25 text-[#FFF1A8]'
+                            ? 'px-1.5 py-0.5 rounded bg-[#F6D781]/25 text-[#F6D781]'
                             : fret === 0
-                            ? 'text-[#F26B4F]'
+                            ? 'text-[#F4607B]'
                             : ''
                         }
                       >
@@ -554,7 +554,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                         <span
                           aria-hidden="true"
                           className={`inline-flex items-center gap-0.5 ${
-                            isOctave ? 'text-[#FFF1A8]' : 'text-amber-100/75'
+                            isOctave ? 'text-[#F6D781]' : 'text-amber-100/75'
                           }`}
                         >
                           <span className="w-1.5 h-1.5 rounded-full bg-current" />
@@ -601,7 +601,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                           <span
                             data-chord-muted={str.stringNumber}
                             aria-label="Muted string"
-                            className="text-xs font-black text-[#F26B4F]"
+                            className="text-xs font-black text-[#F4607B]"
                           >
                             ✕
                           </span>
@@ -610,7 +610,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                           <span
                             data-chord-open={str.stringNumber}
                             aria-label="Open string"
-                            className="text-[10px] font-black text-[#FFF1A8]"
+                            className="text-[10px] font-black text-[#F6D781]"
                           >
                             O
                           </span>
@@ -701,10 +701,10 @@ export const MinimalGuitarPractice: React.FC = () => {
                           }
                         }
 
-                        // Pink (#F26B4F) by default for all exercise notes;
+                        // Pink (#F4607B) by default for all exercise notes;
                         // active playing note/chord turns bright Blue (#0EA5E9) with soft blue glow.
                         let dotClasses =
-                          'opacity-0 group-hover:opacity-80 min-w-[28px] h-[28px] bg-white/80 text-[#183B63]';
+                          'opacity-0 group-hover:opacity-80 min-w-[28px] h-[28px] bg-white/80 text-[#594EAD]';
                         const dotStyle: React.CSSProperties = {};
 
                         if (markerKind === 'active') {
@@ -715,7 +715,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                           dotStyle.border = '1.5px solid #BAE6FD';
                         } else if (markerKind === 'note') {
                           dotClasses = 'opacity-100 min-w-[30px] h-[30px] px-1';
-                          dotStyle.backgroundColor = '#F26B4F';
+                          dotStyle.backgroundColor = '#F4607B';
                           dotStyle.color = '#FFFFFF';
                           dotStyle.border = '1.5px solid rgba(255, 255, 255, 0.85)';
                         }
@@ -738,7 +738,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                               fret === 0
                                 ? 'border-r-[5px] border-[#F5E7CC] bg-black/25'
                                 : fret === 12
-                                ? 'border-r-2 border-[#FFF1A8]/75 bg-[#FFF1A8]/5 hover:bg-white/10'
+                                ? 'border-r-2 border-[#F6D781]/75 bg-[#F6D781]/5 hover:bg-white/10'
                                 : 'border-r-2 border-[#C8B296]/55 hover:bg-white/10'
                             }`}
                           >
@@ -749,7 +749,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                               style={{
                                 height: `${str.gaugePx}px`,
                                 background: isPlucked
-                                  ? '#FFF1A8'
+                                  ? '#F6D781'
                                   : 'linear-gradient(90deg, #C7B293, #F5E6CD, #B89D7A)',
                               }}
                             />
@@ -761,7 +761,7 @@ export const MinimalGuitarPractice: React.FC = () => {
                             >
                               <span>{badgeText}</span>
                               {fingerBadge && (
-                                <span className="ml-0.5 px-1 rounded-full bg-black/35 text-[8px] font-black text-[#FFF1A8]">
+                                <span className="ml-0.5 px-1 rounded-full bg-black/35 text-[8px] font-black text-[#F6D781]">
                                   {fingerBadge}
                                 </span>
                               )}
@@ -785,7 +785,7 @@ export const MinimalGuitarPractice: React.FC = () => {
             onClick={handlePlayPause}
             className="px-5 py-2 rounded-full text-xs font-black text-white flex items-center gap-1.5 cursor-pointer shadow-md transition-transform hover:scale-[1.02]"
             style={{
-              background: isPlaying ? '#183B63' : '#F26B4F',
+              background: isPlaying ? '#594EAD' : '#F4607B',
               boxShadow: isPlaying
                 ? '0 4px 14px rgba(89, 78, 173, 0.45)'
                 : '0 4px 14px rgba(244, 96, 123, 0.45)',
@@ -817,7 +817,7 @@ export const MinimalGuitarPractice: React.FC = () => {
             </button>
             <span
               data-testid="guitar-tempo-value"
-              className="font-mono font-black min-w-[54px] text-center text-[#FFF1A8]"
+              className="font-mono font-black min-w-[54px] text-center text-[#F6D781]"
             >
               {tempoBpm} BPM
             </span>

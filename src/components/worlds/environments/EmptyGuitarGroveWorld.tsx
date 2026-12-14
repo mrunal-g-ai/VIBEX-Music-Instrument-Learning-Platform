@@ -9,8 +9,8 @@ import { EmptyWorldCanvasProps } from './EmptyPianoKingdomWorld';
 /**
  * MAP 2 — GUITAR GROVE (Empty Interactive 2.5D Magical Environment)
  * Official VIBEX 6-Colour Palette:
- * Dusty Red #F26B4F | Dreamcicle #F26B4F | Dandelion #FFF1A8
- * Spring Green #79C9A5 | Blue Lagoon #79C9A5 | Plum Purple #183B63
+ * Dusty Red #F4607B | Dreamcicle #F4607B | Dandelion #F6D781
+ * Spring Green #78C681 | Blue Lagoon #78C681 | Plum Purple #594EAD
  * Strictly ZERO lessons, ZERO numbers, ZERO progress nodes.
  */
 export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
@@ -33,38 +33,38 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
     >
       <defs>
         <linearGradient id="ggSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#183B63" stopOpacity="0.28" />
-          <stop offset="30%" stopColor="#F26B4F" stopOpacity="0.34" />
-          <stop offset="68%" stopColor="#FFF1A8" stopOpacity="0.32" />
+          <stop offset="0%" stopColor="#594EAD" stopOpacity="0.28" />
+          <stop offset="30%" stopColor="#F4607B" stopOpacity="0.34" />
+          <stop offset="68%" stopColor="#F6D781" stopOpacity="0.32" />
           <stop offset="100%" stopColor="#FFFBF7" />
         </linearGradient>
 
         <linearGradient id="ggCanopyHill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#8ED696" />
-          <stop offset="55%" stopColor="#79C9A5" />
+          <stop offset="55%" stopColor="#78C681" />
           <stop offset="100%" stopColor="#539E5E" />
         </linearGradient>
 
         <linearGradient id="ggStream" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#77BEF0" />
-          <stop offset="50%" stopColor="#79C9A5" />
+          <stop offset="50%" stopColor="#78C681" />
           <stop offset="100%" stopColor="#427BB3" />
         </linearGradient>
 
         <linearGradient id="ggWoodBody" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFF1A8" />
-          <stop offset="55%" stopColor="#F26B4F" />
-          <stop offset="100%" stopColor="#F26B4F" />
+          <stop offset="0%" stopColor="#F6D781" />
+          <stop offset="55%" stopColor="#F4607B" />
+          <stop offset="100%" stopColor="#F4607B" />
         </linearGradient>
 
         <radialGradient id="ggAura" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFF1A8" stopOpacity="0.92" />
-          <stop offset="55%" stopColor="#F26B4F" stopOpacity="0.38" />
-          <stop offset="100%" stopColor="#F26B4F" stopOpacity="0" />
+          <stop offset="0%" stopColor="#F6D781" stopOpacity="0.92" />
+          <stop offset="55%" stopColor="#F4607B" stopOpacity="0.38" />
+          <stop offset="100%" stopColor="#F4607B" stopOpacity="0" />
         </radialGradient>
 
         <filter id="ggClayShadow" x="-15%" y="-15%" width="130%" height="140%">
-          <feDropShadow dx="0" dy="10" stdDeviation="8" floodColor="#183B63" floodOpacity="0.22" />
+          <feDropShadow dx="0" dy="10" stdDeviation="8" floodColor="#594EAD" floodOpacity="0.22" />
         </filter>
       </defs>
 
@@ -75,7 +75,7 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
       {/* Distant Rolling Forest Ridges */}
       <path d="M0,380 Q180,275 420,335 Q690,395 900,290 L900,1600 L0,1600 Z" fill="#539E5E" />
       <path d="M0,535 Q250,455 520,530 Q740,590 900,495 L900,1600 L0,1600 Z" fill="url(#ggCanopyHill)" />
-      <path d="M0,990 Q280,910 530,975 Q740,1030 900,945 L900,1600 L0,1600 Z" fill="#79C9A5" />
+      <path d="M0,990 Q280,910 530,975 Q740,1030 900,945 L900,1600 L0,1600 Z" fill="#78C681" />
       <path d="M0,1340 Q270,1265 580,1335 Q765,1375 900,1310 L900,1600 L0,1600 Z" fill="#539E5E" />
 
       {/* LAYER 2: WINDING WOODLAND BLUE LAGOON STREAM */}
@@ -109,7 +109,7 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
       <path
         d="M450,350 C445,480 340,570 390,715 C435,845 475,895 455,985 C430,1095 620,1185 570,1325 C525,1445 360,1495 340,1585"
         fill="none"
-        stroke="#183B63"
+        stroke="#594EAD"
         strokeWidth="62"
         strokeLinecap="round"
         opacity="0.22"
@@ -117,7 +117,7 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
       <path
         d="M450,350 C445,480 340,570 390,715 C435,845 475,895 455,985 C430,1095 620,1185 570,1325 C525,1445 360,1495 340,1585"
         fill="none"
-        stroke="#FFF1A8"
+        stroke="#F6D781"
         strokeWidth="44"
         strokeLinecap="round"
       />
@@ -140,12 +140,12 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
       >
         {stageActive && <ellipse cx="180" cy="120" rx="195" ry="120" fill="url(#ggAura)" className="anim-glow" />}
         {/* Stage Wooden Terrace */}
-        <ellipse cx="180" cy="215" rx="168" ry="38" fill="#183B63" />
-        <ellipse cx="180" cy="205" rx="154" ry="32" fill="#F26B4F" />
+        <ellipse cx="180" cy="215" rx="168" ry="38" fill="#594EAD" />
+        <ellipse cx="180" cy="205" rx="154" ry="32" fill="#F4607B" />
         {/* Acoustic Shell Arch Canopy */}
-        <path d="M40,200 Q180,25 320,200 Z" fill="#183B63" />
-        <path d="M62,196 Q180,52 298,196 Z" fill="#F26B4F" />
-        <path d="M90,196 Q180,88 270,196 Z" fill="#FFF1A8" opacity="0.92" />
+        <path d="M40,200 Q180,25 320,200 Z" fill="#594EAD" />
+        <path d="M62,196 Q180,52 298,196 Z" fill="#F4607B" />
+        <path d="M90,196 Q180,88 270,196 Z" fill="#F6D781" opacity="0.92" />
         {/* Glowing Stage Spotlights */}
         {[95, 140, 180, 220, 265].map((lx, idx) => (
           <circle
@@ -157,12 +157,12 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
           />
         ))}
         {/* Decorative Giant Acoustic Crest atop Stage */}
-        <circle cx="180" cy="58" r="24" fill="#FFF1A8" stroke="#183B63" strokeWidth="4" />
-        <text x="169" y="67" fontSize="22" fill="#183B63">♫</text>
+        <circle cx="180" cy="58" r="24" fill="#F6D781" stroke="#594EAD" strokeWidth="4" />
+        <text x="169" y="67" fontSize="22" fill="#594EAD">♫</text>
         {stageActive && (
           <g className="anim-glow">
-            <text x="72" y="65" fontSize="34" fill="#FFF1A8">♪</text>
-            <text x="275" y="62" fontSize="34" fill="#F26B4F">♬</text>
+            <text x="72" y="65" fontSize="34" fill="#F6D781">♪</text>
+            <text x="275" y="62" fontSize="34" fill="#F4607B">♬</text>
           </g>
         )}
       </g>
@@ -176,26 +176,26 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
       >
         {acousticActive && <circle cx="115" cy="140" r="145" fill="url(#ggAura)" className="anim-glow" />}
         {/* Headstock & Neck rising like a monumental tower */}
-        <rect x="96" y="8" width="38" height="44" rx="10" fill="#183B63" />
+        <rect x="96" y="8" width="38" height="44" rx="10" fill="#594EAD" />
         {[18, 30, 42].map((ty, idx) => (
           <g key={`peg-${idx}`}>
-            <circle cx="88" cy={ty} r="4.5" fill="#FFF1A8" />
-            <circle cx="142" cy={ty} r="4.5" fill="#FFF1A8" />
+            <circle cx="88" cy={ty} r="4.5" fill="#F6D781" />
+            <circle cx="142" cy={ty} r="4.5" fill="#F6D781" />
           </g>
         ))}
-        <rect x="102" y="48" width="26" height="82" fill="#183B63" />
+        <rect x="102" y="48" width="26" height="82" fill="#594EAD" />
         {/* Sculpted Figure-8 Acoustic Guitar Body */}
         <path
           d="M115,112 C62,112 45,155 62,188 C36,214 38,278 115,278 C192,278 194,214 168,188 C185,155 168,112 115,112 Z"
           fill="url(#ggWoodBody)"
-          stroke="#183B63"
+          stroke="#594EAD"
           strokeWidth="4"
         />
         {/* Soundhole Rosette */}
-        <circle cx="115" cy="192" r="32" fill="#183B63" stroke="#FFF1A8" strokeWidth="6" />
+        <circle cx="115" cy="192" r="32" fill="#594EAD" stroke="#F6D781" strokeWidth="6" />
         <circle cx="115" cy="192" r="24" fill="none" stroke="#FFFBF7" strokeWidth="2" strokeDasharray="5 5" />
         {/* Bridge */}
-        <rect x="86" y="236" width="58" height="14" rx="5" fill="#183B63" />
+        <rect x="86" y="236" width="58" height="14" rx="5" fill="#594EAD" />
         {/* 6 Interactive Vibrating Strings */}
         <g className={acousticActive ? 'anim-string-vibrate' : ''}>
           {[0, 1, 2, 3, 4, 5].map((s) => (
@@ -205,16 +205,16 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
               y1="48"
               x2={105 + s * 4}
               y2="242"
-              stroke={acousticActive ? '#FFFBF7' : '#FFF1A8'}
+              stroke={acousticActive ? '#FFFBF7' : '#F6D781'}
               strokeWidth={acousticActive ? 2.4 : 1.5}
             />
           ))}
         </g>
         {acousticActive && (
           <g className="anim-glow">
-            <circle cx="115" cy="192" r="46" fill="none" stroke="#FFF1A8" strokeWidth="4" />
-            <text x="176" y="130" fontSize="34" fill="#F26B4F">♫</text>
-            <text x="26" y="140" fontSize="30" fill="#79C9A5">♪</text>
+            <circle cx="115" cy="192" r="46" fill="none" stroke="#F6D781" strokeWidth="4" />
+            <text x="176" y="130" fontSize="34" fill="#F4607B">♫</text>
+            <text x="26" y="140" fontSize="30" fill="#78C681">♪</text>
           </g>
         )}
       </g>
@@ -228,12 +228,12 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
       >
         {bridgeActive && <ellipse cx="115" cy="56" rx="138" ry="62" fill="url(#ggAura)" className="anim-glow" />}
         {/* Bridge Pillars */}
-        <rect x="10" y="18" width="18" height="84" rx="8" fill="#183B63" />
-        <rect x="202" y="18" width="18" height="84" rx="8" fill="#183B63" />
-        <circle cx="19" cy="16" r="8" fill="#FFF1A8" />
-        <circle cx="211" cy="16" r="8" fill="#FFF1A8" />
+        <rect x="10" y="18" width="18" height="84" rx="8" fill="#594EAD" />
+        <rect x="202" y="18" width="18" height="84" rx="8" fill="#594EAD" />
+        <circle cx="19" cy="16" r="8" fill="#F6D781" />
+        <circle cx="211" cy="16" r="8" fill="#F6D781" />
         {/* Wooden Fret Deck Planks */}
-        <path d="M18,74 Q115,44 212,74 L212,92 Q115,62 18,92 Z" fill="#F26B4F" stroke="#183B63" strokeWidth="2" />
+        <path d="M18,74 Q115,44 212,74 L212,92 Q115,62 18,92 Z" fill="#F4607B" stroke="#594EAD" strokeWidth="2" />
         {/* 6 Golden Suspension Strings */}
         <g className={bridgeActive ? 'anim-string-vibrate' : ''}>
           {[0, 1, 2, 3, 4, 5].map((s) => (
@@ -241,7 +241,7 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
               key={`bs-${s}`}
               d={`M18,${28 + s * 8} Q115,${10 + s * 8} 212,${28 + s * 8}`}
               fill="none"
-              stroke={bridgeActive ? '#FFFBF7' : '#FFF1A8'}
+              stroke={bridgeActive ? '#FFFBF7' : '#F6D781'}
               strokeWidth={bridgeActive ? 2.8 : 1.8}
             />
           ))}
@@ -252,11 +252,11 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
       {/* Woodland Cottage (Right Upper Grove) */}
       <g transform="translate(650, 625)" filter="url(#ggClayShadow)">
         <ellipse cx="78" cy="134" rx="72" ry="18" fill="#539E5E" />
-        <rect x="24" y="64" width="108" height="68" rx="20" fill="#FFFBF7" stroke="#183B63" strokeWidth="2.5" />
-        <path d="M10,72 Q78,-4 146,72 Z" fill="#183B63" />
-        <path d="M36,48 Q78,24 120,48" fill="none" stroke="#F26B4F" strokeWidth="6" strokeLinecap="round" />
-        <circle cx="52" cy="96" r="12" fill="#FFF1A8" stroke="#183B63" strokeWidth="2" />
-        <path d="M84,132 L84,96 Q102,82 118,96 L118,132 Z" fill="#F26B4F" />
+        <rect x="24" y="64" width="108" height="68" rx="20" fill="#FFFBF7" stroke="#594EAD" strokeWidth="2.5" />
+        <path d="M10,72 Q78,-4 146,72 Z" fill="#594EAD" />
+        <path d="M36,48 Q78,24 120,48" fill="none" stroke="#F4607B" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="52" cy="96" r="12" fill="#F6D781" stroke="#594EAD" strokeWidth="2" />
+        <path d="M84,132 L84,96 Q102,82 118,96 L118,132 Z" fill="#F4607B" />
       </g>
 
       {/* Glowing Mushroom Glade (Interactive Landmark) */}
@@ -269,23 +269,23 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
         {mushroomsActive && <circle cx="80" cy="72" r="95" fill="url(#ggAura)" className="anim-glow" />}
         {/* Tall Mushroom */}
         <rect x="64" y="56" width="24" height="64" rx="10" fill="#FFFBF7" />
-        <path d="M26,64 Q76,-4 126,64 Z" fill="#F26B4F" />
-        <circle cx="56" cy="40" r="7" fill="#FFF1A8" />
+        <path d="M26,64 Q76,-4 126,64 Z" fill="#F4607B" />
+        <circle cx="56" cy="40" r="7" fill="#F6D781" />
         <circle cx="84" cy="30" r="8" fill="#FFFBF7" />
-        <circle cx="102" cy="48" r="6" fill="#FFF1A8" />
+        <circle cx="102" cy="48" r="6" fill="#F6D781" />
         {/* Smaller Companion Mushroom */}
         <rect x="114" y="88" width="16" height="36" rx="7" fill="#FFFBF7" />
-        <path d="M92,94 Q122,52 152,94 Z" fill="#F26B4F" />
+        <path d="M92,94 Q122,52 152,94 Z" fill="#F4607B" />
         <circle cx="118" cy="78" r="5" fill="#FFFBF7" />
-        {mushroomsActive && <text x="64" y="8" fontSize="30" fill="#FFF1A8">♬</text>}
+        {mushroomsActive && <text x="64" y="8" fontSize="30" fill="#F6D781">♬</text>}
       </g>
 
       {/* LAYER 8: GUITAR-INSPIRED TREES, FLOWERS & FLOATING NOTES */}
       {[
-        { x: 118, y: 880, scale: 1.0, dot: '#F26B4F' },
-        { x: 785, y: 925, scale: 0.95, dot: '#FFF1A8' },
-        { x: 145, y: 1350, scale: 1.05, dot: '#F26B4F' },
-        { x: 760, y: 1435, scale: 0.92, dot: '#79C9A5' },
+        { x: 118, y: 880, scale: 1.0, dot: '#F4607B' },
+        { x: 785, y: 925, scale: 0.95, dot: '#F6D781' },
+        { x: 145, y: 1350, scale: 1.05, dot: '#F4607B' },
+        { x: 760, y: 1435, scale: 0.92, dot: '#78C681' },
       ].map((t, i) => (
         <g
           key={`gtree-${i}`}
@@ -293,10 +293,10 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
           className="anim-sway"
           filter="url(#ggClayShadow)"
         >
-          <rect x="-10" y="34" width="20" height="58" rx="8" fill="#183B63" opacity="0.78" />
+          <rect x="-10" y="34" width="20" height="58" rx="8" fill="#594EAD" opacity="0.78" />
           {/* Guitar Figure-8 Silhouette Tree Foliage */}
-          <circle cx="0" cy="-28" r="34" fill="#79C9A5" />
-          <circle cx="0" cy="14" r="46" fill="#79C9A5" />
+          <circle cx="0" cy="-28" r="34" fill="#78C681" />
+          <circle cx="0" cy="14" r="46" fill="#78C681" />
           <circle cx="-16" cy="4" r="24" fill="#8ED696" opacity="0.65" />
           {/* Decorative Soundhole Blossom */}
           <circle cx="0" cy="16" r="14" fill="#539E5E" stroke={t.dot} strokeWidth="3.5" />
@@ -305,26 +305,26 @@ export const EmptyGuitarGroveWorld: React.FC<EmptyWorldCanvasProps> = ({
 
       {/* Colourful Woodland Flowers & Ambient Musical Notes */}
       {[
-        { x: 305, y: 810, c: '#F26B4F' },
-        { x: 600, y: 845, c: '#FFF1A8' },
-        { x: 295, y: 1180, c: '#F26B4F' },
-        { x: 545, y: 1455, c: '#F26B4F' },
+        { x: 305, y: 810, c: '#F4607B' },
+        { x: 600, y: 845, c: '#F6D781' },
+        { x: 295, y: 1180, c: '#F4607B' },
+        { x: 545, y: 1455, c: '#F4607B' },
       ].map((f, idx) => (
         <g key={`gf-${idx}`} transform={`translate(${f.x}, ${f.y})`} className="anim-sway">
           <circle cx="0" cy="0" r="12" fill={f.c} opacity="0.3" className="anim-glow" />
           <circle cx="-5" cy="-3" r="5" fill={f.c} />
           <circle cx="5" cy="-3" r="5" fill={f.c} />
           <circle cx="0" cy="5" r="5" fill={f.c} />
-          <circle cx="0" cy="0" r="4" fill="#FFF1A8" />
+          <circle cx="0" cy="0" r="4" fill="#F6D781" />
         </g>
       ))}
 
       {[
-        { x: 260, y: 400, sym: '♪', c: '#F26B4F' },
-        { x: 645, y: 465, sym: '♫', c: '#183B63' },
-        { x: 265, y: 1030, sym: '♬', c: '#79C9A5' },
-        { x: 635, y: 1095, sym: '♪', c: '#F26B4F' },
-        { x: 420, y: 1365, sym: '♫', c: '#F26B4F' },
+        { x: 260, y: 400, sym: '♪', c: '#F4607B' },
+        { x: 645, y: 465, sym: '♫', c: '#594EAD' },
+        { x: 265, y: 1030, sym: '♬', c: '#78C681' },
+        { x: 635, y: 1095, sym: '♪', c: '#F4607B' },
+        { x: 420, y: 1365, sym: '♫', c: '#F4607B' },
       ].map((n, idx) => (
         <text key={`gn-${idx}`} x={n.x} y={n.y} fontSize="26" fill={n.c} opacity="0.72" className="anim-glow">
           {n.sym}

@@ -182,7 +182,7 @@ const INSTRUMENT_PROFILES: Record<InstrumentType, InstrumentCurveProfile> = {
   },
 };
 
-const ACT_ACCENT_COLORS = ['#79C9A5', '#79C9A5', '#F26B4F', '#FFF1A8', '#183B63'] as const;
+const ACT_ACCENT_COLORS = ['#78C681', '#78C681', '#F4607B', '#F6D781', '#594EAD'] as const;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));

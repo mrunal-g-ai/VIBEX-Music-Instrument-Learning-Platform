@@ -31,7 +31,7 @@ const VARIANT_STYLES: Record<
     cardBg: 'linear-gradient(155deg, #FFF5F0 0%, #FFEAE3 100%)',
     borderColor: 'rgba(255, 255, 255, 0.96)',
     iconBg: 'rgba(249, 158, 133, 0.28)',
-    iconColor: '#F26B4F',
+    iconColor: '#F4607B',
     glowShadow: '0 10px 24px rgba(244, 96, 123, 0.11), 0 2px 6px rgba(89, 78, 173, 0.06), inset 0 2px 0 rgba(255, 255, 255, 0.98)',
     Icon: Flame,
   },
@@ -39,7 +39,7 @@ const VARIANT_STYLES: Record<
     cardBg: 'linear-gradient(155deg, #F0F7FF 0%, #E2F1FF 100%)',
     borderColor: 'rgba(255, 255, 255, 0.96)',
     iconBg: 'rgba(90, 154, 214, 0.22)',
-    iconColor: '#79C9A5',
+    iconColor: '#78C681',
     glowShadow: '0 10px 24px rgba(90, 154, 214, 0.12), 0 2px 6px rgba(89, 78, 173, 0.06), inset 0 2px 0 rgba(255, 255, 255, 0.98)',
     Icon: Clock,
   },
@@ -87,7 +87,7 @@ export const ProgressMetricCard: React.FC<ProgressMetricCardProps> = ({
         />
       </div>
 
-      <span className="text-[20px] sm:text-[23px] font-black text-[#183B63] leading-none tabular-nums">
+      <span className="text-[20px] sm:text-[23px] font-black text-[#594EAD] leading-none tabular-nums">
         {value}
       </span>
 
