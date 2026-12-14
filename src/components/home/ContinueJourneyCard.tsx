@@ -90,10 +90,10 @@ export const ContinueJourneyCard: React.FC<ContinueJourneyCardProps> = ({
         }}
       >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[17px] sm:text-lg xl:text-xl font-black tracking-tight text-[#2D2654]">
+          <h2 className="text-[17px] sm:text-lg xl:text-xl font-black tracking-tight text-[#183B63]">
             Continue Your Journey
           </h2>
-          <span className="text-[11px] sm:text-xs font-bold text-[#594EAD] bg-[#F2ECFC] px-2.5 py-1 rounded-full shrink-0 tabular-nums">
+          <span className="text-[11px] sm:text-xs font-bold text-[#183B63] bg-[#F2ECFC] px-2.5 py-1 rounded-full shrink-0 tabular-nums">
             {completedCount}/{totalCount} lessons
           </span>
         </div>
@@ -117,25 +117,25 @@ export const ContinueJourneyCard: React.FC<ContinueJourneyCardProps> = ({
 
           {/* Center: World Name, Lesson Title & Honest Progress Bar */}
           <div className="flex-1 min-w-0">
-            <h3 className="text-[15px] sm:text-base xl:text-lg font-extrabold text-[#2D2654] truncate leading-snug">
+            <h3 className="text-[15px] sm:text-base xl:text-lg font-extrabold text-[#183B63] truncate leading-snug">
               {kingdomName}
             </h3>
             <p className="text-xs sm:text-[13px] xl:text-sm font-semibold text-[#625B84] truncate mt-0.5">
               {lessonSubtitle}
             </p>
 
-            {/* Honest Progress Bar (#F4607B -> #F99E85 Fill on Soft Lavender Track) */}
+            {/* Honest Progress Bar (#F26B4F -> #F26B4F Fill on Soft Lavender Track) */}
             <div className="mt-2.5 xl:mt-3 flex items-center gap-2.5">
               <div className="flex-1 h-2.5 rounded-full bg-[#ECE5FA] overflow-hidden shadow-inner">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{
                     width: `${clampedPct}%`,
-                    background: 'linear-gradient(90deg, #F4607B 0%, #F99E85 100%)',
+                    background: 'linear-gradient(90deg, #F26B4F 0%, #F26B4F 100%)',
                   }}
                 />
               </div>
-              <span className="text-xs font-extrabold text-[#594EAD] tabular-nums shrink-0">
+              <span className="text-xs font-extrabold text-[#183B63] tabular-nums shrink-0">
                 {clampedPct}%
               </span>
             </div>
@@ -151,7 +151,7 @@ export const ContinueJourneyCard: React.FC<ContinueJourneyCardProps> = ({
             }}
             className="xl:hidden w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-transform hover:scale-105 active:scale-95"
             style={{
-              background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+              background: 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
               border: '3px solid #FFFFFF',
               boxShadow:
                 '0 8px 20px rgba(244, 96, 123, 0.42), inset 0 2px 3px rgba(255, 255, 255, 0.55)',
@@ -171,7 +171,7 @@ export const ContinueJourneyCard: React.FC<ContinueJourneyCardProps> = ({
             }}
             className="hidden xl:inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-extrabold text-white shrink-0 cursor-pointer transition-all hover:-translate-y-0.5 active:translate-y-0.5"
             style={{
-              background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+              background: 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
               border: '2px solid rgba(255, 255, 255, 0.78)',
               boxShadow:
                 '0 8px 20px rgba(244, 96, 123, 0.40), inset 0 2px 3px rgba(255, 255, 255, 0.55)',

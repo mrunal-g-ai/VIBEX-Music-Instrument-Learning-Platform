@@ -6,8 +6,8 @@
  * Lotus Ponds, Arched Bamboo Bridges & Tranquil Riverside Pagoda Pavilion
  * over Shimmering Blue Lagoon Water.
  * Strictly harmonised with Official 6-Colour VIBEX Palette:
- * Dusty Red #F4607B | Dreamcicle #F99E85 | Dandelion #F6D781
- * Spring Green #78C681 | Blue Lagoon #5A9AD6 | Plum Purple #594EAD
+ * Dusty Red #F26B4F | Dreamcicle #F26B4F | Dandelion #FFF1A8
+ * Spring Green #79C9A5 | Blue Lagoon #79C9A5 | Plum Purple #183B63
  */
 
 import React from 'react';
@@ -32,11 +32,11 @@ const BambooForestCluster: React.FC<{ x: number; y: number; scale?: number }> = 
   scale = 1,
 }) => (
   <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-    <ellipse cx="0" cy="86" rx="54" ry="12" fill="#2D2654" opacity="0.2" />
+    <ellipse cx="0" cy="86" rx="54" ry="12" fill="#183B63" opacity="0.2" />
     {/* Three Segmented Spring Green Bamboo Stalks */}
     {[
       { sx: -26, h: 170, w: 12, color: '#5AA866' },
-      { sx: -4, h: 205, w: 14, color: '#78C681' },
+      { sx: -4, h: 205, w: 14, color: '#79C9A5' },
       { sx: 22, h: 180, w: 11, color: '#94DB9C' },
     ].map((stalk, idx) => (
       <g key={idx}>
@@ -67,7 +67,7 @@ const BambooForestCluster: React.FC<{ x: number; y: number; scale?: number }> = 
           cy={84 - stalk.h + 26}
           rx="18"
           ry="5.5"
-          fill="#78C681"
+          fill="#79C9A5"
           transform={`rotate(-25 ${stalk.sx - 18} ${84 - stalk.h + 26})`}
         />
         <ellipse
@@ -94,17 +94,17 @@ const FloatingLotusBloom: React.FC<{ x: number; y: number; scale?: number }> = (
     {/* Spring Green Lily Pad with Notch */}
     <path
       d="M0,4 L28,-6 A34,15 0 1,1 18,-10 Z"
-      fill="#78C681"
+      fill="#79C9A5"
       stroke="#569B5E"
       strokeWidth="1.5"
     />
     {/* Dusty Red & Dreamcicle Lotus Petals */}
-    <ellipse cx="-16" cy="-4" rx="14" ry="7" fill="#F4607B" transform="rotate(-18 -16 -4)" />
-    <ellipse cx="16" cy="-4" rx="14" ry="7" fill="#F4607B" transform="rotate(18 16 -4)" />
-    <ellipse cx="-9" cy="-10" rx="12" ry="8" fill="#F99E85" transform="rotate(-24 -9 -10)" />
-    <ellipse cx="9" cy="-10" rx="12" ry="8" fill="#F99E85" transform="rotate(24 9 -10)" />
+    <ellipse cx="-16" cy="-4" rx="14" ry="7" fill="#F26B4F" transform="rotate(-18 -16 -4)" />
+    <ellipse cx="16" cy="-4" rx="14" ry="7" fill="#F26B4F" transform="rotate(18 16 -4)" />
+    <ellipse cx="-9" cy="-10" rx="12" ry="8" fill="#F26B4F" transform="rotate(-24 -9 -10)" />
+    <ellipse cx="9" cy="-10" rx="12" ry="8" fill="#F26B4F" transform="rotate(24 9 -10)" />
     <ellipse cx="0" cy="-13" rx="9" ry="12" fill="#FFF0F4" />
-    <circle cx="0" cy="-8" r="5" fill="#F6D781" />
+    <circle cx="0" cy="-8" r="5" fill="#FFF1A8" />
   </g>
 );
 
@@ -123,45 +123,45 @@ export const BansuriBayBackdropSvg: React.FC<BackdropProps> = ({
   >
     <defs>
       <linearGradient id="bbb_sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#F99E85" stopOpacity="0.62" />
-        <stop offset="16%" stopColor="#F6D781" stopOpacity="0.48" />
-        <stop offset="36%" stopColor="#5A9AD6" />
+        <stop offset="0%" stopColor="#F26B4F" stopOpacity="0.62" />
+        <stop offset="16%" stopColor="#FFF1A8" stopOpacity="0.48" />
+        <stop offset="36%" stopColor="#79C9A5" />
         <stop offset="76%" stopColor="#4884BF" />
-        <stop offset="100%" stopColor="#594EAD" />
+        <stop offset="100%" stopColor="#183B63" />
       </linearGradient>
 
       <linearGradient id="bbb_lagoon" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#9BD4FF" />
-        <stop offset="48%" stopColor="#5A9AD6" />
+        <stop offset="48%" stopColor="#79C9A5" />
         <stop offset="100%" stopColor="#4478B5" />
       </linearGradient>
 
       <linearGradient id="bbb_bankGreen" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#9CE0A4" />
-        <stop offset="55%" stopColor="#78C681" />
+        <stop offset="55%" stopColor="#79C9A5" />
         <stop offset="100%" stopColor="#509459" />
       </linearGradient>
 
       <linearGradient id="bbb_bambooWood" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#F6D781" />
-        <stop offset="55%" stopColor="#F99E85" />
-        <stop offset="100%" stopColor="#78C681" />
+        <stop offset="0%" stopColor="#FFF1A8" />
+        <stop offset="55%" stopColor="#F26B4F" />
+        <stop offset="100%" stopColor="#79C9A5" />
       </linearGradient>
 
       <linearGradient id="bbb_pagodaRoof" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#F4607B" />
-        <stop offset="100%" stopColor="#594EAD" />
+        <stop offset="0%" stopColor="#F26B4F" />
+        <stop offset="100%" stopColor="#183B63" />
       </linearGradient>
 
       <radialGradient id="bbb_sunsetHalo" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.82" />
-        <stop offset="48%" stopColor="#F6D781" stopOpacity="0.4" />
-        <stop offset="100%" stopColor="#5A9AD6" stopOpacity="0" />
+        <stop offset="48%" stopColor="#FFF1A8" stopOpacity="0.4" />
+        <stop offset="100%" stopColor="#79C9A5" stopOpacity="0" />
       </radialGradient>
     </defs>
 
     {/* 1. Tranquil Golden-Hour to Blue Lagoon Backdrop */}
-    <rect x="0" y="0" width="1000" height={height} fill="#5A9AD6" />
+    <rect x="0" y="0" width="1000" height={height} fill="#79C9A5" />
     <rect x="0" y="0" width="1000" height={height} fill="url(#bbb_sky)" />
 
     {/* Soft Pastel Sunset Clouds */}
@@ -171,7 +171,7 @@ export const BansuriBayBackdropSvg: React.FC<BackdropProps> = ({
     </g>
 
     {/* Distant Misty Mountains Across the Bay */}
-    <path d="M0,490 Q200,320 420,445 Q620,310 820,435 L1000,395 L1000,720 L0,720 Z" fill="#594EAD" opacity="0.34" />
+    <path d="M0,490 Q200,320 420,445 Q620,310 820,435 L1000,395 L1000,720 L0,720 Z" fill="#183B63" opacity="0.34" />
 
     {/* 2. TRANQUIL RIVERSIDE PAGODA PAVILION OVER SHIMMERING WATER AT SUMMIT */}
     <g transform="translate(500, 248)">
@@ -182,29 +182,29 @@ export const BansuriBayBackdropSvg: React.FC<BackdropProps> = ({
 
       {/* Stone Ghat Steps & Pier */}
       <rect x="-152" y="140" width="304" height="22" rx="6" fill="#FFFBF7" opacity="0.92" />
-      <rect x="-126" y="122" width="252" height="20" rx="5" fill="#F6D781" />
+      <rect x="-126" y="122" width="252" height="20" rx="5" fill="#FFF1A8" />
 
       {/* Pavilion Pillars */}
       {[-92, -46, 46, 92].map((px, idx) => (
-        <rect key={idx} x={px - 6} y="24" width="12" height="100" rx="3" fill="#F4607B" />
+        <rect key={idx} x={px - 6} y="24" width="12" height="100" rx="3" fill="#F26B4F" />
       ))}
 
       {/* Warm Glowing Inner Sanctuary & Lanterns */}
-      <rect x="-56" y="42" width="112" height="82" rx="8" fill="#594EAD" opacity="0.65" />
-      <circle cx="0" cy="76" r="22" fill="#F6D781" />
-      <circle cx="-116" cy="54" r="9" fill="#F6D781" />
-      <circle cx="116" cy="54" r="9" fill="#F6D781" />
+      <rect x="-56" y="42" width="112" height="82" rx="8" fill="#183B63" opacity="0.65" />
+      <circle cx="0" cy="76" r="22" fill="#FFF1A8" />
+      <circle cx="-116" cy="54" r="9" fill="#FFF1A8" />
+      <circle cx="116" cy="54" r="9" fill="#FFF1A8" />
 
       {/* Lower Curved Pagoda Eave Roof */}
       <path d="M-162,36 Q-90,12 0,-20 Q90,12 162,36 Q95,46 0,34 Q-95,46 -162,36 Z" fill="url(#bbb_pagodaRoof)" />
       {/* Upper Pagoda Tier & Finial */}
       <rect x="-66" y="-50" width="132" height="36" rx="5" fill="#FFFBF7" />
-      <path d="M-112,-38 Q-58,-60 0,-104 Q58,-60 112,-38 Q60,-30 0,-40 Q-60,-30 -112,-38 Z" fill="#F4607B" />
-      <line x1="0" y1="-104" x2="0" y2="-136" stroke="#F6D781" strokeWidth="5" />
-      <circle cx="0" cy="-140" r="10" fill="#F6D781" />
+      <path d="M-112,-38 Q-58,-60 0,-104 Q58,-60 112,-38 Q60,-30 0,-40 Q-60,-30 -112,-38 Z" fill="#F26B4F" />
+      <line x1="0" y1="-104" x2="0" y2="-136" stroke="#FFF1A8" strokeWidth="5" />
+      <circle cx="0" cy="-140" r="10" fill="#FFF1A8" />
 
       {/* Floating Swaras Around Pagoda */}
-      <text x="-155" y="-20" fill="#F6D781" fontSize="24" fontWeight="bold">सा</text>
+      <text x="-155" y="-20" fill="#FFF1A8" fontSize="24" fontWeight="bold">सा</text>
       <text x="135" y="-20" fill="#FFFBF7" fontSize="24" fontWeight="bold">रे</text>
     </g>
 
@@ -237,28 +237,28 @@ export const BansuriBayBackdropSvg: React.FC<BackdropProps> = ({
     {/* 5. TWO ARCHED BAMBOO FLUTE BRIDGES ACROSS THE LAGOON */}
     <g transform="translate(290, 1070) rotate(4)">
       {/* Curved Bamboo Arch Deck */}
-      <path d="M0,74 Q210,-16 420,74 L420,118 Q210,32 0,118 Z" fill="url(#bbb_bambooWood)" stroke="#594EAD" strokeWidth="3" />
+      <path d="M0,74 Q210,-16 420,74 L420,118 Q210,32 0,118 Z" fill="url(#bbb_bambooWood)" stroke="#183B63" strokeWidth="3" />
       {/* Carved Bansuri Finger-Holes Along Bridge Side */}
       {[110, 155, 200, 245, 290, 335].map((hx, idx) => {
         const arch = Math.sin((hx / 420) * Math.PI) * 40;
-        return <circle key={idx} cx={hx} cy={92 - arch} r="7.5" fill="#594EAD" stroke="#FFFBF7" strokeWidth="1.8" />;
+        return <circle key={idx} cx={hx} cy={92 - arch} r="7.5" fill="#183B63" stroke="#FFFBF7" strokeWidth="1.8" />;
       })}
       {/* Bamboo Handrail & Glowing Lantern Posts */}
-      <path d="M4,54 Q210,-34 416,54" fill="none" stroke="#78C681" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="16" cy="48" r="9" fill="#F6D781" />
-      <circle cx="210" cy="8" r="10" fill="#F4607B" stroke="#F6D781" strokeWidth="2.5" />
-      <circle cx="404" cy="48" r="9" fill="#F6D781" />
+      <path d="M4,54 Q210,-34 416,54" fill="none" stroke="#79C9A5" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="16" cy="48" r="9" fill="#FFF1A8" />
+      <circle cx="210" cy="8" r="10" fill="#F26B4F" stroke="#FFF1A8" strokeWidth="2.5" />
+      <circle cx="404" cy="48" r="9" fill="#FFF1A8" />
     </g>
 
     <g transform="translate(295, 2110) rotate(-4)">
-      <path d="M0,74 Q205,-14 410,74 L410,116 Q205,30 0,116 Z" fill="url(#bbb_bambooWood)" stroke="#594EAD" strokeWidth="3" />
+      <path d="M0,74 Q205,-14 410,74 L410,116 Q205,30 0,116 Z" fill="url(#bbb_bambooWood)" stroke="#183B63" strokeWidth="3" />
       {[105, 150, 195, 240, 285, 330].map((hx, idx) => {
         const arch = Math.sin((hx / 410) * Math.PI) * 38;
-        return <circle key={idx} cx={hx} cy={90 - arch} r="7" fill="#594EAD" stroke="#FFFBF7" strokeWidth="1.8" />;
+        return <circle key={idx} cx={hx} cy={90 - arch} r="7" fill="#183B63" stroke="#FFFBF7" strokeWidth="1.8" />;
       })}
-      <path d="M4,54 Q205,-32 406,54" fill="none" stroke="#78C681" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="16" cy="48" r="9" fill="#F6D781" />
-      <circle cx="394" cy="48" r="9" fill="#F6D781" />
+      <path d="M4,54 Q205,-32 406,54" fill="none" stroke="#79C9A5" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="16" cy="48" r="9" fill="#FFF1A8" />
+      <circle cx="394" cy="48" r="9" fill="#FFF1A8" />
     </g>
 
     {/* 6. LUSH SPRING GREEN BAMBOO FOREST GROVES */}
@@ -303,32 +303,32 @@ export const BansuriBaySvg: React.FC<BansuriBaySvgProps> = ({
     >
       <defs>
         <linearGradient id="bb_skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#F99E85" />
-          <stop offset="16%" stopColor="#F6D781" />
-          <stop offset="38%" stopColor="#5A9AD6" />
-          <stop offset="100%" stopColor="#594EAD" />
+          <stop offset="0%" stopColor="#F26B4F" />
+          <stop offset="16%" stopColor="#FFF1A8" />
+          <stop offset="38%" stopColor="#79C9A5" />
+          <stop offset="100%" stopColor="#183B63" />
         </linearGradient>
 
         <linearGradient id="bb_riverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#9BD4FF" />
-          <stop offset="50%" stopColor="#5A9AD6" />
+          <stop offset="50%" stopColor="#79C9A5" />
           <stop offset="100%" stopColor="#437BB5" />
         </linearGradient>
 
         <linearGradient id="bb_goldStar" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#FFF0B8" />
-          <stop offset="50%" stopColor="#F6D781" />
-          <stop offset="100%" stopColor="#F99E85" />
+          <stop offset="50%" stopColor="#FFF1A8" />
+          <stop offset="100%" stopColor="#F26B4F" />
         </linearGradient>
 
         <linearGradient id="bb_availableNode" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#F4607B" />
-          <stop offset="100%" stopColor="#F99E85" />
+          <stop offset="0%" stopColor="#F26B4F" />
+          <stop offset="100%" stopColor="#F26B4F" />
         </linearGradient>
 
         <linearGradient id="bb_inProgressNode" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#5A9AD6" />
-          <stop offset="100%" stopColor="#594EAD" />
+          <stop offset="0%" stopColor="#79C9A5" />
+          <stop offset="100%" stopColor="#183B63" />
         </linearGradient>
 
         <radialGradient id="bb_sunsetAura" cx="50%" cy="50%" r="50%">
@@ -338,19 +338,19 @@ export const BansuriBaySvg: React.FC<BansuriBaySvgProps> = ({
         </radialGradient>
 
         <filter id="bb_dropShadow" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#2D2654" floodOpacity="0.4" />
+          <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#183B63" floodOpacity="0.4" />
         </filter>
         <filter id="bb_goldGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#F6D781" floodOpacity="0.85" />
+          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#FFF1A8" floodOpacity="0.85" />
         </filter>
       </defs>
 
       {/* 1. Tranquil Blue Lagoon & Bamboo Forest Terraces */}
       <rect x="0" y="0" width="600" height="4200" fill="url(#bb_skyGrad)" />
-      <path d="M0,4200 C150,4090 280,4150 400,4200 L0,4200 Z" fill="#78C681" />
-      <path d="M0,3800 C200,3730 320,3920 440,3740 C520,3630 380,3480 230,3510 C100,3520 0,3610 0,3800 Z" fill="#78C681" opacity="0.82" />
-      <path d="M0,3000 C150,2920 280,3050 420,2960 C520,2880 600,2950 600,3050 L600,3400 L0,3400 Z" fill="#78C681" opacity="0.6" />
-      <path d="M0,1800 C180,1720 320,1860 480,1750 C550,1700 600,1750 600,1820 L600,2200 L0,2200 Z" fill="#78C681" opacity="0.65" />
+      <path d="M0,4200 C150,4090 280,4150 400,4200 L0,4200 Z" fill="#79C9A5" />
+      <path d="M0,3800 C200,3730 320,3920 440,3740 C520,3630 380,3480 230,3510 C100,3520 0,3610 0,3800 Z" fill="#79C9A5" opacity="0.82" />
+      <path d="M0,3000 C150,2920 280,3050 420,2960 C520,2880 600,2950 600,3050 L600,3400 L0,3400 Z" fill="#79C9A5" opacity="0.6" />
+      <path d="M0,1800 C180,1720 320,1860 480,1750 C550,1700 600,1750 600,1820 L600,2200 L0,2200 Z" fill="#79C9A5" opacity="0.65" />
 
       {/* 2. Shimmering Blue Lagoon River */}
       <path
@@ -370,9 +370,9 @@ export const BansuriBaySvg: React.FC<BansuriBaySvgProps> = ({
       <FloatingLotusBloom x={150} y={1820} scale={0.9} />
 
       <g id="bb_fluteBridge" transform="translate(355, 3525)">
-        <path d="M0,36 Q58,8 116,36 L116,58 Q58,30 0,58 Z" fill="#F6D781" stroke="#594EAD" strokeWidth="2.2" />
+        <path d="M0,36 Q58,8 116,36 L116,58 Q58,30 0,58 Z" fill="#FFF1A8" stroke="#183B63" strokeWidth="2.2" />
         {[28, 48, 68, 88].map((cx, idx) => (
-          <circle key={idx} cx={cx} cy={35} r="3.5" fill="#594EAD" />
+          <circle key={idx} cx={cx} cy={35} r="3.5" fill="#183B63" />
         ))}
       </g>
 
@@ -380,11 +380,11 @@ export const BansuriBaySvg: React.FC<BansuriBaySvgProps> = ({
       <g id="bb_sangeetMandap" transform="translate(170, 95)">
         <circle cx="130" cy="40" r="115" fill="url(#bb_sunsetAura)" />
         <rect x="35" y="92" width="190" height="14" fill="#FFFBF7" rx="3" />
-        <rect x="60" y="78" width="140" height="14" fill="#F6D781" rx="3" />
-        <rect x="85" y="42" width="10" height="36" fill="#F4607B" />
-        <rect x="165" y="42" width="10" height="36" fill="#F4607B" />
-        <path d="M55,46 Q130,0 205,46 Q130,54 55,46 Z" fill="#F4607B" />
-        <circle cx="130" cy="12" r="8" fill="#F6D781" filter="url(#bb_goldGlow)" />
+        <rect x="60" y="78" width="140" height="14" fill="#FFF1A8" rx="3" />
+        <rect x="85" y="42" width="10" height="36" fill="#F26B4F" />
+        <rect x="165" y="42" width="10" height="36" fill="#F26B4F" />
+        <path d="M55,46 Q130,0 205,46 Q130,54 55,46 Z" fill="#F26B4F" />
+        <circle cx="130" cy="12" r="8" fill="#FFF1A8" filter="url(#bb_goldGlow)" />
       </g>
 
       {/* 4. Golden Swara Path */}
@@ -431,7 +431,7 @@ export const BansuriBaySvg: React.FC<BansuriBaySvgProps> = ({
                 className="animate-pulse"
               />
             )}
-            <circle cx={coord.x} cy={coord.y + 6} r={radius} fill="#2D2654" opacity={isLocked ? 0.32 : 0.42} />
+            <circle cx={coord.x} cy={coord.y + 6} r={radius} fill="#183B63" opacity={isLocked ? 0.32 : 0.42} />
             <circle
               cx={coord.x}
               cy={coord.y}
@@ -445,7 +445,7 @@ export const BansuriBaySvg: React.FC<BansuriBaySvgProps> = ({
                   ? 'url(#bb_availableNode)'
                   : 'rgba(89, 78, 173, 0.55)'
               }
-              stroke={isInProgress ? '#5A9AD6' : isLocked ? 'rgba(255,255,255,0.35)' : '#FFFFFF'}
+              stroke={isInProgress ? '#79C9A5' : isLocked ? 'rgba(255,255,255,0.35)' : '#FFFFFF'}
               strokeWidth={isInProgress ? 4.5 : 3.5}
               filter={isLocked ? undefined : 'url(#bb_dropShadow)'}
             />
@@ -455,7 +455,7 @@ export const BansuriBaySvg: React.FC<BansuriBaySvgProps> = ({
                   x={coord.x}
                   y={coord.y - 10}
                   textAnchor="middle"
-                  fill={isCompleted ? '#594EAD' : 'rgba(255,255,255,0.85)'}
+                  fill={isCompleted ? '#183B63' : 'rgba(255,255,255,0.85)'}
                   fontSize="10"
                   fontWeight="800"
                   fontFamily="'Noto Sans Devanagari', sans-serif"
@@ -466,7 +466,7 @@ export const BansuriBaySvg: React.FC<BansuriBaySvgProps> = ({
                   x={coord.x}
                   y={coord.y + 11}
                   textAnchor="middle"
-                  fill={isCompleted ? '#2D2654' : '#FFFFFF'}
+                  fill={isCompleted ? '#183B63' : '#FFFFFF'}
                   fontWeight="900"
                   fontSize={isBoss ? 24 : 21}
                   fontFamily="system-ui, sans-serif"
@@ -495,8 +495,8 @@ export const BansuriBaySvg: React.FC<BansuriBaySvgProps> = ({
                   <g key={s} transform={`translate(${coord.x + dx}, ${coord.y + dy}) scale(${sc})`}>
                     <polygon
                       points="0,-7 2,-2 7,-2 3,1 5,6 0,3 -5,6 -3,1 -7,-2 -2,-2"
-                      fill={stars >= s ? '#F6D781' : 'rgba(255,255,255,0.35)'}
-                      stroke={stars >= s ? '#F99E85' : 'rgba(255,255,255,0.4)'}
+                      fill={stars >= s ? '#FFF1A8' : 'rgba(255,255,255,0.35)'}
+                      stroke={stars >= s ? '#F26B4F' : 'rgba(255,255,255,0.4)'}
                       strokeWidth="0.9"
                       filter={stars >= s ? 'url(#bb_goldGlow)' : undefined}
                     />
@@ -508,7 +508,7 @@ export const BansuriBaySvg: React.FC<BansuriBaySvgProps> = ({
               <g id="bb-echo-mentor" transform={`translate(${coord.x + 48}, ${coord.y - 62})`}>
                 <rect x="-8" y="-34" width="84" height="24" rx="8" fill="#FFFBF7" filter="url(#bb_dropShadow)" />
                 <polygon points="12,-10 18,-4 22,-10" fill="#FFFBF7" />
-                <text x="34" y="-18" textAnchor="middle" fill="#2D2654" fontSize="9.5" fontWeight="bold" fontFamily="sans-serif">
+                <text x="34" y="-18" textAnchor="middle" fill="#183B63" fontSize="9.5" fontWeight="bold" fontFamily="sans-serif">
                   Breathe life! 🎋
                 </text>
                 <image

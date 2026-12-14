@@ -8,8 +8,8 @@
  * and interactive expanding turquoise/gold tap ripples over the painted 9:16 worlds.
  *
  * Official 6-Colour VIBEX Palette:
- * Dusty Red #F4607B | Dreamcicle #F99E85 | Dandelion #F6D781
- * Spring Green #78C681 | Blue Lagoon #5A9AD6 | Plum Purple #594EAD
+ * Dusty Red #F26B4F | Dreamcicle #F26B4F | Dandelion #FFF1A8
+ * Spring Green #79C9A5 | Blue Lagoon #79C9A5 | Plum Purple #183B63
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -46,12 +46,12 @@ const VIBEX_HEX = {
 } as const;
 
 const VIBEX_CSS_PALETTE = [
-  '#F6D781', // Dandelion
-  '#F4607B', // Dusty Red
-  '#F99E85', // Dreamcicle
-  '#78C681', // Spring Green
-  '#5A9AD6', // Blue Lagoon
-  '#594EAD', // Plum Purple
+  '#FFF1A8', // Dandelion
+  '#F26B4F', // Dusty Red
+  '#F26B4F', // Dreamcicle
+  '#79C9A5', // Spring Green
+  '#79C9A5', // Blue Lagoon
+  '#183B63', // Plum Purple
 ] as const;
 
 interface WaterfallZone {
@@ -75,7 +75,7 @@ const WORLD_FX_PROFILES: Record<AdventureWorldKey, WorldFxProfile> = {
     waterfallZones: [{ xMin: 0.72, xMax: 0.87, yMin: 0.27, yMax: 0.48 }],
     fireflyColors: [VIBEX_HEX.dandelion, VIBEX_HEX.dreamcicle, VIBEX_HEX.white],
     noteGlyphs: ['♪', '♫', '♩', '𝄞'],
-    noteColors: ['#F6D781', '#F4607B', '#F99E85', '#5A9AD6', '#78C681', '#594EAD'],
+    noteColors: ['#FFF1A8', '#F26B4F', '#F26B4F', '#79C9A5', '#79C9A5', '#183B63'],
     tapPrimary: VIBEX_HEX.turquoiseGlow,
     tapSecondary: VIBEX_HEX.dandelion,
   },
@@ -83,7 +83,7 @@ const WORLD_FX_PROFILES: Record<AdventureWorldKey, WorldFxProfile> = {
     waterfallZones: [{ xMin: 0.67, xMax: 0.81, yMin: 0.23, yMax: 0.39 }],
     fireflyColors: [VIBEX_HEX.dandelion, VIBEX_HEX.springGreen, VIBEX_HEX.dreamcicle],
     noteGlyphs: ['♪', '♫', '♬', '♩'],
-    noteColors: ['#F6D781', '#78C681', '#F99E85', '#F4607B', '#5A9AD6', '#594EAD'],
+    noteColors: ['#FFF1A8', '#79C9A5', '#F26B4F', '#F26B4F', '#79C9A5', '#183B63'],
     tapPrimary: VIBEX_HEX.turquoiseGlow,
     tapSecondary: VIBEX_HEX.dandelion,
   },
@@ -94,7 +94,7 @@ const WORLD_FX_PROFILES: Record<AdventureWorldKey, WorldFxProfile> = {
     ],
     fireflyColors: [VIBEX_HEX.dandelion, VIBEX_HEX.turquoiseGlow, VIBEX_HEX.white],
     noteGlyphs: ['𝄞', '♪', '♫', '♩'],
-    noteColors: ['#F6D781', '#5A9AD6', '#F4607B', '#594EAD', '#F99E85', '#78C681'],
+    noteColors: ['#FFF1A8', '#79C9A5', '#F26B4F', '#183B63', '#F26B4F', '#79C9A5'],
     tapPrimary: VIBEX_HEX.turquoiseGlow,
     tapSecondary: VIBEX_HEX.dandelion,
   },
@@ -105,7 +105,7 @@ const WORLD_FX_PROFILES: Record<AdventureWorldKey, WorldFxProfile> = {
     ],
     fireflyColors: [VIBEX_HEX.dandelion, VIBEX_HEX.springGreen, VIBEX_HEX.turquoiseGlow],
     noteGlyphs: ['♪', '♫', '♩', '♬'],
-    noteColors: ['#F6D781', '#5A9AD6', '#78C681', '#F4607B', '#F99E85', '#594EAD'],
+    noteColors: ['#FFF1A8', '#79C9A5', '#79C9A5', '#F26B4F', '#F26B4F', '#183B63'],
     tapPrimary: VIBEX_HEX.turquoiseGlow,
     tapSecondary: VIBEX_HEX.dandelion,
   },
@@ -340,7 +340,7 @@ export const PixiAdventureCanvas: React.FC<PixiAdventureCanvasProps> = ({
               alpha: 0.35,
               angle: Math.PI / 3,
               blur: 4,
-              color: '#2D2654',
+              color: '#183B63',
               distance: 1.5,
             },
           });
@@ -632,19 +632,19 @@ export const PixiAdventureCanvas: React.FC<PixiAdventureCanvasProps> = ({
         <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-45">
           <span
             className="absolute top-[28%] right-[18%] text-lg font-serif animate-pulse"
-            style={{ color: '#F6D781' }}
+            style={{ color: '#FFF1A8' }}
           >
             ✦
           </span>
           <span
             className="absolute top-[42%] left-[16%] text-xl font-serif animate-pulse"
-            style={{ color: '#F4607B' }}
+            style={{ color: '#F26B4F' }}
           >
             ♪
           </span>
           <span
             className="absolute bottom-[30%] right-[16%] text-lg font-serif animate-pulse"
-            style={{ color: '#5A9AD6' }}
+            style={{ color: '#79C9A5' }}
           >
             ♫
           </span>

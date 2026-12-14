@@ -16,19 +16,19 @@ interface GuitarTablatureProps {
 
 const GUITAR_STRINGS = [
   { stringNumber: 1, label: 'E', openPitch: 'E4', badgeColor: '#A967FF', glow: 'rgba(169,103,255,0.4)' },
-  { stringNumber: 2, label: 'B', openPitch: 'B3', badgeColor: '#5A9AD6', glow: 'rgba(90,154,214,0.4)' },
+  { stringNumber: 2, label: 'B', openPitch: 'B3', badgeColor: '#79C9A5', glow: 'rgba(90,154,214,0.4)' },
   { stringNumber: 3, label: 'G', openPitch: 'G3', badgeColor: '#8B6EFF', glow: 'rgba(139,110,255,0.4)' },
   { stringNumber: 4, label: 'D', openPitch: 'D3', badgeColor: '#B57BFF', glow: 'rgba(181,123,255,0.4)' },
-  { stringNumber: 5, label: 'A', openPitch: 'A2', badgeColor: '#78C681', glow: 'rgba(120,198,129,0.4)' },
+  { stringNumber: 5, label: 'A', openPitch: 'A2', badgeColor: '#79C9A5', glow: 'rgba(120,198,129,0.4)' },
   { stringNumber: 6, label: 'E', openPitch: 'E2', badgeColor: '#69EB64', glow: 'rgba(105,235,100,0.4)' },
 ];
 
 /**
  * Feedback & Note Color Specification (controlled glow):
- * - Green (#78C681): correct note
- * - Yellow (#F6D781): timing warning
- * - Red (#F4607B): missed / incorrect note
- * - Blue (#5A9AD6): upcoming note
+ * - Green (#79C9A5): correct note
+ * - Yellow (#FFF1A8): timing warning
+ * - Red (#F26B4F): missed / incorrect note
+ * - Blue (#79C9A5): upcoming note
  * - White (#FFFFFF): neutral open-string indication
  */
 function getNoteVisualStyle(
@@ -38,24 +38,24 @@ function getNoteVisualStyle(
 ): { ring: string; bar: string; text: string; bg: string } {
   if (state === 'correct') {
     return {
-      ring: '#78C681',
-      bar: 'linear-gradient(90deg, #3CE76E, #78C681)',
+      ring: '#79C9A5',
+      bar: 'linear-gradient(90deg, #3CE76E, #79C9A5)',
       text: '#FFFFFF',
       bg: '#144D29',
     };
   }
   if (state === 'timing_warn') {
     return {
-      ring: '#F6D781',
-      bar: 'linear-gradient(90deg, #F6B93B, #F6D781)',
+      ring: '#FFF1A8',
+      bar: 'linear-gradient(90deg, #F6B93B, #FFF1A8)',
       text: '#FFFFFF',
       bg: '#553D0B',
     };
   }
   if (state === 'missed') {
     return {
-      ring: '#F4607B',
-      bar: 'linear-gradient(90deg, #F4607B, #F99E85)',
+      ring: '#F26B4F',
+      bar: 'linear-gradient(90deg, #F26B4F, #F26B4F)',
       text: '#FFFFFF',
       bg: '#57152D',
     };
@@ -72,15 +72,15 @@ function getNoteVisualStyle(
   }
   if (!isPassedWindow) {
     return {
-      ring: '#5A9AD6',
-      bar: 'linear-gradient(90deg, #38BDF8, #5A9AD6)',
+      ring: '#79C9A5',
+      bar: 'linear-gradient(90deg, #38BDF8, #79C9A5)',
       text: '#FFFFFF',
       bg: '#182B59',
     };
   }
   return {
-    ring: '#78C681',
-    bar: 'linear-gradient(90deg, #3CE76E, #78C681)',
+    ring: '#79C9A5',
+    bar: 'linear-gradient(90deg, #3CE76E, #79C9A5)',
     text: '#FFFFFF',
     bg: '#1A344D',
   };
@@ -169,7 +169,7 @@ export const GuitarTablature: React.FC<GuitarTablatureProps> = ({
         {/* Clean Chord Context Badge above strings when present */}
         {currentChord && (
           <div className="pointer-events-none shrink-0 pb-0.5 sm:pb-1 flex items-center justify-end z-30">
-            <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/18 text-[10px] sm:text-[11px] font-black text-[#F6D781] backdrop-blur-sm">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/18 text-[10px] sm:text-[11px] font-black text-[#FFF1A8] backdrop-blur-sm">
               Chord: {currentChord}
             </span>
           </div>
@@ -211,7 +211,7 @@ export const GuitarTablature: React.FC<GuitarTablatureProps> = ({
                       top: `${topPct}%`,
                       bottom: `${bottomPct}%`,
                     }}
-                    className="absolute -translate-x-1/2 w-[2px] bg-gradient-to-b from-[#5A9AD6]/60 via-white/50 to-[#78C681]/60"
+                    className="absolute -translate-x-1/2 w-[2px] bg-gradient-to-b from-[#79C9A5]/60 via-white/50 to-[#79C9A5]/60"
                   />
                 );
               })}
@@ -222,9 +222,9 @@ export const GuitarTablature: React.FC<GuitarTablatureProps> = ({
                 style={{ left: `${PLAYHEAD_PCT}%`, transform: 'translateX(-50%)' }}
                 className="absolute top-0 bottom-0 flex flex-col items-center z-30"
               >
-                <div className="w-0 h-0 border-l-[7px] border-r-[7px] border-t-[9px] border-l-transparent border-r-transparent border-t-white drop-shadow-[0_0_5px_#F4607B]" />
-                <div className="w-[2.5px] flex-1 bg-gradient-to-b from-[#FF84A6] via-white to-[#F4607B] shadow-[0_0_10px_2px_rgba(244,96,123,0.65)] rounded-full" />
-                <div className="w-2 h-2 rounded-full bg-white shadow-[0_0_8px_2px_#F4607B]" />
+                <div className="w-0 h-0 border-l-[7px] border-r-[7px] border-t-[9px] border-l-transparent border-r-transparent border-t-white drop-shadow-[0_0_5px_#F26B4F]" />
+                <div className="w-[2.5px] flex-1 bg-gradient-to-b from-[#FF84A6] via-white to-[#F26B4F] shadow-[0_0_10px_2px_rgba(244,96,123,0.65)] rounded-full" />
+                <div className="w-2 h-2 rounded-full bg-white shadow-[0_0_8px_2px_#F26B4F]" />
               </div>
             </div>
           </div>

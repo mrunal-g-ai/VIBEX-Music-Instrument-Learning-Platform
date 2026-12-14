@@ -43,12 +43,12 @@ describe('VIBEX – Complete Application-Wide Dynamic Instrument Theming', () =>
     assert.strictEqual(theme.mentorName, 'Vibe');
 
     const p = theme.palette;
-    assert.strictEqual(p.dustyRed, '#F4607B', 'Dusty Red must be #F4607B');
-    assert.strictEqual(p.dreamcicle, '#F99E85', 'Dreamcicle must be #F99E85');
-    assert.strictEqual(p.dandelion, '#F6D781', 'Dandelion must be #F6D781');
-    assert.strictEqual(p.springGreen, '#78C681', 'Spring Green must be #78C681');
-    assert.strictEqual(p.blueLagoon, '#5A9AD6', 'Blue Lagoon must be #5A9AD6');
-    assert.strictEqual(p.plumPurple, '#594EAD', 'Plum Purple must be #594EAD');
+    assert.strictEqual(p.dustyRed, '#F26B4F', 'Dusty Red must be #F26B4F');
+    assert.strictEqual(p.dreamcicle, '#F26B4F', 'Dreamcicle must be #F26B4F');
+    assert.strictEqual(p.dandelion, '#FFF1A8', 'Dandelion must be #FFF1A8');
+    assert.strictEqual(p.springGreen, '#79C9A5', 'Spring Green must be #79C9A5');
+    assert.strictEqual(p.blueLagoon, '#183B63', 'Blue Lagoon must be #183B63');
+    assert.strictEqual(p.plumPurple, '#183B63', 'Plum Purple must be #183B63');
   });
 
   it('should enforce official 6-Colour VIBEX Brand Palette and Vibe mentor for Guitar Grove', () => {
@@ -58,12 +58,12 @@ describe('VIBEX – Complete Application-Wide Dynamic Instrument Theming', () =>
     assert.strictEqual(theme.mentorName, 'Vibe');
 
     const p = theme.palette;
-    assert.strictEqual(p.dustyRed, '#F4607B', 'Dusty Red must be #F4607B');
-    assert.strictEqual(p.dreamcicle, '#F99E85', 'Dreamcicle must be #F99E85');
-    assert.strictEqual(p.dandelion, '#F6D781', 'Dandelion must be #F6D781');
-    assert.strictEqual(p.springGreen, '#78C681', 'Spring Green must be #78C681');
-    assert.strictEqual(p.blueLagoon, '#5A9AD6', 'Blue Lagoon must be #5A9AD6');
-    assert.strictEqual(p.plumPurple, '#594EAD', 'Plum Purple must be #594EAD');
+    assert.strictEqual(p.dustyRed, '#F26B4F', 'Dusty Red must be #F26B4F');
+    assert.strictEqual(p.dreamcicle, '#F26B4F', 'Dreamcicle must be #F26B4F');
+    assert.strictEqual(p.dandelion, '#FFF1A8', 'Dandelion must be #FFF1A8');
+    assert.strictEqual(p.springGreen, '#79C9A5', 'Spring Green must be #79C9A5');
+    assert.strictEqual(p.blueLagoon, '#183B63', 'Blue Lagoon must be #183B63');
+    assert.strictEqual(p.plumPurple, '#183B63', 'Plum Purple must be #183B63');
   });
 
   it('should enforce official 6-Colour VIBEX Brand Palette and Echo mentor for Violin Valley', () => {
@@ -73,12 +73,12 @@ describe('VIBEX – Complete Application-Wide Dynamic Instrument Theming', () =>
     assert.strictEqual(theme.mentorName, 'Echo');
 
     const p = theme.palette;
-    assert.strictEqual(p.dustyRed, '#F4607B', 'Dusty Red must be #F4607B');
-    assert.strictEqual(p.dreamcicle, '#F99E85', 'Dreamcicle must be #F99E85');
-    assert.strictEqual(p.dandelion, '#F6D781', 'Dandelion must be #F6D781');
-    assert.strictEqual(p.springGreen, '#78C681', 'Spring Green must be #78C681');
-    assert.strictEqual(p.blueLagoon, '#5A9AD6', 'Blue Lagoon must be #5A9AD6');
-    assert.strictEqual(p.plumPurple, '#594EAD', 'Plum Purple must be #594EAD');
+    assert.strictEqual(p.dustyRed, '#F26B4F', 'Dusty Red must be #F26B4F');
+    assert.strictEqual(p.dreamcicle, '#F26B4F', 'Dreamcicle must be #F26B4F');
+    assert.strictEqual(p.dandelion, '#FFF1A8', 'Dandelion must be #FFF1A8');
+    assert.strictEqual(p.springGreen, '#79C9A5', 'Spring Green must be #79C9A5');
+    assert.strictEqual(p.blueLagoon, '#183B63', 'Blue Lagoon must be #183B63');
+    assert.strictEqual(p.plumPurple, '#183B63', 'Plum Purple must be #183B63');
   });
 
   it('should enforce official 6-Colour VIBEX Brand Palette and Echo mentor for Bansuri Bay', () => {
@@ -88,12 +88,12 @@ describe('VIBEX – Complete Application-Wide Dynamic Instrument Theming', () =>
     assert.strictEqual(theme.mentorName, 'Echo');
 
     const p = theme.palette;
-    assert.strictEqual(p.dustyRed, '#F4607B', 'Dusty Red must be #F4607B');
-    assert.strictEqual(p.dreamcicle, '#F99E85', 'Dreamcicle must be #F99E85');
-    assert.strictEqual(p.dandelion, '#F6D781', 'Dandelion must be #F6D781');
-    assert.strictEqual(p.springGreen, '#78C681', 'Spring Green must be #78C681');
-    assert.strictEqual(p.blueLagoon, '#5A9AD6', 'Blue Lagoon must be #5A9AD6');
-    assert.strictEqual(p.plumPurple, '#594EAD', 'Plum Purple must be #594EAD');
+    assert.strictEqual(p.dustyRed, '#F26B4F', 'Dusty Red must be #F26B4F');
+    assert.strictEqual(p.dreamcicle, '#F26B4F', 'Dreamcicle must be #F26B4F');
+    assert.strictEqual(p.dandelion, '#FFF1A8', 'Dandelion must be #FFF1A8');
+    assert.strictEqual(p.springGreen, '#79C9A5', 'Spring Green must be #79C9A5');
+    assert.strictEqual(p.blueLagoon, '#183B63', 'Blue Lagoon must be #183B63');
+    assert.strictEqual(p.plumPurple, '#183B63', 'Plum Purple must be #183B63');
   });
 
   it('should generate valid CSS variables for all themes including legacy token bridging', () => {

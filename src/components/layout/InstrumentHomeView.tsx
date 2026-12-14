@@ -172,7 +172,7 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
               backgroundColor: p.bgSurface,
             }}
           >
-            <Star className="w-4 h-4 fill-current text-[#F6D781] star-shimmer" />
+            <Star className="w-4 h-4 fill-current text-[#FFF1A8] star-shimmer" />
             <span>{stats.totalStars}/72 Stars</span>
           </div>
           <div
@@ -183,7 +183,7 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
               backgroundColor: p.bgSurface,
             }}
           >
-            <Sparkles className="w-4 h-4 fill-current text-[#78C681]" />
+            <Sparkles className="w-4 h-4 fill-current text-[#79C9A5]" />
             <span>{stats.totalXp} XP</span>
           </div>
           <div
@@ -194,7 +194,7 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
               backgroundColor: p.bgSurface,
             }}
           >
-            <Flame className="w-4 h-4 fill-current text-[#F99E85]" />
+            <Flame className="w-4 h-4 fill-current text-[#F26B4F]" />
             <span>{stats.streakDays}d Streak</span>
           </div>
         </div>
@@ -214,7 +214,7 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
             onClick={onNavigateToPractice}
             className="clay-btn-secondary px-6 py-4 rounded-2xl font-bold text-sm flex items-center gap-2 transition-transform"
           >
-            <Zap className="w-4 h-4 text-[#F6D781]" />
+            <Zap className="w-4 h-4 text-[#FFF1A8]" />
             <span>Practice Studio</span>
           </button>
 
@@ -223,7 +223,7 @@ export const InstrumentHomeView: React.FC<InstrumentHomeViewProps> = ({
               onClick={onNavigateToSongs}
               className="clay-btn-neutral px-6 py-4 rounded-2xl font-bold text-sm flex items-center gap-2 transition-transform"
             >
-              <Music className="w-4 h-4 text-[#5A9AD6]" />
+              <Music className="w-4 h-4 text-[#79C9A5]" />
               <span>Repertoire Songs</span>
             </button>
           )}

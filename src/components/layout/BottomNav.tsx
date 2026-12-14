@@ -32,7 +32,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     >
       <nav
         aria-label="Primary navigation"
-        className="pointer-events-auto max-w-[440px] md:max-w-[580px] mx-auto bg-[#594EAD]/95 backdrop-blur-xl rounded-[28px] shadow-[0_12px_32px_rgba(45,38,84,0.42)] border border-white/15 px-2 sm:px-3 py-1.5 flex items-center justify-between gap-1 sm:gap-2"
+        className="pointer-events-auto max-w-[440px] md:max-w-[580px] mx-auto bg-[#183B63]/95 backdrop-blur-xl rounded-[28px] shadow-[0_12px_32px_rgba(45,38,84,0.42)] border border-white/15 px-2 sm:px-3 py-1.5 flex items-center justify-between gap-1 sm:gap-2"
         style={{
           boxShadow:
             '0 12px 32px rgba(45, 38, 84, 0.42), inset 0 1.5px 0 rgba(255, 255, 255, 0.22)',
@@ -57,7 +57,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 isActive
                   ? {
                       background:
-                        'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                        'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
                       boxShadow:
                         '0 6px 16px rgba(244, 96, 123, 0.46), inset 0 1.5px 0 rgba(255, 255, 255, 0.48)',
                     }

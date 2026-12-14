@@ -113,7 +113,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
 
   if (mode === 'signin' && !onlyInstrumentSelection) {
     return (
-      <div className="min-h-screen bg-[#0D0E17] text-[#F6F4FF] flex flex-col items-center justify-center p-6 selection:bg-[#F4607B]/30">
+      <div className="min-h-screen bg-[#0D0E17] text-[#F6F4FF] flex flex-col items-center justify-center p-6 selection:bg-[#F26B4F]/30">
         <div className="w-full max-w-md bg-[#151725] border border-[#303348] rounded-[32px] shadow-2xl p-8 space-y-6">
           <div className="text-center space-y-2">
             <img
@@ -128,7 +128,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
           </div>
 
           {errorMsg && (
-            <div className="rounded-2xl bg-[#F4607B]/15 border border-[#F4607B]/40 p-3 flex items-center gap-2 text-xs text-[#FF99AD] font-semibold">
+            <div className="rounded-2xl bg-[#F26B4F]/15 border border-[#F26B4F]/40 p-3 flex items-center gap-2 text-xs text-[#FF99AD] font-semibold">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -144,7 +144,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                 placeholder="Email address"
                 value={signInData.email}
                 onChange={(e) => setSignInData({ ...signInData, email: e.target.value })}
-                className="w-full bg-[#0D0E17] border border-[#303348] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-[#F6F4FF] placeholder-[#A9A8BA]/50 focus:outline-none focus:border-[#F4607B]"
+                className="w-full bg-[#0D0E17] border border-[#303348] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-[#F6F4FF] placeholder-[#A9A8BA]/50 focus:outline-none focus:border-[#F26B4F]"
               />
             </div>
 
@@ -157,7 +157,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                 placeholder="Password"
                 value={signInData.password}
                 onChange={(e) => setSignInData({ ...signInData, password: e.target.value })}
-                className="w-full bg-[#0D0E17] border border-[#303348] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-[#F6F4FF] placeholder-[#A9A8BA]/50 focus:outline-none focus:border-[#F4607B]"
+                className="w-full bg-[#0D0E17] border border-[#303348] rounded-2xl py-3.5 pl-11 pr-4 text-sm text-[#F6F4FF] placeholder-[#A9A8BA]/50 focus:outline-none focus:border-[#F26B4F]"
               />
             </div>
 
@@ -165,7 +165,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
               type="submit"
               disabled={submitting}
               data-testid="signin-submit-btn"
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#F4607B] to-[#594EAD] text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 disabled:opacity-60 cursor-pointer"
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#F26B4F] to-[#183B63] text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 disabled:opacity-60 cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
               <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
@@ -179,7 +179,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                 setMode('signup');
                 setErrorMsg(null);
               }}
-              className="text-xs font-bold text-[#F99E85] hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#F26B4F] hover:underline cursor-pointer"
             >
               New learner? Pick your instrument &amp; create account
             </button>
@@ -195,7 +195,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
     return (
       <div
         data-testid="onboarding-instrument-step"
-        className="min-h-screen bg-[#0D0E17] text-[#F6F4FF] flex flex-col items-center justify-center p-6 selection:bg-[#F4607B]/30"
+        className="min-h-screen bg-[#0D0E17] text-[#F6F4FF] flex flex-col items-center justify-center p-6 selection:bg-[#F26B4F]/30"
       >
         <div className="w-full max-w-4xl flex flex-col gap-7 animate-in fade-in slide-in-from-bottom-6 duration-500">
           <div className="text-center">
@@ -216,7 +216,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
           </div>
 
           {errorMsg && (
-            <div className="rounded-2xl bg-[#F4607B]/15 border border-[#F4607B]/40 p-3 flex items-center gap-2 text-xs text-[#FF99AD] font-semibold max-w-md mx-auto">
+            <div className="rounded-2xl bg-[#F26B4F]/15 border border-[#F26B4F]/40 p-3 flex items-center gap-2 text-xs text-[#FF99AD] font-semibold max-w-md mx-auto">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -287,7 +287,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
               data-testid="onboarding-continue-btn"
               onClick={() => void handleConfirmInstrumentStep()}
               className="px-10 py-4 rounded-2xl font-black text-white flex items-center gap-3 transition-all hover:scale-105 disabled:opacity-45 disabled:hover:scale-100 disabled:cursor-not-allowed shadow-xl cursor-pointer"
-              style={{ backgroundColor: selectedMeta?.accentHex || '#594EAD' }}
+              style={{ backgroundColor: selectedMeta?.accentHex || '#183B63' }}
             >
               <span>
                 {submitting
@@ -325,7 +325,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
     INSTRUMENT_PREFERENCE_LIST[0];
 
   return (
-    <div className="min-h-screen bg-[#0D0E17] text-[#F6F4FF] flex flex-col items-center justify-center p-6 selection:bg-[#F4607B]/30">
+    <div className="min-h-screen bg-[#0D0E17] text-[#F6F4FF] flex flex-col items-center justify-center p-6 selection:bg-[#F26B4F]/30">
       <div className="w-full max-w-xl bg-[#151725] border border-[#303348] rounded-[32px] shadow-2xl p-8 sm:p-10 animate-in fade-in slide-in-from-right-6 duration-300">
         <div className="flex justify-between items-center mb-8">
           <button
@@ -351,7 +351,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="mb-5 rounded-2xl bg-[#F4607B]/15 border border-[#F4607B]/40 p-3 flex items-center gap-2 text-xs text-[#FF99AD] font-semibold">
+          <div className="mb-5 rounded-2xl bg-[#F26B4F]/15 border border-[#F26B4F]/40 p-3 flex items-center gap-2 text-xs text-[#FF99AD] font-semibold">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>

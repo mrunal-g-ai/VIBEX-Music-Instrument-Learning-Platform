@@ -2,50 +2,49 @@
 
 @layer base {
   :root {
-    /* Official VIBEX 6-Colour Brand Tokens */
-    --vibex-dusty-red: #F4607B;
-    --vibex-dreamcicle: #F99E85;
-    --vibex-dandelion: #F6D781;
-    --vibex-spring-green: #78C681;
-    --vibex-blue-lagoon: #5A9AD6;
-    --vibex-plum-purple: #594EAD;
+    /* Official VIBEX 5-Colour Brand Tokens */
+    --color-mint: #79C9A5;
+    --color-coral: #F26B4F;
+    --color-navy: #183B63;
+    --color-lemon: #FFF1A8;
+    --color-plum: #A83F73;
 
     /* Supporting Neutrals */
-    --vibex-warm-white: #FFFBF7;
-    --vibex-soft-cloud: #F6F4FC;
+    --vibex-warm-white: #FFF1A8;
+    --vibex-soft-cloud: #F7F9FC;
     --vibex-pure-surface: #FFFFFF;
-    --vibex-deep-text: #2D2654;
-    --vibex-deep-text-muted: #625B84;
+    --vibex-deep-text: #183B63;
+    --vibex-deep-text-muted: #4A6687;
 
     /* Semantic Defaults */
-    --bg-main: #594EAD;
-    --surface-navy: rgba(255,255,255,0.12);
-    --surface-slate: rgba(255,255,255,0.18);
-    --brand-violet: #F4607B;
-    --highlight-lavender: #594EAD;
-    --accent-coral: #F99E85;
-    --accent-mint: #78C681;
-    --accent-green: #78C681;
-    --accent-amber: #F6D781;
+    --bg-main: #183B63;
+    --surface-navy: rgba(24, 59, 99, 0.72);
+    --surface-slate: rgba(255, 255, 255, 0.14);
+    --brand-violet: #F26B4F;
+    --highlight-lavender: #A83F73;
+    --accent-coral: #F26B4F;
+    --accent-mint: #79C9A5;
+    --accent-green: #79C9A5;
+    --accent-amber: #FFF1A8;
     --text-white: #FFFFFF;
-    --text-muted: rgba(255,255,255,0.7);
-    --border-slate: rgba(255,255,255,0.2);
+    --text-muted: rgba(255, 255, 255, 0.75);
+    --border-slate: rgba(255, 255, 255, 0.2);
 
     /* Clay Shadows */
-    --clay-shadow-card: 8px 12px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.3);
-    --clay-shadow-card-hover: 12px 18px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
-    --clay-shadow-btn-primary: 0 5px 0 #C83E59, 0 10px 20px rgba(244, 96, 123, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.52);
-    --clay-shadow-btn-secondary: 0 4px 0 #42388C, 0 8px 18px rgba(89, 78, 173, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.45);
-    --clay-shadow-btn-lagoon: 0 4px 0 #3E7AB3, 0 8px 18px rgba(90, 154, 214, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55);
-    --clay-shadow-btn-dreamcicle: 0 4px 0 #D6775D, 0 8px 18px rgba(249, 158, 133, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55);
-    --clay-shadow-btn-neutral: 4px 6px 14px rgba(89, 78, 173, 0.08), -3px -3px 10px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.88);
-    --clay-shadow-inset: inset 3px 3px 6px rgba(45, 38, 84, 0.10), inset -2px -2px 5px rgba(255, 255, 255, 0.88);
-    --clay-shadow-pill: 3px 4px 10px rgba(89, 78, 173, 0.08), -2px -2px 8px rgba(255, 255, 255, 0.95), inset 1px 1px 1px rgba(255, 255, 255, 0.92);
+    --clay-shadow-card: 8px 12px 24px rgba(10, 26, 46, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    --clay-shadow-card-hover: 12px 18px 32px rgba(10, 26, 46, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --clay-shadow-btn-primary: 0 5px 0 #C44A31, 0 10px 20px rgba(242, 107, 79, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    --clay-shadow-btn-secondary: 0 4px 0 #7E2B54, 0 8px 18px rgba(168, 63, 115, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+    --clay-shadow-btn-lagoon: 0 4px 0 #4FA07C, 0 8px 18px rgba(121, 201, 165, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    --clay-shadow-btn-dreamcicle: 0 4px 0 #C44A31, 0 8px 18px rgba(242, 107, 79, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    --clay-shadow-btn-neutral: 4px 6px 14px rgba(24, 59, 99, 0.12), -3px -3px 10px rgba(255, 255, 255, 0.95), inset 1px 1px 2px rgba(255, 255, 255, 0.88);
+    --clay-shadow-inset: inset 3px 3px 6px rgba(24, 59, 99, 0.12), inset -2px -2px 5px rgba(255, 255, 255, 0.88);
+    --clay-shadow-pill: 3px 4px 10px rgba(24, 59, 99, 0.1), -2px -2px 8px rgba(255, 255, 255, 0.95), inset 1px 1px 1px rgba(255, 255, 255, 0.92);
   }
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background: linear-gradient(160deg, #594EAD 0%, #7B5FB8 35%, #A374C6 60%, #C490D1 85%, #E8A8D8 100%);
+    background: linear-gradient(160deg, #183B63 0%, #143254 55%, #1E2D4D 100%);
     background-attachment: fixed;
     color: #FFFFFF;
     overflow-x: hidden;
@@ -75,9 +74,9 @@
   box-shadow: var(--clay-shadow-card);
 }
 
-/* Primary Sculpted Button — Dusty Red (#F4607B) */
+/* Primary Sculpted Button — Coral Orange (#F26B4F) */
 .clay-btn-primary {
-  background-color: #F4607B;
+  background-color: #F26B4F;
   color: #FFFFFF;
   font-weight: 800;
   border-radius: 1rem;
@@ -87,7 +86,7 @@
 
 .clay-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 7px 0 #C83E59, 0 14px 26px rgba(244, 96, 123, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.62);
+  box-shadow: 0 7px 0 #C44A31, 0 14px 26px rgba(242, 107, 79, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.55);
 }
 
 .clay-btn-primary:active {
@@ -95,9 +94,9 @@
   box-shadow: 0 2px 0 #C83E59, 0 4px 10px rgba(244, 96, 123, 0.24), inset 0 3px 5px rgba(0, 0, 0, 0.18);
 }
 
-/* Secondary Sculpted Button — Plum Purple (#594EAD) */
+/* Secondary Sculpted Button — Plum Purple (#183B63) */
 .clay-btn-secondary {
-  background-color: #594EAD;
+  background-color: #183B63;
   color: #FFFFFF;
   font-weight: 800;
   border-radius: 1rem;
@@ -115,10 +114,10 @@
   box-shadow: 0 2px 0 #42388C, 0 4px 8px rgba(89, 78, 173, 0.2), inset 0 3px 5px rgba(0, 0, 0, 0.18);
 }
 
-/* Lagoon Sculpted Button — Blue Lagoon (#5A9AD6) */
+/* Lagoon Sculpted Button — Blue Lagoon (#79C9A5) */
 .clay-btn-cyan,
 .clay-btn-lagoon {
-  background-color: #5A9AD6;
+  background-color: #79C9A5;
   color: #FFFFFF;
   font-weight: 800;
   border-radius: 1rem;
@@ -132,10 +131,10 @@
   box-shadow: 0 6px 0 #3E7AB3, 0 12px 22px rgba(90, 154, 214, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.65);
 }
 
-/* Dreamcicle Sculpted Button — Dreamcicle (#F99E85) */
+/* Dreamcicle Sculpted Button — Dreamcicle (#F26B4F) */
 .clay-btn-orange,
 .clay-btn-dreamcicle {
-  background-color: #F99E85;
+  background-color: #F26B4F;
   color: #FFFFFF;
   font-weight: 800;
   border-radius: 1rem;
@@ -338,14 +337,14 @@
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #594EAD;
+  background: #183B63;
 }
 ::-webkit-scrollbar-thumb {
-  background: #594EAD;
+  background: #183B63;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #F4607B;
+  background: #F26B4F;
 }
 
 /* Unified Brand Harmonization Bridges for Legacy Hexes */

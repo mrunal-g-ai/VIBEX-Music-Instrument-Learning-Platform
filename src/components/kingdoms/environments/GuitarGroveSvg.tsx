@@ -6,8 +6,8 @@
  * Acoustic Guitar Wood Bridges, Fretboard Stone Pathways,
  * Sound-Hole Treehouse Cottages & Glowing Musical Flowers.
  * Strictly harmonised with Official 6-Colour VIBEX Palette:
- * Dusty Red #F4607B | Dreamcicle #F99E85 | Dandelion #F6D781
- * Spring Green #78C681 | Blue Lagoon #5A9AD6 | Plum Purple #594EAD
+ * Dusty Red #F26B4F | Dreamcicle #F26B4F | Dandelion #FFF1A8
+ * Spring Green #79C9A5 | Blue Lagoon #79C9A5 | Plum Purple #183B63
  */
 
 import React from 'react';
@@ -32,53 +32,53 @@ const SoundholeTreehouse: React.FC<{ x: number; y: number; scale?: number }> = (
   scale = 1,
 }) => (
   <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-    <ellipse cx="0" cy="112" rx="74" ry="18" fill="#2D2654" opacity="0.22" />
+    <ellipse cx="0" cy="112" rx="74" ry="18" fill="#183B63" opacity="0.22" />
     {/* Acoustic Guitar Body Shaped Treehouse Trunk */}
     <path
       d="M-38,110 C-68,108 -72,62 -46,42 C-58,18 -46,-14 -20,-22 L20,-22 C46,-14 58,18 46,42 C72,62 68,108 38,110 Z"
-      fill="#F99E85"
-      stroke="#594EAD"
+      fill="#F26B4F"
+      stroke="#183B63"
       strokeOpacity="0.35"
       strokeWidth="3"
     />
     {/* Warm Dandelion Wood Grain Highlight */}
     <path
       d="M-28,102 C-50,98 -54,64 -32,46 C-42,24 -34,-4 -14,-12 L14,-12 C34,-4 42,24 32,46 C54,64 50,98 28,102 Z"
-      fill="#F6D781"
+      fill="#FFF1A8"
       opacity="0.58"
     />
     {/* Rosette & Glowing Sound-Hole Doorway */}
-    <circle cx="0" cy="36" r="27" fill="#594EAD" stroke="#F6D781" strokeWidth="4.5" />
-    <circle cx="0" cy="36" r="19" fill="#F6D781" opacity="0.92" />
+    <circle cx="0" cy="36" r="27" fill="#183B63" stroke="#FFF1A8" strokeWidth="4.5" />
+    <circle cx="0" cy="36" r="19" fill="#FFF1A8" opacity="0.92" />
     <circle cx="0" cy="36" r="11" fill="#FFFBF7" opacity="0.7" />
     {/* Acoustic Bridge Porch */}
-    <rect x="-28" y="76" width="56" height="12" rx="4" fill="#594EAD" />
+    <rect x="-28" y="76" width="56" height="12" rx="4" fill="#183B63" />
     <rect x="-22" y="80" width="44" height="4" rx="2" fill="#FFFBF7" />
     {/* Lush Spring Green Canopy Roof */}
     <circle cx="-42" cy="-34" r="34" fill="#5CA965" />
     <circle cx="42" cy="-32" r="32" fill="#5CA965" />
-    <circle cx="0" cy="-54" r="46" fill="#78C681" />
+    <circle cx="0" cy="-54" r="46" fill="#79C9A5" />
     <circle cx="-18" cy="-56" r="24" fill="#A6E3AC" opacity="0.78" />
-    <circle cx="22" cy="-48" r="20" fill="#F6D781" opacity="0.32" />
+    <circle cx="22" cy="-48" r="20" fill="#FFF1A8" opacity="0.32" />
     {/* Hanging Firefly Lantern */}
-    <line x1="48" y1="-8" x2="48" y2="12" stroke="#594EAD" strokeWidth="2" />
-    <circle cx="48" cy="16" r="6.5" fill="#F6D781" />
-    <circle cx="48" cy="16" r="11" fill="#F6D781" opacity="0.3" />
+    <line x1="48" y1="-8" x2="48" y2="12" stroke="#183B63" strokeWidth="2" />
+    <circle cx="48" cy="16" r="6.5" fill="#FFF1A8" />
+    <circle cx="48" cy="16" r="11" fill="#FFF1A8" opacity="0.3" />
   </g>
 );
 
 const GlowingMusicalFlower: React.FC<{ x: number; y: number }> = ({ x, y }) => (
   <g transform={`translate(${x}, ${y})`}>
-    <circle cx="0" cy="0" r="22" fill="#F6D781" opacity="0.22" />
-    <path d="M0,18 L0,0" stroke="#78C681" strokeWidth="3.5" strokeLinecap="round" />
-    <ellipse cx="-8" cy="10" rx="7" ry="3.5" fill="#78C681" transform="rotate(-24 -8 10)" />
-    <ellipse cx="8" cy="11" rx="7" ry="3.5" fill="#78C681" transform="rotate(24 8 11)" />
+    <circle cx="0" cy="0" r="22" fill="#FFF1A8" opacity="0.22" />
+    <path d="M0,18 L0,0" stroke="#79C9A5" strokeWidth="3.5" strokeLinecap="round" />
+    <ellipse cx="-8" cy="10" rx="7" ry="3.5" fill="#79C9A5" transform="rotate(-24 -8 10)" />
+    <ellipse cx="8" cy="11" rx="7" ry="3.5" fill="#79C9A5" transform="rotate(24 8 11)" />
     {/* Guitar-pick shaped petals */}
-    <circle cx="-7" cy="-4" r="6" fill="#F4607B" />
-    <circle cx="7" cy="-4" r="6" fill="#F99E85" />
-    <circle cx="0" cy="-10" r="6" fill="#F6D781" />
+    <circle cx="-7" cy="-4" r="6" fill="#F26B4F" />
+    <circle cx="7" cy="-4" r="6" fill="#F26B4F" />
+    <circle cx="0" cy="-10" r="6" fill="#FFF1A8" />
     <circle cx="0" cy="-3" r="4" fill="#FFFBF7" />
-    <text x="12" y="-12" fontSize="16" fill="#F6D781" fontWeight="bold">♪</text>
+    <text x="12" y="-12" fontSize="16" fill="#FFF1A8" fontWeight="bold">♪</text>
   </g>
 );
 
@@ -88,18 +88,18 @@ const SunlitWoodlandTree: React.FC<{ x: number; y: number; scale?: number }> = (
   scale = 1,
 }) => (
   <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-    <ellipse cx="0" cy="54" rx="44" ry="12" fill="#2D2654" opacity="0.2" />
-    <rect x="-10" y="-8" width="20" height="60" rx="6" fill="#F99E85" />
-    <rect x="-4" y="-8" width="8" height="60" fill="#594EAD" opacity="0.35" />
+    <ellipse cx="0" cy="54" rx="44" ry="12" fill="#183B63" opacity="0.2" />
+    <rect x="-10" y="-8" width="20" height="60" rx="6" fill="#F26B4F" />
+    <rect x="-4" y="-8" width="8" height="60" fill="#183B63" opacity="0.35" />
     {/* Fretboard lines subtly carved into trunk */}
     <line x1="-10" y1="8" x2="10" y2="8" stroke="#FFFBF7" strokeWidth="1.5" opacity="0.7" />
     <line x1="-10" y1="22" x2="10" y2="22" stroke="#FFFBF7" strokeWidth="1.5" opacity="0.7" />
     <line x1="-10" y1="36" x2="10" y2="36" stroke="#FFFBF7" strokeWidth="1.5" opacity="0.7" />
     <circle cx="-26" cy="-18" r="28" fill="#5CA965" />
     <circle cx="28" cy="-16" r="26" fill="#5CA965" />
-    <circle cx="0" cy="-38" r="38" fill="#78C681" />
+    <circle cx="0" cy="-38" r="38" fill="#79C9A5" />
     <circle cx="-14" cy="-42" r="20" fill="#A6E3AC" opacity="0.82" />
-    <circle cx="16" cy="-34" r="14" fill="#F6D781" opacity="0.45" />
+    <circle cx="16" cy="-34" r="14" fill="#FFF1A8" opacity="0.45" />
   </g>
 );
 
@@ -118,16 +118,16 @@ export const GuitarGroveBackdropSvg: React.FC<BackdropProps> = ({
   >
     <defs>
       <linearGradient id="ggb_sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#F6D781" stopOpacity="0.88" />
-        <stop offset="16%" stopColor="#F99E85" stopOpacity="0.65" />
-        <stop offset="36%" stopColor="#78C681" />
+        <stop offset="0%" stopColor="#FFF1A8" stopOpacity="0.88" />
+        <stop offset="16%" stopColor="#F26B4F" stopOpacity="0.65" />
+        <stop offset="36%" stopColor="#79C9A5" />
         <stop offset="72%" stopColor="#5AA866" />
         <stop offset="100%" stopColor="#3F824C" />
       </linearGradient>
 
       <linearGradient id="ggb_meadowBright" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#A6E3AC" />
-        <stop offset="55%" stopColor="#78C681" />
+        <stop offset="55%" stopColor="#79C9A5" />
         <stop offset="100%" stopColor="#549E5D" />
       </linearGradient>
 
@@ -138,20 +138,20 @@ export const GuitarGroveBackdropSvg: React.FC<BackdropProps> = ({
 
       <linearGradient id="ggb_brook" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#9BD2FA" />
-        <stop offset="50%" stopColor="#5A9AD6" />
+        <stop offset="50%" stopColor="#79C9A5" />
         <stop offset="100%" stopColor="#4279B8" />
       </linearGradient>
 
       <linearGradient id="ggb_wood" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#F6D781" />
-        <stop offset="55%" stopColor="#F99E85" />
+        <stop offset="0%" stopColor="#FFF1A8" />
+        <stop offset="55%" stopColor="#F26B4F" />
         <stop offset="100%" stopColor="#D67963" />
       </linearGradient>
 
       <radialGradient id="ggb_sunGlow" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.85" />
-        <stop offset="45%" stopColor="#F6D781" stopOpacity="0.45" />
-        <stop offset="100%" stopColor="#F99E85" stopOpacity="0" />
+        <stop offset="45%" stopColor="#FFF1A8" stopOpacity="0.45" />
+        <stop offset="100%" stopColor="#F26B4F" stopOpacity="0" />
       </radialGradient>
     </defs>
 
@@ -162,9 +162,9 @@ export const GuitarGroveBackdropSvg: React.FC<BackdropProps> = ({
     {/* Golden Sunburst Beams at Summit */}
     <circle cx="500" cy="190" r="290" fill="url(#ggb_sunGlow)" />
     <g opacity="0.22">
-      <polygon points="500,140 160,620 270,620" fill="#F6D781" />
+      <polygon points="500,140 160,620 270,620" fill="#FFF1A8" />
       <polygon points="500,140 420,640 580,640" fill="#FFFBF7" />
-      <polygon points="500,140 730,620 850,620" fill="#F6D781" />
+      <polygon points="500,140 730,620 850,620" fill="#FFF1A8" />
     </g>
 
     {/* Soft Warm Clouds */}
@@ -174,7 +174,7 @@ export const GuitarGroveBackdropSvg: React.FC<BackdropProps> = ({
     </g>
 
     {/* Distant Emerald & Plum Woodland Ridges */}
-    <path d="M0,490 Q180,310 380,435 Q560,295 760,425 Q890,340 1000,440 L1000,720 L0,720 Z" fill="#594EAD" opacity="0.32" />
+    <path d="M0,490 Q180,310 380,435 Q560,295 760,425 Q890,340 1000,440 L1000,720 L0,720 Z" fill="#183B63" opacity="0.32" />
 
     {/* 2. SUMMIT ACOUSTIC AMPHITHEATRE & GRAND GUITAR PAVILION */}
     <g transform="translate(500, 240)">
@@ -183,17 +183,17 @@ export const GuitarGroveBackdropSvg: React.FC<BackdropProps> = ({
       {/* 6 Tuning Peg Finials along the Arch */}
       {[-125, -90, -52, 52, 90, 125].map((px, idx) => {
         const py = -12 - Math.cos((px / 150) * (Math.PI / 2)) * 70;
-        return <circle key={idx} cx={px} cy={py} r="10" fill="#F6D781" stroke="#594EAD" strokeWidth="2.5" />;
+        return <circle key={idx} cx={px} cy={py} r="10" fill="#FFF1A8" stroke="#183B63" strokeWidth="2.5" />;
       })}
       {/* Pavilion Soundhole Sanctuary */}
       <ellipse cx="0" cy="128" rx="158" ry="44" fill="url(#ggb_wood)" stroke="#FFFBF7" strokeWidth="3" />
-      <circle cx="0" cy="48" r="56" fill="#594EAD" stroke="#F6D781" strokeWidth="6" />
-      <circle cx="0" cy="48" r="40" fill="#F6D781" opacity="0.92" />
+      <circle cx="0" cy="48" r="56" fill="#183B63" stroke="#FFF1A8" strokeWidth="6" />
+      <circle cx="0" cy="48" r="40" fill="#FFF1A8" opacity="0.92" />
       {/* 6 Gleaming Vertical Guitar Strings */}
       {[-20, -12, -4, 4, 12, 20].map((sx, idx) => (
         <line key={idx} x1={sx} y1="-82" x2={sx} y2="144" stroke="#FFFBF7" strokeWidth="2" opacity="0.82" />
       ))}
-      <circle cx="0" cy="-102" r="14" fill="#F4607B" stroke="#F6D781" strokeWidth="3" />
+      <circle cx="0" cy="-102" r="14" fill="#F26B4F" stroke="#FFF1A8" strokeWidth="3" />
     </g>
 
     {/* 3. Layered Sunlit Spring Green Terraces */}
@@ -235,7 +235,7 @@ export const GuitarGroveBackdropSvg: React.FC<BackdropProps> = ({
 
     {/* 5. TWO ACOUSTIC GUITAR WOOD BRIDGES WITH 6 STRINGS & FRET BARS */}
     <g transform="translate(310, 1292) rotate(5)">
-      <path d="M0,44 Q190,-10 380,44 L380,104 Q190,50 0,104 Z" fill="url(#ggb_wood)" stroke="#594EAD" strokeWidth="3" />
+      <path d="M0,44 Q190,-10 380,44 L380,104 Q190,50 0,104 Z" fill="url(#ggb_wood)" stroke="#183B63" strokeWidth="3" />
       {/* Fretboard Stone Inlay Planks */}
       {[1, 2, 3, 4, 5, 6, 7, 8].map((idx) => {
         const x = idx * 42;
@@ -255,7 +255,7 @@ export const GuitarGroveBackdropSvg: React.FC<BackdropProps> = ({
           key={`st1-${s}`}
           d={`M4,${32 + s * 3.5} Q190,${-20 + s * 3.5} 376,${32 + s * 3.5}`}
           fill="none"
-          stroke="#F6D781"
+          stroke="#FFF1A8"
           strokeWidth="1.5"
           opacity="0.85"
         />
@@ -263,7 +263,7 @@ export const GuitarGroveBackdropSvg: React.FC<BackdropProps> = ({
     </g>
 
     <g transform="translate(305, 2505) rotate(-5)">
-      <path d="M0,44 Q195,-12 390,44 L390,104 Q195,48 0,104 Z" fill="url(#ggb_wood)" stroke="#594EAD" strokeWidth="3" />
+      <path d="M0,44 Q195,-12 390,44 L390,104 Q195,48 0,104 Z" fill="url(#ggb_wood)" stroke="#183B63" strokeWidth="3" />
       {[1, 2, 3, 4, 5, 6, 7, 8].map((idx) => {
         const x = idx * 43;
         const arch = Math.sin((idx / 9) * Math.PI) * 24;
@@ -271,7 +271,7 @@ export const GuitarGroveBackdropSvg: React.FC<BackdropProps> = ({
           <g key={`fr2-${idx}`}>
             <line x1={x} y1={42 - arch} x2={x} y2={102 - arch} stroke="#FFFBF7" strokeWidth="2.5" opacity="0.85" />
             {(idx === 3 || idx === 5) && (
-              <circle cx={x - 21} cy={72 - arch} r="5.5" fill="#F6D781" />
+              <circle cx={x - 21} cy={72 - arch} r="5.5" fill="#FFF1A8" />
             )}
           </g>
         );
@@ -293,10 +293,10 @@ export const GuitarGroveBackdropSvg: React.FC<BackdropProps> = ({
       [215, 760], [785, 1020], [185, 1740], [815, 2060], [195, 2940], [805, 3160],
     ].map(([sx, sy], idx) => (
       <g key={`fstone-${idx}`} transform={`translate(${sx}, ${sy})`}>
-        <ellipse cx="0" cy="0" rx="44" ry="18" fill="#FFFBF7" opacity="0.55" stroke="#F6D781" strokeWidth="2" />
-        <line x1="-22" y1="-12" x2="-22" y2="12" stroke="#594EAD" strokeOpacity="0.35" strokeWidth="2" />
-        <line x1="22" y1="-12" x2="22" y2="12" stroke="#594EAD" strokeOpacity="0.35" strokeWidth="2" />
-        <circle cx="0" cy="0" r="4.5" fill="#F4607B" opacity="0.7" />
+        <ellipse cx="0" cy="0" rx="44" ry="18" fill="#FFFBF7" opacity="0.55" stroke="#FFF1A8" strokeWidth="2" />
+        <line x1="-22" y1="-12" x2="-22" y2="12" stroke="#183B63" strokeOpacity="0.35" strokeWidth="2" />
+        <line x1="22" y1="-12" x2="22" y2="12" stroke="#183B63" strokeOpacity="0.35" strokeWidth="2" />
+        <circle cx="0" cy="0" r="4.5" fill="#F26B4F" opacity="0.7" />
       </g>
     ))}
 
@@ -340,37 +340,37 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
     >
       <defs>
         <linearGradient id="gg_skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#F6D781" />
-          <stop offset="18%" stopColor="#F99E85" />
-          <stop offset="45%" stopColor="#78C681" />
+          <stop offset="0%" stopColor="#FFF1A8" />
+          <stop offset="18%" stopColor="#F26B4F" />
+          <stop offset="45%" stopColor="#79C9A5" />
           <stop offset="100%" stopColor="#4F9658" />
         </linearGradient>
 
         <linearGradient id="gg_streamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#9ED2FF" />
-          <stop offset="50%" stopColor="#5A9AD6" />
+          <stop offset="50%" stopColor="#79C9A5" />
           <stop offset="100%" stopColor="#3F78B5" />
         </linearGradient>
 
         <linearGradient id="gg_woodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#F6D781" />
-          <stop offset="100%" stopColor="#F99E85" />
+          <stop offset="0%" stopColor="#FFF1A8" />
+          <stop offset="100%" stopColor="#F26B4F" />
         </linearGradient>
 
         <linearGradient id="gg_goldStar" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#FFF0B8" />
-          <stop offset="50%" stopColor="#F6D781" />
-          <stop offset="100%" stopColor="#F99E85" />
+          <stop offset="50%" stopColor="#FFF1A8" />
+          <stop offset="100%" stopColor="#F26B4F" />
         </linearGradient>
 
         <linearGradient id="gg_availableNode" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#F4607B" />
-          <stop offset="100%" stopColor="#F99E85" />
+          <stop offset="0%" stopColor="#F26B4F" />
+          <stop offset="100%" stopColor="#F26B4F" />
         </linearGradient>
 
         <linearGradient id="gg_inProgressNode" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#5A9AD6" />
-          <stop offset="100%" stopColor="#594EAD" />
+          <stop offset="0%" stopColor="#79C9A5" />
+          <stop offset="100%" stopColor="#183B63" />
         </linearGradient>
 
         <radialGradient id="gg_sunAura" cx="50%" cy="50%" r="50%">
@@ -380,16 +380,16 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
         </radialGradient>
 
         <filter id="gg_dropShadow" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#2D2654" floodOpacity="0.4" />
+          <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#183B63" floodOpacity="0.4" />
         </filter>
         <filter id="gg_goldGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#F6D781" floodOpacity="0.85" />
+          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#FFF1A8" floodOpacity="0.85" />
         </filter>
       </defs>
 
       {/* 1. Sunlit Spring Green Woodland Terrain */}
       <rect x="0" y="0" width="600" height="4200" fill="url(#gg_skyGrad)" />
-      <path d="M0,4200 C150,4090 280,4150 400,4200 L0,4200 Z" fill="#78C681" />
+      <path d="M0,4200 C150,4090 280,4150 400,4200 L0,4200 Z" fill="#79C9A5" />
       <path d="M0,3800 C200,3730 320,3920 440,3740 C520,3630 380,3480 230,3510 C100,3520 0,3610 0,3800 Z" fill="#8ED696" opacity="0.82" />
       <path d="M0,3000 C150,2920 280,3050 420,2960 C520,2880 600,2950 600,3050 L600,3400 L0,3400 Z" fill="#5EA867" opacity="0.55" />
       <path d="M0,1800 C180,1720 320,1860 480,1750 C550,1700 600,1750 600,1820 L600,2200 L0,2200 Z" fill="#8ED696" opacity="0.6" />
@@ -406,7 +406,7 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
 
       {/* Acoustic Guitar Wood Bridge */}
       <g id="gg_stringBridge" transform="translate(355, 3525)">
-        <path d="M0,32 Q60,0 120,32 L120,58 Q60,26 0,58 Z" fill="url(#gg_woodGrad)" stroke="#594EAD" strokeWidth="2.5" />
+        <path d="M0,32 Q60,0 120,32 L120,58 Q60,26 0,58 Z" fill="url(#gg_woodGrad)" stroke="#183B63" strokeWidth="2.5" />
         {[38, 42, 46, 50].map((sy, idx) => (
           <line key={idx} x1="6" y1={sy} x2="114" y2={sy} stroke="#FFFBF7" strokeWidth="1.4" />
         ))}
@@ -421,9 +421,9 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
       <g id="gg_concertStage" transform="translate(170, 95)">
         <circle cx="130" cy="40" r="115" fill="url(#gg_sunAura)" />
         <ellipse cx="130" cy="105" rx="118" ry="36" fill="url(#gg_woodGrad)" stroke="#FFFBF7" strokeWidth="3" />
-        <path d="M55,75 Q130,-35 205,75" stroke="#F4607B" strokeWidth="9" fill="none" strokeLinecap="round" />
-        <circle cx="130" cy="48" r="28" fill="#594EAD" stroke="#F6D781" strokeWidth="4" />
-        <circle cx="130" cy="48" r="18" fill="#F6D781" />
+        <path d="M55,75 Q130,-35 205,75" stroke="#F26B4F" strokeWidth="9" fill="none" strokeLinecap="round" />
+        <circle cx="130" cy="48" r="28" fill="#183B63" stroke="#FFF1A8" strokeWidth="4" />
+        <circle cx="130" cy="48" r="18" fill="#FFF1A8" />
       </g>
 
       {/* 4. Golden Fretboard Trail */}
@@ -469,7 +469,7 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
                 className="animate-pulse"
               />
             )}
-            <circle cx={coord.x} cy={coord.y + 6} r={radius} fill="#2D2654" opacity={isLocked ? 0.3 : 0.42} />
+            <circle cx={coord.x} cy={coord.y + 6} r={radius} fill="#183B63" opacity={isLocked ? 0.3 : 0.42} />
             <circle
               cx={coord.x}
               cy={coord.y}
@@ -483,7 +483,7 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
                   ? 'url(#gg_availableNode)'
                   : 'rgba(89, 78, 173, 0.55)'
               }
-              stroke={isInProgress ? '#5A9AD6' : isLocked ? 'rgba(255,255,255,0.35)' : '#FFFFFF'}
+              stroke={isInProgress ? '#79C9A5' : isLocked ? 'rgba(255,255,255,0.35)' : '#FFFFFF'}
               strokeWidth={isInProgress ? 4.5 : 3.5}
               filter={isLocked ? undefined : 'url(#gg_dropShadow)'}
             />
@@ -492,7 +492,7 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
                 x={coord.x}
                 y={coord.y + 8}
                 textAnchor="middle"
-                fill={isCompleted ? '#2D2654' : '#FFFFFF'}
+                fill={isCompleted ? '#183B63' : '#FFFFFF'}
                 fontWeight="900"
                 fontSize={isBoss ? 25 : 22}
                 fontFamily="system-ui, sans-serif"
@@ -520,8 +520,8 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
                   <g key={s} transform={`translate(${coord.x + dx}, ${coord.y + dy}) scale(${sc})`}>
                     <polygon
                       points="0,-7 2,-2 7,-2 3,1 5,6 0,3 -5,6 -3,1 -7,-2 -2,-2"
-                      fill={stars >= s ? '#F6D781' : 'rgba(255,255,255,0.35)'}
-                      stroke={stars >= s ? '#F99E85' : 'rgba(255,255,255,0.4)'}
+                      fill={stars >= s ? '#FFF1A8' : 'rgba(255,255,255,0.35)'}
+                      stroke={stars >= s ? '#F26B4F' : 'rgba(255,255,255,0.4)'}
                       strokeWidth="0.9"
                       filter={stars >= s ? 'url(#gg_goldGlow)' : undefined}
                     />
@@ -533,7 +533,7 @@ export const GuitarGroveSvg: React.FC<GuitarGroveSvgProps> = ({
               <g id="gg-vibe-mentor" transform={`translate(${coord.x + 48}, ${coord.y - 62})`}>
                 <rect x="-8" y="-34" width="84" height="24" rx="8" fill="#FFFBF7" filter="url(#gg_dropShadow)" />
                 <polygon points="12,-10 18,-4 22,-10" fill="#FFFBF7" />
-                <text x="34" y="-18" textAnchor="middle" fill="#2D2654" fontSize="10" fontWeight="bold" fontFamily="sans-serif">
+                <text x="34" y="-18" textAnchor="middle" fill="#183B63" fontSize="10" fontWeight="bold" fontFamily="sans-serif">
                   Strum with me! 🎸
                 </text>
                 <image

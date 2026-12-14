@@ -269,7 +269,7 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
   };
 
   const inputClass =
-    'w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium text-[#2D2654] bg-white border border-[#594EAD]/20 focus:outline-none focus:border-[#F4607B] focus:ring-2 focus:ring-[#F4607B]/20';
+    'w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium text-[#183B63] bg-white border border-[#183B63]/20 focus:outline-none focus:border-[#F26B4F] focus:ring-2 focus:ring-[#F26B4F]/20';
   const labelClass = 'block text-xs font-extrabold text-[#4B3F84] mb-1';
 
   return (
@@ -280,7 +280,7 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
       aria-label="Admin Content Management"
     >
       <div
-        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[28px] bg-[#FFF9FD] text-[#2D2654] shadow-2xl border border-white/80"
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[28px] bg-[#FFF9FD] text-[#183B63] shadow-2xl border border-white/80"
         style={{
           boxShadow:
             '0 24px 60px rgba(26, 17, 68, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.95)',
@@ -290,12 +290,12 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
         <div
           className="px-6 py-5 flex items-center justify-between text-white rounded-t-[28px]"
           style={{
-            background: 'linear-gradient(135deg, #594EAD 0%, #7C5EC2 65%, #F4607B 100%)',
+            background: 'linear-gradient(135deg, #183B63 0%, #7C5EC2 65%, #F26B4F 100%)',
           }}
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5 text-[#F6D781]" />
+              <ShieldCheck className="w-5 h-5 text-[#FFF1A8]" />
             </div>
             <div>
               <h2 className="text-lg font-black tracking-tight">Admin Content Studio</h2>
@@ -317,9 +317,9 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
 
         <div className="p-6 flex flex-col gap-5">
           {/* Role & Backend Token Status Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[#F3EEFB] border border-[#594EAD]/15">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[#F3EEFB] border border-[#183B63]/15">
             <div className="flex items-center gap-2 text-xs font-bold text-[#3C3172]">
-              <Lock className="w-4 h-4 text-[#594EAD]" />
+              <Lock className="w-4 h-4 text-[#183B63]" />
               <span>
                 Role:{' '}
                 <strong className={userRole === 'admin' ? 'text-[#2E8540]' : 'text-[#D64563]'}>
@@ -334,7 +334,7 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
               type="button"
               onClick={() => setShowAuthBox((prev) => !prev)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold text-white transition-all cursor-pointer"
-              style={{ background: '#594EAD' }}
+              style={{ background: '#183B63' }}
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>{hasToken ? 'Switch Admin Account' : 'Admin Sign-In'}</span>
@@ -344,7 +344,7 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
           {showAuthBox && (
             <form
               onSubmit={handleBackendSignIn}
-              className="p-4 rounded-2xl bg-white border border-[#594EAD]/20 flex flex-col gap-3"
+              className="p-4 rounded-2xl bg-white border border-[#183B63]/20 flex flex-col gap-3"
             >
               <p className="text-xs font-bold text-[#4B3F84]">
                 Authenticate against FastAPI (POST /api/auth/login) with an admin account:
@@ -371,7 +371,7 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAuthBox(false)}
-                  className="px-3.5 py-2 rounded-full text-xs font-bold text-[#594EAD] hover:bg-[#594EAD]/10 cursor-pointer"
+                  className="px-3.5 py-2 rounded-full text-xs font-bold text-[#183B63] hover:bg-[#183B63]/10 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -379,7 +379,7 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
                   type="submit"
                   disabled={authLoading}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
-                  style={{ background: '#F4607B' }}
+                  style={{ background: '#F26B4F' }}
                 >
                   {authLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Sign In</span>
@@ -393,14 +393,14 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
             <div
               className={`px-4 py-3 rounded-2xl flex items-start gap-2.5 text-xs font-bold ${
                 feedback.type === 'success'
-                  ? 'bg-[#E9F8EC] text-[#1F6B33] border border-[#78C681]/60'
-                  : 'bg-[#FFF0F3] text-[#B82848] border border-[#F4607B]/50'
+                  ? 'bg-[#E9F8EC] text-[#1F6B33] border border-[#79C9A5]/60'
+                  : 'bg-[#FFF0F3] text-[#B82848] border border-[#F26B4F]/50'
               }`}
             >
               {feedback.type === 'success' ? (
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#389E52]" />
               ) : (
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#F4607B]" />
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#F26B4F]" />
               )}
               <span>{feedback.message}</span>
             </div>
@@ -427,7 +427,7 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
                   style={
                     isActive
                       ? {
-                          background: '#F4607B',
+                          background: '#F26B4F',
                           color: '#FFFFFF',
                           boxShadow: '0 4px 12px rgba(244, 96, 123, 0.35)',
                         }
@@ -553,7 +553,7 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
                   type="checkbox"
                   checked={Boolean(lessonForm.is_boss)}
                   onChange={(e) => setLessonForm({ ...lessonForm, is_boss: e.target.checked })}
-                  className="rounded accent-[#F4607B]"
+                  className="rounded accent-[#F26B4F]"
                 />
                 <span>Mark as Region Boss Challenge Lesson</span>
               </label>
@@ -563,7 +563,7 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
                 disabled={submitting}
                 className="w-full py-3.5 rounded-2xl text-sm font-black text-white flex items-center justify-center gap-2 transition-all hover:opacity-95 cursor-pointer disabled:opacity-60"
                 style={{
-                  background: 'linear-gradient(135deg, #F4607B 0%, #E84B7A 100%)',
+                  background: 'linear-gradient(135deg, #F26B4F 0%, #E84B7A 100%)',
                   boxShadow: '0 8px 20px rgba(244, 96, 123, 0.35)',
                 }}
               >
@@ -706,7 +706,7 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
                 disabled={submitting}
                 className="w-full py-3.5 rounded-2xl text-sm font-black text-white flex items-center justify-center gap-2 transition-all hover:opacity-95 cursor-pointer disabled:opacity-60"
                 style={{
-                  background: 'linear-gradient(135deg, #F4607B 0%, #E84B7A 100%)',
+                  background: 'linear-gradient(135deg, #F26B4F 0%, #E84B7A 100%)',
                   boxShadow: '0 8px 20px rgba(244, 96, 123, 0.35)',
                 }}
               >
@@ -798,7 +798,7 @@ export const AdminContentModal: React.FC<AdminContentModalProps> = ({
                 disabled={submitting}
                 className="w-full py-3.5 rounded-2xl text-sm font-black text-white flex items-center justify-center gap-2 transition-all hover:opacity-95 cursor-pointer disabled:opacity-60"
                 style={{
-                  background: 'linear-gradient(135deg, #594EAD 0%, #5A9AD6 100%)',
+                  background: 'linear-gradient(135deg, #183B63 0%, #79C9A5 100%)',
                   boxShadow: '0 8px 20px rgba(89, 78, 173, 0.35)',
                 }}
               >

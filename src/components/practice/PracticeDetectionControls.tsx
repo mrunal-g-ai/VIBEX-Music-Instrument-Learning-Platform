@@ -651,7 +651,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
           }}
           className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
             isCameraActive
-              ? 'bg-[#78C681] text-[#103616] border-white shadow-[0_0_12px_rgba(120,198,129,0.6)]'
+              ? 'bg-[#79C9A5] text-[#103616] border-white shadow-[0_0_12px_rgba(120,198,129,0.6)]'
               : 'bg-white/12 text-white/85 border-white/20 hover:bg-white/20'
           }`}
         >
@@ -708,7 +708,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
               disabled={isAskingMentor}
               className="px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/20 border border-white/25 text-[10px] font-black text-white inline-flex items-center gap-1 cursor-pointer"
             >
-              <Sparkles className="w-3 h-3 text-[#F6D781]" />
+              <Sparkles className="w-3 h-3 text-[#FFF1A8]" />
               <span>{isAskingMentor ? 'Asking...' : 'Ask Mentor'}</span>
             </button>
           )}
@@ -718,7 +718,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
       {mentorTip && (
         <span
           data-testid="practice-mentor-tip"
-          className="px-3 py-1 rounded-full bg-[#594EAD]/45 border border-white/25 text-[11px] font-semibold text-white/95"
+          className="px-3 py-1 rounded-full bg-[#183B63]/45 border border-white/25 text-[11px] font-semibold text-white/95"
         >
           {mentorTip}
         </span>
@@ -775,7 +775,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
               <Move className="w-3 h-3 text-white/50" />
               <span
                 className={`w-2 h-2 rounded-full ${
-                  isCameraActive ? 'bg-[#78C681]' : 'bg-white/40'
+                  isCameraActive ? 'bg-[#79C9A5]' : 'bg-white/40'
                 }`}
               />
               <span>{isCameraActive ? 'Camera ON · AI Vision' : 'Camera OFF'}</span>
@@ -841,7 +841,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
                 type="button"
                 data-testid="practice-camera-allow-btn"
                 onClick={() => void handleAllowCamera()}
-                className="px-3 py-1.5 rounded-full bg-[#78C681] text-[#103616] font-black text-xs cursor-pointer"
+                className="px-3 py-1.5 rounded-full bg-[#79C9A5] text-[#103616] font-black text-xs cursor-pointer"
               >
                 Allow Camera
               </button>
@@ -856,19 +856,19 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
             <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 font-semibold">
               <span>
                 Camera:{' '}
-                <strong className={visionStatus.camera === 'Active' ? 'text-[#78C681]' : 'text-white/60'}>
+                <strong className={visionStatus.camera === 'Active' ? 'text-[#79C9A5]' : 'text-white/60'}>
                   {visionStatus.camera}
                 </strong>
               </span>
               <span>
                 Instrument:{' '}
-                <strong className={visionStatus.instrument === 'Detected' ? 'text-[#78C681]' : 'text-white/60'}>
+                <strong className={visionStatus.instrument === 'Detected' ? 'text-[#79C9A5]' : 'text-white/60'}>
                   {visionStatus.instrument}
                 </strong>
               </span>
               <span>
                 Hand:{' '}
-                <strong className={visionStatus.hand === 'Detected' ? 'text-[#78C681]' : 'text-white/60'}>
+                <strong className={visionStatus.hand === 'Detected' ? 'text-[#79C9A5]' : 'text-white/60'}>
                   {visionStatus.hand}
                 </strong>
               </span>
@@ -910,7 +910,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
             {(visionModelNotice || visionStatus.correction) && (
               <p
                 data-testid="practice-vision-correction"
-                className="text-[10px] font-bold text-[#F6D781] leading-snug pt-0.5"
+                className="text-[10px] font-bold text-[#FFF1A8] leading-snug pt-0.5"
               >
                 {visionModelNotice || visionStatus.correction}
               </p>
@@ -922,7 +922,7 @@ export const PracticeDetectionControls: React.FC<PracticeDetectionControlsProps>
               type="button"
               data-testid="practice-camera-stop-btn"
               onClick={stopCamera}
-              className="self-end px-2.5 py-1 rounded-full bg-[#F4607B]/25 text-[#FFD0D9] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+              className="self-end px-2.5 py-1 rounded-full bg-[#F26B4F]/25 text-[#FFD0D9] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
             >
               <CameraOff className="w-3 h-3" />
               <span>Stop Camera</span>

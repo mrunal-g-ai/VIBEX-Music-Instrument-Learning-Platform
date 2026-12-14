@@ -286,7 +286,7 @@ export const MinimalBansuriPractice: React.FC = () => {
               onClick={() => handleSelectCategory(tab.id)}
               className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-[#F4607B] text-white shadow-[0_6px_18px_rgba(244,96,123,0.45)]'
+                  ? 'bg-[#F26B4F] text-white shadow-[0_6px_18px_rgba(244,96,123,0.45)]'
                   : 'bg-white/12 text-white/85 border border-white/18 hover:bg-white/20'
               }`}
             >
@@ -310,11 +310,11 @@ export const MinimalBansuriPractice: React.FC = () => {
                 setExerciseDropdownOpen((v) => !v);
                 setScaleDropdownOpen(false);
               }}
-              className="min-w-[210px] sm:min-w-[240px] px-4 py-2.5 rounded-full bg-white text-[#2D2654] text-xs sm:text-sm font-black shadow-md flex items-center justify-between gap-2 cursor-pointer"
+              className="min-w-[210px] sm:min-w-[240px] px-4 py-2.5 rounded-full bg-white text-[#183B63] text-xs sm:text-sm font-black shadow-md flex items-center justify-between gap-2 cursor-pointer"
             >
               <span className="truncate">{activeExercise.name}</span>
               <ChevronDown
-                className={`w-4 h-4 text-[#594EAD] shrink-0 transition-transform ${
+                className={`w-4 h-4 text-[#183B63] shrink-0 transition-transform ${
                   exerciseDropdownOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -324,7 +324,7 @@ export const MinimalBansuriPractice: React.FC = () => {
               <div
                 role="listbox"
                 aria-label="Select Bansuri Exercise"
-                className="absolute left-0 mt-2 w-64 rounded-2xl bg-white text-[#2D2654] shadow-2xl border border-[#594EAD]/15 py-1.5 z-40"
+                className="absolute left-0 mt-2 w-64 rounded-2xl bg-white text-[#183B63] shadow-2xl border border-[#183B63]/15 py-1.5 z-40"
               >
                 {categoryExercises.map((ex) => {
                   const selected = ex.id === activeExercise.id;
@@ -338,12 +338,12 @@ export const MinimalBansuriPractice: React.FC = () => {
                       onClick={() => handleSelectExercise(ex)}
                       className={`w-full px-4 py-2 text-left text-xs sm:text-sm font-bold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                         selected
-                          ? 'bg-[#F4607B]/12 text-[#F4607B]'
-                          : 'hover:bg-[#594EAD]/10 text-[#2D2654]'
+                          ? 'bg-[#F26B4F]/12 text-[#F26B4F]'
+                          : 'hover:bg-[#183B63]/10 text-[#183B63]'
                       }`}
                     >
                       <span className="truncate">{ex.name}</span>
-                      {selected && <Check className="w-4 h-4 shrink-0 text-[#F4607B]" />}
+                      {selected && <Check className="w-4 h-4 shrink-0 text-[#F26B4F]" />}
                     </button>
                   );
                 })}
@@ -404,7 +404,7 @@ export const MinimalBansuriPractice: React.FC = () => {
             <div
               role="listbox"
               aria-label="Select Bansuri Tuning"
-              className="absolute right-0 mt-2 w-64 rounded-2xl bg-white text-[#2D2654] shadow-2xl border border-[#594EAD]/15 py-1.5 z-40"
+              className="absolute right-0 mt-2 w-64 rounded-2xl bg-white text-[#183B63] shadow-2xl border border-[#183B63]/15 py-1.5 z-40"
             >
               {BANSURI_SCALES.map((scale) => {
                 const selected = scale.id === activeScale.id;
@@ -421,14 +421,14 @@ export const MinimalBansuriPractice: React.FC = () => {
                     }}
                     className={`w-full px-4 py-2 text-left text-xs font-bold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-[#594EAD]/12 text-[#594EAD]'
-                        : 'hover:bg-[#594EAD]/10 text-[#2D2654]'
+                        ? 'bg-[#183B63]/12 text-[#183B63]'
+                        : 'hover:bg-[#183B63]/10 text-[#183B63]'
                     }`}
                   >
                     <span className="truncate">
                       {scale.basePitchName} · {scale.name}
                     </span>
-                    {selected && <Check className="w-4 h-4 shrink-0 text-[#594EAD]" />}
+                    {selected && <Check className="w-4 h-4 shrink-0 text-[#183B63]" />}
                   </button>
                 );
               })}
@@ -447,7 +447,7 @@ export const MinimalBansuriPractice: React.FC = () => {
           >
             {activeExercise.name}
             {activeExercise.supportsDirection ? (
-              <span className="ml-2 text-xs font-bold text-[#F6D781] capitalize">
+              <span className="ml-2 text-xs font-bold text-[#FFF1A8] capitalize">
                 ({direction})
               </span>
             ) : null}
@@ -495,7 +495,7 @@ export const MinimalBansuriPractice: React.FC = () => {
                       ? 'bg-[#0EA5E9] text-white border border-[#BAE6FD] scale-105 shadow-[0_0_16px_rgba(14,165,233,0.75)]'
                       : spec.isRest
                       ? 'bg-white/10 text-white/70 border border-dashed border-white/25 hover:bg-white/18'
-                      : 'bg-[#F4607B]/88 text-white border border-white/30 hover:bg-[#F4607B]'
+                      : 'bg-[#F26B4F]/88 text-white border border-white/30 hover:bg-[#F26B4F]'
                   }`}
                 >
                   {step.displayLabel}
@@ -536,8 +536,8 @@ export const MinimalBansuriPractice: React.FC = () => {
               }}
             >
               {/* Decorative Silk Thread Bindings */}
-              <div className="absolute left-[15%] sm:left-[21%] inset-y-0 w-1.5 sm:w-2 bg-[#F4607B]/85 pointer-events-none" />
-              <div className="absolute right-2.5 sm:right-6 inset-y-0 w-1.5 sm:w-2 bg-[#594EAD]/80 pointer-events-none" />
+              <div className="absolute left-[15%] sm:left-[21%] inset-y-0 w-1.5 sm:w-2 bg-[#F26B4F]/85 pointer-events-none" />
+              <div className="absolute right-2.5 sm:right-6 inset-y-0 w-1.5 sm:w-2 bg-[#183B63]/80 pointer-events-none" />
 
               {/* Embouchure Blowhole */}
               <div className="flex flex-col items-center gap-0.5 z-10 shrink-0">
@@ -574,7 +574,7 @@ export const MinimalBansuriPractice: React.FC = () => {
                           isClosed && !activeSwaraSpec.isRest
                             ? 'border-[#BAE6FD] shadow-[0_0_14px_rgba(14,165,233,0.85)] scale-105'
                             : isHalf
-                            ? 'border-[#F6D781] shadow-[0_0_12px_rgba(246,215,129,0.7)] scale-105'
+                            ? 'border-[#FFF1A8] shadow-[0_0_12px_rgba(246,215,129,0.7)] scale-105'
                             : 'border-[#FFF7DC] shadow-[inset_0_3px_6px_rgba(0,0,0,0.8)]'
                         }`}
                         style={{
@@ -612,7 +612,7 @@ export const MinimalBansuriPractice: React.FC = () => {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
-                className="w-3 h-3 rounded-full border border-[#F6D781]"
+                className="w-3 h-3 rounded-full border border-[#FFF1A8]"
                 style={{ background: 'linear-gradient(90deg, #0EA5E9 50%, #24160A 50%)' }}
               />
               Half-Covered
@@ -632,7 +632,7 @@ export const MinimalBansuriPractice: React.FC = () => {
             onClick={handlePlayPause}
             className="px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-white flex items-center gap-2 cursor-pointer shadow-md transition-transform hover:scale-[1.02]"
             style={{
-              background: isPlaying ? '#594EAD' : '#F4607B',
+              background: isPlaying ? '#183B63' : '#F26B4F',
               boxShadow: isPlaying
                 ? '0 4px 14px rgba(89, 78, 173, 0.45)'
                 : '0 4px 14px rgba(244, 96, 123, 0.45)',
@@ -663,7 +663,7 @@ export const MinimalBansuriPractice: React.FC = () => {
             </button>
             <span
               data-testid="bansuri-tempo-value"
-              className="font-mono font-black min-w-[58px] text-center text-[#F6D781]"
+              className="font-mono font-black min-w-[58px] text-center text-[#FFF1A8]"
             >
               {tempoBpm} BPM
             </span>

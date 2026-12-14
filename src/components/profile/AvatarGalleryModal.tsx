@@ -35,7 +35,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
       className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-150"
     >
       <div
-        className="w-full max-w-3xl rounded-[28px] p-5 sm:p-6 flex flex-col gap-5 max-h-[90vh] overflow-y-auto text-[#2D2654]"
+        className="w-full max-w-3xl rounded-[28px] p-5 sm:p-6 flex flex-col gap-5 max-h-[90vh] overflow-y-auto text-[#183B63]"
         style={{
           background: 'rgba(255, 250, 254, 0.98)',
           border: '1.5px solid rgba(255, 255, 255, 0.95)',
@@ -47,7 +47,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
           <div>
             <h2
               id="avatar-gallery-title"
-              className="text-lg sm:text-xl font-black text-[#2D2654] tracking-tight"
+              className="text-lg sm:text-xl font-black text-[#183B63] tracking-tight"
             >
               Choose Your Avatar
             </h2>
@@ -60,7 +60,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
             data-testid="avatar-gallery-close-btn"
             aria-label="Close avatar gallery"
             onClick={onCancel}
-            className="w-8 h-8 rounded-full bg-[#F4F0FA] text-[#594EAD] flex items-center justify-center hover:bg-[#E7E0F6] cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-full bg-[#F4F0FA] text-[#183B63] flex items-center justify-center hover:bg-[#E7E0F6] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -83,13 +83,13 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                 onClick={() => onSelectPreview(avatar)}
                 className={`group relative aspect-square rounded-2xl p-1.5 transition-all duration-150 cursor-pointer focus:outline-none ${
                   isSelected
-                    ? 'scale-[1.03] bg-[#FFF0F4] ring-3 ring-[#F4607B]'
-                    : 'bg-[#F3EFFB] hover:scale-[1.03] hover:bg-[#EAE3F8] border border-[#594EAD]/15'
+                    ? 'scale-[1.03] bg-[#FFF0F4] ring-3 ring-[#F26B4F]'
+                    : 'bg-[#F3EFFB] hover:scale-[1.03] hover:bg-[#EAE3F8] border border-[#183B63]/15'
                 }`}
                 style={
                   isSelected
                     ? {
-                        border: '2px solid #F4607B',
+                        border: '2px solid #F26B4F',
                         boxShadow: '0 8px 20px rgba(244, 96, 123, 0.28)',
                       }
                     : undefined
@@ -106,7 +106,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                 {isSelected && (
                   <span
                     data-testid="avatar-selected-checkmark"
-                    className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#F4607B] text-white flex items-center justify-center shadow-md border-2 border-white"
+                    className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#F26B4F] text-white flex items-center justify-center shadow-md border-2 border-white"
                   >
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                   </span>
@@ -117,7 +117,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#594EAD]/12">
+        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#183B63]/12">
           <button
             type="button"
             data-testid="avatar-gallery-cancel-btn"
@@ -134,7 +134,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
             disabled={isSaving}
             className="px-6 py-2.5 rounded-full text-xs sm:text-sm font-black text-white shadow-md hover:brightness-105 active:scale-95 disabled:opacity-60 cursor-pointer transition-all"
             style={{
-              background: 'linear-gradient(135deg, #F4607B 0%, #594EAD 100%)',
+              background: 'linear-gradient(135deg, #F26B4F 0%, #183B63 100%)',
             }}
           >
             {isSaving ? 'Saving...' : 'Save Avatar'}

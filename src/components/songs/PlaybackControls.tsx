@@ -80,7 +80,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
         data-testid="playback-toggle-btn"
         aria-label={isPlaying ? 'Pause song playback' : 'Start song playback'}
         onClick={onTogglePlay}
-        className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full bg-gradient-to-br from-[#594EAD] to-[#433392] border border-white/25 text-white flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.35)] hover:brightness-110 active:scale-95 transition-all"
+        className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full bg-gradient-to-br from-[#183B63] to-[#433392] border border-white/25 text-white flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.35)] hover:brightness-110 active:scale-95 transition-all"
       >
         {isPlaying ? (
           <Pause className="w-4 h-4 sm:w-5 sm:h-5 fill-white" />
@@ -96,14 +96,14 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
 
       {/* Interactive Scrubber Slider */}
       <div className="relative flex-1 flex items-center min-w-[80px] h-7 group">
-        <div className="w-full h-2.5 rounded-full bg-[#594EAD]/55 overflow-hidden border border-white/10">
+        <div className="w-full h-2.5 rounded-full bg-[#183B63]/55 overflow-hidden border border-white/10">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#F4607B] via-[#F5789A] to-[#F99E85]"
+            className="h-full rounded-full bg-gradient-to-r from-[#F26B4F] via-[#F5789A] to-[#F26B4F]"
             style={{ width: `${pct}%` }}
           />
         </div>
         <div
-          className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white shadow-[0_0_12px_rgba(244,96,123,0.9)] border-2 border-[#F4607B]"
+          className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white shadow-[0_0_12px_rgba(244,96,123,0.9)] border-2 border-[#F26B4F]"
           style={{ left: `${pct}%` }}
         />
         <input
@@ -140,7 +140,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
             aria-label="Toggle section loop"
             className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all ${
               loopSection
-                ? 'bg-[#F4607B] border-pink-300 text-white shadow'
+                ? 'bg-[#F26B4F] border-pink-300 text-white shadow'
                 : 'bg-white/10 border-white/15 text-white/80 hover:bg-white/20'
             }`}
           >
@@ -172,7 +172,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
             aria-label={micActive ? 'Mute microphone detection' : 'Enable microphone detection'}
             className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all ${
               micActive
-                ? 'bg-[#78C681] border-emerald-200 text-[#143D1B] shadow-[0_0_12px_rgba(120,198,129,0.55)]'
+                ? 'bg-[#79C9A5] border-emerald-200 text-[#143D1B] shadow-[0_0_12px_rgba(120,198,129,0.55)]'
                 : 'bg-white/10 border-white/15 text-white/80 hover:bg-white/20'
             }`}
           >
@@ -187,7 +187,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
           aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
           className="hidden sm:flex w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white/85 items-center justify-center transition-colors"
         >
-          {isMuted ? <VolumeX className="w-3.5 h-3.5 text-[#F4607B]" /> : <Volume2 className="w-3.5 h-3.5" />}
+          {isMuted ? <VolumeX className="w-3.5 h-3.5 text-[#F26B4F]" /> : <Volume2 className="w-3.5 h-3.5" />}
         </button>
       </div>
     </div>

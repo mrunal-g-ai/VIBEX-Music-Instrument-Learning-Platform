@@ -316,7 +316,7 @@ export const MinimalPianoPractice: React.FC = () => {
                 onClick={() => handleSelectCategory(tab.id)}
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#F4607B] text-white shadow-[0_6px_18px_rgba(244,96,123,0.45)]'
+                    ? 'bg-[#F26B4F] text-white shadow-[0_6px_18px_rgba(244,96,123,0.45)]'
                     : 'bg-white/12 text-white/85 border border-white/18 hover:bg-white/20'
                 }`}
               >
@@ -334,11 +334,11 @@ export const MinimalPianoPractice: React.FC = () => {
             aria-haspopup="listbox"
             aria-expanded={dropdownOpen}
             onClick={() => setDropdownOpen((v) => !v)}
-            className="min-w-[230px] sm:min-w-[260px] px-4 py-2.5 rounded-full bg-white text-[#2D2654] text-xs sm:text-sm font-black shadow-md flex items-center justify-between gap-2 cursor-pointer"
+            className="min-w-[230px] sm:min-w-[260px] px-4 py-2.5 rounded-full bg-white text-[#183B63] text-xs sm:text-sm font-black shadow-md flex items-center justify-between gap-2 cursor-pointer"
           >
             <span className="truncate">{activeExercise.name}</span>
             <ChevronDown
-              className={`w-4 h-4 text-[#594EAD] shrink-0 transition-transform ${
+              className={`w-4 h-4 text-[#183B63] shrink-0 transition-transform ${
                 dropdownOpen ? 'rotate-180' : ''
               }`}
             />
@@ -348,7 +348,7 @@ export const MinimalPianoPractice: React.FC = () => {
             <div
               role="listbox"
               aria-label="Select Piano Exercise"
-              className="absolute right-0 mt-2 w-72 rounded-2xl bg-white text-[#2D2654] shadow-2xl border border-[#594EAD]/15 py-1.5 z-40"
+              className="absolute right-0 mt-2 w-72 rounded-2xl bg-white text-[#183B63] shadow-2xl border border-[#183B63]/15 py-1.5 z-40"
             >
               {categoryExercises.map((ex) => {
                 const selected = ex.id === activeExercise.id;
@@ -362,12 +362,12 @@ export const MinimalPianoPractice: React.FC = () => {
                     onClick={() => handleSelectExercise(ex)}
                     className={`w-full px-4 py-2 text-left text-xs sm:text-sm font-bold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-[#F4607B]/12 text-[#F4607B]'
-                        : 'hover:bg-[#594EAD]/10 text-[#2D2654]'
+                        ? 'bg-[#F26B4F]/12 text-[#F26B4F]'
+                        : 'hover:bg-[#183B63]/10 text-[#183B63]'
                     }`}
                   >
                     <span className="truncate">{ex.name}</span>
-                    {selected && <Check className="w-4 h-4 shrink-0 text-[#F4607B]" />}
+                    {selected && <Check className="w-4 h-4 shrink-0 text-[#F26B4F]" />}
                   </button>
                 );
               })}
@@ -409,7 +409,7 @@ export const MinimalPianoPractice: React.FC = () => {
             })}
           </div>
         ) : (
-          <span className="px-3 py-1.5 rounded-full bg-white/12 border border-white/20 text-xs font-extrabold text-[#F6D781]">
+          <span className="px-3 py-1.5 rounded-full bg-white/12 border border-white/20 text-xs font-extrabold text-[#FFF1A8]">
             Both Hands
           </span>
         )}
@@ -439,7 +439,7 @@ export const MinimalPianoPractice: React.FC = () => {
                   }}
                   className={`px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#594EAD] text-white shadow-sm'
+                      ? 'bg-[#183B63] text-white shadow-sm'
                       : 'text-white/80 hover:text-white'
                   }`}
                 >
@@ -476,7 +476,7 @@ export const MinimalPianoPractice: React.FC = () => {
                   }}
                   className={`px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#594EAD] text-white shadow-sm'
+                      ? 'bg-[#183B63] text-white shadow-sm'
                       : 'text-white/80 hover:text-white'
                   }`}
                 >
@@ -550,7 +550,7 @@ export const MinimalPianoPractice: React.FC = () => {
                         ? 'bg-[#0EA5E9] text-white border-[#BAE6FD] shadow-[0_0_20px_rgba(14,165,233,0.8)] z-10'
                         : isTapped
                         ? 'bg-[#DBEAFE] text-[#1E194D] border-[#93C5FD]'
-                        : 'bg-[#FFFDF9] hover:bg-[#F3F0FF] text-[#2D2654] border-[#D8D4EE]'
+                        : 'bg-[#FFFDF9] hover:bg-[#F3F0FF] text-[#183B63] border-[#D8D4EE]'
                     }`}
                   >
                     {/* Finger Badges (RH / LH clearly distinguished) */}
@@ -562,7 +562,7 @@ export const MinimalPianoPractice: React.FC = () => {
                             className={`px-1.5 py-0.5 rounded-full text-[9px] font-black leading-none ${
                               active?.rhFinger !== undefined
                                 ? 'bg-white text-[#0369A1]'
-                                : 'bg-[#F4607B] text-white'
+                                : 'bg-[#F26B4F] text-white'
                             }`}
                           >
                             R{showRh}
@@ -573,8 +573,8 @@ export const MinimalPianoPractice: React.FC = () => {
                             data-testid={`piano-finger-lh-${keySpec.note}`}
                             className={`px-1.5 py-0.5 rounded-full text-[9px] font-black leading-none ${
                               active?.lhFinger !== undefined
-                                ? 'bg-[#F6D781] text-[#2D2654]'
-                                : 'bg-[#594EAD] text-white'
+                                ? 'bg-[#FFF1A8] text-[#183B63]'
+                                : 'bg-[#183B63] text-white'
                             }`}
                           >
                             L{showLh}
@@ -596,8 +596,8 @@ export const MinimalPianoPractice: React.FC = () => {
                         isActive
                           ? 'text-white'
                           : keySpec.note === 'C4'
-                          ? 'text-[#F4607B]'
-                          : 'text-[#594EAD]/80'
+                          ? 'text-[#F26B4F]'
+                          : 'text-[#183B63]/80'
                       }`}
                     >
                       {keySpec.note}
@@ -643,7 +643,7 @@ export const MinimalPianoPractice: React.FC = () => {
               onClick={handlePlayPause}
               className="px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-white flex items-center gap-2 cursor-pointer shadow-md transition-transform hover:scale-[1.02]"
               style={{
-                background: isPlaying ? '#594EAD' : '#F4607B',
+                background: isPlaying ? '#183B63' : '#F26B4F',
                 boxShadow: isPlaying
                   ? '0 4px 14px rgba(89, 78, 173, 0.45)'
                   : '0 4px 14px rgba(244, 96, 123, 0.45)',
@@ -674,7 +674,7 @@ export const MinimalPianoPractice: React.FC = () => {
               </button>
               <span
                 data-testid="piano-tempo-value"
-                className="font-mono font-black min-w-[58px] text-center text-[#F6D781]"
+                className="font-mono font-black min-w-[58px] text-center text-[#FFF1A8]"
               >
                 {tempoBpm} BPM
               </span>
@@ -705,13 +705,13 @@ export const MinimalPianoPractice: React.FC = () => {
           {/* Minimal Finger Legend */}
           <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold text-white/85">
             <span className="inline-flex items-center gap-1">
-              <span className="px-1.5 py-0.5 rounded-full bg-[#F4607B] text-white text-[9px] font-black">
+              <span className="px-1.5 py-0.5 rounded-full bg-[#F26B4F] text-white text-[9px] font-black">
                 R1–5
               </span>
               Right Hand
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="px-1.5 py-0.5 rounded-full bg-[#594EAD] text-white text-[9px] font-black">
+              <span className="px-1.5 py-0.5 rounded-full bg-[#183B63] text-white text-[9px] font-black">
                 L1–5
               </span>
               Left Hand

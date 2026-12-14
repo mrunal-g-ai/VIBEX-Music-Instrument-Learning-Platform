@@ -494,7 +494,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
           className="fixed inset-0 z-[80] bg-[#1A0F42]/92 backdrop-blur-lg flex items-center justify-center p-6 text-center"
         >
           <div className="max-w-xs w-full rounded-[28px] bg-gradient-to-b from-[#332174] to-[#241657] border border-white/20 p-6 shadow-2xl space-y-4">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#F4607B] to-[#F99E85] flex items-center justify-center shadow-lg">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#F26B4F] to-[#F26B4F] flex items-center justify-center shadow-lg">
               <RotateCw className="w-8 h-8 text-white animate-spin" style={{ animationDuration: '4s' }} />
             </div>
             <div>
@@ -510,7 +510,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
                   await toggleFullscreen();
                   await requestLandscapeIfMobile();
                 }}
-                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F4607B] to-[#E13E5E] text-white font-black text-xs shadow-md"
+                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F26B4F] to-[#E13E5E] text-white font-black text-xs shadow-md"
               >
                 Enter Landscape Fullscreen
               </button>
@@ -574,7 +574,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
               data-testid="header-speed-pill"
               onClick={cycleSpeed}
               title="Cycle speed"
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#463694]/85 hover:bg-[#594EAD] border border-white/20 text-xs font-extrabold tabular-nums transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#463694]/85 hover:bg-[#183B63] border border-white/20 text-xs font-extrabold tabular-nums transition-colors"
             >
               <span>{speed}×</span>
               <ChevronDown className="w-3.5 h-3.5 opacity-80" />
@@ -587,7 +587,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
               data-testid="learning-settings-btn"
               aria-label="Open learning settings"
               onClick={() => setShowSettings((prev) => !prev)}
-              className="w-9 h-9 rounded-full bg-[#463694]/85 hover:bg-[#594EAD] border border-white/20 flex items-center justify-center transition-colors"
+              className="w-9 h-9 rounded-full bg-[#463694]/85 hover:bg-[#183B63] border border-white/20 flex items-center justify-center transition-colors"
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -598,7 +598,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
             data-testid="learning-fullscreen-btn"
             aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
             onClick={() => void toggleFullscreen()}
-            className="w-9 h-9 rounded-full bg-[#463694]/85 hover:bg-[#594EAD] border border-white/20 flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-full bg-[#463694]/85 hover:bg-[#183B63] border border-white/20 flex items-center justify-center transition-colors"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
@@ -618,7 +618,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
             <button
               type="button"
               onClick={handleExit}
-              className="px-4 py-2 rounded-xl bg-[#F4607B] text-white text-xs font-extrabold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#F26B4F] text-white text-xs font-extrabold cursor-pointer"
             >
               Back to Songs Library
             </button>
@@ -760,7 +760,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
                     }}
                     className={`py-2 px-2 rounded-xl text-xs font-bold capitalize border ${
                       mode === m
-                        ? 'bg-[#F99E85] text-[#2F153E] border-white'
+                        ? 'bg-[#F26B4F] text-[#2F153E] border-white'
                         : 'bg-white/10 text-white/85 border-white/15'
                     }`}
                   >
@@ -786,7 +786,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
                   step={0.05}
                   value={volume}
                   onChange={(e) => setVolume(Number(e.target.value))}
-                  className="w-full accent-[#F4607B]"
+                  className="w-full accent-[#F26B4F]"
                 />
               </div>
 
@@ -802,7 +802,7 @@ export const SongLearningShell: React.FC<SongLearningShellProps> = ({
                   step={0.005}
                   value={noiseGateRms}
                   onChange={(e) => setNoiseGateRms(Number(e.target.value))}
-                  className="w-full accent-[#78C681]"
+                  className="w-full accent-[#79C9A5]"
                 />
               </div>
             </div>

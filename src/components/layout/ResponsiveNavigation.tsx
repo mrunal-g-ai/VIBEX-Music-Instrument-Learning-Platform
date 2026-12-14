@@ -68,12 +68,12 @@ const SidebarWavyHills: React.FC = () => (
       preserveAspectRatio="none"
     >
       {/* Subtle twinkling Dandelion stars */}
-      <circle cx="38" cy="20" r="2.5" fill="#F6D781" opacity="0.88" />
-      <circle cx="188" cy="14" r="3" fill="#F6D781" opacity="0.92" />
+      <circle cx="38" cy="20" r="2.5" fill="#FFF1A8" opacity="0.88" />
+      <circle cx="188" cy="14" r="3" fill="#FFF1A8" opacity="0.92" />
       <circle cx="118" cy="26" r="2" fill="#FFFFFF" opacity="0.68" />
       <path
         d="M72 18 L74 24 L80 26 L74 28 L72 34 L70 28 L64 26 L70 24 Z"
-        fill="#F6D781"
+        fill="#FFF1A8"
         opacity="0.88"
       />
       <path
@@ -85,34 +85,34 @@ const SidebarWavyHills: React.FC = () => (
       {/* Back hill — Blue Lagoon */}
       <path
         d="M0 70 C38 44, 84 54, 126 68 C168 82, 200 54, 232 46 L232 136 L0 136 Z"
-        fill="#5A9AD6"
+        fill="#79C9A5"
         opacity="0.94"
       />
 
       {/* Mid-back hill — Spring Green */}
       <path
         d="M0 86 C44 66, 96 90, 146 74 C184 62, 210 70, 232 80 L232 136 L0 136 Z"
-        fill="#78C681"
+        fill="#79C9A5"
         opacity="0.96"
       />
 
       {/* Mid hill — Dandelion */}
       <path
         d="M0 100 C52 82, 100 108, 158 92 C192 83, 214 88, 232 96 L232 136 L0 136 Z"
-        fill="#F6D781"
+        fill="#FFF1A8"
         opacity="0.96"
       />
 
       {/* Foreground wave — Dreamcicle */}
       <path
         d="M0 112 C48 98, 108 122, 166 106 C196 98, 216 104, 232 110 L232 136 L0 136 Z"
-        fill="#F99E85"
+        fill="#F26B4F"
       />
 
       {/* Front accent hill — Dusty Red */}
       <path
         d="M0 124 C56 114, 114 132, 178 118 C204 113, 220 116, 232 121 L232 136 L0 136 Z"
-        fill="#F4607B"
+        fill="#F26B4F"
       />
     </svg>
   </div>
@@ -128,7 +128,7 @@ export const DesktopSidebar: React.FC<{
 }> = ({ currentTab, onSelectTab }) => (
   <aside
     aria-label="Primary sidebar navigation"
-    className="hidden xl:flex w-[232px] shrink-0 bg-gradient-to-b from-[#4B4199] via-[#594EAD] to-[#463B8F] min-h-screen h-screen sticky top-0 flex-col justify-between border-r border-white/15 shadow-[8px_0_32px_rgba(32,22,82,0.28)] z-40 overflow-hidden"
+    className="hidden xl:flex w-[232px] shrink-0 bg-gradient-to-b from-[#4B4199] via-[#183B63] to-[#463B8F] min-h-screen h-screen sticky top-0 flex-col justify-between border-r border-white/15 shadow-[8px_0_32px_rgba(32,22,82,0.28)] z-40 overflow-hidden"
   >
     {/* Top Brand + 5 Nav Items */}
     <div className="flex flex-col px-4 pt-6">
@@ -162,7 +162,7 @@ export const DesktopSidebar: React.FC<{
               style={
                 isActive
                   ? {
-                      background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                      background: 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
                       boxShadow:
                         '0 6px 18px rgba(244, 96, 123, 0.42), inset 0 1.5px 0 rgba(255, 255, 255, 0.45)',
                     }
@@ -201,7 +201,7 @@ export const MobileTabletBottomDock: React.FC<{
   >
     <nav
       aria-label="Primary bottom navigation"
-      className="pointer-events-auto max-w-[440px] md:max-w-[560px] mx-auto bg-[#594EAD]/96 backdrop-blur-xl rounded-[26px] shadow-[0_12px_32px_rgba(45,38,84,0.36)] border border-white/18 px-2 sm:px-3 py-1.5 flex items-center justify-between gap-1 sm:gap-2"
+      className="pointer-events-auto max-w-[440px] md:max-w-[560px] mx-auto bg-[#183B63]/96 backdrop-blur-xl rounded-[26px] shadow-[0_12px_32px_rgba(45,38,84,0.36)] border border-white/18 px-2 sm:px-3 py-1.5 flex items-center justify-between gap-1 sm:gap-2"
       style={{
         boxShadow:
           '0 12px 32px rgba(45, 38, 84, 0.36), inset 0 1.5px 0 rgba(255, 255, 255, 0.24)',
@@ -227,7 +227,7 @@ export const MobileTabletBottomDock: React.FC<{
             style={
               isActive
                 ? {
-                    background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                    background: 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
                     boxShadow:
                       '0 6px 16px rgba(244, 96, 123, 0.44), inset 0 1.5px 0 rgba(255, 255, 255, 0.48)',
                   }

@@ -326,10 +326,10 @@ const INSTRUMENT_TABS: Array<{
   accent: string;
   subtitle: string;
 }> = [
-  { id: 'keyboard', label: 'Piano', emoji: '🎹', accent: '#F4607B', subtitle: 'Falling Note Tiles & 2-Octave Playable Keyboard' },
-  { id: 'guitar', label: 'Guitar', emoji: '🎸', accent: '#F99E85', subtitle: '6-String Karplus-Strong Fretboard & Chord Presets' },
-  { id: 'violin', label: 'Violin', emoji: '🎻', accent: '#594EAD', subtitle: '4-String Bowed Fingerboard & Intonation Lab' },
-  { id: 'bansuri', label: 'Bansuri', emoji: '🪈', accent: '#78C681', subtitle: '6-Hole Bamboo Flute & Sargam Breath Studio' },
+  { id: 'keyboard', label: 'Piano', emoji: '🎹', accent: '#F26B4F', subtitle: 'Falling Note Tiles & 2-Octave Playable Keyboard' },
+  { id: 'guitar', label: 'Guitar', emoji: '🎸', accent: '#F26B4F', subtitle: '6-String Karplus-Strong Fretboard & Chord Presets' },
+  { id: 'violin', label: 'Violin', emoji: '🎻', accent: '#183B63', subtitle: '4-String Bowed Fingerboard & Intonation Lab' },
+  { id: 'bansuri', label: 'Bansuri', emoji: '🪈', accent: '#79C9A5', subtitle: '6-Hole Bamboo Flute & Sargam Breath Studio' },
 ];
 
 const MODE_PILLS: Array<{ id: PracticeMode; label: string }> = [
@@ -350,7 +350,7 @@ const GLASS_CARD_STYLE: React.CSSProperties = {
 
 const CREAM_CARD_STYLE: React.CSSProperties = {
   background: 'rgba(255, 249, 253, 0.96)',
-  color: '#2D2654',
+  color: '#183B63',
   borderRadius: '24px',
   border: '1px solid rgba(255, 255, 255, 0.9)',
   boxShadow: '0 12px 28px rgba(38, 26, 94, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.95)',
@@ -913,7 +913,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   useEffect(() => {
     if (activeInstrument !== 'keyboard') return;
     const seq = PIANO_SEQUENCES[selectedExercise];
-    const palette = ['#F4607B', '#F6D781', '#5A9AD6'];
+    const palette = ['#F26B4F', '#FFF1A8', '#79C9A5'];
     const initial: FallingTile[] = [0, 1, 2, 3].map((i) => {
       const kIdx = seq[i % seq.length];
       const key = WHITE_KEYS[kIdx];
@@ -994,7 +994,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         if (idx < seq.length || isLooping) {
           const keyIndex = seq[idx % seq.length];
           const key = WHITE_KEYS[keyIndex];
-          const palette = ['#F4607B', '#F6D781', '#5A9AD6'];
+          const palette = ['#F26B4F', '#FFF1A8', '#79C9A5'];
           const color = palette[idx % palette.length];
 
           tilesRef.current.push({
@@ -1048,7 +1048,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           drawRoundRect(tx + 3, tile.y + 3, tw - 6, 5, 3);
           ctx.fill();
 
-          ctx.fillStyle = tile.color === '#F6D781' ? '#2D2654' : '#FFFFFF';
+          ctx.fillStyle = tile.color === '#FFF1A8' ? '#183B63' : '#FFFFFF';
           ctx.font = 'bold 10px system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(tile.noteName, tx + tw / 2, tile.y + tile.height / 2 + 4);
@@ -1273,7 +1273,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           ? 'Sa-Ga-Pa melodic Swara breath control'
           : 'Melodic falling tiles & note timing',
       badge: 'Melody',
-      accent: '#F4607B',
+      accent: '#F26B4F',
       emoji: '🎵',
     },
     {
@@ -1288,7 +1288,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           ? 'G Major fretboard scale run (frets 2–5)'
           : 'C Major ascending & descending fluidity',
       badge: 'Scales',
-      accent: '#F6D781',
+      accent: '#FFF1A8',
       emoji: '🎼',
     },
     {
@@ -1296,7 +1296,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
       title: 'Rhythm Challenge',
       subtitle: 'Pulse-locked steady tempo drill synced to BPM',
       badge: `${tempo} BPM`,
-      accent: '#5A9AD6',
+      accent: '#79C9A5',
       emoji: '🥁',
     },
   ];
@@ -1344,7 +1344,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           style={
             micActive
               ? {
-                  background: '#78C681',
+                  background: '#79C9A5',
                   color: '#1A1338',
                   boxShadow: '0 6px 16px rgba(120, 198, 129, 0.45)',
                 }
@@ -1366,7 +1366,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-2">
             <span>{currentTabMeta.label} Practice Studio</span>
             {sessionActive && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black bg-[#F4607B] text-white shadow-md">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black bg-[#F26B4F] text-white shadow-md">
                 <Clock className="w-3.5 h-3.5" />
                 {formatTimer(sessionSeconds)}
               </span>
@@ -1387,7 +1387,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 style={
                   isActive
                     ? {
-                        background: '#F4607B',
+                        background: '#F26B4F',
                         color: '#FFFFFF',
                         boxShadow: '0 6px 16px rgba(244, 96, 123, 0.45)',
                       }
@@ -1414,21 +1414,21 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <div className="flex items-center gap-2.5">
             <span
               className={`w-3 h-3 rounded-full shrink-0 ${micActive ? 'animate-pulse' : ''}`}
-              style={{ backgroundColor: micActive ? '#78C681' : '#F4607B' }}
+              style={{ backgroundColor: micActive ? '#79C9A5' : '#F26B4F' }}
             />
             <div>
-              <p className="text-xs font-black text-[#2D2654]">Live Microphone Pitch Feedback</p>
+              <p className="text-xs font-black text-[#183B63]">Live Microphone Pitch Feedback</p>
               <p className="text-[11px] font-semibold text-[#5E528F]">{micStatus}</p>
             </div>
           </div>
 
           {micActive && (
             <div className="flex items-center gap-3">
-              <div className="px-3 py-1 rounded-xl bg-[#594EAD] text-white font-black text-sm min-w-[68px] text-center">
+              <div className="px-3 py-1 rounded-xl bg-[#183B63] text-white font-black text-sm min-w-[68px] text-center">
                 {detectedPitch ? detectedPitch.noteName : '--'}
               </div>
               <div className="text-right">
-                <p className="text-xs font-mono font-extrabold text-[#2D2654]">
+                <p className="text-xs font-mono font-extrabold text-[#183B63]">
                   {detectedPitch ? `${detectedPitch.freq.toFixed(1)} Hz` : 'Waiting...'}
                 </p>
                 <p
@@ -1460,8 +1460,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             <span
               className="w-2.5 h-2.5 rounded-full"
               style={{
-                backgroundColor: isPlaying ? '#78C681' : '#F6D781',
-                boxShadow: isPlaying ? '0 0 10px #78C681' : '0 0 8px #F6D781',
+                backgroundColor: isPlaying ? '#79C9A5' : '#FFF1A8',
+                boxShadow: isPlaying ? '0 0 10px #79C9A5' : '0 0 8px #FFF1A8',
               }}
             />
             <span className="text-white/95">
@@ -1478,7 +1478,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             {activeNoteName && (
               <span
                 className="px-3 py-0.5 rounded-full text-[11px] font-black text-white shadow-sm"
-                style={{ background: '#F4607B' }}
+                style={{ background: '#F26B4F' }}
               >
                 {activeNoteName}
                 {activeNoteFreq ? ` · ${Math.round(activeNoteFreq)}Hz` : ''}
@@ -1500,7 +1500,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             {/* Intonation & Bow Marker Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-[#1A133B]/75 border border-white/15 text-xs">
               <div className="flex items-center gap-2">
-                <span className="font-black text-[#F6D781]">Intonation Marker:</span>
+                <span className="font-black text-[#FFF1A8]">Intonation Marker:</span>
                 <span className="font-bold text-white/90">
                   {activeViolinPos
                     ? `${activeViolinPos.noteName} · ${activeViolinPos.freq.toFixed(1)} Hz`
@@ -1509,7 +1509,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               </div>
               <div className="flex items-center gap-2 text-[11px] font-bold text-white/75">
                 <span>1st Position Guide</span>
-                <span className="w-2 h-2 rounded-full bg-[#78C681]" />
+                <span className="w-2 h-2 rounded-full bg-[#79C9A5]" />
                 <span>Pure A4 = 440 Hz</span>
               </div>
             </div>
@@ -1517,7 +1517,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             {/* Ebony Fingerboard */}
             <div className="w-full overflow-x-auto rounded-2xl border border-white/20 bg-gradient-to-b from-[#1E192B] to-[#110D1B] p-3.5 shadow-inner select-none">
               <div className="min-w-[500px] flex flex-col gap-2">
-                <div className="grid grid-cols-[64px_repeat(5,1fr)] gap-2 text-center text-[11px] font-extrabold text-[#F6D781]/90 pb-1">
+                <div className="grid grid-cols-[64px_repeat(5,1fr)] gap-2 text-center text-[11px] font-extrabold text-[#FFF1A8]/90 pb-1">
                   <div>String</div>
                   <div>Open (0)</div>
                   <div>1st Finger</div>
@@ -1550,9 +1550,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                             isActive
                               ? {
                                   background:
-                                    'linear-gradient(135deg, #F4607B 0%, #594EAD 100%)',
+                                    'linear-gradient(135deg, #F26B4F 0%, #183B63 100%)',
                                   boxShadow: '0 0 18px rgba(244, 96, 123, 0.7)',
-                                  border: '1.5px solid #F6D781',
+                                  border: '1.5px solid #FFF1A8',
                                 }
                               : {
                                   background:
@@ -1602,7 +1602,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               style={
                 isMetronomeOn
                   ? {
-                      background: '#78C681',
+                      background: '#79C9A5',
                       color: '#192E1C',
                       boxShadow: '0 4px 14px rgba(120, 198, 129, 0.45)',
                     }
@@ -1627,8 +1627,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     style={{
                       backgroundColor: isLit
                         ? b === 1
-                          ? '#F4607B'
-                          : '#78C681'
+                          ? '#F26B4F'
+                          : '#79C9A5'
                         : 'rgba(89, 78, 173, 0.2)',
                       transform: isLit ? 'scale(1.3)' : 'scale(1)',
                       boxShadow: isLit ? '0 0 8px rgba(244, 96, 123, 0.65)' : 'none',
@@ -1643,7 +1643,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between text-xs font-extrabold text-[#4B3F84]">
               <span className="flex items-center gap-1">
-                <Sliders className="w-3.5 h-3.5 text-[#594EAD]" />
+                <Sliders className="w-3.5 h-3.5 text-[#183B63]" />
                 Tempo
               </span>
               <div className="flex items-center gap-1.5">
@@ -1655,7 +1655,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 >
                   <Minus className="w-3 h-3 text-[#4B3F84]" />
                 </button>
-                <span className="font-mono font-black text-[#2D2654] min-w-[66px] text-center">
+                <span className="font-mono font-black text-[#183B63] min-w-[66px] text-center">
                   {tempo} BPM
                 </span>
                 <button
@@ -1676,7 +1676,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               value={tempo}
               onChange={(e) => setTempo(Number(e.target.value))}
               aria-label="Tempo BPM"
-              className="w-full accent-[#F4607B] cursor-pointer"
+              className="w-full accent-[#F26B4F] cursor-pointer"
             />
           </div>
 
@@ -1689,9 +1689,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               className="w-9 h-9 rounded-full bg-[#EFEAF9] hover:bg-[#E2D9F5] flex items-center justify-center shrink-0 cursor-pointer"
             >
               {isMuted || volume === 0 ? (
-                <VolumeX className="w-4 h-4 text-[#F4607B]" />
+                <VolumeX className="w-4 h-4 text-[#F26B4F]" />
               ) : (
-                <Volume2 className="w-4 h-4 text-[#594EAD]" />
+                <Volume2 className="w-4 h-4 text-[#183B63]" />
               )}
             </button>
             <div className="flex-1 flex flex-col gap-0.5">
@@ -1711,7 +1711,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   if (v > 0 && isMuted) setIsMuted(false);
                 }}
                 aria-label="Master Volume"
-                className="w-full accent-[#594EAD] cursor-pointer"
+                className="w-full accent-[#183B63] cursor-pointer"
               />
             </div>
 
@@ -1723,7 +1723,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               style={
                 isLooping
                   ? {
-                      background: '#F4607B',
+                      background: '#F26B4F',
                       color: '#FFFFFF',
                       boxShadow: '0 4px 12px rgba(244, 96, 123, 0.38)',
                     }
@@ -1761,7 +1761,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
           aria-label={isPlaying ? 'Pause guided playback' : 'Play guided playback'}
           className="w-16 h-16 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
           style={{
-            background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+            background: 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
             boxShadow: '0 10px 26px rgba(244, 96, 123, 0.55)',
             border: '2px solid rgba(255, 255, 255, 0.4)',
           }}
@@ -1805,7 +1805,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             <button
               type="button"
               onClick={onNavigateToSongs}
-              className="text-[#F6D781] hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-[#FFF1A8] hover:underline flex items-center gap-1 cursor-pointer"
             >
               <Music className="w-3.5 h-3.5" />
               <span>Songs</span>
@@ -1844,14 +1844,14 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-black text-sm sm:text-base text-[#2D2654] truncate">
+                    <h3 className="font-black text-sm sm:text-base text-[#183B63] truncate">
                       {ex.title}
                     </h3>
                     <span
                       className="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0"
                       style={{
                         background: `${ex.accent}25`,
-                        color: ex.accent === '#F6D781' ? '#8A6400' : ex.accent,
+                        color: ex.accent === '#FFF1A8' ? '#8A6400' : ex.accent,
                       }}
                     >
                       {ex.badge}
@@ -1868,21 +1868,21 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
       {/* Session Logged Toast */}
       {sessionToast && (
-        <div className="px-4 py-3 rounded-2xl bg-[#E9F8EC] text-[#1F6B33] border border-[#78C681] flex items-center gap-2.5 text-xs sm:text-sm font-extrabold shadow-lg">
+        <div className="px-4 py-3 rounded-2xl bg-[#E9F8EC] text-[#1F6B33] border border-[#79C9A5] flex items-center gap-2.5 text-xs sm:text-sm font-extrabold shadow-lg">
           <CheckCircle2 className="w-4 h-4 shrink-0 text-[#2E8540]" />
           <span>{sessionToast}</span>
         </div>
       )}
 
-      {/* 7. Glossy #F4607B Start / End & Log Practice Session CTA */}
+      {/* 7. Glossy #F26B4F Start / End & Log Practice Session CTA */}
       <button
         type="button"
         onClick={handleTogglePracticeSession}
         className="w-full py-4 rounded-3xl font-black text-base sm:text-lg text-white flex items-center justify-center gap-2.5 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
         style={{
           background: sessionActive
-            ? 'linear-gradient(135deg, #2E8540 0%, #5A9AD6 100%)'
-            : 'linear-gradient(135deg, #F4607B 0%, #E84B7A 100%)',
+            ? 'linear-gradient(135deg, #2E8540 0%, #79C9A5 100%)'
+            : 'linear-gradient(135deg, #F26B4F 0%, #E84B7A 100%)',
           boxShadow: sessionActive
             ? '0 10px 26px rgba(90, 154, 214, 0.45)'
             : '0 10px 28px rgba(244, 96, 123, 0.5)',

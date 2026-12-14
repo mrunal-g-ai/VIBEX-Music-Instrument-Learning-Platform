@@ -16,8 +16,8 @@ interface MapLessonNodesOverlayProps {
 /**
  * Renders the 24 real curriculum lesson nodes as tactile 3D clay stepping platforms
  * along the adventure map pathway using strictly the 6 official VIBEX colours:
- * Dusty Red #F4607B | Dreamcicle #F99E85 | Dandelion #F6D781
- * Spring Green #78C681 | Blue Lagoon #5A9AD6 | Plum Purple #594EAD
+ * Dusty Red #F26B4F | Dreamcicle #F26B4F | Dandelion #FFF1A8
+ * Spring Green #79C9A5 | Blue Lagoon #79C9A5 | Plum Purple #183B63
  */
 export const MapLessonNodesOverlay: React.FC<MapLessonNodesOverlayProps> = ({
   nodes,
@@ -38,7 +38,7 @@ export const MapLessonNodesOverlay: React.FC<MapLessonNodesOverlayProps> = ({
             y1={node.y}
             x2={next.x}
             y2={next.y}
-            stroke={isUnlockedLink ? '#F6D781' : '#FFFBF7'}
+            stroke={isUnlockedLink ? '#FFF1A8' : '#FFFBF7'}
             strokeWidth={isUnlockedLink ? 6 : 4}
             strokeDasharray="6 10"
             strokeLinecap="round"
@@ -60,12 +60,12 @@ export const MapLessonNodesOverlay: React.FC<MapLessonNodesOverlayProps> = ({
         const fillMain = isLocked
           ? '#DFDBEE'
           : isCompleted
-          ? '#78C681' // Spring Green
+          ? '#79C9A5' // Spring Green
           : isInProgress
-          ? '#F99E85' // Dreamcicle
+          ? '#F26B4F' // Dreamcicle
           : node.isBoss
-          ? '#594EAD' // Plum Purple boss milestone
-          : '#F4607B'; // Dusty Red available node
+          ? '#183B63' // Plum Purple boss milestone
+          : '#F26B4F'; // Dusty Red available node
 
         const fillBevel = isLocked
           ? '#B8B2CF'
@@ -100,14 +100,14 @@ export const MapLessonNodesOverlay: React.FC<MapLessonNodesOverlayProps> = ({
                 cx="0"
                 cy="0"
                 r={radius + 12}
-                fill={isInProgress ? '#F99E85' : '#F6D781'}
+                fill={isInProgress ? '#F26B4F' : '#FFF1A8'}
                 opacity={isSelected ? 0.55 : 0.36}
                 className={reducedMotion ? '' : 'anim-glow'}
               />
             )}
 
             {/* 3D Clay Drop Shadow + Bottom Bevel */}
-            <ellipse cx="0" cy={radius * 0.65} rx={radius * 0.98} ry={radius * 0.58} fill="#2D2654" opacity="0.22" />
+            <ellipse cx="0" cy={radius * 0.65} rx={radius * 0.98} ry={radius * 0.58} fill="#183B63" opacity="0.22" />
             <circle cx="0" cy="6" r={radius} fill={fillBevel} />
 
             {/* Top Sculpted Clay Face */}
@@ -116,7 +116,7 @@ export const MapLessonNodesOverlay: React.FC<MapLessonNodesOverlayProps> = ({
               cy="0"
               r={radius}
               fill={fillMain}
-              stroke={isSelected ? '#F6D781' : '#FFFBF7'}
+              stroke={isSelected ? '#FFF1A8' : '#FFFBF7'}
               strokeWidth={isSelected ? 4 : 3}
             />
 
@@ -135,8 +135,8 @@ export const MapLessonNodesOverlay: React.FC<MapLessonNodesOverlayProps> = ({
               <g transform={`translate(0, ${-radius - 13})`}>
                 <path
                   d="M-12,6 L-9,-5 L-3,1 L0,-7 L3,1 L9,-5 L12,6 Z"
-                  fill={isLocked ? '#B8B2CF' : '#F6D781'}
-                  stroke="#594EAD"
+                  fill={isLocked ? '#B8B2CF' : '#FFF1A8'}
+                  stroke="#183B63"
                   strokeWidth="1.5"
                 />
               </g>
@@ -156,8 +156,8 @@ export const MapLessonNodesOverlay: React.FC<MapLessonNodesOverlayProps> = ({
                       y={sy}
                       textAnchor="middle"
                       fontSize="15"
-                      fill={earned ? '#F6D781' : '#DFDBEE'}
-                      stroke="#594EAD"
+                      fill={earned ? '#FFF1A8' : '#DFDBEE'}
+                      stroke="#183B63"
                       strokeWidth="0.6"
                     >
                       ★

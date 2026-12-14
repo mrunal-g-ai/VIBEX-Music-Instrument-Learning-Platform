@@ -71,7 +71,7 @@ export const LearningMode: React.FC<LearningModeProps> = ({
           <button
             type="button"
             onClick={() => onMarkSectionDone(activeSection.name)}
-            className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#78C681]/25 text-[#A4F3AE] hover:bg-[#78C681]/40 font-bold"
+            className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#79C9A5]/25 text-[#A4F3AE] hover:bg-[#79C9A5]/40 font-bold"
           >
             <CheckCircle2 className="w-3 h-3" />
             <span>Mark {activeSection.name} ✓</span>
@@ -95,7 +95,7 @@ export const LearningMode: React.FC<LearningModeProps> = ({
           shape="circle"
         />
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[11px] font-black text-[#F6D781]">
+          <div className="flex items-center gap-1.5 text-[11px] font-black text-[#FFF1A8]">
             <Sparkles className="w-3 h-3" />
             <span>{meta.mentorName}&apos;s Guided Learn Cue</span>
           </div>
@@ -121,8 +121,8 @@ export const LearningMode: React.FC<LearningModeProps> = ({
             disabled={isSectionDone}
             className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
               isSectionDone
-                ? 'bg-[#78C681]/25 text-[#A9F6B1] cursor-default'
-                : 'bg-[#F4607B] hover:bg-[#E13E5E] text-white'
+                ? 'bg-[#79C9A5]/25 text-[#A9F6B1] cursor-default'
+                : 'bg-[#F26B4F] hover:bg-[#E13E5E] text-white'
             }`}
           >
             <CheckCircle2 className="w-3 h-3" />

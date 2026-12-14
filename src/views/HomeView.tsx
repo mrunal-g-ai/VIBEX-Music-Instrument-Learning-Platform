@@ -143,7 +143,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         id: 'next-lesson',
         title: `Up next in ${activeKingdom.name}`,
         body: `Lesson ${progressMetrics.currentLessonNumber}: ${progressMetrics.activeStats.currentLesson.title}`,
-        accent: '#F4607B',
+        accent: '#F26B4F',
         actionLabel: 'Open Map',
         onAction: onNavigateToLearn,
       },
@@ -154,7 +154,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           progressMetrics.activeStats.completedCount === 0
             ? `Start Lesson 1 in ${activeKingdom.name} to begin your journey.`
             : `You have completed ${progressMetrics.activeStats.completedCount}/${progressMetrics.activeStats.totalCount} lessons in ${activeKingdom.name}.`,
-        accent: '#78C681',
+        accent: '#79C9A5',
         actionLabel: 'Practice',
         onAction: onNavigateToPractice,
       },
@@ -162,7 +162,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         id: 'practice-summary',
         title: `${effectiveStreak}-Day Streak · ${effectivePracticeMinutes} min`,
         body: `${progressMetrics.overallCompleted} of ${progressMetrics.overallTotal} lessons completed in ${activeKingdom.name}.`,
-        accent: '#F6D781',
+        accent: '#FFF1A8',
       },
     ],
     [

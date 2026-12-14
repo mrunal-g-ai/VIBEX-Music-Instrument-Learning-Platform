@@ -20,19 +20,19 @@ export const InstrumentBadgeIcon: React.FC<{
       <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
         <path
           d="M17.6 3.2L20.8 6.4L19.1 8.1L15.9 4.9L17.6 3.2Z"
-          fill="#F6D781"
+          fill="#FFF1A8"
         />
         <path
           d="M15.8 5.2L18.8 8.2L13.4 13.6L10.4 10.6L15.8 5.2Z"
-          fill="#F99E85"
+          fill="#F26B4F"
         />
         <path
           d="M10.8 10.2C8.6 9.6 6.4 10.6 5.1 12.2C3.7 13.8 3.2 16.5 5.2 18.7C7.2 20.8 10 20.5 11.8 19C13.4 17.6 14.3 15.3 13.7 13.2L10.8 10.2Z"
-          fill="#F99E85"
+          fill="#F26B4F"
           stroke="#FFE6D6"
           strokeWidth="1.2"
         />
-        <circle cx="8.9" cy="15.1" r="1.7" fill="#2B185A" stroke="#F6D781" strokeWidth="0.9" />
+        <circle cx="8.9" cy="15.1" r="1.7" fill="#2B185A" stroke="#FFF1A8" strokeWidth="0.9" />
       </svg>
     );
   }
@@ -45,7 +45,7 @@ export const InstrumentBadgeIcon: React.FC<{
         <line x1="16.8" y1="4.5" x2="16.8" y2="19.5" stroke="#B6A8E8" strokeWidth="1" />
         <rect x="5.6" y="4.5" width="3.1" height="9.2" rx="1" fill="#2A1C59" />
         <rect x="10.4" y="4.5" width="3.1" height="9.2" rx="1" fill="#2A1C59" />
-        <rect x="15.2" y="4.5" width="3.1" height="9.2" rx="1" fill="#F4607B" />
+        <rect x="15.2" y="4.5" width="3.1" height="9.2" rx="1" fill="#F26B4F" />
       </svg>
     );
   }
@@ -54,11 +54,11 @@ export const InstrumentBadgeIcon: React.FC<{
       <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
         <path
           d="M17.5 3.5C18.6 3.5 19.5 4.4 19.5 5.5C19.5 6.4 18.8 7 18 7.2L13.5 11.7C15 13.8 14.5 16.8 12.6 18.5C10.5 20.4 7.3 20.4 5.5 18.5C3.6 16.6 3.6 13.5 5.5 11.4C7.2 9.5 10.1 9 12.2 10.4L16.7 5.9C16.8 4.6 17 3.5 17.5 3.5Z"
-          fill="#F99E85"
+          fill="#F26B4F"
           stroke="#FFE6D6"
           strokeWidth="1.2"
         />
-        <line x1="5" y1="20" x2="20" y2="5" stroke="#F6D781" strokeWidth="1.4" strokeLinecap="round" />
+        <line x1="5" y1="20" x2="20" y2="5" stroke="#FFF1A8" strokeWidth="1.4" strokeLinecap="round" />
       </svg>
     );
   }
@@ -71,7 +71,7 @@ export const InstrumentBadgeIcon: React.FC<{
         height="5.6"
         rx="2.8"
         transform="rotate(-18 12 12)"
-        fill="#F6D781"
+        fill="#FFF1A8"
         stroke="#FFF0C4"
         strokeWidth="1.1"
       />
@@ -149,8 +149,8 @@ export const DreamyCloudBackdrop: React.FC<{ hideFloatingNotes?: boolean }> = Re
       >
         <defs>
           <linearGradient id="vibexCloudL" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#F99E85" stopOpacity="0.92" />
-            <stop offset="48%" stopColor="#F4607B" stopOpacity="0.88" />
+            <stop offset="0%" stopColor="#F26B4F" stopOpacity="0.92" />
+            <stop offset="48%" stopColor="#F26B4F" stopOpacity="0.88" />
             <stop offset="100%" stopColor="#6B4FD1" stopOpacity="0.85" />
           </linearGradient>
         </defs>
@@ -174,7 +174,7 @@ export const DreamyCloudBackdrop: React.FC<{ hideFloatingNotes?: boolean }> = Re
           <linearGradient id="vibexCloudR" x1="1" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#FF97B3" stopOpacity="0.92" />
             <stop offset="52%" stopColor="#D662C9" stopOpacity="0.86" />
-            <stop offset="100%" stopColor="#594EAD" stopOpacity="0.88" />
+            <stop offset="100%" stopColor="#183B63" stopOpacity="0.88" />
           </linearGradient>
         </defs>
         <path
@@ -193,7 +193,7 @@ export const DreamyCloudBackdrop: React.FC<{ hideFloatingNotes?: boolean }> = Re
         <>
           <svg
             viewBox="0 0 48 48"
-            className="hidden md:block absolute top-16 left-5 w-7 h-7 text-[#F99E85] opacity-65 motion-reduce:animate-none"
+            className="hidden md:block absolute top-16 left-5 w-7 h-7 text-[#F26B4F] opacity-65 motion-reduce:animate-none"
           >
             <path
               d="M19 34a5 5 0 1 1-4-4.9V13l18-3.5v19.4a5 5 0 1 1-4-4.9V15.5l-10 2V34z"
@@ -202,7 +202,7 @@ export const DreamyCloudBackdrop: React.FC<{ hideFloatingNotes?: boolean }> = Re
           </svg>
           <svg
             viewBox="0 0 48 48"
-            className="hidden md:block absolute top-20 right-6 w-6 h-6 text-[#F6D781] opacity-60 motion-reduce:animate-none"
+            className="hidden md:block absolute top-20 right-6 w-6 h-6 text-[#FFF1A8] opacity-60 motion-reduce:animate-none"
           >
             <path
               d="M19 34a5 5 0 1 1-4-4.9V13l18-3.5v19.4a5 5 0 1 1-4-4.9V15.5l-10 2V34z"
@@ -231,14 +231,14 @@ export const CompactGuitarFretboardBar: React.FC<{
   return (
     <div
       data-testid="laptop-compact-fretboard"
-      className="hidden xl:flex items-center justify-between gap-4 px-4 py-1.5 rounded-2xl bg-[#1D124B]/75 border border-white/15 backdrop-blur-md text-xs text-white/90"
+      className="hidden xl:flex items-center justify-between gap-4 px-4 py-1.5 rounded-2xl bg-[#132F50]/75 border border-white/15 backdrop-blur-md text-xs text-white/90"
     >
       <div className="flex items-center gap-2.5 shrink-0">
-        <span className="px-2.5 py-0.5 rounded-full bg-[#594EAD]/80 border border-white/15 font-extrabold text-[11px]">
+        <span className="px-2.5 py-0.5 rounded-full bg-[#183B63]/80 border border-white/15 font-extrabold text-[11px]">
           Fretboard Guide
         </span>
         {focus ? (
-          <span className="font-bold text-[#F6D781] tabular-nums">
+          <span className="font-bold text-[#FFF1A8] tabular-nums">
             {focus.chord ? `${focus.chord} · ` : ''}
             {strLabels[(focus.stringNumber ?? 1) - 1] || 'E'} String · Fret {focus.fret ?? 0} ({focus.pitch})
           </span>
@@ -257,7 +257,7 @@ export const CompactGuitarFretboardBar: React.FC<{
               key={f}
               className={`px-2 py-0.5 rounded-md border text-[10px] font-black tabular-nums transition-colors ${
                 isTargetFret
-                  ? 'bg-[#78C681] text-[#0D2E14] border-white shadow-[0_0_10px_rgba(120,198,129,0.75)]'
+                  ? 'bg-[#79C9A5] text-[#0D2E14] border-white shadow-[0_0_10px_rgba(120,198,129,0.75)]'
                   : 'bg-white/8 text-white/65 border-white/10'
               }`}
             >

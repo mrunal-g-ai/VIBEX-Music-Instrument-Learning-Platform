@@ -170,7 +170,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             title="Practice Streak"
           >
-            <Flame className="w-3.5 h-3.5 fill-current text-[#F6D781]" />
+            <Flame className="w-3.5 h-3.5 fill-current text-[#FFF1A8]" />
             <span>{streakCount}d</span>
           </div>
 
@@ -180,10 +180,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="Open Profile"
             title={`${userName} — Profile`}
             className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center font-black text-xs text-white transition-all hover:scale-105 active:scale-95 cursor-pointer ${
-              currentTab === 'profile' ? 'ring-2 ring-white ring-offset-2 ring-offset-[#594EAD]' : ''
+              currentTab === 'profile' ? 'ring-2 ring-white ring-offset-2 ring-offset-[#183B63]' : ''
             }`}
             style={{
-              background: 'linear-gradient(135deg, #F4607B 0%, #594EAD 100%)',
+              background: 'linear-gradient(135deg, #F26B4F 0%, #183B63 100%)',
               border: '2px solid rgba(255, 255, 255, 0.78)',
               boxShadow: '0 4px 14px rgba(34, 24, 80, 0.32)',
             }}

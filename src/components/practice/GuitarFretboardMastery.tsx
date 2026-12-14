@@ -66,7 +66,7 @@ interface GuitarFretboardMasteryProps {
 
 const CREAM_PANEL_STYLE: React.CSSProperties = {
   background: 'rgba(255, 249, 253, 0.96)',
-  color: '#2D2654',
+  color: '#183B63',
   borderRadius: '26px',
   border: '1px solid rgba(255, 255, 255, 0.94)',
   boxShadow: '0 14px 32px rgba(34, 22, 88, 0.24), inset 0 2px 0 rgba(255, 255, 255, 0.95)',
@@ -741,7 +741,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
         <div style={CREAM_PANEL_STYLE} className="p-5 sm:p-6 flex flex-col gap-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="flex items-start gap-4 flex-1">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-[#F99E85]/25 to-[#F6D781]/35 border border-[#F99E85]/50 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-[#F26B4F]/25 to-[#FFF1A8]/35 border border-[#F26B4F]/50 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
                 <img
                   src="/assets/instruments/guitar-3d.png"
                   alt="Acoustic Guitar Fretboard Mastery"
@@ -751,17 +751,17 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-[#F4607B]/15 text-[#D83E5C]">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-[#F26B4F]/15 text-[#D83E5C]">
                     <Target className="w-3.5 h-3.5" />
                     Fretboard Mastery
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#594EAD]/12 text-[#4B3F84]">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#183B63]/12 text-[#4B3F84]">
                     <Clock className="w-3 h-3" />
                     10 min / day · 10 Lessons
                   </span>
                 </div>
 
-                <h2 className="text-xl sm:text-2xl font-black text-[#2D2654] mt-2 tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-black text-[#183B63] mt-2 tracking-tight">
                   Learn every note on your guitar neck.
                 </h2>
                 <p className="text-xs sm:text-sm text-[#5E528F] font-medium mt-1 max-w-2xl leading-relaxed">
@@ -781,7 +781,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                       className="h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${progressPct}%`,
-                        background: 'linear-gradient(90deg, #F4607B, #F99E85, #78C681)',
+                        background: 'linear-gradient(90deg, #F26B4F, #F26B4F, #79C9A5)',
                       }}
                     />
                   </div>
@@ -797,7 +797,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                 onClick={() => openLessonByNumber(nextLessonToContinue)}
                 className="px-5 py-3 rounded-2xl text-sm font-black text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer shadow-lg"
                 style={{
-                  background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                  background: 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
                   boxShadow: '0 8px 20px rgba(244, 96, 123, 0.35)',
                 }}
               >
@@ -820,7 +820,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                 }}
                 className="px-4 py-2.5 rounded-2xl text-xs font-black text-[#4B3F84] bg-[#EFEAF9] hover:bg-[#E4DCF7] flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <Calendar className="w-3.5 h-3.5 text-[#594EAD]" />
+                <Calendar className="w-3.5 h-3.5 text-[#183B63]" />
                 <span>
                   Daily 10-Min Routine ({todayEntry.blocksCompleted.length}/5 today)
                 </span>
@@ -831,14 +831,14 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
           {/* 10-Lesson Learning Path Grid */}
           <div className="border-t border-[#EAE4F8] pt-4">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h3 className="text-sm font-black text-[#2D2654] uppercase tracking-wide flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4 text-[#594EAD]" />
+              <h3 className="text-sm font-black text-[#183B63] uppercase tracking-wide flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4 text-[#183B63]" />
                 10-Lesson Fretboard Curriculum
               </h3>
               <button
                 type="button"
                 onClick={() => setShowStudyGuide((v) => !v)}
-                className="text-xs font-extrabold text-[#594EAD] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-extrabold text-[#183B63] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <span>2-Week Goals &amp; Common Mistakes</span>
                 {showStudyGuide ? (
@@ -852,7 +852,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
             {showStudyGuide && (
               <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-3 p-4 rounded-2xl bg-[#F4F0FD] border border-[#E1D9F5] text-xs">
                 <div>
-                  <h4 className="font-black text-[#2D2654] mb-1.5 flex items-center gap-1.5">
+                  <h4 className="font-black text-[#183B63] mb-1.5 flex items-center gap-1.5">
                     <Award className="w-3.5 h-3.5 text-[#2E8540]" />
                     Your First Fretboard Goal (Two Weeks)
                   </h4>
@@ -866,7 +866,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                   </ul>
                 </div>
                 <div>
-                  <h4 className="font-black text-[#2D2654] mb-1.5 flex items-center gap-1.5">
+                  <h4 className="font-black text-[#183B63] mb-1.5 flex items-center gap-1.5">
                     <HelpCircle className="w-3.5 h-3.5 text-[#D83E5C]" />
                     Common Mistakes to Avoid
                   </h4>
@@ -897,12 +897,12 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                       isDone
                         ? {
                             background: '#ECF9EE',
-                            borderColor: '#78C681',
+                            borderColor: '#79C9A5',
                           }
                         : isCurrent
                         ? {
                             background: '#FFF2EE',
-                            borderColor: '#F4607B',
+                            borderColor: '#F26B4F',
                             boxShadow: '0 6px 16px rgba(244, 96, 123, 0.16)',
                           }
                         : {
@@ -915,10 +915,10 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                           isDone
-                            ? 'bg-[#78C681] text-[#17281C]'
+                            ? 'bg-[#79C9A5] text-[#17281C]'
                             : isCurrent
-                            ? 'bg-[#F4607B] text-white'
-                            : 'bg-[#594EAD]/15 text-[#4B3F84]'
+                            ? 'bg-[#F26B4F] text-white'
+                            : 'bg-[#183B63]/15 text-[#4B3F84]'
                         }`}
                       >
                         {String(lesson.number).padStart(2, '0')}
@@ -933,7 +933,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                     </div>
 
                     <div>
-                      <p className="text-xs font-black text-[#2D2654] leading-snug">
+                      <p className="text-xs font-black text-[#183B63] leading-snug">
                         {lesson.shortTitle}
                       </p>
                       <p className="text-[11px] font-medium text-[#5E528F] line-clamp-2 mt-0.5 leading-tight">
@@ -977,7 +977,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
 
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="px-3.5 py-1.5 rounded-full bg-white/15 text-white text-xs font-extrabold flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#F6D781]" />
+              <Clock className="w-3.5 h-3.5 text-[#FFF1A8]" />
               Today: {formatDurationClock(todayEntry.seconds)} / 10:00 goal
             </span>
             <button
@@ -986,8 +986,8 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
               className="px-4 py-1.5 rounded-full text-xs font-black flex items-center gap-1.5 cursor-pointer shadow"
               style={
                 routineTimerRunning
-                  ? { background: '#78C681', color: '#17281C' }
-                  : { background: '#F4607B', color: '#FFFFFF' }
+                  ? { background: '#79C9A5', color: '#17281C' }
+                  : { background: '#F26B4F', color: '#FFFFFF' }
               }
             >
               {routineTimerRunning ? <Square className="w-3 h-3 fill-current" /> : <Play className="w-3 h-3 fill-current" />}
@@ -1000,7 +1000,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
         <div style={CREAM_PANEL_STYLE} className="p-4 sm:p-5 flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <h2 className="text-lg sm:text-xl font-black text-[#2D2654]">
+              <h2 className="text-lg sm:text-xl font-black text-[#183B63]">
                 Daily 10-Minute Fretboard Routine
               </h2>
               <p className="text-xs text-[#5E528F] font-medium">
@@ -1030,19 +1030,19 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                   className="p-3 rounded-2xl text-left border transition-all cursor-pointer flex flex-col justify-between gap-1.5"
                   style={
                     isDone
-                      ? { background: '#ECF9EE', borderColor: '#78C681' }
+                      ? { background: '#ECF9EE', borderColor: '#79C9A5' }
                       : isSelected
-                      ? { background: '#FFF2EE', borderColor: '#F4607B' }
+                      ? { background: '#FFF2EE', borderColor: '#F26B4F' }
                       : { background: '#F6F3FD', borderColor: '#E4DCF6' }
                   }
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#594EAD]/12 text-[#4B3F84]">
+                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#183B63]/12 text-[#4B3F84]">
                       {block.minutes} min
                     </span>
                     {isDone && <CheckCircle2 className="w-4 h-4 text-[#2E8540]" />}
                   </div>
-                  <p className="text-xs font-black text-[#2D2654]">{block.title}</p>
+                  <p className="text-xs font-black text-[#183B63]">{block.title}</p>
                   <p className="text-[10px] font-medium text-[#5E528F] line-clamp-2">
                     {block.focusLabel}
                   </p>
@@ -1056,7 +1056,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
         <div style={DARK_GLASS_STYLE} className="p-4 sm:p-5 flex flex-col gap-3.5 text-white">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span className="text-[11px] font-black uppercase tracking-wider text-[#F6D781]">
+              <span className="text-[11px] font-black uppercase tracking-wider text-[#FFF1A8]">
                 Block {activeRoutineBlock.order} of 5 · {activeRoutineBlock.minutes} min target
               </span>
               <h3 className="text-base sm:text-lg font-black text-white mt-0.5">
@@ -1080,7 +1080,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                       strumBarreExample(activeRoutineExercise.referenceHighlights);
                     }
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-[#F6D781] text-[#2D2654] text-xs font-black flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-[#FFF1A8] text-[#183B63] text-xs font-black flex items-center gap-1.5 cursor-pointer"
                 >
                   <Volume2 className="w-3.5 h-3.5" />
                   <span>Strum Barre Chord</span>
@@ -1127,8 +1127,8 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
 
         {/* Honest Daily Practice History */}
         <div style={CREAM_PANEL_STYLE} className="p-4 sm:p-5">
-          <h3 className="text-sm font-black text-[#2D2654] mb-2 flex items-center gap-1.5">
-            <Calendar className="w-4 h-4 text-[#594EAD]" />
+          <h3 className="text-sm font-black text-[#183B63] mb-2 flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 text-[#183B63]" />
             Daily Practice History (Guitar Fretboard)
           </h3>
           {recentDates.length === 0 ? (
@@ -1144,7 +1144,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                     key={d}
                     className="px-3 py-2.5 rounded-xl bg-[#F5F1FD] border border-[#E2DAF6] text-xs"
                   >
-                    <p className="font-black text-[#2D2654]">{d}</p>
+                    <p className="font-black text-[#183B63]">{d}</p>
                     <p className="text-[#5E528F] font-semibold mt-0.5">
                       {formatDurationClock(entry.seconds)} practiced · {entry.blocksCompleted.length}/5 blocks · {entry.correctNotes} hits
                     </p>
@@ -1183,12 +1183,12 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
             <span>All 10 Lessons</span>
           </button>
 
-          <span className="px-3 py-1.5 rounded-full bg-[#F99E85] text-[#2D2654] text-xs font-black shadow">
+          <span className="px-3 py-1.5 rounded-full bg-[#F26B4F] text-[#183B63] text-xs font-black shadow">
             Lesson {String(currentLesson.number).padStart(2, '0')} / 10
           </span>
 
           {(isCurrentLessonSavedComplete || allCurrentExercisesDone) && (
-            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#78C681] text-[#17281C] text-xs font-black">
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#79C9A5] text-[#17281C] text-xs font-black">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Completed</span>
             </span>
@@ -1209,7 +1209,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
             type="button"
             disabled={currentLesson.number >= 10}
             onClick={() => openLessonByNumber(currentLesson.number + 1)}
-            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#F4607B] hover:bg-[#E04D69] disabled:opacity-40 text-white text-xs font-black cursor-pointer disabled:cursor-not-allowed shadow"
+            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#F26B4F] hover:bg-[#E04D69] disabled:opacity-40 text-white text-xs font-black cursor-pointer disabled:cursor-not-allowed shadow"
           >
             <span>Next Lesson</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -1222,7 +1222,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
         <div style={CREAM_PANEL_STYLE} className="p-4 sm:p-5 flex flex-col gap-3">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <h2 className="text-xl sm:text-2xl font-black text-[#2D2654] tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-black text-[#183B63] tracking-tight">
                 {currentLesson.title}
               </h2>
               <p className="text-xs sm:text-sm font-semibold text-[#5E528F]">
@@ -1236,8 +1236,8 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
               className="px-4 py-2 rounded-full text-xs font-black text-white flex items-center gap-1.5 cursor-pointer shadow-md shrink-0"
               style={{
                 background: isPlayingDemo
-                  ? '#594EAD'
-                  : 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                  ? '#183B63'
+                  : 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
               }}
             >
               {isPlayingDemo ? (
@@ -1255,8 +1255,8 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
           </div>
 
           {activeDemoLabel && (
-            <div className="px-3 py-1.5 rounded-xl bg-[#594EAD] text-white text-xs font-black flex items-center gap-2 animate-pulse">
-              <Music className="w-3.5 h-3.5 text-[#F6D781]" />
+            <div className="px-3 py-1.5 rounded-xl bg-[#183B63] text-white text-xs font-black flex items-center gap-2 animate-pulse">
+              <Music className="w-3.5 h-3.5 text-[#FFF1A8]" />
               <span>Playing: {activeDemoLabel}</span>
             </div>
           )}
@@ -1279,7 +1279,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
           </div>
 
           {currentLesson.curriculumNote && (
-            <p className="px-3 py-2 rounded-xl bg-[#FFF7E2] border border-[#F6D781] text-[11px] font-semibold text-[#6E5200]">
+            <p className="px-3 py-2 rounded-xl bg-[#FFF7E2] border border-[#FFF1A8] text-[11px] font-semibold text-[#6E5200]">
               {currentLesson.curriculumNote}
             </p>
           )}
@@ -1289,7 +1289,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
         <div className="flex flex-col gap-3">
           {currentLesson.referenceTable && (
             <div style={CREAM_PANEL_STYLE} className="p-4 overflow-x-auto">
-              <h3 className="text-xs font-black uppercase tracking-wide text-[#594EAD] mb-2">
+              <h3 className="text-xs font-black uppercase tracking-wide text-[#183B63] mb-2">
                 {currentLesson.referenceTable.caption}
               </h3>
               <table className="w-full text-left border-collapse text-xs">
@@ -1306,7 +1306,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                   {currentLesson.referenceTable.rows.map((row, rIdx) => (
                     <tr
                       key={rIdx}
-                      className="border-b last:border-b-0 border-[#EFEAF9] text-[#2D2654]"
+                      className="border-b last:border-b-0 border-[#EFEAF9] text-[#183B63]"
                     >
                       {row.map((cell, cIdx) => (
                         <td
@@ -1333,7 +1333,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
               className="w-14 h-14 rounded-2xl object-cover border border-[#E3DCF5] shrink-0 bg-[#F4F0FD]"
             />
             <div className="min-w-0">
-              <p className="text-[11px] font-black uppercase tracking-wider text-[#F4607B]">
+              <p className="text-[11px] font-black uppercase tracking-wider text-[#F26B4F]">
                 Vibe · Guitar Mentor Tip
               </p>
               <p className="text-xs font-semibold text-[#3B316B] mt-0.5 leading-snug">
@@ -1356,7 +1356,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
               }}
               className={`px-3 py-1 rounded-full text-xs font-black cursor-pointer transition-all ${
                 boardInteractMode === 'practice'
-                  ? 'bg-[#F4607B] text-white shadow'
+                  ? 'bg-[#F26B4F] text-white shadow'
                   : 'text-white/80 hover:text-white'
               }`}
             >
@@ -1370,7 +1370,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
               }}
               className={`px-3 py-1 rounded-full text-xs font-black cursor-pointer transition-all ${
                 boardInteractMode === 'explore'
-                  ? 'bg-[#78C681] text-[#17281C] shadow'
+                  ? 'bg-[#79C9A5] text-[#17281C] shadow'
                   : 'text-white/80 hover:text-white'
               }`}
             >
@@ -1408,7 +1408,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
         {/* Guided Activity */}
         <div style={CREAM_PANEL_STYLE} className="p-4 sm:p-5 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <h3 className="text-sm font-black uppercase tracking-wide text-[#594EAD]">
+            <h3 className="text-sm font-black uppercase tracking-wide text-[#183B63]">
               Guided Practice Activity
             </h3>
             <div className="flex items-center gap-1.5">
@@ -1429,9 +1429,9 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                     className="w-7 h-7 rounded-full text-xs font-black cursor-pointer transition-all border"
                     style={
                       isDone
-                        ? { background: '#78C681', color: '#17281C', borderColor: '#78C681' }
+                        ? { background: '#79C9A5', color: '#17281C', borderColor: '#79C9A5' }
                         : isActive
-                        ? { background: '#F4607B', color: '#FFFFFF', borderColor: '#F4607B' }
+                        ? { background: '#F26B4F', color: '#FFFFFF', borderColor: '#F26B4F' }
                         : { background: '#EFEAF9', color: '#4B3F84', borderColor: '#D6CCF0' }
                     }
                   >
@@ -1444,7 +1444,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
 
           {currentExercise && (
             <>
-              <p className="text-sm font-black text-[#2D2654] leading-snug">
+              <p className="text-sm font-black text-[#183B63] leading-snug">
                 {currentExercise.prompt}
               </p>
               <p className="text-xs font-semibold text-[#5E528F]">
@@ -1458,7 +1458,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                   <button
                     type="button"
                     onClick={() => handleHearPromptNote(currentExercise)}
-                    className="px-3.5 py-2 rounded-xl bg-[#594EAD] hover:bg-[#493E99] text-white text-xs font-black flex items-center gap-1.5 cursor-pointer shadow"
+                    className="px-3.5 py-2 rounded-xl bg-[#183B63] hover:bg-[#493E99] text-white text-xs font-black flex items-center gap-1.5 cursor-pointer shadow"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
                     <span>
@@ -1472,7 +1472,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                     <button
                       type="button"
                       onClick={() => strumBarreExample(currentExercise.referenceHighlights!)}
-                      className="px-3.5 py-2 rounded-xl bg-[#F6D781] text-[#2D2654] text-xs font-black flex items-center gap-1.5 cursor-pointer shadow"
+                      className="px-3.5 py-2 rounded-xl bg-[#FFF1A8] text-[#183B63] text-xs font-black flex items-center gap-1.5 cursor-pointer shadow"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
                       <span>Strum Barre Chord</span>
@@ -1486,7 +1486,7 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                         key={ch}
                         type="button"
                         onClick={() => handleSelectExerciseChoice(ch)}
-                        className="px-3 py-2.5 rounded-xl text-xs font-black text-left border transition-colors cursor-pointer bg-[#F5F1FD] hover:bg-[#EAE2FB] border-[#D9CEF3] text-[#2D2654]"
+                        className="px-3 py-2.5 rounded-xl text-xs font-black text-left border transition-colors cursor-pointer bg-[#F5F1FD] hover:bg-[#EAE2FB] border-[#D9CEF3] text-[#183B63]"
                       >
                         {ch}
                       </button>
@@ -1516,17 +1516,17 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
         <div style={CREAM_PANEL_STYLE} className="p-4 sm:p-5 flex flex-col justify-between gap-3">
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-black uppercase tracking-wide text-[#594EAD]">
+              <h3 className="text-sm font-black uppercase tracking-wide text-[#183B63]">
                 Quick Knowledge Check
               </h3>
               {knowledgePassed && (
-                <span className="px-2.5 py-0.5 rounded-full bg-[#78C681] text-[#17281C] text-[10px] font-black">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#79C9A5] text-[#17281C] text-[10px] font-black">
                   Verified ✓
                 </span>
               )}
             </div>
 
-            <p className="text-sm font-black text-[#2D2654] leading-snug">
+            <p className="text-sm font-black text-[#183B63] leading-snug">
               {currentLesson.knowledgeCheck.question}
             </p>
 
@@ -1542,10 +1542,10 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
                     className="px-3 py-2 rounded-xl text-xs font-bold text-left border transition-all cursor-pointer"
                     style={
                       isPicked && isRight
-                        ? { background: '#E9F8EC', borderColor: '#78C681', color: '#1F6B33' }
+                        ? { background: '#E9F8EC', borderColor: '#79C9A5', color: '#1F6B33' }
                         : isPicked && !isRight
-                        ? { background: '#FFEBF0', borderColor: '#F4607B', color: '#A3203E' }
-                        : { background: '#F6F3FD', borderColor: '#E1D9F5', color: '#2D2654' }
+                        ? { background: '#FFEBF0', borderColor: '#F26B4F', color: '#A3203E' }
+                        : { background: '#F6F3FD', borderColor: '#E1D9F5', color: '#183B63' }
                     }
                   >
                     {opt}
@@ -1574,8 +1574,8 @@ export const GuitarFretboardMastery: React.FC<GuitarFretboardMasteryProps> = ({
               className="px-4 py-2.5 rounded-xl text-xs font-black text-white flex items-center gap-1.5 cursor-pointer shadow-md"
               style={{
                 background: allCurrentExercisesDone
-                  ? 'linear-gradient(135deg, #2E8540 0%, #5A9AD6 100%)'
-                  : 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                  ? 'linear-gradient(135deg, #2E8540 0%, #79C9A5 100%)'
+                  : 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
               }}
             >
               <Sparkles className="w-3.5 h-3.5" />

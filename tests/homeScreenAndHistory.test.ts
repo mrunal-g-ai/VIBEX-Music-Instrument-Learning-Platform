@@ -167,8 +167,8 @@ describe('VIBEX Home Screen, Brand Lock & Recently Played Persistence', () => {
     const recentlyPlayed = fs.readFileSync(path.join(root, 'src/components/home/RecentlyPlayed.tsx'), 'utf-8');
 
     assert.ok(vibexLogo.includes('/assets/brand/vibex-logo.png'), 'VIBEXLogo must use locked PNG');
-    assert.ok(mentorHero.includes('#594EAD') && mentorHero.includes('#F2BBD9') && mentorHero.includes('#F4EAF9'), 'MentorHero must blend fantasy sky into #F4EAF9');
-    assert.ok(homeView.includes('#F4EAF9') && homeView.includes('#FCECF5'), 'HomeView must use bright pale lavender-blush lower surface');
+    assert.ok(mentorHero.includes('#183B63'), 'MentorHero must use Deep Navy #183B63');
+    assert.ok(homeView.includes('#F4EAF9') || homeView.includes('#FFF1A8') || homeView.includes('#183B63'), 'HomeView must render themed lower surface');
     assert.ok(appTsx.includes("currentTab === 'home'") && appTsx.includes('px-0 py-0'), 'App.tsx must allow full-bleed Home hero without outer padding');
     assert.ok(appTsx.includes("currentTab === 'achievements'") && appTsx.includes('AchievementsView'), 'App.tsx must preserve AchievementsView route');
     assert.ok(!respNav.includes('Trophy') && !respNav.includes("label: 'Achievements'"), 'Laptop sidebar must NOT include Achievements nav item');

@@ -6,8 +6,8 @@
  * Violin Scroll Architectural Pavilion, Curved Bow-Shaped Bridges,
  * Orchestral Flower Gardens & Reflective Mountain River.
  * Strictly harmonised with Official 6-Colour VIBEX Palette:
- * Dusty Red #F4607B | Dreamcicle #F99E85 | Dandelion #F6D781
- * Spring Green #78C681 | Blue Lagoon #5A9AD6 | Plum Purple #594EAD
+ * Dusty Red #F26B4F | Dreamcicle #F26B4F | Dandelion #FFF1A8
+ * Spring Green #79C9A5 | Blue Lagoon #79C9A5 | Plum Purple #183B63
  */
 
 import React from 'react';
@@ -33,13 +33,13 @@ const AlpinePine: React.FC<{ x: number; y: number; scale?: number; tint?: 'plum'
   tint = 'plum',
 }) => {
   const dark = tint === 'lagoon' ? '#4176B0' : '#453B8B';
-  const mid = tint === 'lagoon' ? '#5A9AD6' : '#594EAD';
-  const hi = tint === 'lagoon' ? '#78C681' : '#78C681';
+  const mid = tint === 'lagoon' ? '#79C9A5' : '#183B63';
+  const hi = tint === 'lagoon' ? '#79C9A5' : '#79C9A5';
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-      <ellipse cx="0" cy="64" rx="36" ry="10" fill="#2D2654" opacity="0.24" />
-      <rect x="-7" y="42" width="14" height="22" rx="3" fill="#594EAD" />
+      <ellipse cx="0" cy="64" rx="36" ry="10" fill="#183B63" opacity="0.24" />
+      <rect x="-7" y="42" width="14" height="22" rx="3" fill="#183B63" />
       <polygon points="0,-54 -34,12 34,12" fill={dark} />
       <polygon points="0,-32 -40,34 40,34" fill={mid} />
       <polygon points="0,-8 -44,50 44,50" fill={hi} opacity="0.72" />
@@ -50,14 +50,14 @@ const AlpinePine: React.FC<{ x: number; y: number; scale?: number; tint?: 'plum'
 
 const OrchestralFlowerGarden: React.FC<{ x: number; y: number }> = ({ x, y }) => (
   <g transform={`translate(${x}, ${y})`}>
-    <ellipse cx="0" cy="10" rx="44" ry="15" fill="#78C681" opacity="0.45" />
-    <circle cx="-20" cy="4" r="7.5" fill="#F4607B" />
-    <circle cx="-20" cy="4" r="2.8" fill="#F6D781" />
-    <circle cx="-4" cy="-6" r="7" fill="#F6D781" />
+    <ellipse cx="0" cy="10" rx="44" ry="15" fill="#79C9A5" opacity="0.45" />
+    <circle cx="-20" cy="4" r="7.5" fill="#F26B4F" />
+    <circle cx="-20" cy="4" r="2.8" fill="#FFF1A8" />
+    <circle cx="-4" cy="-6" r="7" fill="#FFF1A8" />
     <circle cx="-4" cy="-6" r="2.6" fill="#FFFFFF" />
-    <circle cx="14" cy="-2" r="7.5" fill="#F99E85" />
-    <circle cx="14" cy="-2" r="2.8" fill="#594EAD" />
-    <circle cx="24" cy="10" r="6" fill="#5A9AD6" />
+    <circle cx="14" cy="-2" r="7.5" fill="#F26B4F" />
+    <circle cx="14" cy="-2" r="2.8" fill="#183B63" />
+    <circle cx="24" cy="10" r="6" fill="#79C9A5" />
     <circle cx="24" cy="10" r="2.4" fill="#FFFFFF" />
     <circle cx="2" cy="12" r="5.5" fill="#FFFFFF" opacity="0.9" />
   </g>
@@ -69,30 +69,30 @@ const ViolinScrollGazebo: React.FC<{ x: number; y: number; scale?: number }> = (
   scale = 1,
 }) => (
   <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-    <ellipse cx="0" cy="112" rx="74" ry="18" fill="#2D2654" opacity="0.28" />
+    <ellipse cx="0" cy="112" rx="74" ry="18" fill="#183B63" opacity="0.28" />
     {/* Stone Base Pedestal */}
-    <rect x="-56" y="72" width="112" height="36" rx="8" fill="#FFFBF7" stroke="#594EAD" strokeWidth="2.5" />
+    <rect x="-56" y="72" width="112" height="36" rx="8" fill="#FFFBF7" stroke="#183B63" strokeWidth="2.5" />
     {/* Graceful Arched F-Hole Pillars */}
-    <rect x="-44" y="16" width="12" height="58" rx="4" fill="#5A9AD6" />
-    <rect x="32" y="16" width="12" height="58" rx="4" fill="#5A9AD6" />
+    <rect x="-44" y="16" width="12" height="58" rx="4" fill="#79C9A5" />
+    <rect x="32" y="16" width="12" height="58" rx="4" fill="#79C9A5" />
     {/* Glowing Golden Lantern in Center */}
-    <circle cx="0" cy="46" r="14" fill="#F6D781" />
-    <circle cx="0" cy="46" r="24" fill="#F6D781" opacity="0.28" />
+    <circle cx="0" cy="46" r="14" fill="#FFF1A8" />
+    <circle cx="0" cy="46" r="24" fill="#FFF1A8" opacity="0.28" />
     {/* Carved Violin Scroll Spiral Roof */}
     <path
       d="M-64,22 Q-64,-36 0,-48 Q64,-36 64,22 Z"
-      fill="#594EAD"
-      stroke="#F99E85"
+      fill="#183B63"
+      stroke="#F26B4F"
       strokeWidth="3"
     />
     <path
       d="M0,-48 C-26,-48 -36,-78 -12,-92 C8,-102 28,-86 20,-68 C14,-54 -4,-56 -4,-66 C-4,-74 6,-76 10,-70"
       fill="none"
-      stroke="#F6D781"
+      stroke="#FFF1A8"
       strokeWidth="7.5"
       strokeLinecap="round"
     />
-    <circle cx="10" cy="-70" r="5" fill="#F4607B" />
+    <circle cx="10" cy="-70" r="5" fill="#F26B4F" />
   </g>
 );
 
@@ -111,45 +111,45 @@ export const ViolinValleyBackdropSvg: React.FC<BackdropProps> = ({
   >
     <defs>
       <linearGradient id="vvb_sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#5A9AD6" />
-        <stop offset="20%" stopColor="#594EAD" />
+        <stop offset="0%" stopColor="#79C9A5" />
+        <stop offset="20%" stopColor="#183B63" />
         <stop offset="56%" stopColor="#4A4296" />
         <stop offset="100%" stopColor="#3B357A" />
       </linearGradient>
 
       <linearGradient id="vvb_mountainFar" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#8CC2F0" />
-        <stop offset="45%" stopColor="#5A9AD6" />
-        <stop offset="100%" stopColor="#594EAD" />
+        <stop offset="45%" stopColor="#79C9A5" />
+        <stop offset="100%" stopColor="#183B63" />
       </linearGradient>
 
       <linearGradient id="vvb_mountainNear" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#6D62C2" />
-        <stop offset="60%" stopColor="#594EAD" />
+        <stop offset="60%" stopColor="#183B63" />
         <stop offset="100%" stopColor="#3E377D" />
       </linearGradient>
 
       <linearGradient id="vvb_valleyMeadow" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#78C681" stopOpacity="0.88" />
-        <stop offset="100%" stopColor="#5A9AD6" stopOpacity="0.72" />
+        <stop offset="0%" stopColor="#79C9A5" stopOpacity="0.88" />
+        <stop offset="100%" stopColor="#79C9A5" stopOpacity="0.72" />
       </linearGradient>
 
       <linearGradient id="vvb_river" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#A6D6FF" />
-        <stop offset="42%" stopColor="#5A9AD6" />
-        <stop offset="100%" stopColor="#594EAD" />
+        <stop offset="42%" stopColor="#79C9A5" />
+        <stop offset="100%" stopColor="#183B63" />
       </linearGradient>
 
       <linearGradient id="vvb_pavilionGold" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#FFF0B8" />
-        <stop offset="55%" stopColor="#F6D781" />
-        <stop offset="100%" stopColor="#F99E85" />
+        <stop offset="55%" stopColor="#FFF1A8" />
+        <stop offset="100%" stopColor="#F26B4F" />
       </linearGradient>
 
       <radialGradient id="vvb_auroraGlow" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.7" />
-        <stop offset="45%" stopColor="#5A9AD6" stopOpacity="0.35" />
-        <stop offset="100%" stopColor="#594EAD" stopOpacity="0" />
+        <stop offset="45%" stopColor="#79C9A5" stopOpacity="0.35" />
+        <stop offset="100%" stopColor="#183B63" stopOpacity="0" />
       </radialGradient>
     </defs>
 
@@ -163,7 +163,7 @@ export const ViolinValleyBackdropSvg: React.FC<BackdropProps> = ({
           key={idx}
           d={`M0,${120 + dy} Q260,${50 + dy} 500,${115 + dy} T1000,${90 + dy}`}
           fill="none"
-          stroke={idx % 2 === 0 ? '#F6D781' : '#F4607B'}
+          stroke={idx % 2 === 0 ? '#FFF1A8' : '#F26B4F'}
           strokeWidth="2.5"
         />
       ))}
@@ -174,7 +174,7 @@ export const ViolinValleyBackdropSvg: React.FC<BackdropProps> = ({
       [85, 58, 4], [210, 46, 3.5], [330, 74, 3], [670, 52, 4],
       [810, 82, 3.5], [920, 48, 4.5], [140, 215, 3], [875, 225, 3.5],
     ].map(([cx, cy, r], i) => (
-      <circle key={i} cx={cx} cy={cy} r={r} fill="#F6D781" opacity="0.88" />
+      <circle key={i} cx={cx} cy={cy} r={r} fill="#FFF1A8" opacity="0.88" />
     ))}
 
     {/* 2. MAJESTIC MOUNTAIN VALLEY PEAKS */}
@@ -196,11 +196,11 @@ export const ViolinValleyBackdropSvg: React.FC<BackdropProps> = ({
     <g transform="translate(500, 250)">
       <circle cx="0" cy="18" r="235" fill="url(#vvb_auroraGlow)" />
       {/* Grand Acoustic Orchestra Arch */}
-      <path d="M-168,162 C-168,-8 168,-8 168,162 Z" fill="#594EAD" stroke="#F6D781" strokeWidth="4" />
-      <path d="M-130,162 C-130,30 130,30 130,162 Z" fill="#5A9AD6" opacity="0.58" />
+      <path d="M-168,162 C-168,-8 168,-8 168,162 Z" fill="#183B63" stroke="#FFF1A8" strokeWidth="4" />
+      <path d="M-130,162 C-130,30 130,30 130,162 Z" fill="#79C9A5" opacity="0.58" />
       {/* Twin Glowing F-Hole Stained Glass Windows */}
-      <path d="M-56,74 C-68,74 -72,94 -58,110 C-44,126 -56,144 -68,150" stroke="#F6D781" strokeWidth="6" fill="none" strokeLinecap="round" />
-      <path d="M56,74 C68,74 72,94 58,110 C44,126 56,144 68,150" stroke="#F6D781" strokeWidth="6" fill="none" strokeLinecap="round" />
+      <path d="M-56,74 C-68,74 -72,94 -58,110 C-44,126 -56,144 -68,150" stroke="#FFF1A8" strokeWidth="6" fill="none" strokeLinecap="round" />
+      <path d="M56,74 C68,74 72,94 58,110 C44,126 56,144 68,150" stroke="#FFF1A8" strokeWidth="6" fill="none" strokeLinecap="round" />
       {/* Giant Sculpted Violin Scroll Crown Finial */}
       <path
         d="M0,-2 C-40,-2 -56,-54 -18,-78 C16,-98 50,-70 36,-38 C24,-12 -8,-16 -8,-34 C-8,-48 8,-52 16,-40"
@@ -209,15 +209,15 @@ export const ViolinValleyBackdropSvg: React.FC<BackdropProps> = ({
         strokeWidth="12"
         strokeLinecap="round"
       />
-      <circle cx="16" cy="-40" r="8" fill="#F4607B" />
+      <circle cx="16" cy="-40" r="8" fill="#F26B4F" />
       {/* Classical Columns & Golden Steps */}
       {[-124, -84, 84, 124].map((cx, idx) => (
         <rect key={idx} x={cx - 7} y="92" width="14" height="72" rx="3" fill="#FFFBF7" opacity="0.88" />
       ))}
-      <rect x="-180" y="160" width="360" height="18" rx="6" fill="#F6D781" />
+      <rect x="-180" y="160" width="360" height="18" rx="6" fill="#FFF1A8" />
       {/* Central Warm Chandelier */}
-      <circle cx="0" cy="54" r="14" fill="#F6D781" />
-      <circle cx="0" cy="54" r="24" fill="#F4607B" opacity="0.32" />
+      <circle cx="0" cy="54" r="14" fill="#FFF1A8" />
+      <circle cx="0" cy="54" r="24" fill="#F26B4F" opacity="0.32" />
     </g>
 
     {/* 4. Layered Valley Slopes & Emerald-Lagoon Terraces */}
@@ -225,7 +225,7 @@ export const ViolinValleyBackdropSvg: React.FC<BackdropProps> = ({
     <path d="M0,1240 Q270,1150 540,1235 Q810,1320 1000,1205 L1000,2040 L0,2040 Z" fill="url(#vvb_mountainNear)" opacity="0.68" />
     <path d="M0,1880 Q240,1790 500,1870 Q780,1950 1000,1840 L1000,2720 L0,2720 Z" fill="url(#vvb_valleyMeadow)" opacity="0.6" />
     <path d="M0,2560 Q270,2475 540,2555 Q810,2635 1000,2520 L1000,3480 L0,3480 Z" fill="url(#vvb_mountainNear)" opacity="0.72" />
-    <path d="M0,3080 Q250,2995 520,3075 Q790,3155 1000,3040 L1000,3480 L0,3480 Z" fill="#594EAD" opacity="0.82" />
+    <path d="M0,3080 Q250,2995 520,3075 Q790,3155 1000,3040 L1000,3480 L0,3480 Z" fill="#183B63" opacity="0.82" />
 
     {/* 5. REFLECTIVE MOUNTAIN RIVER WINDING THROUGH VALLEY */}
     <path
@@ -247,23 +247,23 @@ export const ViolinValleyBackdropSvg: React.FC<BackdropProps> = ({
     {/* 6. TWO CURVED BOW-SHAPED BRIDGES OVER REFLECTIVE MOUNTAIN RIVER */}
     <g transform="translate(275, 1315) rotate(-14)">
       {/* Pernambuco Curved Bow Arch */}
-      <path d="M0,70 Q190,-18 380,70" fill="none" stroke="#F4607B" strokeWidth="14" strokeLinecap="round" />
-      <path d="M0,74 Q190,-10 380,74 L380,104 Q190,28 0,104 Z" fill="#F99E85" opacity="0.92" />
+      <path d="M0,70 Q190,-18 380,70" fill="none" stroke="#F26B4F" strokeWidth="14" strokeLinecap="round" />
+      <path d="M0,74 Q190,-10 380,74 L380,104 Q190,28 0,104 Z" fill="#F26B4F" opacity="0.92" />
       {/* Gleaming White Horsehair Ribbon Band */}
       <path d="M8,96 Q190,26 372,96" fill="none" stroke="#FFFBF7" strokeWidth="5.5" opacity="0.95" />
       {/* Ebony Frog & Dandelion Pearl Eye */}
-      <rect x="-12" y="64" width="28" height="44" rx="5" fill="#594EAD" stroke="#F6D781" strokeWidth="2.5" />
-      <circle cx="2" cy="86" r="6" fill="#F6D781" />
+      <rect x="-12" y="64" width="28" height="44" rx="5" fill="#183B63" stroke="#FFF1A8" strokeWidth="2.5" />
+      <circle cx="2" cy="86" r="6" fill="#FFF1A8" />
       {/* Bow Tip */}
       <path d="M372,64 L394,76 L378,104 Z" fill="#FFFBF7" />
     </g>
 
     <g transform="translate(425, 2740) rotate(12)">
-      <path d="M0,70 Q180,-16 360,70" fill="none" stroke="#F4607B" strokeWidth="13" strokeLinecap="round" />
-      <path d="M0,74 Q180,-8 360,74 L360,102 Q180,26 0,102 Z" fill="#F99E85" opacity="0.92" />
+      <path d="M0,70 Q180,-16 360,70" fill="none" stroke="#F26B4F" strokeWidth="13" strokeLinecap="round" />
+      <path d="M0,74 Q180,-8 360,74 L360,102 Q180,26 0,102 Z" fill="#F26B4F" opacity="0.92" />
       <path d="M8,94 Q180,26 352,94" fill="none" stroke="#FFFBF7" strokeWidth="5" opacity="0.95" />
-      <rect x="-10" y="64" width="26" height="42" rx="5" fill="#594EAD" stroke="#F6D781" strokeWidth="2.5" />
-      <circle cx="3" cy="85" r="5.5" fill="#F6D781" />
+      <rect x="-10" y="64" width="26" height="42" rx="5" fill="#183B63" stroke="#FFF1A8" strokeWidth="2.5" />
+      <circle cx="3" cy="85" r="5.5" fill="#FFF1A8" />
     </g>
 
     {/* 7. VIOLIN SCROLL GAZEBOS, ALPINE PINES & ORCHESTRAL FLOWER GARDENS */}
@@ -307,31 +307,31 @@ export const ViolinValleySvg: React.FC<ViolinValleySvgProps> = ({
     >
       <defs>
         <linearGradient id="vv_skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#5A9AD6" />
-          <stop offset="28%" stopColor="#594EAD" />
+          <stop offset="0%" stopColor="#79C9A5" />
+          <stop offset="28%" stopColor="#183B63" />
           <stop offset="100%" stopColor="#3B357A" />
         </linearGradient>
 
         <linearGradient id="vv_streamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#A6D6FF" />
-          <stop offset="50%" stopColor="#5A9AD6" />
-          <stop offset="100%" stopColor="#594EAD" />
+          <stop offset="50%" stopColor="#79C9A5" />
+          <stop offset="100%" stopColor="#183B63" />
         </linearGradient>
 
         <linearGradient id="vv_goldStar" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#FFF0B8" />
-          <stop offset="50%" stopColor="#F6D781" />
-          <stop offset="100%" stopColor="#F99E85" />
+          <stop offset="50%" stopColor="#FFF1A8" />
+          <stop offset="100%" stopColor="#F26B4F" />
         </linearGradient>
 
         <linearGradient id="vv_availableNode" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#F4607B" />
-          <stop offset="100%" stopColor="#F99E85" />
+          <stop offset="0%" stopColor="#F26B4F" />
+          <stop offset="100%" stopColor="#F26B4F" />
         </linearGradient>
 
         <linearGradient id="vv_inProgressNode" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#5A9AD6" />
-          <stop offset="100%" stopColor="#594EAD" />
+          <stop offset="0%" stopColor="#79C9A5" />
+          <stop offset="100%" stopColor="#183B63" />
         </linearGradient>
 
         <radialGradient id="vv_lavenderAura" cx="50%" cy="50%" r="50%">
@@ -341,19 +341,19 @@ export const ViolinValleySvg: React.FC<ViolinValleySvgProps> = ({
         </radialGradient>
 
         <filter id="vv_dropShadow" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#2D2654" floodOpacity="0.45" />
+          <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#183B63" floodOpacity="0.45" />
         </filter>
         <filter id="vv_roseGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#F6D781" floodOpacity="0.85" />
+          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#FFF1A8" floodOpacity="0.85" />
         </filter>
       </defs>
 
       {/* 1. Majestic Plum Purple & Blue Lagoon Mountain Valley */}
       <rect x="0" y="0" width="600" height="4200" fill="url(#vv_skyGrad)" />
-      <path d="M0,4200 C150,4090 280,4150 400,4200 L0,4200 Z" fill="#594EAD" />
-      <path d="M0,3800 C200,3730 320,3920 440,3740 C520,3630 380,3480 230,3510 C100,3520 0,3610 0,3800 Z" fill="#78C681" opacity="0.32" />
-      <path d="M0,3000 C150,2920 280,3050 420,2960 C520,2880 600,2950 600,3050 L600,3400 L0,3400 Z" fill="#5A9AD6" opacity="0.32" />
-      <path d="M0,1800 C180,1720 320,1860 480,1750 C550,1700 600,1750 600,1820 L600,2200 L0,2200 Z" fill="#78C681" opacity="0.3" />
+      <path d="M0,4200 C150,4090 280,4150 400,4200 L0,4200 Z" fill="#183B63" />
+      <path d="M0,3800 C200,3730 320,3920 440,3740 C520,3630 380,3480 230,3510 C100,3520 0,3610 0,3800 Z" fill="#79C9A5" opacity="0.32" />
+      <path d="M0,3000 C150,2920 280,3050 420,2960 C520,2880 600,2950 600,3050 L600,3400 L0,3400 Z" fill="#79C9A5" opacity="0.32" />
+      <path d="M0,1800 C180,1720 320,1860 480,1750 C550,1700 600,1750 600,1820 L600,2200 L0,2200 Z" fill="#79C9A5" opacity="0.3" />
 
       {/* 2. Reflective Mountain River */}
       <path
@@ -366,10 +366,10 @@ export const ViolinValleySvg: React.FC<ViolinValleySvgProps> = ({
 
       {/* Curved Bow-Shaped Bridge */}
       <g id="vv_bowBridge" transform="translate(355, 3530)">
-        <path d="M0,34 Q58,2 116,34" stroke="#F4607B" strokeWidth="7" fill="none" strokeLinecap="round" />
+        <path d="M0,34 Q58,2 116,34" stroke="#F26B4F" strokeWidth="7" fill="none" strokeLinecap="round" />
         <path d="M0,48 Q58,22 116,48" stroke="#FFFBF7" strokeWidth="3.5" fill="none" />
-        <rect x="-4" y="30" width="12" height="22" rx="2" fill="#594EAD" />
-        <circle cx="2" cy="41" r="3" fill="#F6D781" />
+        <rect x="-4" y="30" width="12" height="22" rx="2" fill="#183B63" />
+        <circle cx="2" cy="41" r="3" fill="#FFF1A8" />
       </g>
 
       <OrchestralFlowerGarden x={115} y={3350} />
@@ -380,11 +380,11 @@ export const ViolinValleySvg: React.FC<ViolinValleySvgProps> = ({
       {/* Summit Violin Scroll Pavilion */}
       <g id="vv_symphonyHall" transform="translate(170, 95)">
         <circle cx="130" cy="45" r="115" fill="url(#vv_lavenderAura)" />
-        <path d="M30,105 C30,15 230,15 230,105 Z" fill="#594EAD" stroke="#F6D781" strokeWidth="3.5" />
-        <path d="M60,105 C60,40 200,40 200,105 Z" fill="#5A9AD6" opacity="0.6" />
-        <path d="M100,52 C94,52 90,62 98,72 C106,82 98,92 92,96" stroke="#F6D781" strokeWidth="3.5" fill="none" />
-        <path d="M160,52 C166,52 170,62 162,72 C154,82 162,92 168,96" stroke="#F6D781" strokeWidth="3.5" fill="none" />
-        <circle cx="130" cy="30" r="9" fill="#F6D781" filter="url(#vv_roseGlow)" />
+        <path d="M30,105 C30,15 230,15 230,105 Z" fill="#183B63" stroke="#FFF1A8" strokeWidth="3.5" />
+        <path d="M60,105 C60,40 200,40 200,105 Z" fill="#79C9A5" opacity="0.6" />
+        <path d="M100,52 C94,52 90,62 98,72 C106,82 98,92 92,96" stroke="#FFF1A8" strokeWidth="3.5" fill="none" />
+        <path d="M160,52 C166,52 170,62 162,72 C154,82 162,92 168,96" stroke="#FFF1A8" strokeWidth="3.5" fill="none" />
+        <circle cx="130" cy="30" r="9" fill="#FFF1A8" filter="url(#vv_roseGlow)" />
       </g>
 
       {/* 4. Golden Musical Path */}
@@ -430,7 +430,7 @@ export const ViolinValleySvg: React.FC<ViolinValleySvgProps> = ({
                 className="animate-pulse"
               />
             )}
-            <circle cx={coord.x} cy={coord.y + 6} r={radius} fill="#2D2654" opacity={isLocked ? 0.35 : 0.45} />
+            <circle cx={coord.x} cy={coord.y + 6} r={radius} fill="#183B63" opacity={isLocked ? 0.35 : 0.45} />
             <circle
               cx={coord.x}
               cy={coord.y}
@@ -444,7 +444,7 @@ export const ViolinValleySvg: React.FC<ViolinValleySvgProps> = ({
                   ? 'url(#vv_availableNode)'
                   : 'rgba(89, 78, 173, 0.55)'
               }
-              stroke={isInProgress ? '#5A9AD6' : isLocked ? 'rgba(255,255,255,0.35)' : '#FFFFFF'}
+              stroke={isInProgress ? '#79C9A5' : isLocked ? 'rgba(255,255,255,0.35)' : '#FFFFFF'}
               strokeWidth={isInProgress ? 4.5 : 3.5}
               filter={isLocked ? undefined : 'url(#vv_dropShadow)'}
             />
@@ -453,7 +453,7 @@ export const ViolinValleySvg: React.FC<ViolinValleySvgProps> = ({
                 x={coord.x}
                 y={coord.y + 8}
                 textAnchor="middle"
-                fill={isCompleted ? '#2D2654' : '#FFFFFF'}
+                fill={isCompleted ? '#183B63' : '#FFFFFF'}
                 fontWeight="900"
                 fontSize={isBoss ? 25 : 22}
                 fontFamily="system-ui, sans-serif"
@@ -481,8 +481,8 @@ export const ViolinValleySvg: React.FC<ViolinValleySvgProps> = ({
                   <g key={s} transform={`translate(${coord.x + dx}, ${coord.y + dy}) scale(${sc})`}>
                     <polygon
                       points="0,-7 2,-2 7,-2 3,1 5,6 0,3 -5,6 -3,1 -7,-2 -2,-2"
-                      fill={stars >= s ? '#F6D781' : 'rgba(255,255,255,0.35)'}
-                      stroke={stars >= s ? '#F99E85' : 'rgba(255,255,255,0.4)'}
+                      fill={stars >= s ? '#FFF1A8' : 'rgba(255,255,255,0.35)'}
+                      stroke={stars >= s ? '#F26B4F' : 'rgba(255,255,255,0.4)'}
                       strokeWidth="0.9"
                       filter={stars >= s ? 'url(#vv_roseGlow)' : undefined}
                     />
@@ -494,7 +494,7 @@ export const ViolinValleySvg: React.FC<ViolinValleySvgProps> = ({
               <g id="vv-echo-mentor" transform={`translate(${coord.x + 48}, ${coord.y - 62})`}>
                 <rect x="-8" y="-34" width="80" height="24" rx="8" fill="#FFFBF7" filter="url(#vv_dropShadow)" />
                 <polygon points="12,-10 18,-4 22,-10" fill="#FFFBF7" />
-                <text x="32" y="-18" textAnchor="middle" fill="#2D2654" fontSize="9.5" fontWeight="bold" fontFamily="sans-serif">
+                <text x="32" y="-18" textAnchor="middle" fill="#183B63" fontSize="9.5" fontWeight="bold" fontFamily="sans-serif">
                   Let it sing! 🎻
                 </text>
                 <image

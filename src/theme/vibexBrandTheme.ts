@@ -12,48 +12,54 @@ import { InstrumentTheme, PaletteTokens } from '../types/theme';
  * and all four musical fantasy environments (Piano, Guitar, Violin, Bansuri).
  */
 export const VIBEX_OFFICIAL_COLORS = {
-  dustyRed: '#F4607B',    // Primary vibrant action, active states, floral highlights
-  dreamcicle: '#F99E85',  // Warm sunset accent, cottages, secondary warmth
-  dandelion: '#F6D781',   // Magical golden sunlight, sparkles, warm pathways
-  springGreen: '#78C681', // Lush hills, foliage, positive feedback & harmony
-  blueLagoon: '#5A9AD6',  // Enchanted rivers, waterfalls, info & secondary action
-  plumPurple: '#594EAD',  // Brand depth, royal architecture, headings & structure
+  mintGreen: '#79C9A5',   // Success states, selected controls, progress indicators
+  coralOrange: '#F26B4F', // Primary action buttons, active highlights, interactive elements
+  deepNavy: '#183B63',    // Primary brand colour, navigation, dark backgrounds, headings
+  lemonCream: '#FFF1A8',  // Light surfaces, lesson cards, highlighted content
+  plumPink: '#A83F73',    // Secondary accents, selected categories, badges
+
+  // Backward-compatible aliases mapped to the 5-colour palette
+  dustyRed: '#F26B4F',
+  dreamcicle: '#F26B4F',
+  dandelion: '#FFF1A8',
+  springGreen: '#79C9A5',
+  blueLagoon: '#183B63',
+  plumPurple: '#183B63',
 
   // Supporting Neutrals for Readability, Shadows, Highlights & Depth
-  warmWhite: '#FFFBF7',
-  softCloud: '#F6F4FC',
+  warmWhite: '#FFF1A8',
+  softCloud: '#F7F9FC',
   pureSurface: '#FFFFFF',
-  deepText: '#2D2654',
-  deepTextMuted: '#625B84',
-  softBorder: 'rgba(89, 78, 173, 0.16)',
+  deepText: '#183B63',
+  deepTextMuted: '#4A6687',
+  softBorder: 'rgba(24, 59, 99, 0.16)',
 } as const;
 
 export const VIBEX_SIX_COLOR_SWATCHES = [
-  { name: 'Dusty Red', hex: VIBEX_OFFICIAL_COLORS.dustyRed },
-  { name: 'Dreamcicle', hex: VIBEX_OFFICIAL_COLORS.dreamcicle },
-  { name: 'Dandelion', hex: VIBEX_OFFICIAL_COLORS.dandelion },
-  { name: 'Spring Green', hex: VIBEX_OFFICIAL_COLORS.springGreen },
-  { name: 'Blue Lagoon', hex: VIBEX_OFFICIAL_COLORS.blueLagoon },
-  { name: 'Plum Purple', hex: VIBEX_OFFICIAL_COLORS.plumPurple },
+  { name: 'Mint Green', hex: VIBEX_OFFICIAL_COLORS.mintGreen },
+  { name: 'Coral Orange', hex: VIBEX_OFFICIAL_COLORS.coralOrange },
+  { name: 'Deep Navy', hex: VIBEX_OFFICIAL_COLORS.deepNavy },
+  { name: 'Lemon Cream', hex: VIBEX_OFFICIAL_COLORS.lemonCream },
+  { name: 'Plum Pink', hex: VIBEX_OFFICIAL_COLORS.plumPink },
 ] as const;
 
 /**
  * Unified Premium Claymorphism Design Tokens & Ambient 3D Shadows
  */
 export const CLAY_SHADOWS = {
-  card: '8px 12px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.3)',
-  cardHover: '12px 18px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.4)',
-  btnPrimary: '0 5px 0 #C83E59, 0 10px 20px rgba(244, 96, 123, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.52)',
-  btnPrimaryHover: '0 7px 0 #C83E59, 0 14px 26px rgba(244, 96, 123, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.62)',
-  btnPrimaryActive: '0 2px 0 #C83E59, 0 4px 10px rgba(244, 96, 123, 0.24), inset 0 3px 5px rgba(0, 0, 0, 0.18)',
-  btnSecondary: '0 4px 0 #42388C, 0 8px 18px rgba(89, 78, 173, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.45)',
-  btnLagoon: '0 4px 0 #3E7AB3, 0 8px 18px rgba(90, 154, 214, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55)',
-  btnDreamcicle: '0 4px 0 #D6775D, 0 8px 18px rgba(249, 158, 133, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55)',
-  btnNeutral: '4px 6px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
-  inset: 'inset 3px 3px 6px rgba(45, 38, 84, 0.25), inset -2px -2px 5px rgba(255, 255, 255, 0.18)',
-  pill: '3px 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
-  node: '0 8px 18px rgba(0, 0, 0, 0.25), inset 0 2px 5px rgba(255, 255, 255, 0.6), inset 0 -3px 4px rgba(89, 78, 173, 0.25)',
-  nodeActive: '0 0 22px rgba(90, 154, 214, 0.55), 0 8px 18px rgba(244, 96, 123, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.92)',
+  card: '8px 12px 24px rgba(10, 26, 46, 0.35), inset 0 1px 0 rgba(255,255,255,0.25)',
+  cardHover: '12px 18px 32px rgba(10, 26, 46, 0.45), inset 0 1px 0 rgba(255,255,255,0.35)',
+  btnPrimary: '0 5px 0 #C44A31, 0 10px 20px rgba(242, 107, 79, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.45)',
+  btnPrimaryHover: '0 7px 0 #C44A31, 0 14px 26px rgba(242, 107, 79, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.55)',
+  btnPrimaryActive: '0 2px 0 #C44A31, 0 4px 10px rgba(242, 107, 79, 0.24), inset 0 3px 5px rgba(0, 0, 0, 0.18)',
+  btnSecondary: '0 4px 0 #7E2B54, 0 8px 18px rgba(168, 63, 115, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.4)',
+  btnLagoon: '0 4px 0 #4FA07C, 0 8px 18px rgba(121, 201, 165, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45)',
+  btnDreamcicle: '0 4px 0 #C44A31, 0 8px 18px rgba(242, 107, 79, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45)',
+  btnNeutral: '4px 6px 14px rgba(10, 26, 46, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
+  inset: 'inset 3px 3px 6px rgba(24, 59, 99, 0.25), inset -2px -2px 5px rgba(255, 255, 255, 0.18)',
+  pill: '3px 4px 12px rgba(10, 26, 46, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
+  node: '0 8px 18px rgba(10, 26, 46, 0.25), inset 0 2px 5px rgba(255, 255, 255, 0.6), inset 0 -3px 4px rgba(24, 59, 99, 0.25)',
+  nodeActive: '0 0 22px rgba(121, 201, 165, 0.55), 0 8px 18px rgba(242, 107, 79, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.92)',
 } as const;
 
 /**
@@ -62,27 +68,27 @@ export const CLAY_SHADOWS = {
  */
 export const VIBEX_UNIFIED_PALETTE: PaletteTokens = {
   // Primary semantic slots mapped to Official 6 Colours
-  primary: VIBEX_OFFICIAL_COLORS.dustyRed,        // #F4607B
-  secondary: VIBEX_OFFICIAL_COLORS.plumPurple,    // #594EAD
-  accentPink: VIBEX_OFFICIAL_COLORS.dreamcicle,   // #F99E85
-  deepPurple: VIBEX_OFFICIAL_COLORS.plumPurple,   // #594EAD
-  natureGreen: VIBEX_OFFICIAL_COLORS.springGreen, // #78C681
-  wheat: VIBEX_OFFICIAL_COLORS.dandelion,         // #F6D781
-  cyan: VIBEX_OFFICIAL_COLORS.blueLagoon,         // #5A9AD6
-  orange: VIBEX_OFFICIAL_COLORS.dreamcicle,       // #F99E85
-  blue: VIBEX_OFFICIAL_COLORS.blueLagoon,         // #5A9AD6
+  primary: VIBEX_OFFICIAL_COLORS.dustyRed,        // #F26B4F
+  secondary: VIBEX_OFFICIAL_COLORS.plumPurple,    // #183B63
+  accentPink: VIBEX_OFFICIAL_COLORS.dreamcicle,   // #F26B4F
+  deepPurple: VIBEX_OFFICIAL_COLORS.plumPurple,   // #183B63
+  natureGreen: VIBEX_OFFICIAL_COLORS.springGreen, // #79C9A5
+  wheat: VIBEX_OFFICIAL_COLORS.dandelion,         // #FFF1A8
+  cyan: VIBEX_OFFICIAL_COLORS.blueLagoon,         // #79C9A5
+  orange: VIBEX_OFFICIAL_COLORS.dreamcicle,       // #F26B4F
+  blue: VIBEX_OFFICIAL_COLORS.blueLagoon,         // #79C9A5
 
   // Named Official 6-Colour Tokens
-  dustyRed: VIBEX_OFFICIAL_COLORS.dustyRed,       // #F4607B
-  dreamcicle: VIBEX_OFFICIAL_COLORS.dreamcicle,   // #F99E85
-  dandelion: VIBEX_OFFICIAL_COLORS.dandelion,     // #F6D781
-  springGreen: VIBEX_OFFICIAL_COLORS.springGreen, // #78C681
-  blueLagoon: VIBEX_OFFICIAL_COLORS.blueLagoon,   // #5A9AD6
-  plumPurple: VIBEX_OFFICIAL_COLORS.plumPurple,   // #594EAD
+  dustyRed: VIBEX_OFFICIAL_COLORS.dustyRed,       // #F26B4F
+  dreamcicle: VIBEX_OFFICIAL_COLORS.dreamcicle,   // #F26B4F
+  dandelion: VIBEX_OFFICIAL_COLORS.dandelion,     // #FFF1A8
+  springGreen: VIBEX_OFFICIAL_COLORS.springGreen, // #79C9A5
+  blueLagoon: VIBEX_OFFICIAL_COLORS.blueLagoon,   // #79C9A5
+  plumPurple: VIBEX_OFFICIAL_COLORS.plumPurple,   // #183B63
 
   // Surfaces & backgrounds
-  bgMain: '#594EAD',                              // #594EAD (purple bg)
-  bgCard: 'rgba(255,255,255,0.15)',               // glassmorphic card
+  bgMain: '#183B63',                              // #183B63 (Deep Navy)
+  bgCard: 'rgba(24, 59, 99, 0.65)',               // glassmorphic card
   bgSurface: 'rgba(255,255,255,0.18)',            // slightly more opaque surface
   bgSurfaceHover: 'rgba(255,255,255,0.22)',
   bgSurfaceActive: 'rgba(255,255,255,0.28)',
@@ -99,14 +105,14 @@ export const VIBEX_UNIFIED_PALETTE: PaletteTokens = {
   borderFocus: VIBEX_OFFICIAL_COLORS.dustyRed,
 
   // Feedback
-  success: VIBEX_OFFICIAL_COLORS.springGreen,     // #78C681
-  warning: VIBEX_OFFICIAL_COLORS.dandelion,       // #F6D781
-  error: VIBEX_OFFICIAL_COLORS.dustyRed,          // #F4607B
-  info: VIBEX_OFFICIAL_COLORS.blueLagoon,         // #5A9AD6
+  success: VIBEX_OFFICIAL_COLORS.springGreen,     // #79C9A5
+  warning: VIBEX_OFFICIAL_COLORS.dandelion,       // #FFF1A8
+  error: VIBEX_OFFICIAL_COLORS.dustyRed,          // #F26B4F
+  info: VIBEX_OFFICIAL_COLORS.blueLagoon,         // #79C9A5
 
   // Visual effects
   glow: 'rgba(244, 96, 123, 0.26)',
-  accentGradient: 'linear-gradient(135deg, #F4607B 0%, #F99E85 35%, #5A9AD6 70%, #594EAD 100%)',
+  accentGradient: 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 35%, #79C9A5 70%, #183B63 100%)',
   cardGradient: 'linear-gradient(145deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.10) 100%)',
 };
 

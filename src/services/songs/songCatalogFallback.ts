@@ -324,7 +324,7 @@ export const FALLBACK_SONG_RECORDS: SongRecord[] = [
     durationSeconds: 262,
     audioUrl: null,
     artworkUrl: null,
-    gradient: 'linear-gradient(135deg, #F4607B 0%, #594EAD 100%)',
+    gradient: 'linear-gradient(135deg, #F26B4F 0%, #183B63 100%)',
     emoji: '🌅',
     stars: 3,
     isFavorite: false,

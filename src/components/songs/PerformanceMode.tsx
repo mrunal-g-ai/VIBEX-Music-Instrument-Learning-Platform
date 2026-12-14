@@ -70,7 +70,7 @@ export const PerformanceMode: React.FC<PerformanceModeModalProps> = ({
         {evaluation.hasRealInput ? (
           <div className="space-y-4">
             <div className="rounded-2xl bg-white/10 border border-white/15 p-4 text-center">
-              <div className="text-xs uppercase tracking-wider font-bold text-[#F6D781]">
+              <div className="text-xs uppercase tracking-wider font-bold text-[#FFF1A8]">
                 Measured {usedMicrophone ? 'Microphone' : 'Interactive'} Accuracy
               </div>
               <div className="text-4xl font-black mt-1 tabular-nums">
@@ -82,19 +82,19 @@ export const PerformanceMode: React.FC<PerformanceModeModalProps> = ({
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="rounded-xl bg-[#78C681]/20 border border-[#78C681]/40 p-2.5">
+              <div className="rounded-xl bg-[#79C9A5]/20 border border-[#79C9A5]/40 p-2.5">
                 <div className="text-lg font-black text-[#9FF3A9] tabular-nums">
                   {evaluation.correctCount}
                 </div>
                 <div className="text-[11px] font-bold text-white/80">On Target</div>
               </div>
-              <div className="rounded-xl bg-[#F6D781]/20 border border-[#F6D781]/40 p-2.5">
-                <div className="text-lg font-black text-[#F6D781] tabular-nums">
+              <div className="rounded-xl bg-[#FFF1A8]/20 border border-[#FFF1A8]/40 p-2.5">
+                <div className="text-lg font-black text-[#FFF1A8] tabular-nums">
                   {evaluation.timingWarnCount}
                 </div>
                 <div className="text-[11px] font-bold text-white/80">Timing</div>
               </div>
-              <div className="rounded-xl bg-[#F4607B]/20 border border-[#F4607B]/40 p-2.5">
+              <div className="rounded-xl bg-[#F26B4F]/20 border border-[#F26B4F]/40 p-2.5">
                 <div className="text-lg font-black text-[#FF8CA1] tabular-nums">
                   {evaluation.missedCount}
                 </div>
@@ -110,8 +110,8 @@ export const PerformanceMode: React.FC<PerformanceModeModalProps> = ({
             )}
           </div>
         ) : (
-          <div className="rounded-2xl bg-[#5A9AD6]/15 border border-[#5A9AD6]/40 p-4 flex items-start gap-3 text-xs text-white/90 leading-relaxed">
-            <Info className="w-5 h-5 text-[#5A9AD6] shrink-0 mt-0.5" />
+          <div className="rounded-2xl bg-[#79C9A5]/15 border border-[#79C9A5]/40 p-4 flex items-start gap-3 text-xs text-white/90 leading-relaxed">
+            <Info className="w-5 h-5 text-[#79C9A5] shrink-0 mt-0.5" />
             <div>
               <p className="font-bold text-white mb-1">Guided Playback Run Complete</p>
               <p>
@@ -127,7 +127,7 @@ export const PerformanceMode: React.FC<PerformanceModeModalProps> = ({
           <button
             type="button"
             onClick={onReplay}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F4607B] to-[#E13E5E] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md hover:brightness-105"
+            className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F26B4F] to-[#E13E5E] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md hover:brightness-105"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Play Again</span>

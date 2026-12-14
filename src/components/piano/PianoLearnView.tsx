@@ -203,48 +203,48 @@ export const PianoLearnView: React.FC<PianoLearnViewProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-[#FFFBF7] text-[#2D2654] rounded-3xl pb-24 pt-4 px-3 sm:px-6 max-w-6xl mx-auto">
+    <div className="min-h-screen bg-[#FFFBF7] text-[#183B63] rounded-3xl pb-24 pt-4 px-3 sm:px-6 max-w-6xl mx-auto">
       {/* 1. TOP HEADER & BREADCRUMBS */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
           <button
             onClick={onBackToMap}
-            className="clay-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F6F4FC] border border-[#594EAD]/20 text-xs font-bold text-[#2D2654] transition-all hover:scale-105"
+            className="clay-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F6F4FC] border border-[#183B63]/20 text-xs font-bold text-[#183B63] transition-all hover:scale-105"
           >
-            <MapPin className="w-3.5 h-3.5 text-[#F4607B]" />
+            <MapPin className="w-3.5 h-3.5 text-[#F26B4F]" />
             <span>Piano Kingdom Map</span>
           </button>
-          <span className="text-xs uppercase tracking-wider font-black text-[#594EAD] flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#78C681] animate-pulse" />
+          <span className="text-xs uppercase tracking-wider font-black text-[#183B63] flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#79C9A5] animate-pulse" />
             Guided Lesson Experience
           </span>
         </div>
 
         {/* World Badge */}
         {world && (
-          <div className="clay-pill flex items-center gap-2 px-3 py-1 rounded-full bg-[#F6F4FC] border border-[#594EAD]/20 text-xs text-[#2D2654]">
+          <div className="clay-pill flex items-center gap-2 px-3 py-1 rounded-full bg-[#F6F4FC] border border-[#183B63]/20 text-xs text-[#183B63]">
             <span>{world.icon}</span>
             <span className="font-bold">{world.name}</span>
-            <span className="text-[#5A9AD6] font-mono font-bold">• Lesson {lesson.lessonNumber} of 24</span>
+            <span className="text-[#79C9A5] font-mono font-bold">• Lesson {lesson.lessonNumber} of 24</span>
           </div>
         )}
       </div>
 
       {/* 2. LESSON HERO TITLE */}
-      <div className="clay-card mb-6 bg-[#F6F4FC] border border-[#594EAD]/20 rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+      <div className="clay-card mb-6 bg-[#F6F4FC] border border-[#183B63]/20 rounded-3xl p-5 sm:p-6 relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-3 py-0.5 rounded-full text-[11px] font-black tracking-wider uppercase bg-[#F4607B] text-white">
+              <span className="px-3 py-0.5 rounded-full text-[11px] font-black tracking-wider uppercase bg-[#F26B4F] text-white">
                 Lesson {lesson.lessonNumber}
               </span>
               {lesson.isBoss && (
-                <span className="px-3 py-0.5 rounded-full text-[11px] font-black tracking-wider uppercase bg-[#594EAD] text-white flex items-center gap-1">
-                  <Award className="w-3 h-3 text-[#F6D781]" /> Milestone Masterclass
+                <span className="px-3 py-0.5 rounded-full text-[11px] font-black tracking-wider uppercase bg-[#183B63] text-white flex items-center gap-1">
+                  <Award className="w-3 h-3 text-[#FFF1A8]" /> Milestone Masterclass
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#2D2654] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-black text-[#183B63] tracking-tight">
               {lesson.title}
             </h1>
             <p className="text-sm sm:text-base text-[#625B84] mt-1 max-w-2xl font-medium">
@@ -253,12 +253,12 @@ export const PianoLearnView: React.FC<PianoLearnViewProps> = ({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className="clay-pill flex items-center gap-1.5 text-xs font-mono font-bold text-[#2D2654] bg-white px-3 py-1.5 rounded-full border border-[#5A9AD6]/30">
-              <Clock className="w-4 h-4 text-[#5A9AD6]" />
+            <div className="clay-pill flex items-center gap-1.5 text-xs font-mono font-bold text-[#183B63] bg-white px-3 py-1.5 rounded-full border border-[#79C9A5]/30">
+              <Clock className="w-4 h-4 text-[#79C9A5]" />
               <span>{lesson.estimatedMinutes} mins</span>
             </div>
-            <div className="clay-pill flex items-center gap-1.5 text-xs font-mono font-bold text-[#2D2654] bg-white px-3 py-1.5 rounded-full border border-[#78C681]/40">
-              <Zap className="w-4 h-4 text-[#78C681]" />
+            <div className="clay-pill flex items-center gap-1.5 text-xs font-mono font-bold text-[#183B63] bg-white px-3 py-1.5 rounded-full border border-[#79C9A5]/40">
+              <Zap className="w-4 h-4 text-[#79C9A5]" />
               <span>+{lesson.xpReward} XP</span>
             </div>
           </div>

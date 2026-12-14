@@ -137,7 +137,7 @@ export const PianoSheetMusic: React.FC<PianoSheetMusicProps> = ({
     <div
       ref={scrollContainerRef}
       data-testid="piano-sheet-music"
-      className="flex-1 min-h-[200px] w-full overflow-x-auto overflow-y-hidden bg-gradient-to-b from-[#170F38] via-[#20144C] to-[#26185B] px-2 flex items-center select-none"
+      className="flex-1 min-h-[200px] w-full overflow-x-auto overflow-y-hidden bg-gradient-to-b from-[#0F2642] via-[#132F50] to-[#183B63] px-2 flex items-center select-none"
     >
       <svg
         width={svgWidth}
@@ -322,7 +322,7 @@ export const PianoSheetMusic: React.FC<PianoSheetMusicProps> = ({
                 rx={10.5}
                 ry={7.2}
                 transform={`rotate(-18 ${x} ${y})`}
-                fill={isOpenHead ? '#170F38' : fill}
+                fill={isOpenHead ? '#0F2642' : fill}
                 stroke={isNow ? '#FFFFFF' : fill}
                 strokeWidth={isNow ? 3 : 2.2}
               />
@@ -359,7 +359,7 @@ export const PianoSheetMusic: React.FC<PianoSheetMusicProps> = ({
           y1={16}
           x2={playheadX}
           y2={SVG_HEIGHT - 16}
-          stroke="#F4607B"
+          stroke="#F26B4F"
           strokeWidth={3}
         />
       </svg>

@@ -135,11 +135,11 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-extrabold text-white">
-            <Volume2 className="w-3.5 h-3.5 text-[#F6D781]" />
+            <Volume2 className="w-3.5 h-3.5 text-[#FFF1A8]" />
             {lastTapped ? (
               <span data-testid="fretboard-live-readout">
                 String {lastTapped.stringNumber} ({GUITAR_STRINGS_STANDARD[lastTapped.stringIndex].shortLabel}) · Fret {lastTapped.fret} ·{' '}
-                <strong className="text-[#F6D781]">{lastTapped.displayNote}</strong>{' '}
+                <strong className="text-[#FFF1A8]">{lastTapped.displayNote}</strong>{' '}
                 <span className="text-white/70 font-mono">
                   ({lastTapped.displayNoteWithOctave} · {lastTapped.frequency.toFixed(1)} Hz)
                 </span>
@@ -161,12 +161,12 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
             >
               {showAllLabels ? (
                 <>
-                  <EyeOff className="w-3.5 h-3.5 text-[#F6D781]" />
+                  <EyeOff className="w-3.5 h-3.5 text-[#FFF1A8]" />
                   <span>Hide Labels</span>
                 </>
               ) : (
                 <>
-                  <Eye className="w-3.5 h-3.5 text-[#78C681]" />
+                  <Eye className="w-3.5 h-3.5 text-[#79C9A5]" />
                   <span>Show Notes</span>
                 </>
               )}
@@ -179,7 +179,7 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
               onClick={() => handleToggleRange(12)}
               className={`px-2.5 py-1 rounded-full text-[11px] font-black transition-all cursor-pointer ${
                 activeMaxFret === 12
-                  ? 'bg-[#F4607B] text-white shadow'
+                  ? 'bg-[#F26B4F] text-white shadow'
                   : 'text-white/75 hover:text-white'
               }`}
             >
@@ -190,7 +190,7 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
               onClick={() => handleToggleRange(24)}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black transition-all cursor-pointer ${
                 activeMaxFret === 24
-                  ? 'bg-[#5A9AD6] text-white shadow'
+                  ? 'bg-[#79C9A5] text-white shadow'
                   : 'text-white/75 hover:text-white'
               }`}
             >
@@ -259,9 +259,9 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
                   <span
                     className={
                       isOctave
-                        ? 'px-1.5 py-0.5 rounded-md bg-[#F6D781]/25 text-[#F6D781] font-black'
+                        ? 'px-1.5 py-0.5 rounded-md bg-[#FFF1A8]/25 text-[#FFF1A8] font-black'
                         : fret === 0
-                        ? 'text-[#F99E85]'
+                        ? 'text-[#F26B4F]'
                         : ''
                     }
                   >
@@ -271,7 +271,7 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
                     <span
                       aria-hidden="true"
                       className={`inline-flex items-center gap-0.5 ${
-                        isOctave ? 'text-[#F6D781]' : 'text-amber-100/75'
+                        isOctave ? 'text-[#FFF1A8]' : 'text-amber-100/75'
                       }`}
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-current" />
@@ -306,7 +306,7 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
                     <span
                       className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black transition-transform ${
                         isPluckedRow
-                          ? 'bg-[#F4607B] text-white scale-110 shadow'
+                          ? 'bg-[#F26B4F] text-white scale-110 shadow'
                           : 'bg-white/15 text-amber-100'
                       }`}
                     >
@@ -326,12 +326,12 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
                       activeDemoCoord?.fret === fret;
                     const isOctaveFret = INLAY_DOUBLE_FRETS.has(fret);
 
-                    let dotBg = 'bg-white/90 text-[#2D2654]';
+                    let dotBg = 'bg-white/90 text-[#183B63]';
                     let dotRing = '';
                     let forceVisible = showAllLabels;
 
                     if (isPlucked || isDemo) {
-                      dotBg = 'bg-[#F4607B] text-white scale-110 shadow-lg';
+                      dotBg = 'bg-[#F26B4F] text-white scale-110 shadow-lg';
                       dotRing = 'ring-2 ring-white';
                       forceVisible = true;
                     } else if (highlight) {
@@ -339,23 +339,23 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
                       switch (highlight.variant) {
                         case 'root':
                         case 'found':
-                          dotBg = 'bg-[#78C681] text-[#17281C] shadow-md';
+                          dotBg = 'bg-[#79C9A5] text-[#17281C] shadow-md';
                           dotRing = 'ring-2 ring-white/90';
                           break;
                         case 'octave':
-                          dotBg = 'bg-[#5A9AD6] text-white shadow-md';
+                          dotBg = 'bg-[#79C9A5] text-white shadow-md';
                           dotRing = 'ring-2 ring-white/85';
                           break;
                         case 'anchor':
-                          dotBg = 'bg-[#F6D781] text-[#2D2654] shadow-md';
-                          dotRing = 'ring-2 ring-[#F4607B]';
+                          dotBg = 'bg-[#FFF1A8] text-[#183B63] shadow-md';
+                          dotRing = 'ring-2 ring-[#F26B4F]';
                           break;
                         case 'chord':
                         case 'scale':
-                          dotBg = 'bg-[#F99E85] text-[#2D2654] shadow-sm';
+                          dotBg = 'bg-[#F26B4F] text-[#183B63] shadow-sm';
                           break;
                         default:
-                          dotBg = 'bg-[#F6D781] text-[#2D2654] shadow-md';
+                          dotBg = 'bg-[#FFF1A8] text-[#183B63] shadow-md';
                           break;
                       }
                     }
@@ -381,7 +381,7 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
                           fret === 0
                             ? 'border-r-[5px] border-[#F5E7CC] bg-black/25'
                             : isOctaveFret
-                            ? 'border-r-2 border-[#F6D781]/75 bg-[#F6D781]/5 hover:bg-white/10'
+                            ? 'border-r-2 border-[#FFF1A8]/75 bg-[#FFF1A8]/5 hover:bg-white/10'
                             : 'border-r-2 border-[#C8B296]/55 hover:bg-white/10'
                         }`}
                       >
@@ -392,7 +392,7 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
                           style={{
                             height: `${str.gaugePx}px`,
                             background: isPlucked || isDemo
-                              ? '#F6D781'
+                              ? '#FFF1A8'
                               : 'linear-gradient(90deg, #C7B293, #F5E6CD, #B89D7A)',
                             boxShadow:
                               isPlucked || isDemo
@@ -425,16 +425,16 @@ export const GuitarFretboardInteractive: React.FC<GuitarFretboardInteractiveProp
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-white/80">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#78C681]" /> Root / Matched
+            <span className="w-2.5 h-2.5 rounded-full bg-[#79C9A5]" /> Root / Matched
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#5A9AD6]" /> Octave
+            <span className="w-2.5 h-2.5 rounded-full bg-[#79C9A5]" /> Octave
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#F6D781]" /> Target / Anchor
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FFF1A8]" /> Target / Anchor
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#F4607B]" /> Active Pluck
+            <span className="w-2.5 h-2.5 rounded-full bg-[#F26B4F]" /> Active Pluck
           </span>
         </div>
         <span className="text-amber-200/80 font-mono">Standard Tuning: E2 · A2 · D3 · G3 · B3 · E4</span>

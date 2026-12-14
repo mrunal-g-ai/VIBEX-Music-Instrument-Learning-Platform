@@ -48,25 +48,25 @@ const INSTRUMENT_META: Record<
     name: 'Piano',
     kingdom: 'Piano Kingdom',
     emoji: '🎹',
-    color: '#F4607B',
+    color: '#F26B4F',
   },
   guitar: {
     name: 'Guitar',
     kingdom: 'Guitar Grove',
     emoji: '🎸',
-    color: '#F99E85',
+    color: '#F26B4F',
   },
   violin: {
     name: 'Violin',
     kingdom: 'Violin Valley',
     emoji: '🎻',
-    color: '#594EAD',
+    color: '#183B63',
   },
   bansuri: {
     name: 'Bansuri',
     kingdom: 'Bansuri Bay',
     emoji: '🪈',
-    color: '#78C681',
+    color: '#79C9A5',
   },
 };
 
@@ -219,7 +219,7 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
         className="relative rounded-[28px] p-6 sm:p-7 overflow-hidden border border-white/30 text-white"
         style={{
           background:
-            'linear-gradient(150deg, #594EAD 0%, #7C66C8 52%, #C98BD4 100%)',
+            'linear-gradient(150deg, #183B63 0%, #7C66C8 52%, #C98BD4 100%)',
           boxShadow: '0 16px 36px rgba(45, 38, 84, 0.24)',
         }}
       >
@@ -228,7 +228,7 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
             <div
               className="w-14 h-14 sm:w-16 sm:h-16 rounded-[22px] flex items-center justify-center shrink-0"
               style={{
-                background: 'linear-gradient(135deg, #F6D781 0%, #F99E85 100%)',
+                background: 'linear-gradient(135deg, #FFF1A8 0%, #F26B4F 100%)',
                 boxShadow:
                   '0 10px 24px rgba(244, 96, 123, 0.32), inset 0 2px 2px rgba(255,255,255,0.65)',
               }}
@@ -251,7 +251,7 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
               onClick={onNavigateToMap}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold text-white cursor-pointer transition-transform hover:-translate-y-0.5"
               style={{
-                background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+                background: 'linear-gradient(135deg, #F26B4F 0%, #F26B4F 100%)',
                 boxShadow: '0 6px 16px rgba(244, 96, 123, 0.38)',
               }}
             >
@@ -275,25 +275,25 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
           {
             label: 'Lessons Done',
             value: data.totalLessonsCompleted,
-            icon: <BookOpen className="w-4 h-4 text-[#F4607B]" />,
+            icon: <BookOpen className="w-4 h-4 text-[#F26B4F]" />,
             tint: '#FFF0F3',
           },
           {
             label: 'Stars Earned',
             value: data.totalStarsEarned,
-            icon: <Star className="w-4 h-4 text-[#D99B00] fill-[#F6D781]" />,
+            icon: <Star className="w-4 h-4 text-[#D99B00] fill-[#FFF1A8]" />,
             tint: '#FFF8E2',
           },
           {
             label: 'Practice Minutes',
             value: data.totalPracticeMinutes,
-            icon: <Clock className="w-4 h-4 text-[#5A9AD6]" />,
+            icon: <Clock className="w-4 h-4 text-[#79C9A5]" />,
             tint: '#EBF5FF',
           },
           {
             label: 'Day Streak',
             value: Math.max(0, streakCount),
-            icon: <Flame className="w-4 h-4 text-[#E86D4A] fill-[#F99E85]" />,
+            icon: <Flame className="w-4 h-4 text-[#E86D4A] fill-[#F26B4F]" />,
             tint: '#FFF1EC',
           },
         ].map((stat) => (
@@ -311,7 +311,7 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
             >
               {stat.icon}
             </span>
-            <span className="text-2xl font-black text-[#2D2654] tabular-nums leading-none">
+            <span className="text-2xl font-black text-[#183B63] tabular-nums leading-none">
               {stat.value}
             </span>
             <span className="text-[11px] font-bold text-[#625B84]">
@@ -330,10 +330,10 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
         }}
       >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-black text-[#2D2654]">
+          <h2 className="text-lg font-black text-[#183B63]">
             Musical Milestones &amp; Badges
           </h2>
-          <span className="text-xs font-extrabold text-[#594EAD] bg-[#F2ECFC] px-3 py-1 rounded-full">
+          <span className="text-xs font-extrabold text-[#183B63] bg-[#F2ECFC] px-3 py-1 rounded-full">
             {data.unlockedCount} / {data.milestones.length} unlocked
           </span>
         </div>
@@ -346,14 +346,14 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
               style={{
                 background: ach.unlocked ? '#FFF9E6' : '#F6F2FC',
                 border: ach.unlocked
-                  ? '1.5px solid #F6D781'
+                  ? '1.5px solid #FFF1A8'
                   : '1px solid rgba(89, 78, 173, 0.12)',
               }}
             >
               <div
                 className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
                 style={{
-                  background: ach.unlocked ? '#F6D781' : '#E7DFF8',
+                  background: ach.unlocked ? '#FFF1A8' : '#E7DFF8',
                   color: ach.unlocked ? '#3C2F7D' : '#7B6EA8',
                 }}
               >
@@ -366,7 +366,7 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-black text-[#2D2654] flex items-center gap-1.5 truncate">
+                  <p className="text-sm font-black text-[#183B63] flex items-center gap-1.5 truncate">
                     <span className="truncate">{ach.title}</span>
                     {ach.unlocked && (
                       <Sparkles className="w-3.5 h-3.5 text-[#D99B00] shrink-0" />
@@ -375,7 +375,7 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
                   <span
                     className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
                       ach.unlocked
-                        ? 'bg-[#78C681]/25 text-[#276E36]'
+                        ? 'bg-[#79C9A5]/25 text-[#276E36]'
                         : 'bg-white text-[#625B84]'
                     }`}
                   >
@@ -400,14 +400,14 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
         }}
       >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-black text-[#2D2654] flex items-center gap-2">
-            <Music className="w-4 h-4 text-[#594EAD]" />
+          <h2 className="text-lg font-black text-[#183B63] flex items-center gap-2">
+            <Music className="w-4 h-4 text-[#183B63]" />
             <span>Kingdom Mastery Progress</span>
           </h2>
           <button
             type="button"
             onClick={onNavigateToSongs}
-            className="inline-flex items-center gap-1 text-xs font-extrabold text-[#594EAD] hover:text-[#F4607B] cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-extrabold text-[#183B63] hover:text-[#F26B4F] cursor-pointer"
           >
             <Disc3 className="w-3.5 h-3.5" />
             <span>Explore Songs</span>
@@ -421,14 +421,14 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
             return (
               <div
                 key={inst}
-                className="p-3.5 rounded-2xl bg-[#F8F5FD] border border-[#594EAD]/10 flex flex-col gap-2"
+                className="p-3.5 rounded-2xl bg-[#F8F5FD] border border-[#183B63]/10 flex flex-col gap-2"
               >
-                <div className="flex items-center justify-between text-xs font-extrabold text-[#2D2654]">
+                <div className="flex items-center justify-between text-xs font-extrabold text-[#183B63]">
                   <span className="flex items-center gap-2">
                     <span className="text-lg">{meta.emoji}</span>
                     <span>{meta.kingdom}</span>
                   </span>
-                  <span className="tabular-nums text-[#594EAD]">
+                  <span className="tabular-nums text-[#183B63]">
                     {st.completedCount}/{st.totalCount} · {st.totalStars}★
                   </span>
                 </div>

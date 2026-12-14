@@ -188,7 +188,7 @@ export const PianoRoll: React.FC<PianoRollProps> = ({
             /* Falling Note Waterfall Highway */
             <div
               data-testid="piano-falling-tiles"
-              className="relative flex-1 min-h-[120px] bg-gradient-to-b from-[#170F38] via-[#211550] to-[#2B1B66] overflow-hidden"
+              className="relative flex-1 min-h-[120px] bg-gradient-to-b from-[#0F2642] via-[#211550] to-[#2B1B66] overflow-hidden"
             >
               {/* Vertical lane guides */}
               <div className="absolute inset-0 flex pointer-events-none">
@@ -258,7 +258,7 @@ export const PianoRoll: React.FC<PianoRollProps> = ({
               })}
 
               {/* Glowing Horizontal Hit Line */}
-              <div className="pointer-events-none absolute bottom-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#22D3EE] via-[#D946EF] to-[#F4607B] shadow-[0_0_16px_3px_#D946EF]" />
+              <div className="pointer-events-none absolute bottom-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#22D3EE] via-[#D946EF] to-[#F26B4F] shadow-[0_0_16px_3px_#D946EF]" />
             </div>
           )}
 
