@@ -11,6 +11,7 @@ import { useInstrument } from '../../contexts/InstrumentContext';
 import { VibexMentorAvatar } from '../common/VibexMentorAvatar';
 import { PianoLearnView } from '../piano/PianoLearnView';
 import { AnimatedLessonFramework } from '../lessons/AnimatedLessonFramework';
+import { BansuriInteractiveLessonView } from '../lessons/BansuriInteractiveLessonView';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -89,6 +90,18 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
   const totalLessons = kingdom.lessons.length;
   const lesson = node.lesson as EnrichedLesson;
   const ped = lesson.pedagogy;
+
+  // 0. Bansuri Bay uses the dedicated 10-lesson Interactive Bansuri Lesson Screen
+  if (node.lesson.instrument === 'bansuri') {
+    return (
+      <BansuriInteractiveLessonView
+        lessonNumber={node.lessonNumber}
+        lessonId={node.lesson.id}
+        onBackToMap={onBackToMap}
+        onCompleteLesson={onCompleteLesson}
+      />
+    );
+  }
 
   // 1. Piano Kingdom reuses the full existing PianoLearnView (8-scene Vibe video player, keybed, quiz)
   if (node.lesson.instrument === 'keyboard' && node.pianoLessonRef) {
