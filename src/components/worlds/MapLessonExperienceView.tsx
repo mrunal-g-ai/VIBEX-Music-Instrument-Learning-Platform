@@ -14,6 +14,10 @@ import { AnimatedLessonFramework } from '../lessons/AnimatedLessonFramework';
 import { BansuriInteractiveLessonView } from '../lessons/BansuriInteractiveLessonView';
 import { PianoInteractiveLessonView } from '../lessons/PianoInteractiveLessonView';
 import {
+  AdventureLessonShell,
+  AdventureStageId,
+} from '../lessons/AdventureLessonShell';
+import {
   ArrowLeft,
   CheckCircle2,
   BookOpen,
@@ -86,6 +90,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [selfCheckConfirmed, setSelfCheckConfirmed] = useState(false);
+  const [activeStage, setActiveStage] = useState<AdventureStageId>('learn');
 
   const kingdom = getKingdomByInstrument(node.lesson.instrument);
   const totalLessons = kingdom.lessons.length;
@@ -260,10 +265,39 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
         }))
       : [];
 
+  const completedStages: AdventureStageId[] = [
+    'warmup',
+    'learn',
+    ...(showAnimatedDemo ? (['watch'] as AdventureStageId[]) : []),
+    ...(selfCheckConfirmed ? (['play'] as AdventureStageId[]) : []),
+    ...(quizSubmitted ? (['challenge', 'recap'] as AdventureStageId[]) : []),
+  ];
+
   return (
-    <div className="w-full h-[calc(100dvh-64px)] overflow-y-auto px-4 sm:px-6 py-5 pb-28">
+    <AdventureLessonShell
+      instrument={node.lesson.instrument}
+      lessonNumber={node.lessonNumber}
+      totalLessons={totalLessons}
+      lessonTitle={lesson.title}
+      activeStage={activeStage}
+      completedStages={completedStages}
+      onSelectStage={setActiveStage}
+      onBackToMap={onBackToMap}
+      aiFeedbackMessage={
+        quizSubmitted
+          ? 'Great job completing the Mini Challenge!'
+          : selfCheckConfirmed
+          ? 'Technique check confirmed. Ready for Mini Challenge.'
+          : null
+      }
+      aiFeedbackTone={quizSubmitted || selfCheckConfirmed ? 'success' : 'neutral'}
+      aiSuggestion={
+        ped?.commonMistakesAndCorrections?.[0]?.correction ||
+        `Focus on ${lesson.practiceTarget || lesson.title} with relaxed posture.`
+      }
+    >
       <div
-        className="w-full max-w-4xl mx-auto flex flex-col gap-6 animate-in fade-in duration-300"
+        className="w-full flex flex-col gap-5 animate-in fade-in duration-300"
         style={{ color: p.textPrimary }}
       >
         {/* Top Sticky Map Return Bar */}
@@ -792,6 +826,6 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
           </div>
         </div>
       </div>
-    </div>
+    </AdventureLessonShell>
   );
 };

@@ -30,6 +30,10 @@ import {
   getBansuriBeginnerLesson,
 } from '../../data/bansuriBeginnerLessons';
 import { VibexAudioEngine } from '../../services/audioEngine';
+import {
+  AdventureLessonShell,
+  AdventureStageId,
+} from './AdventureLessonShell';
 
 const vibexAudio = VibexAudioEngine.getInstance();
 
@@ -66,6 +70,8 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   const [holdProgressSec, setHoldProgressSec] = useState(0);
   const [practicePassed, setPracticePassed] = useState(false);
   const [toast, setToast] = useState<FeedbackToast | null>(null);
+  const [activeStage, setActiveStage] = useState<AdventureStageId>('learn');
+  const [watchedDemo, setWatchedDemo] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -100,12 +106,14 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
 
   const handlePlayDemo = () => {
     if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
+    setActiveStage('watch');
     setIsPlayingDemo(true);
     let idx = 0;
 
     const playNext = () => {
       if (idx >= lesson.targetSwaras.length) {
         setIsPlayingDemo(false);
+        setWatchedDemo(true);
         setStepIdx(0);
         return;
       }
@@ -196,32 +204,33 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     }
   };
 
+  const completedStages: AdventureStageId[] = [
+    'warmup',
+    'learn',
+    ...(watchedDemo ? (['watch'] as AdventureStageId[]) : []),
+    ...(isPracticing || practicePassed ? (['play'] as AdventureStageId[]) : []),
+    ...(practicePassed ? (['challenge', 'recap'] as AdventureStageId[]) : []),
+  ];
+
   return (
-    <div
-      data-testid="bansuri-interactive-lesson"
-      className="w-full min-h-[calc(100dvh-64px)] bg-[#F6D781] text-[#594EAD] px-3 sm:px-6 py-4 pb-24 flex flex-col gap-4"
+    <AdventureLessonShell
+      instrument="bansuri"
+      lessonNumber={lesson.lessonNumber}
+      totalLessons={BANSURI_BEGINNER_LESSONS.length}
+      lessonTitle={lesson.title}
+      activeStage={activeStage}
+      completedStages={completedStages}
+      onSelectStage={setActiveStage}
+      onBackToMap={onBackToMap}
+      aiFeedbackMessage={toast?.message || null}
+      aiFeedbackTone={toast?.tone || 'neutral'}
+      aiSuggestion={lesson.currentInstruction}
+      micActive={isPracticing}
+      cameraActive={cameraActive}
     >
-      {/* Top Bar */}
-      <div className="w-full max-w-6xl mx-auto flex items-center justify-between gap-3">
-        <button
-          type="button"
-          data-testid="bansuri-lesson-back"
-          onClick={onBackToMap}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white/90 border border-[#594EAD]/20 text-[#594EAD] font-bold text-sm hover:bg-white transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Map
-        </button>
-
-        <div className="text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-full bg-white/85 border border-[#594EAD]/15">
-          Lesson {lesson.lessonNumber} of {BANSURI_BEGINNER_LESSONS.length}
-        </div>
-      </div>
-
-      {/* Main Responsive Layout: Laptop 2-col (Flute left/center, Instructions right), Tablet/Mobile 1-col */}
-      <div className="w-full max-w-6xl mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch relative">
+      <div data-testid="bansuri-interactive-lesson" className="flex flex-col gap-3">
         {/* Main Learning Area: Large Interactive 6-Hole Bansuri */}
-        <div className="lg:col-span-8 clay-card bg-white/95 border border-[#594EAD]/15 p-4 sm:p-6 flex flex-col justify-between gap-4">
+        <div className="rounded-3xl bg-[#F5F0FC] border border-[#D6C9EE] p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-[0_10px_28px_rgba(89,78,173,0.12)]">
           <div className="flex items-center justify-between gap-2">
             <span className="px-3 py-1 rounded-full bg-[#5A9AD6]/15 text-[#594EAD] text-xs font-extrabold">
               Focus: {activeSwara.swara} ({activeSwara.pitch})
@@ -353,7 +362,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
         </div>
 
         {/* Instruction & Controls Area */}
-        <div className="lg:col-span-4 flex flex-col gap-3">
+        <div className="flex flex-col gap-3">
           <div className="clay-card bg-white/95 border border-[#594EAD]/15 p-4 sm:p-5 flex flex-col gap-3">
             <h1 className="text-xl font-black text-[#594EAD]">{lesson.title}</h1>
             <p className="text-sm text-[#594EAD]/85 leading-relaxed">{lesson.shortExplanation}</p>
@@ -452,6 +461,6 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
           )}
         </div>
       </div>
-    </div>
+    </AdventureLessonShell>
   );
 };

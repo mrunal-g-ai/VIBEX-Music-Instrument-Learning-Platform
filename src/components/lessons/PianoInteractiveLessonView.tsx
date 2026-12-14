@@ -25,6 +25,10 @@ import {
   getPianoBeginnerLesson,
 } from '../../data/pianoBeginnerLessons';
 import { VibexAudioEngine } from '../../services/audioEngine';
+import {
+  AdventureLessonShell,
+  AdventureStageId,
+} from './AdventureLessonShell';
 
 const vibexAudio = VibexAudioEngine.getInstance();
 
@@ -70,6 +74,8 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [quizPassed, setQuizPassed] = useState(false);
   const [toast, setToast] = useState<{ msg: string; tone: 'success' | 'error' | 'neutral' } | null>(null);
+  const [activeStage, setActiveStage] = useState<AdventureStageId>('learn');
+  const [watchedDemo, setWatchedDemo] = useState(false);
 
   const pitchTimerRef = useRef<number | null>(null);
   const demoTimerRef = useRef<number | null>(null);
@@ -119,11 +125,13 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 
   const handlePlayDemo = () => {
     if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
+    setActiveStage('watch');
     setIsDemoPlaying(true);
     let i = 0;
     const playNext = () => {
       if (i >= lesson.practiceSequence.length) {
         setIsDemoPlaying(false);
+        setWatchedDemo(true);
         return;
       }
       const st = lesson.practiceSequence[i];
@@ -187,35 +195,31 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   };
 
   const canComplete = practicalDone && quizPassed;
+  const completedStages: AdventureStageId[] = [
+    'warmup',
+    ...(teachIdx > 0 || watchedDemo || practicalDone ? (['learn'] as AdventureStageId[]) : []),
+    ...(watchedDemo ? (['watch'] as AdventureStageId[]) : []),
+    ...(practicalDone ? (['play'] as AdventureStageId[]) : []),
+    ...(quizPassed ? (['challenge'] as AdventureStageId[]) : []),
+    ...(canComplete ? (['recap'] as AdventureStageId[]) : []),
+  ];
 
   return (
-    <div
-      data-testid="piano-interactive-lesson"
-      className="w-full min-h-[calc(100dvh-64px)] bg-[#E8E0F5] text-[#594EAD] px-3 sm:px-6 py-4 pb-24 flex flex-col gap-4"
+    <AdventureLessonShell
+      instrument="keyboard"
+      lessonNumber={lesson.lessonNumber}
+      totalLessons={PIANO_BEGINNER_LESSONS.length}
+      lessonTitle={lesson.title}
+      activeStage={activeStage}
+      completedStages={completedStages}
+      onSelectStage={setActiveStage}
+      onBackToMap={onBackToMap}
+      aiFeedbackMessage={toast?.msg || null}
+      aiFeedbackTone={toast?.tone === 'error' ? 'correction' : toast?.tone === 'success' ? 'success' : 'neutral'}
+      aiSuggestion={currentTeach.instruction}
+      micActive={micActive}
     >
-      {/* Top Bar */}
-      <div className="w-full max-w-6xl mx-auto flex items-center justify-between gap-3">
-        <button
-          type="button"
-          data-testid="piano-lesson-back"
-          onClick={onBackToMap}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#F5F0FC] border border-[#D6C9EE] text-[#594EAD] font-bold text-sm hover:bg-white cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Map
-        </button>
-
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-[#594EAD] text-white text-xs font-extrabold">
-            Lesson {lesson.lessonNumber} of {PIANO_BEGINNER_LESSONS.length} · +{lesson.xpReward} XP
-          </span>
-        </div>
-      </div>
-
-      {/* Main Responsive Grid */}
-      <div className="w-full max-w-6xl mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Left/Center: Progressive Instruction + Playable Piano Keyboard */}
-        <div className="lg:col-span-8 flex flex-col gap-4">
+      <div data-testid="piano-interactive-lesson" className="flex flex-col gap-3">
           {/* Header & Progressive Step Card */}
           <div className="rounded-3xl bg-[#F5F0FC] border border-[#D6C9EE] p-4 sm:p-5 shadow-[0_10px_28px_rgba(89,78,173,0.12)] space-y-3">
             <div className="flex items-start justify-between gap-2">
@@ -336,10 +340,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Right: Knowledge Check + Compact Side Feedback Toast */}
-        <div className="lg:col-span-4 flex flex-col gap-3">
           {toast && (
             <div
               data-testid="piano-lesson-toast"
@@ -403,8 +404,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
               {canComplete ? `Complete Lesson (+${lesson.xpReward} XP)` : 'Finish Keyboard & Quiz to Unlock Next'}
             </button>
           </div>
-        </div>
       </div>
-    </div>
+    </AdventureLessonShell>
   );
 };
