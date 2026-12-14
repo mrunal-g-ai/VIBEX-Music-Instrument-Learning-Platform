@@ -93,27 +93,26 @@ describe('VIBEX — Map-Based Learning Restructure & Unified 6-Colour System', (
     assert.ok(bansuriNodes[0].practiceMapLessonRef, 'Bansuri Lesson 1 must link to real 14-point curriculum');
   });
 
-  it('should enforce honest progression rules: locked cannot start, started becomes in_progress, completed unlocks next', () => {
+  it('should keep all lessons open while tracking honest started/completed progression', () => {
     const service = UnifiedKingdomProgressService.getInstance();
 
-    // Violin lesson 1 starts unlocked (no fake completion), lesson 2 starts locked
+    // All violin lessons start unlocked (no fake completion, no locked barriers)
     assert.strictEqual(service.getLessonStatus('violin', 'vv_01'), 'unlocked');
-    assert.strictEqual(service.getLessonStatus('violin', 'vv_02'), 'locked');
+    assert.strictEqual(service.getLessonStatus('violin', 'vv_02'), 'unlocked');
 
-    // Attempting to start locked lesson 2 must be rejected
-    assert.strictEqual(service.markLessonStarted('violin', 'vv_02'), false);
-    assert.strictEqual(service.getLessonStatus('violin', 'vv_02'), 'locked');
+    // Starting unlocked lesson 2 marks it in_progress
+    assert.strictEqual(service.markLessonStarted('violin', 'vv_02'), true);
+    assert.strictEqual(service.getLessonStatus('violin', 'vv_02'), 'in_progress');
 
     // Starting unlocked lesson 1 marks it in_progress
     assert.strictEqual(service.markLessonStarted('violin', 'vv_01'), true);
     assert.strictEqual(service.getLessonStatus('violin', 'vv_01'), 'in_progress');
 
-    // Completing lesson 1 with 90% accuracy earns 2 stars and unlocks lesson 2
+    // Completing lesson 1 with 90% accuracy earns 2 stars
     const completion = service.recordLessonCompletion('violin', 'vv_01', 90, 50);
     assert.strictEqual(completion.stars, 2);
     assert.strictEqual(completion.unlockedNextLessonId, 'vv_02');
     assert.strictEqual(service.getLessonStatus('violin', 'vv_01'), 'completed');
-    assert.strictEqual(service.getLessonStatus('violin', 'vv_02'), 'unlocked');
   });
 
   it('should support authoritative React -> Unity lesson node sync without duplicating data in Unity', () => {

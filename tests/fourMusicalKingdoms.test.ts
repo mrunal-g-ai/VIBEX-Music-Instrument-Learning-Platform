@@ -161,13 +161,12 @@ describe('VIBEX – Four Musical Kingdoms Architecture & Palettes', () => {
     const service = UnifiedKingdomProgressService.getInstance();
     const guitarKingdom = getKingdomByInstrument('guitar');
 
-    // Check guitar lesson 1 is unlocked initially
+    // All guitar lessons start open/unlocked immediately
     const g1Status = service.getLessonStatus('guitar', 'gg_01');
     assert.strictEqual(g1Status, 'unlocked', 'First guitar lesson must be unlocked');
 
-    // Guitar lesson 2 should be locked until lesson 1 is completed
     const g2Status = service.getLessonStatus('guitar', 'gg_02');
-    assert.strictEqual(g2Status, 'locked', 'Second guitar lesson must be locked initially');
+    assert.strictEqual(g2Status, 'unlocked', 'All guitar lessons must be unlocked');
 
     // Complete lesson 1 with 96% accuracy -> 3 stars
     const result = service.recordLessonCompletion('guitar', 'gg_01', 96, 50);

@@ -307,16 +307,14 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
       node.lesson.instrument === 'bansuri' && node.lessonNumber >= 21 && node.lessonNumber <= 30;
     const isCompleted = node.status === 'completed';
     const isInProgress = node.status === 'in_progress';
-    const isLocked = isPiano ? false : node.status === 'locked';
-    const isAvailable = isPiano ? !isCompleted && !isInProgress : node.status === 'unlocked';
+    const isLocked = false;
+    const isAvailable = isCurrentActive && !isCompleted && !isInProgress;
 
     const stateLabel = isCompleted
       ? 'completed'
       : isInProgress
       ? 'in_progress'
-      : isAvailable
-      ? 'available'
-      : 'locked';
+      : 'available';
 
     const discStyle: React.CSSProperties = isCompleted
       ? {
@@ -831,7 +829,6 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
 
   const handleOpenLesson = useCallback(
     (node: ResolvedMapLessonNode) => {
-      if (node.status === 'locked' && node.lesson.instrument !== 'keyboard') return;
       if (scrollViewportRef.current) {
         const currentTop = scrollViewportRef.current.scrollTop;
         savedScrollByInstrumentRef.current[activeInstrument] = currentTop;
@@ -851,18 +848,9 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         suppressNextClickRef.current = false;
         return;
       }
-      if (node.status === 'locked' && node.lesson.instrument !== 'keyboard') {
-        setShakingLessonId(node.lesson.id);
-        if (shakeTimeoutRef.current) window.clearTimeout(shakeTimeoutRef.current);
-        shakeTimeoutRef.current = window.setTimeout(() => setShakingLessonId(null), 460);
-        showToast(
-          `Complete Lesson ${Math.max(1, node.lessonNumber - 1)} first to unlock Lesson ${node.lessonNumber}`
-        );
-        return;
-      }
       handleOpenLesson(node);
     },
-    [handleOpenLesson, showToast]
+    [handleOpenLesson]
   );
 
   const handleCompleteLesson = (lessonId: string, accuracyScore: number) => {

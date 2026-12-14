@@ -132,16 +132,6 @@ export class UnifiedKingdomProgressService {
     const kingdom = getKingdomByInstrument(instrument);
     const lessonIdx = kingdom.lessons.findIndex((l) => l.id === lessonId);
     if (lessonIdx < 0) return 'locked';
-    const lesson = kingdom.lessons[lessonIdx];
-
-    // First lesson of any instrument is always unlocked
-    let unlocked = lesson.lessonNumber === 1 || lessonIdx === 0;
-    if (!unlocked) {
-      const prevLesson = kingdom.lessons[lessonIdx - 1];
-      unlocked = Boolean(prevLesson && this.state.completedLessons[prevLesson.id]);
-    }
-
-    if (!unlocked) return 'locked';
 
     if (this.state.inProgressLessons && this.state.inProgressLessons[lessonId]) {
       return 'in_progress';

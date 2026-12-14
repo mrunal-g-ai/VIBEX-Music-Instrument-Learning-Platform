@@ -49,7 +49,7 @@ export const MapLessonNodesOverlay: React.FC<MapLessonNodesOverlayProps> = ({
 
       {/* 24 Interactive 3D Clay Lesson Platforms */}
       {nodes.map((node) => {
-        const isLocked = node.status === 'locked';
+        const isLocked = false;
         const isCompleted = node.status === 'completed';
         const isInProgress = node.status === 'in_progress';
         const isAvailable = node.status === 'unlocked';
