@@ -719,47 +719,43 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 1,
       actName: 'Act I · Beginner',
       difficulty: 'beginner',
-      title: 'Bass Clef',
-      subtitle: 'The F Clef, Bass Lines & Left-Hand Foundation',
+      title: 'Sharps, Flats and Touch Sensitivity',
+      subtitle: 'Black Keys (C♯ / D♭) and Soft vs Firm Touch Control',
       durationMinutes: 14,
-      xpReward: 80,
+      xpReward: 260,
       isBoss: false,
-      concept: 'Bass clef for left hand (G-B-D-F-A and A-C-E-G)',
-      mentorDialogue: 'The Bass Clef dots flank the F line! Good Boys Do Fine Always.',
-      practiceTarget: 'Read bass notes C3, D3, E3, F3, G3',
-      targetBpm: 60,
+      concept: 'Sharp (♯) raises a note, flat (♭) lowers it; touch speed shapes volume',
+      mentorDialogue: 'Sharp (♯) raises a pitch and flat (♭) lowers it — control volume smoothly through touch!',
+      practiceTarget: 'Play a 5-note melody softly and loudly with touch control',
+      targetBpm: 66,
       passingAccuracy: 75,
       pedagogy: {
         learningObjective:
-          'Decode bass-clef lines (G2-B2-D3-F3-A3) and spaces (A2-C3-E3-G3), using the F3 fourth-line landmark to sight-read left-hand melodies.',
+          'Understand sharps (♯), flats (♭), enharmonic black keys like C♯/D♭, and soft vs firm touch sensitivity dynamics.',
         stepByStepExplanation: [
-          'Observe the Bass (F) Clef’s two dots framing the fourth line from the bottom — that anchor line is always Bass F3 (below Middle C).',
-          'Map the five bass lines upward as G-B-D-F-A (Good Boys Do Fine Always) and the four spaces as A-C-E-G (All Cows Eat Grass).',
-          'Position left-hand fingers 5-4-3-2-1 on C3 (space 2), D3 (line 3), E3 (space 3), F3 (line 4), and G3 (space 4).',
-          'Practice reading directional intervals from F3 down to C3 and back up to G3 so bass clef feels as natural as treble clef.',
+          'Sharp (♯) raises a note one half step right; flat (♭) lowers a note one half step left.',
+          'Locate C♯ right of C and D♭ left of D on the same black key.',
+          'Press gently for a soft (p) tone and firmly for a louder (f) tone without forcing.',
+          'Perform the 5-note C–C♯–D–E–C phrase smoothly in both soft and firm dynamics.',
         ],
         instrumentDemonstration:
-          'Vibe plays Bass F3, drops a fourth to Bass C3, and performs a rich 4-bar left-hand cello-like bassline synchronized to the bass staff.',
+          'Vibe plays C–C♯–D–E–C softly first, then loudly with firm key weight.',
         practicalExercise:
-          'Sight-read an 8-measure left-hand bass-clef melody using C3, D3, E3, F3, and G3 in quarter and half notes at 60 BPM.',
+          'Perform the 5-note black-key melody softly and then loudly using VIBEX touch velocity control.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Applying treble-clef letter names (E-G-B-D-F) to bass-clef notes by habit.',
-            correction: 'Check the clef symbol at the start of every line first and lock onto the F3 dot-framed fourth line.',
-          },
-          {
-            mistake: 'Playing bass notes an octave too high in the treble range.',
-            correction: 'Verify left thumb (1) sits on G3 (the G below Middle C) and pinky (5) rests on C3.',
+            mistake: 'Hitting the key harshly when playing loud.',
+            correction: 'Use balanced arm weight rather than stiff finger slamming.',
           },
         ],
         guidedPractice:
-          'Read Vibe’s 16 bass-clef flash-notes aloud and play each note smoothly with the left hand at 60 BPM.',
+          'Play C–C♯–D–E–C cleanly in Soft (p) mode, then switch to Firm (f) mode.',
         independentPractice:
-          'Trace three bass-clef intervals (C3-G3 fifth, C3-E3 third, F3-D3 third) until you recognize their shapes visually without counting lines.',
+          'Compare soft and firm tones on white and black keys across one octave.',
         shortAssessment:
-          'Sight-read an unseen 8-bar bass-clef exercise covering C3 through G3 with accurate rhythm and left-hand fingering.',
+          'Demonstrate smooth soft and loud dynamic contrast on C4–C♯4–D4–E4–C4.',
         completionCriteria:
-          'Complete the bass-clef reading drill with at least 75% pitch and timing accuracy at 60 BPM.',
+          'Complete the sharp/flat & dynamic touch sequence cleanly.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -773,55 +769,51 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 1,
       actName: 'Act I · Beginner',
       difficulty: 'beginner',
-      title: 'Reading Notes on the Grand Staff',
-      subtitle: 'Connecting Treble, Bass & Middle C Ledger Line',
+      title: 'The G Major Scale and F♯',
+      subtitle: 'One Sharp Scale · RH & LH Separately',
       durationMinutes: 16,
-      xpReward: 140,
+      xpReward: 280,
       isBoss: true,
-      bossTitle: 'Mountain Sphinx: Grand Staff Sight-Reading Gauntlet',
-      concept: 'Middle C as the ledger-line bridge joining treble and bass staves',
+      bossTitle: 'Mountain Sphinx: G Major Scale & F♯ Challenge',
+      concept: 'G A B C D E F♯ G using RH 1-2-3-1-2-3-4-5 and LH 5-4-3-2-1-3-2-1',
       mentorDialogue:
-        'Mountain Sphinx test! Read notes across both staves without pausing the pulse!',
-      practiceTarget: 'Sight-read 8-measure exercise on Grand Staff',
-      targetBpm: 60,
+        'Mountain Sphinx test! Play G major cleanly with F♯ and smooth thumb-under crossings!',
+      practiceTarget: 'Play one octave of G major with each hand separately',
+      targetBpm: 68,
       passingAccuracy: 85,
       pedagogy: {
         learningObjective:
-          'Fluently read music across the connected Grand Staff (treble + bass linked by brace and barlines) with seamless handoffs across Middle C.',
+          'Play the one-octave G Major scale (G A B C D E F♯ G) smoothly with right hand and left hand separately.',
         stepByStepExplanation: [
-          'See how the brace joins the upper Treble Staff (right hand) and lower Bass Staff (left hand) into one unified 11-line system.',
-          'Spot the three master guideposts: Bass F3 (fourth line below), Middle C4 (floating ledger line in the middle), and Treble G4 (second line above).',
-          'Track melodies that pass smoothly from left hand (C3–G3) up through Middle C4 into right hand (C4–G4) without breaking the beat.',
-          'Scan one beat ahead with your eyes so your next hand is already poised over its key before the handoff arrives.',
+          'Replace F natural with the black key F♯ right before top G.',
+          'Right hand: play 1–2–3 on G–A–B, tuck thumb smoothly under onto C, then play 2–3–4–5 up to G.',
+          'Left hand: play 5–4–3–2–1 on G–A–B–C–D, cross finger 3 over thumb onto E, then finish 2–1 on F♯–G.',
+          'Keep both tone and timing steady across the crossing point.',
         ],
         instrumentDemonstration:
-          'Vibe performs an 8-measure Grand Staff piece handing a flowing melody back and forth between left hand and right hand across Middle C.',
+          'Vibe performs G major one octave with clear Grand Piano tone and finger numbers.',
         practicalExercise:
-          'Mountain Sphinx Gauntlet: Sight-read 8 continuous measures alternating 2-bar left-hand phrases (C3–G3) and 2-bar right-hand answers (C4–G4) with Middle C bridges.',
+          'Practice Right Hand G major (1-2-3-1-2-3-4-5) and Left Hand G major (5-4-3-2-1-3-2-1).',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Pausing for a full beat whenever the melody jumps from the bass staff to the treble staff.',
-            correction: 'Keep both hands poised on the keys at all times and look ahead to the next staff half a measure early.',
-          },
-          {
-            mistake: 'Confusing Bass C4 (ledger line above bass staff) with Treble C4 (ledger line below treble staff).',
-            correction: 'Recognize that both ledger lines represent the exact same physical key — Middle C4 — simply showing which hand plays it.',
+            mistake: 'Playing F natural instead of F♯ near the top of the scale.',
+            correction: 'Prepare finger 4 (RH) or finger 2 (LH) slightly forward toward the F♯ black key.',
           },
         ],
         guidedPractice:
-          'Sight-read the 8-bar Grand Staff duet with Vibe at 54 BPM first, then lock in at full 60 BPM boss speed.',
+          'Follow Vibe through G–A–B–C–D–E–F♯–G one hand at a time.',
         independentPractice:
-          'Practice "eyes-up reading": cover your hands lightly with a sheet of paper for 2 bars at a time while reading C3–G3 and C4–G4.',
+          'Repeat each hand cleanly five times slowly before raising tempo.',
         shortAssessment:
-          'Act I Capstone / Mountain Sphinx Boss: Sight-read a complete 8-measure Grand Staff piece from start to finish with zero restarts.',
+          'Play one full octave of G major cleanly with smooth thumb/finger crossings.',
         completionCriteria:
-          'Pass the Mountain Sphinx Grand Staff Boss with at least 85% accuracy at 60 BPM to unlock Act II.',
+          'Pass the G major scale drill at 85% pitch and fingering accuracy.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
 
     // =========================================================================
-    // ACT II · INTERMEDIATE (Lessons 13–24 · Regions 4–6)
+    // ACT II · INTERMEDIATE & KEYBOARD SKILLS (Lessons 13–24 · Regions 4–6)
     // =========================================================================
     {
       id: 'pk_13',
@@ -833,48 +825,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Understanding Beat and Pulse',
-      subtitle: 'The Internal Metronome, Steady Taps & 4/4 Time',
+      title: 'Choosing Voices (Tones)',
+      subtitle: 'Grand Piano, Strings, Flute & Organ Character',
       durationMinutes: 12,
-      xpReward: 70,
+      xpReward: 290,
       isBoss: false,
-      concept: 'The heartbeat pulse of music in 4/4 time',
+      concept: 'Selecting instrument voices changes melody timbre and phrasing character',
       mentorDialogue:
-        'Welcome to Rhythm River! Feel the steady river current as the pulse of our music.',
-      practiceTarget: 'Tap steady 60 BPM pulse with alternating hands',
-      targetBpm: 60,
+        'Try the same melody on Grand Piano, Strings, Flute, and Organ — hear how its personality transforms!',
+      practiceTarget: 'Play one short melody using three different voices',
+      targetBpm: 72,
       passingAccuracy: 75,
       pedagogy: {
         learningObjective:
-          'Internalize a steady 4/4 pulse with clear downbeat awareness (strong-weak-medium-weak) and maintain tempo consistency without drifting.',
+          'Audition multiple synthesized voices (Grand Piano, Strings, Flute, Organ) and adapt touch to each tone character.',
         stepByStepExplanation: [
-          'Decode the 4/4 time signature: the top 4 means four beats per measure, and the bottom 4 means the quarter note receives one beat.',
-          'Feel the natural gravity of 4/4 meter: Beat 1 is Strong, Beat 2 is weak, Beat 3 is Medium-strong, and Beat 4 leads forward into the next bar.',
-          'Tap the beat aloud ("1 - 2 - 3 - 4") while alternating LH bass C3 on beats 1 and 3 and RH G4 on beats 2 and 4.',
-          'Test internal pulse stability by playing 2 bars with the click and 2 bars muted, landing squarely on beat 1 when the click returns.',
+          'Play the short melody first with the crisp hammer sound of Grand Piano.',
+          'Switch to sustained Strings, singing Flute, and drawbar Organ tones.',
+          'Notice how sustained voices blend legatos while percussive tones highlight rhythm.',
+          'Try playing the melody across at least three voices.',
         ],
         instrumentDemonstration:
-          'Vibe plays a resonant 4/4 pulse groove on C3 and G4 with visual measure barlines highlighting the strong downbeat on Beat 1.',
+          'VIBEX Web Audio synthesizer plays C4–E4–G4–E4–C4 in Piano, Strings, Flute, and Organ.',
         practicalExercise:
-          'Play 8 steady measures in 4/4 at 60 BPM: LH plays C3 on beat 1 (gentle accent), RH plays E4-G4-E4 on beats 2-3-4.',
+          'Switch between at least 3 voices above the keyboard and complete the short melody.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Rushing progressively faster across repeated easy measures.',
-            correction: 'Subdivide quietly in your head ("1-and-2-and-3-and-4-and") to anchor space between beats.',
-          },
-          {
-            mistake: 'Playing all four beats with flat mechanical force and losing track of beat 1.',
-            correction: 'Give beat 1 a subtle warm arm-weight lean so every barline feels naturally grounded.',
+            mistake: 'Playing detached staccato notes on Strings without letting them breathe.',
+            correction: 'Hold keys slightly longer when using sustained Strings or Organ voices.',
           },
         ],
         guidedPractice:
-          'Lock in with Vibe’s 4/4 river current percussion loop for 8 continuous bars at 60 BPM.',
+          'Play the C–E–G–E–C phrase once on Grand Piano, once on Strings, and once on Flute or Organ.',
         independentPractice:
-          'Clap and count 4 bars of 4/4 out loud, then immediately transfer the exact tempo onto alternating C3/C4 keystrokes.',
+          'Experiment matching bright melodies to Piano/Flute and warm pads to Strings.',
         shortAssessment:
-          'Maintain a 4/4 alternating-hand pulse for 8 measures with less than 50ms average timing drift.',
+          'Complete the melody while testing at least three synthesized voices.',
         completionCriteria:
-          'Achieve at least 75% rhythmic timing precision in 4/4 meter at 60 BPM.',
+          'Play the melody cleanly across three voices.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -888,48 +876,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Whole, Half and Quarter Notes',
-      subtitle: '4-Beat, 2-Beat, and 1-Beat Note Values',
+      title: 'Rhythm Styles and Tempo',
+      subtitle: 'Pop, Rock, Waltz, March & Ballad Grooves at 70–80 BPM',
       durationMinutes: 14,
-      xpReward: 80,
+      xpReward: 300,
       isBoss: false,
-      concept: 'Whole note = 4 beats, Half note = 2 beats, Quarter note = 1 beat',
+      concept: 'Drum/bass style selection, 70–80 BPM tempo control, and Start/Stop groove locking',
       mentorDialogue:
-        'Count out loud: 1-2-3-4 for whole notes, 1-2 for half notes, and 1 on quarter notes!',
-      practiceTarget: 'Play note value progression accurately',
-      targetBpm: 60,
+        'Pick a 4/4 Pop or Rock style around 70–80 BPM and keep every note locked without rushing!',
+      practiceTarget: 'Play a steady melody over a 70–80 BPM drum pattern',
+      targetBpm: 75,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Read, count, and sustain exact rhythmic proportions for whole (4 beats), half (2 beats), and quarter (1 beat) notes in mixed measures.',
+          'Select rhythm styles, set comfortable 70–80 BPM tempo, and perform a steady melody aligned to the drum pattern.',
         stepByStepExplanation: [
-          'Distinguish note anatomy: open oval without stem = Whole Note (4 beats); open oval with stem = Half Note (2 beats); filled oval with stem = Quarter Note (1 beat).',
-          'Hold a whole note down through the full count "1-2-3-4", lifting only as the next measure’s beat 1 arrives.',
-          'Hold each half note for two full clicks ("1-2 | 3-4") without sneaking an early release on the "and" of beat 1.',
-          'Combine mixed rhythms in a single 4-bar phrase (e.g., quarter-quarter-half | four quarters | two halves | whole note).',
+          'Select a simple 4/4 Pop or Rock rhythm pattern (or preview Waltz, March, and Ballad).',
+          'Dial tempo smoothly to 70–80 BPM.',
+          'Use Start/Stop Rhythm to feel Beat 1 kick before entering.',
+          'Keep your melody steady without speeding up.',
         ],
         instrumentDemonstration:
-          'Vibe performs a 4-bar rhythmic pyramid (Whole -> Halves -> Quarters -> Mixed) on C4–G4 with real-time sustain bars showing exact hold lengths.',
+          'Vibe starts the 4/4 Pop groove at 75 BPM and plays C–D–E–G–E–D–C cleanly on the beat.',
         practicalExercise:
-          'Play the 8-bar Rhythm Pyramid on C4-D4-E4-F4-G4, counting "1-2-3-4" out loud continuously without speeding up on the quarter notes.',
+          'Start the rhythm at 75 BPM and play the steady 7-note melody without rushing.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Cutting whole notes and half notes short by a beat because waiting feels slow.',
-            correction: 'Keep counting out loud ("one-two-three-four") and keep your fingertip resting firmly in the keybed until the next beat lands.',
-          },
-          {
-            mistake: 'Speeding up the tempo when transitioning from half notes into quarter notes.',
-            correction: 'Feel the constant quarter-note grid ticking underneath every long note so the beat speed never changes.',
+            mistake: 'Speeding up ahead of the snare/kick groove on simple phrases.',
+            correction: 'Listen for the snare backbeat on beats 2 and 4 to stay relaxed.',
           },
         ],
         guidedPractice:
-          'Match Vibe’s sustain-bar overlay across 8 mixed measures of whole, half, and quarter notes at 60 BPM.',
+          'Play along with the 75 BPM Pop rhythm for steady timing.',
         independentPractice:
-          'Write or tap 4 custom 4/4 measures mixing whole, half, and quarter notes, then play each bar on C-D-E-F-G with a metronome.',
+          'Switch between Pop, Rock, Waltz, March, and Ballad to hear how meters change feel.',
         shortAssessment:
-          'Perform an 8-measure mixed note-value sight-reading etude honoring both attack timing and exact sustain duration.',
+          'Complete the melody over the rhythm groove at 70–80 BPM.',
         completionCriteria:
-          'Score at least 80% combined note-attack and sustain-duration accuracy at 60 BPM.',
+          'Complete the rhythm-backed melody sequence cleanly.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -943,48 +927,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Introduction to Musical Rests',
-      subtitle: 'Silence in Music: Whole, Half & Quarter Rests',
+      title: 'Auto Accompaniment and Left-Hand Chords',
+      subtitle: 'C Major, F Major, G Major & A Minor 4-Beat Backing',
       durationMinutes: 14,
-      xpReward: 80,
+      xpReward: 310,
       isBoss: false,
-      concept: 'Rests are timed silences requiring deliberate key release',
+      concept: 'Left-hand chords trigger full bass and drum backing tracks',
       mentorDialogue:
-        'Silence is just as expressive as sound! Release on time and keep counting the pulse.',
-      practiceTarget: 'Execute rhythmic patterns with clean rest releases',
-      targetBpm: 60,
+        'Left-hand C, F, G, and Am chords bring the whole rhythm band alive! Hold each chord 4 beats.',
+      practiceTarget: 'Hold C, F, G, and Am left-hand chords for 4 beats each',
+      targetBpm: 76,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Recognize whole, half, and quarter rest symbols and execute crisp, silent key releases while maintaining an unbroken internal pulse.',
+          'Trigger left-hand chords (C major, F major, G major, A minor) steadily over 4-beat measures with auto accompaniment.',
         stepByStepExplanation: [
-          'Distinguish rest symbols visually: Whole Rest hangs down from line 4 (like a heavy gentleman’s hat upside down); Half Rest sits on top of line 3 (like a top hat); Quarter Rest is the lightning-bolt squiggle.',
-          'Release the key cleanly upward with a relaxed wrist lift right on the beat where the rest begins so the damper silences the note cleanly.',
-          'Keep counting through every rest silently or softly ("1 - 2 - (rest) - 4") rather than freezing your musical clock.',
-          'Use the rest moment purposefully to prepare your fingers calmly over the upcoming phrase.',
+          'Form each triad smoothly in the left hand: C–E–G, F–A–C, G–B–D, and A–C–E.',
+          'Hold each chord smoothly across all four beats while the bass and drum groove plays.',
+          'Move calmly to the next chord right before the next barline.',
+          'Listen to how the backing harmony shifts seamlessly with each chord.',
         ],
         instrumentDemonstration:
-          'Vibe plays a crisp call-and-response melody featuring quarter rests on beat 3 and half rests on beats 3-4, showing exact damper-off release timing.',
+          'VIBEX Auto Accompaniment simulator backs each left-hand chord with bass + drums.',
         practicalExercise:
-          'Play 8 measures of alternating note-and-rest patterns on C4–G4 (Quarter, Rest, Quarter, Rest | Half, Half-Rest) with crisp silence during every rest.',
+          'Play C major, F major, G major, and A minor in the left hand cleanly for 4 beats each.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Holding the previous note straight through the rest so silence never happens.',
-            correction: 'Treat the start of a rest as an active musical event — lift the finger cleanly right on the click.',
-          },
-          {
-            mistake: 'Skipping a beat or rushing the re-entry after a half or whole rest.',
-            correction: 'Whisper the silent beat numbers ("rest-two") or gently nod on the pulse to re-enter right on beat 1.',
+            mistake: 'Releasing the chord too early before Beat 4 finishes.',
+            correction: 'Keep fingers calm until the next beat 1 downbeat.',
           },
         ],
         guidedPractice:
-          'Play Vibe’s 8-bar Rest-Release Groove at 60 BPM, aiming for clean silent gaps highlighted in the timeline.',
+          'Cycle C -> F -> G -> Am steadily with Vibe’s accompaniment groove.',
         independentPractice:
-          'Practice releasing cleanly on beats 2 and 4 while playing C-E-G-E across 4 consecutive measures with zero lingering bleed.',
+          'Look ahead to the next root key while holding beats 3 and 4.',
         shortAssessment:
-          'Sight-read an 8-measure piece containing quarter, half, and whole rests, demonstrating crisp releases and exact re-entries.',
+          'Trigger all four left-hand chords steadily with accompaniment.',
         completionCriteria:
-          'Achieve at least 80% accuracy on both note attacks and clean timed rest releases at 60 BPM.',
+          'Complete C, F, G, and Am accompaniment progression cleanly.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -998,49 +978,45 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Playing with a Metronome',
-      subtitle: 'Locking In with Audio Clicks at 60 and 80 BPM',
+      title: 'Single-Finger and Fingered Chords',
+      subtitle: 'C–F–G–C Using Single-Key & Full Triad Chord Modes',
       durationMinutes: 16,
-      xpReward: 150,
+      xpReward: 320,
       isBoss: true,
-      bossTitle: 'River Siren: Metronome Precision Mastery',
-      concept: 'Striking keys directly on the click without rushing or dragging',
+      bossTitle: 'River Siren: Chord Mode Mastery Challenge',
+      concept: 'Single-finger chord (1 root key) vs Fingered chord (full triad voicing)',
       mentorDialogue:
-        'River Siren challenge! Keep perfect synchronization with the ticking click at 60 and 80 BPM!',
-      practiceTarget: 'Continuous 16-measure pulse drill with metronome',
-      targetBpm: 80,
+        'River Siren challenge! Master both Single-Finger convenience and Fingered triad control across C–F–G–C!',
+      practiceTarget: 'Play C–F–G–C in both Single-Finger and Fingered modes',
+      targetBpm: 76,
       passingAccuracy: 85,
       pedagogy: {
         learningObjective:
-          'Synchronize both hands accurately to a live metronome click across tempo step-ups (60 BPM to 80 BPM) while playing mixed rhythms and rests.',
+          'Compare Single-Finger chord triggering and full Fingered triad playing across C–F–G–C.',
         stepByStepExplanation: [
-          'Listen to four full clicks ("1-2-3-4") before touching the keys so your body absorbs the exact tempo before beat 1.',
-          'Aim to "bury the click": when your key attack lands dead-center on the beat, the acoustic tone blends right over the metronome tick.',
-          'Keep fingers close to the key surfaces when increasing from 60 BPM to 80 BPM; smaller vertical finger motion prevents rushing or stumbling.',
-          'If you miss a single note, never stop to fix it — stay locked to the click and catch the very next beat smoothly.',
+          'In Single-Finger mode, pressing a single root key triggers the full auto-accompanied major chord.',
+          'In Fingered mode, you shape the full triad notes (C–E–G, F–A–C, G–B–D) yourself.',
+          'Practice switching modes to understand speed vs harmonic control.',
+          'Play C–F–G–C cleanly in both modes.',
         ],
         instrumentDemonstration:
-          'Vibe plays the 16-measure Rhythm River Etude first at 60 BPM and then briskly at 80 BPM with live early/on-time/late timing feedback.',
+          'VIBEX Chord Mode simulator demonstrates Single-Finger vs Fingered C–F–G–C.',
         practicalExercise:
-          'River Siren 16-Bar Drill: Perform 8 measures at 60 BPM, pause 1 count-in bar, then execute all 16 measures at 80 BPM combining quarters, halves, whole notes, and quarter rests.',
+          'Toggle between Single-Finger and Fingered chord modes and play C–F–G–C cleanly.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Reacting to the click after hearing it, which puts every note consistently late.',
-            correction: 'Anticipate the click by feeling the subdivision pulse inside your body and landing WITH the tick.',
-          },
-          {
-            mistake: 'Stopping and restarting mid-phrase after a tiny slip, breaking rhythmic continuity.',
-            correction: 'Train performance recovery: keep counting aloud and rejoin the beat immediately on the next bar.',
+            mistake: 'Relying only on Single-Finger mode without learning real triad shapes.',
+            correction: 'Use Single-Finger to lock in rhythm, then switch to Fingered mode for real triad shapes.',
           },
         ],
         guidedPractice:
-          'Climb incrementally with Vibe: 60 BPM -> 70 BPM -> 80 BPM across the 16-bar metronome precision gauntlet.',
+          'Complete C–F–G–C in both variants cleanly.',
         independentPractice:
-          'Play 8 bars at 80 BPM with the click on beats 1-2-3-4, then test yourself keeping the tempo rock-solid without rushing the final measure.',
+          'Check that Fingered chords keep fingers 5-3-1 cleanly balanced.',
         shortAssessment:
-          'River Siren Boss Check: Complete the uninterrupted 16-measure rhythmic etude locked to an 80 BPM metronome.',
+          'River Siren Boss: Perform C–F–G–C across both chord modes.',
         completionCriteria:
-          'Pass the River Siren Boss with at least 85% timing and note accuracy at 80 BPM.',
+          'Complete C–F–G–C chord-mode drill accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1054,48 +1030,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'The C Major Scale',
-      subtitle: 'One-Octave Scale with Right-Hand Thumb-Under',
+      title: 'Syncro Start and Count-In',
+      subtitle: 'Arm Syncro Start & 1-Bar Count-In for Beat 1 Entry',
       durationMinutes: 15,
-      xpReward: 90,
+      xpReward: 330,
       isBoss: false,
-      concept: 'Thumb tucks under finger 3 from E to F: 1-2-3-1-2-3-4-5',
+      concept: 'Syncro start launches backing on your first chord; Count-in cues 4 clicks',
       mentorDialogue:
-        'Step into Harmony Meadows! To climb 8 notes with 5 fingers, tuck your thumb smoothly under finger 3!',
-      practiceTarget: 'RH C Major Scale 1 octave ascending and descending',
-      targetBpm: 60,
+        'Hit Syncro Start — the backing band launches the exact instant your left hand strikes Beat 1!',
+      practiceTarget: 'Enter cleanly on Beat 1 using Syncro Start and Count-In',
+      targetBpm: 76,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Execute the one-octave C Major scale (C4–C5) ascending and descending with fluid thumb-under (3->1) and finger-over (1->3) crossings.',
+          'Launch rhythm accompaniment effortlessly on Beat 1 using Syncro Start and 1-bar Count-In clicks.',
         stepByStepExplanation: [
-          'Learn the major scale whole-step/half-step formula (W-W-H-W-W-W-H), which on C Major uses all white keys C-D-E-F-G-A-B-C.',
-          'Begin ascending C4(1)-D4(2)-E4(3); as soon as finger 2 plays D4, begin preparing thumb 1 gently underneath the palm toward F4.',
-          'Pivot cleanly onto thumb 1 on F4 without jerking your elbow outward, then glide up G4(2)-A4(3)-B4(4)-C5(5).',
-          'Descend C5(5)-B4(4)-A4(3)-G4(2)-F4(1), cross finger 3 calmly over the thumb to land on E4(3), and finish D4(2)-C4(1).',
+          'Select your rhythm style cleanly before touching the keys.',
+          'Enable Syncro Start so the band waits poised for your first key strike.',
+          'Optionally trigger a 1-bar Count-In (1-2-3-4) to feel tempo before Beat 1.',
+          'Strike C on Beat 1 and follow cleanly through F–G–C.',
         ],
         instrumentDemonstration:
-          'Vibe performs a slow-motion closeup of the E4(3)->F4(1) thumb-under and F4(1)->E4(3) crossover at 60 BPM with zero accent bumps.',
+          'Vibe arms Syncro Start, counts "1-2-3-4", and enters on Beat 1 with zero hesitation.',
         practicalExercise:
-          'Play the 3-note pivot drill (D4-E4-F4-E4-D4 using 2-3-1-3-2) 6 times smoothly, then play 4 full ascending/descending octaves of C Major.',
+          'Arm Syncro Start, optionally use Count-In, and launch C–F–G–C on Beat 1.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Flapping the right elbow outward like a chicken wing during the thumb-under crossing.',
-            correction: 'Keep the elbow relaxed near your side and let the wrist float smoothly rightward as the thumb glides underneath.',
-          },
-          {
-            mistake: 'Accenting F4 loudly because the thumb drops abruptly onto the key.',
-            correction: 'Prepare the thumb close to F4 while finger 3 is still holding E4 so the thumb lands softly and evenly.',
+            mistake: 'Fumbling between clicking Start and jumping back to the keyboard.',
+            correction: 'Let Syncro Start launch the groove automatically when you press your first chord.',
           },
         ],
         guidedPractice:
-          'Match Vibe’s 2-octave-cycle C Major scale drill at 60 BPM, keeping every eighth/quarter step completely even.',
+          'Repeat Syncro Start entry on C3 until Beat 1 feels natural.',
         independentPractice:
-          'Practice the scale 5 times legato and 2 times soft (p) to expose and eliminate any thumb-bump unevenness.',
+          'Practice counting "1-2-3-4" aloud along with the Count-In clicks.',
         shortAssessment:
-          'Perform two uninterrupted ascending-and-descending one-octave RH C Major scales with proper 1-2-3-1-2-3-4-5 fingering.',
+          'Perform a clean Syncro Start Beat 1 entry through C–F–G–C.',
         completionCriteria:
-          'Achieve at least 80% accuracy on notes, even timing, and smooth legato crossings at 60 BPM.',
+          'Complete the Syncro Start progression cleanly.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1109,48 +1081,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Five-Finger Independence Exercises',
-      subtitle: 'Strengthening Weak Fingers 4 & 5 with Hanon Patterns',
+      title: 'Split Mode and Layering',
+      subtitle: 'Left Bass/Chords | Right Melody & Piano+Strings Layer',
       durationMinutes: 15,
-      xpReward: 90,
+      xpReward: 340,
       isBoss: false,
-      concept: 'Isolating ring finger and pinky independence',
+      concept: 'Split assigns chords/bass to LH & melody to RH; Layer stacks two voices',
       mentorDialogue:
-        'Fingers 4 and 5 share a tendon, so give them extra love and gentle knuckle support!',
-      practiceTarget: 'Hanon Exercise No. 1 five-finger pattern',
-      targetBpm: 65,
+        'Split separates left chords from right melody, while Layer blends Piano and Strings into lush orchestration!',
+      practiceTarget: 'Play a melody over LH split chords, then try Piano+Strings Layer',
+      targetBpm: 76,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Develop balanced strength, articulation clarity, and relaxation in fingers 4 and 5 using a classic Hanon-inspired sequential pattern.',
+          'Play two-hand accompaniment + melody in Split Mode (C3–B3 | C4–E5) and hear dual-voice Piano + Strings Layering.',
         stepByStepExplanation: [
-          'Place RH on C4-E4-F4-G4-A4 (skipping D4 between fingers 1 and 2) to form the signature Hanon No. 1 contour: 1-2-3-4-5-4-3-2.',
-          'Shift the entire pattern up one white key on each repetition (starting on D4, then E4, then F4, then G4) while keeping the wrist supple.',
-          'Direct gentle rotational arm balance toward the outer edge of the hand whenever fingers 4 and 5 play so they never strain.',
-          'Mirror the pattern in the left hand (5-4-3-2-1-2-3-4) before practicing slow synchronized hands-together motion.',
+          'Split Mode splits the keyboard at B3 | C4: left side plays chords/bass, right side plays melody.',
+          'Layer (Dual Voice) stacks Piano and warm Strings together across every key.',
+          'Play the right-hand melody over left-hand chords in Split Mode first.',
+          'Switch to Layer Mode to hear Piano + Strings resonate simultaneously.',
         ],
         instrumentDemonstration:
-          'Vibe performs 4 ascending sequential bars of Hanon No. 1 at 65 BPM, showing relaxed knuckle rotation and even pearly tone across fingers 4 and 5.',
+          'VIBEX software synthesizer demonstrates Split Mode (C3–B3 bass/chords + C4–E5 melody) and Piano+Strings dual layering.',
         practicalExercise:
-          'Play Hanon No. 1 ascending across 5 sequential steps (C, D, E, F, G) and descending back to C4 at 65 BPM with clean legato weight transfer.',
+          'Complete the Split Mode two-hand phrase, then switch to Layer Mode and play with dual tone.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Forcing finger 4 high into the air, causing forearm tightness and fatigue.',
-            correction: 'Never strain to lift finger 4 solo; use subtle forearm rotation toward the pinky side while keeping the hand soft.',
-          },
-          {
-            mistake: 'Rushing the fast return between fingers 5-4-3 ("galloping" rhythm).',
-            correction: 'Listen intently for perfectly equal spacing between 4-5-4-3, counting steady beats at 65 BPM.',
+            mistake: 'Crossing the right hand below C4 into the left-hand split chord zone.',
+            correction: 'Keep left hand in C3–B3 and right hand from Middle C4 upward.',
           },
         ],
         guidedPractice:
-          'Follow Vibe through 4 ascending and 4 descending Hanon sequences, shaking out any wrist tension between sets.',
+          'Toggle Split and Layer modes smoothly to hear both setups.',
         independentPractice:
-          'Spend 4 minutes daily running RH alone, LH alone, and slow hands-together Hanon No. 1 while checking for equal note loudness.',
+          'Balance left-hand accompaniment softly underneath a bright right-hand melody.',
         shortAssessment:
-          'Perform 4 ascending sequential bars of the Hanon five-finger independence drill without uneven galloping or missed skips.',
+          'Perform both Split Mode and Piano+Strings Layer phrases.',
         completionCriteria:
-          'Achieve at least 80% accuracy and even velocity balance across all five fingers at 65 BPM.',
+          'Complete Split and Layer demonstrations cleanly.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1164,48 +1132,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Playing Notes in Sequence',
-      subtitle: 'Stepwise Motion vs Thirds and Fifths Intervals',
+      title: 'Intros, Endings and Fills',
+      subtitle: 'Musical Lead-Ins, Phrase Drum Fills & Clean Cadences',
       durationMinutes: 15,
-      xpReward: 100,
+      xpReward: 360,
       isBoss: false,
-      concept: 'Recognizing intervals on keys and staff',
+      concept: 'Arranger Intro starts cleanly, Fill adds transition energy, Ending resolves smoothly',
       mentorDialogue:
-        'Steps move neighbor to neighbor, while skips leap across a key to create joyful chords!',
-      practiceTarget: 'Interval sight-reading exercises',
-      targetBpm: 65,
+        'Use an Intro to welcome listeners, a Fill between phrases, and an Ending to finish cleanly!',
+      practiceTarget: 'Play a 16-bar short song using an Intro, one Fill, and an Ending',
+      targetBpm: 78,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Visually and aurally identify 2nds (steps), 3rds (skips), 4ths, and 5ths on the staff and play them both melodically (broken) and harmonically (blocked).',
+          'Trigger software Intro, Fill-In, and Ending transitions musically around a structured melody phrase.',
         stepByStepExplanation: [
-          'Spot a 2nd (step) on the staff: always moves from a line to the very next space (or space to next line) using adjacent fingers.',
-          'Spot a 3rd (skip): always leaps line-to-line or space-to-space, skipping one key and one finger (e.g., C4 to E4 with 1 and 3).',
-          'Spot a 5th: skips two lines/spaces (e.g., C4 to G4 with fingers 1 and 5), forming the open resonant shell of a triad.',
-          'Practice reading intervals relationally ("up a 3rd, down a 2nd, up a 5th") rather than spelling every single note letter from scratch.',
+          'Intro plays a short musical lead-in before Beat 1 of the main verse.',
+          'Fill-In drops a lively snare/crash drum break right at the end of a phrase.',
+          'Ending creates a polished closing cadence on the final chord.',
+          'Combine Intro + melody + Fill + Ending cleanly.',
         ],
         instrumentDemonstration:
-          'Vibe plays melodic and harmonic 2nds, 3rds, 4ths, and 5ths from C4 while overlaying color-coded interval bridges on the staff.',
+          'VIBEX software arranger triggers a synthesized 4-beat Intro, phrase Fill break, and resolved Ending.',
         practicalExercise:
-          'Interval Ladder: Play C4-D4 (2nd), C4-E4 (3rd), C4-F4 (4th), and C4-G4 (5th) first melodically (one note at a time) and then harmonically (both notes together) at 65 BPM.',
+          'Press Intro, play the song phrase, trigger one Fill-In, and close with Ending.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Confusing a 4th (line-to-space jump) with a 3rd (line-to-line skip).',
-            correction: 'Remember the visual rule: odd intervals (3rds, 5ths) stay line-to-line or space-to-space; even intervals (2nds, 4ths) switch between line and space.',
-          },
-          {
-            mistake: 'Striking harmonic intervals unevenly so one note sounds before the other.',
-            correction: 'Pre-shape both fingertips on the keys and lower them with one unified wrist drop.',
+            mistake: 'Pressing Fill or Ending late after the downbeat has already passed.',
+            correction: 'Tap Fill-In on Beat 3 or 4 of a bar so it flows naturally into the next phrase.',
           },
         ],
         guidedPractice:
-          'Sight-read Vibe’s 8-measure Interval Trail combining melodic steps, 3rds, and harmonic 5ths at 65 BPM.',
+          'Cue Intro, play C–D–E–G–E–D–C smoothly, fire one Fill, and tap Ending.',
         independentPractice:
-          'Listen to 3rds versus 5ths from C4, D4, and F4, singing each interval aloud before playing it to build ear-hand connection.',
+          'Practice feeling 4-bar phrase lengths before pressing Fill-In.',
         shortAssessment:
-          'Sight-read an 8-bar sequence containing 2nds, 3rds, 4ths, and harmonic 5ths in the C4–G4 hand frame.',
+          'Complete the phrase using software Intro, Fill-In, and Ending cues.',
         completionCriteria:
-          'Achieve at least 80% accuracy recognizing and executing stepwise and skipwise intervals at 65 BPM.',
+          'Play the phrase cleanly with Intro/Fill/Ending cues.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1219,49 +1183,45 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Your First Simple Melody',
-      subtitle: 'Beethoven’s Ode to Joy with Right Hand',
+      title: 'Your First Full Keyboard Performance',
+      subtitle: 'Complete Performance: Voice, Chords, Rhythm, Fill & Dynamics',
       durationMinutes: 18,
-      xpReward: 160,
+      xpReward: 420,
       isBoss: true,
-      bossTitle: 'Meadow Muse: Fluent Melody Performance Test',
-      concept: 'Phrasing, legato touch, and dynamic expression in Ode to Joy',
+      bossTitle: 'Meadow Muse: Complete Electronic Keyboard Showcase',
+      concept: 'Combine voice, rhythm, auto accompaniment, intro/fill/ending & touch dynamics',
       mentorDialogue:
-        'Meadow Muse challenge! Play Ode to Joy with expressive phrasing and pure singing tone!',
-      practiceTarget: 'Complete Ode to Joy melody (RH)',
-      targetBpm: 72,
+        'Meadow Muse Grand Performance! Pick your favorite piece and perform cleanly from Intro to Ending!',
+      practiceTarget: 'Perform one complete piece from intro to ending without stopping',
+      targetBpm: 78,
       passingAccuracy: 85,
       pedagogy: {
         learningObjective:
-          'Perform the complete 16-measure right-hand melody of Beethoven’s "Ode to Joy" with singing legato phrasing, accurate dotted-quarter syncopation, and shaped dynamics.',
+          'Perform a complete song ("Ode to Joy", "Twinkle, Twinkle, Little Star", "Jingle Bells", or "When the Saints Go Marching In") uniting all 20 lessons.',
         stepByStepExplanation: [
-          'Position right hand in C Position (1=C4, 2=D4, 3=E4, 4=F4, 5=G4) and trace the opening arch: E-E-F-G | G-F-E-D | C-C-D-E | E.(dotted)-D-D.',
-          'Nail the rhythmic cadence in measure 4 (E4 held 1.5 beats, quick eighth D4 on "4-and", resolving to half-note D4 or C4 in measure 8).',
-          'Shape each 4-measure musical phrase like a sung breath: crescendo gently toward G4 in bar 2 and taper softly at the bar 4 cadence.',
-          'Lift the wrist cleanly at the end of each 4-bar phrase before breathing into the next phrase at steady 72 BPM.',
+          'Choose your preferred song, voice (Grand Piano, Strings, Flute, Organ, or Piano+Strings), and rhythm style.',
+          'Launch cleanly with Intro or Syncro Start and balance Soft/Firm touch dynamics.',
+          'Play left-hand accompaniment with right-hand melody steadily, add one Fill, and finish with Ending.',
+          'Keep going cleanly without stopping.',
         ],
         instrumentDemonstration:
-          'Vibe performs all 16 bars of "Ode to Joy" at 72 BPM with dynamic phrase arcs (mf -> crescendo -> dim.) and singing cantabile touch.',
+          'Vibe performs a full keyboard arrangement uniting voice selection, rhythm groove, split accompaniment, fill, and ending.',
         practicalExercise:
-          'Break the piece into two 4-bar phrases (A1 and A2), master the dotted-quarter cadence in bars 4 and 8 slowly at 60 BPM, then link all 16 bars at 72 BPM.',
+          'Perform any of the 4 song choices from Intro to Ending without stopping.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Playing the dotted-quarter + eighth rhythm at measure 4 as two equal quarter notes.',
-            correction: 'Count subdivided eighths ("1-and 2-and 3-and 4-and") so E4 holds through "1-and-2" and D4 enters right on the "and" of 2.',
-          },
-          {
-            mistake: 'Hammering repeated notes (E-E or C-C) with identical harsh weight.',
-            correction: 'Give the second repeated note gentle forward direction toward the next pitch so the melody sings.',
+            mistake: 'Stopping if one small note slips mid-song.',
+            correction: 'Keep riding the rhythm groove smoothly through to the Ending.',
           },
         ],
         guidedPractice:
-          'Perform the full melody along with Vibe’s orchestral backing accompaniment at 66 BPM, then 72 BPM.',
+          'Perform your chosen song with Vibe backing at 78 BPM.',
         independentPractice:
-          'Record or listen closely to two full playthroughs at 72 BPM, checking that every 4-bar phrase finishes with a graceful wrist lift.',
+          'Try performing the same song once in Grand Piano and once in Layered Piano+Strings.',
         shortAssessment:
-          'Meadow Muse Boss Check: Perform the complete right-hand "Ode to Joy" melody from measure 1 to 16 at 72 BPM.',
+          'Meadow Muse Boss: Perform one full song cleanly from Intro to Ending.',
         completionCriteria:
-          'Pass the Meadow Muse Boss with at least 85% pitch, dotted-rhythm, and phrasing accuracy at 72 BPM.',
+          'Complete one full keyboard performance song accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },

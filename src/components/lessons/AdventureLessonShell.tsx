@@ -82,7 +82,7 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
   return (
     <div
       data-testid="adventure-lesson-shell"
-      className="fixed inset-0 z-[60] overflow-y-auto overflow-x-hidden w-full min-h-[100dvh] bg-[#1E104E] text-white px-3 sm:px-6 py-4 sm:py-5 flex flex-col gap-4"
+      className="fixed inset-0 z-[60] overflow-y-auto overflow-x-hidden w-full max-w-full min-h-[100dvh] bg-[#1E104E] text-white px-3 sm:px-6 py-4 sm:py-5 flex flex-col gap-4"
     >
       {/* Magical Fantasy World Atmosphere Backdrop */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -175,7 +175,7 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
 
       {/* 2. Colorful Decorative Lesson Title Banner */}
       <div className="relative z-10 w-full max-w-4xl mx-auto px-2 text-center">
-        <div className="inline-flex flex-col items-center px-5 sm:px-8 py-2 sm:py-2.5 rounded-3xl bg-gradient-to-r from-[#F4607B]/28 via-[#594EAD]/55 to-[#5A9AD6]/28 border border-[#C4B5FD]/45 backdrop-blur-md shadow-[0_8px_28px_rgba(17,8,54,0.45)]">
+        <div className="max-w-full inline-flex flex-col items-center px-4 sm:px-8 py-2 sm:py-2.5 rounded-3xl bg-gradient-to-r from-[#F4607B]/28 via-[#594EAD]/55 to-[#5A9AD6]/28 border border-[#C4B5FD]/45 backdrop-blur-md shadow-[0_8px_28px_rgba(17,8,54,0.45)]">
           <h1 className="text-xl sm:text-3xl font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
             {lessonTitle}
           </h1>
@@ -191,8 +191,8 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
       </div>
 
       {/* 3. Main Instrument Centerpiece + Compact Side Floating AI Feedback */}
-      <div className="relative z-10 w-full max-w-6xl mx-auto flex-1 flex flex-col lg:flex-row items-stretch justify-center gap-3 pb-2">
-        <div className="flex-1 min-w-0 rounded-3xl bg-gradient-to-b from-[#2B176D]/82 to-[#1D0F4F]/88 border-2 border-[#B79DFF]/45 backdrop-blur-md p-4 sm:p-6 shadow-[0_18px_48px_rgba(10,5,36,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] flex flex-col justify-center">
+      <div className="relative z-10 w-full max-w-6xl mx-auto flex-1 min-w-0 flex flex-col lg:flex-row items-stretch justify-center gap-3 pb-2">
+        <div className="w-full flex-1 min-w-0 max-w-full rounded-3xl bg-gradient-to-b from-[#2B176D]/82 to-[#1D0F4F]/88 border-2 border-[#B79DFF]/45 backdrop-blur-md p-3 sm:p-6 shadow-[0_18px_48px_rgba(10,5,36,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] flex flex-col justify-center overflow-x-hidden">
           {children}
         </div>
 

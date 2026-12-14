@@ -290,5 +290,164 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
     );
   }
 
+  if (lesson.visualFocus === 'sharps_flats_touch') {
+    return (
+      <div
+        data-testid="piano-visual-sharps-touch"
+        className="flex flex-wrap items-center justify-center gap-2.5 px-2 text-[11px] font-extrabold"
+      >
+        <div className="flex items-center gap-2 rounded-2xl bg-[#1A1044]/85 border border-[#A48BFF]/35 px-3 py-1.5">
+          <div className="flex items-end gap-0.5 h-8 bg-[#120A30] px-1.5 pt-1 rounded-lg">
+            <span className="w-4 h-7 rounded-b bg-white/95 text-[#1E104E] text-[9px] font-black flex items-end justify-center pb-0.5">
+              C
+            </span>
+            <span className="w-5 h-5 -mt-3 -mx-2 z-10 rounded-b bg-[#F4607B] text-white text-[8px] font-black flex items-end justify-center pb-0.5 border border-white/60">
+              ♯/♭
+            </span>
+            <span className="w-4 h-7 rounded-b bg-white/95 text-[#1E104E] text-[9px] font-black flex items-end justify-center pb-0.5">
+              D
+            </span>
+          </div>
+          <span className="text-[#FEF08A]">C♯ = right of C · D♭ = same key, left of D</span>
+        </div>
+        <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/25 text-purple-100">
+          Sharp (♯) raises · Flat (♭) lowers
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'g_major_scale') {
+    return (
+      <div
+        data-testid="piano-visual-g-major"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/50 text-[#FEF08A]">
+          G – A – B – C – D – E – F♯ – G
+        </span>
+        <span className="px-3 py-1 rounded-full bg-white/12 border border-white/25 text-white">
+          {activeHand === 'LH'
+            ? 'LH: 5–4–3–2–1 · cross 3–2–1'
+            : 'RH: 1–2–3 · thumb under · 1–2–3–4–5'}
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'auto_accompaniment') {
+    return (
+      <div
+        data-testid="piano-visual-auto-accomp"
+        className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-black"
+      >
+        {[
+          'C major: C–E–G',
+          'F major: F–A–C',
+          'G major: G–B–D',
+          'A minor: A–C–E',
+        ].map((item) => (
+          <span
+            key={item}
+            className="px-2.5 py-1 rounded-full bg-[#1A1044]/85 border border-[#A48BFF]/40 text-purple-100"
+          >
+            {item}
+          </span>
+        ))}
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'chord_modes') {
+    return (
+      <div
+        data-testid="piano-visual-chord-modes"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Single-Finger: 1 root key = full chord
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          Fingered: play all triad notes
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'split_and_layering') {
+    return (
+      <div
+        data-testid="piano-visual-split-layer"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#594EAD]/80 border border-[#93C5FD]/50 text-[#BAE6FD]">
+          LEFT SIDE (C3–B3): Chords / Bass
+        </span>
+        <span className="text-purple-200/70">|</span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/80 border border-white/30 text-white">
+          RIGHT SIDE (C4–E5): Melody
+        </span>
+      </div>
+    );
+  }
+
+  if (
+    lesson.visualFocus === 'choosing_voices' ||
+    lesson.visualFocus === 'rhythm_styles_tempo' ||
+    lesson.visualFocus === 'syncro_start_count_in' ||
+    lesson.visualFocus === 'intros_endings_fills' ||
+    lesson.visualFocus === 'full_keyboard_performance'
+  ) {
+    const labelMap: Record<string, { testId: string; text: string }> = {
+      choosing_voices: {
+        testId: 'piano-visual-voices',
+        text: 'Try the melody across 3 different Web Audio voices above',
+      },
+      rhythm_styles_tempo: {
+        testId: 'piano-visual-rhythm-styles',
+        text: 'Select 4/4 Pop or Rock at 70–80 BPM · Beat pulses below',
+      },
+      syncro_start_count_in: {
+        testId: 'piano-visual-syncro',
+        text: 'Arm Syncro Start, play first chord on Beat 1 (or use Count-In)',
+      },
+      intros_endings_fills: {
+        testId: 'piano-visual-arranger',
+        text: 'Intro (Lead-In) → Play Phrase → Fill-In (Drum Break) → Ending',
+      },
+      full_keyboard_performance: {
+        testId: 'piano-visual-full-performance',
+        text: 'Voice + Rhythm + LH Chords + Intro/Fill/Ending + Dynamics',
+      },
+    };
+    const meta = labelMap[lesson.visualFocus];
+    return (
+      <div
+        data-testid={meta.testId}
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-extrabold"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#C4B5FD]/40 text-purple-100">
+          {meta.text}
+        </span>
+        {lesson.visualFocus === 'rhythm_styles_tempo' && (
+          <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1A1044] border border-[#F6D781]/50">
+            {[1, 2, 3, 4].map((b) => (
+              <span
+                key={b}
+                className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black transition-all ${
+                  activeBeat === b
+                    ? 'bg-[#F6D781] text-[#1E104E] scale-110'
+                    : 'bg-white/10 text-purple-200'
+                }`}
+              >
+                {b}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return null;
 };
