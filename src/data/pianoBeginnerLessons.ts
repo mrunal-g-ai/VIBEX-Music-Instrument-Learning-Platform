@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Complete 50-Lesson Acoustic Piano Curriculum (Beginner -> Advanced)
+ * Complete 60-Lesson Acoustic Piano Curriculum (Beginner -> Professional)
  * Audio-only detection & finger-number guidance (strictly zero camera usage,
  * zero electronic keyboard voices/arranger controls, and natural acoustic piano sound only).
  */
@@ -81,7 +81,17 @@ export type PianoVisualFocus =
   | 'walking_bass'
   | 'transcription_ear_training'
   | 'solo_arranging'
-  | 'advanced_performance';
+  | 'advanced_performance'
+  | 'guide_tones_linear'
+  | 'drop_voicings'
+  | 'rhythm_changes'
+  | 'piano_comping'
+  | 'solo_piano_arranging'
+  | 'jazz_ballad'
+  | 'odd_meters_polyrhythms'
+  | 'latin_afrocuban'
+  | 'funk_rb_piano'
+  | 'personal_piano_style';
 
 export interface PianoBeginnerLesson {
   lessonNumber: number;
@@ -2395,6 +2405,548 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
           step('A4', 'RH', 4, 1),
           step('B4', 'RH', 5, 1),
           step('C5', 'RH', 5, 2),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 51,
+    lessonId: 'pk_51',
+    shortTitle: 'Guide Tones',
+    title: 'Guide Tones and Linear Harmony',
+    xpReward: 1250,
+    mainObjective: 'Connect ii–V–I smoothly using only the 3rd and 7th guide tones to form a clear linear melody.',
+    shortInstruction: 'Dm7 (F & C) → G7 (F & B) → Cmaj7 (E & B): move each guide tone by the smallest possible step.',
+    visualFocus: 'guide_tones_linear',
+    practiceSequence: [
+      step('F4', 'RH', 2, 2, 'Dm7 Guide Tones', ['F4', 'C5'], undefined, 'Dm7 (F–C)'),
+      step('F4', 'RH', 2, 2, 'G7 Guide Tones', ['F4', 'B4'], undefined, 'G7 (F–B)'),
+      step('E4', 'RH', 1, 2, 'Cmaj7 Guide Tones', ['E4', 'B4'], undefined, 'Cmaj7 (E–B)'),
+    ],
+    variants: [
+      {
+        id: 'l51_rh_guide',
+        label: 'Right Hand Guide Tones: Dm7 (F–C) → G7 (F–B) → Cmaj7 (E–B)',
+        hand: 'RH',
+        steps: [
+          step('F4', 'RH', 2, 2, undefined, ['F4', 'C5'], undefined, 'Dm7 (F–C)'),
+          step('F4', 'RH', 2, 2, undefined, ['F4', 'B4'], undefined, 'G7 (F–B)'),
+          step('E4', 'RH', 1, 2, undefined, ['E4', 'B4'], undefined, 'Cmaj7 (E–B)'),
+        ],
+      },
+      {
+        id: 'l51_linear_melody',
+        label: 'Linear Inner Melody: C5 → B4 (G7) · F4 → E4 (Cmaj7)',
+        hand: 'RH',
+        steps: [
+          step('C5', 'RH', 5),
+          step('F4', 'RH', 2),
+          step('B4', 'RH', 4),
+          step('F4', 'RH', 2),
+          step('E4', 'RH', 1),
+          step('B4', 'RH', 4, 2),
+        ],
+      },
+      {
+        id: 'l51_both_hands',
+        label: 'Both Hands: LH Roots (D3–G3–C3) + RH Guide Tones',
+        hand: 'BOTH',
+        steps: [
+          step('D3', 'BOTH', 5, 2, undefined, ['D3', 'F4', 'C5'], undefined, 'Dm7'),
+          step('G3', 'BOTH', 5, 2, undefined, ['G3', 'F4', 'B4'], undefined, 'G7'),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'E4', 'B4'], undefined, 'Cmaj7'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 52,
+    lessonId: 'pk_52',
+    shortTitle: 'Drop 2 & Drop 3',
+    title: 'Drop 2 and Drop 3 Voicings',
+    xpReward: 1300,
+    mainObjective: 'Rearrange close-position seventh chords into open Drop 2 and Drop 3 voicings across ii–V–I in two keys.',
+    shortInstruction: 'Close: C–E–G–B · Drop 2: G–C–E–B · Drop 3: E–C–G–B. Play Drop 2 ii–V–I in C major and F major.',
+    visualFocus: 'drop_voicings',
+    practiceSequence: [
+      step('C4', 'RH', 1, 2, 'Close Position', ['C4', 'E4', 'G4', 'B4'], undefined, 'Close (C–E–G–B)'),
+      step('G3', 'BOTH', 5, 2, 'Drop 2', ['G3', 'C4', 'E4', 'B4'], undefined, 'Drop 2 (G–C–E–B)'),
+      step('E3', 'BOTH', 5, 2, 'Drop 3', ['E3', 'C4', 'G4', 'B4'], undefined, 'Drop 3 (E–C–G–B)'),
+    ],
+    variants: [
+      {
+        id: 'l52_shapes',
+        label: 'Compare Cmaj7: Close (C–E–G–B) · Drop 2 (G–C–E–B) · Drop 3 (E–C–G–B)',
+        hand: 'BOTH',
+        steps: [
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4', 'B4'], undefined, 'Close'),
+          step('G3', 'BOTH', 5, 2, undefined, ['G3', 'C4', 'E4', 'B4'], undefined, 'Drop 2'),
+          step('E3', 'BOTH', 5, 2, undefined, ['E3', 'C4', 'G4', 'B4'], undefined, 'Drop 3'),
+        ],
+      },
+      {
+        id: 'l52_key_c',
+        label: 'Key of C (Drop 2 ii–V–I): Dm7 → G7 → Cmaj7',
+        hand: 'BOTH',
+        steps: [
+          step('A3', 'BOTH', 5, 2, undefined, ['A3', 'D4', 'F4', 'C5'], undefined, 'Dm7 Drop 2'),
+          step('F3', 'BOTH', 5, 2, undefined, ['F3', 'B3', 'D4', 'G4'], undefined, 'G7 Drop 2'),
+          step('G3', 'BOTH', 5, 2, undefined, ['G3', 'C4', 'E4', 'B4'], undefined, 'Cmaj7 Drop 2'),
+        ],
+      },
+      {
+        id: 'l52_key_f',
+        label: 'Key of F (Drop 2 ii–V–I): Gm7 → C7 → Fmaj7',
+        hand: 'BOTH',
+        steps: [
+          step('D3', 'BOTH', 5, 2, undefined, ['D3', 'G3', 'A#3', 'F4'], undefined, 'Gm7 Drop 2'),
+          step('A#3', 'BOTH', 5, 2, undefined, ['A#3', 'E4', 'G4', 'C5'], undefined, 'C7 Drop 2'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'F4', 'A4', 'E5'], undefined, 'Fmaj7 Drop 2'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 53,
+    lessonId: 'pk_53',
+    shortTitle: 'Rhythm Changes',
+    title: 'Rhythm Changes',
+    xpReward: 1350,
+    mainObjective: 'Master the 32-bar AABA Rhythm Changes chord progression (B♭–G7–Cm7–F7 A section & D7–G7–C7–F7 Bridge).',
+    shortInstruction: 'A Section: B♭ → G7 | Cm7 → F7 · Bridge (Cycle of 4ths): D7 → G7 → C7 → F7.',
+    visualFocus: 'rhythm_changes',
+    practiceSequence: [
+      step('A#3', 'BOTH', 5, 1, 'I: B♭', ['A#3', 'D4', 'F4', 'A4'], undefined, 'B♭maj7'),
+      step('G3', 'BOTH', 5, 1, 'VI7: G7', ['G3', 'F4', 'B4', 'D5'], undefined, 'G7'),
+      step('C3', 'BOTH', 5, 1, 'ii: Cm7', ['C3', 'D#4', 'G4', 'A#4'], undefined, 'Cm7'),
+      step('F3', 'BOTH', 5, 1, 'V7: F7', ['F3', 'D#4', 'A4', 'C5'], undefined, 'F7'),
+      step('D3', 'BOTH', 5, 1, 'Bridge: D7', ['D3', 'F#4', 'C5'], undefined, 'D7'),
+      step('G3', 'BOTH', 5, 1, 'Bridge: G7', ['G3', 'F4', 'B4'], undefined, 'G7'),
+      step('C3', 'BOTH', 5, 1, 'Bridge: C7', ['C3', 'E4', 'A#4'], undefined, 'C7'),
+      step('F3', 'BOTH', 5, 2, 'Bridge: F7', ['F3', 'D#4', 'A4'], undefined, 'F7'),
+    ],
+    variants: [
+      {
+        id: 'l53_a_section',
+        label: 'A Section Changes: B♭maj7 → G7 | Cm7 → F7',
+        hand: 'BOTH',
+        steps: [
+          step('A#3', 'BOTH', 5, 1, undefined, ['A#3', 'D4', 'F4', 'A4'], undefined, 'B♭maj7'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4', 'D5'], undefined, 'G7'),
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'D#4', 'G4', 'A#4'], undefined, 'Cm7'),
+          step('F3', 'BOTH', 5, 2, undefined, ['F3', 'D#4', 'A4', 'C5'], undefined, 'F7'),
+        ],
+      },
+      {
+        id: 'l53_bridge_shells',
+        label: 'Left Hand Bridge Dominant Shells: D7 → G7 → C7 → F7',
+        hand: 'LH',
+        steps: [
+          step('D3', 'LH', 5, 2, undefined, ['D3', 'F#3', 'C4'], undefined, 'D7 Shell'),
+          step('G3', 'LH', 5, 2, undefined, ['G3', 'F3', 'B3'], undefined, 'G7 Shell'),
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'A#3'], undefined, 'C7 Shell'),
+          step('F3', 'LH', 5, 2, undefined, ['F3', 'D#3', 'A3'], undefined, 'F7 Shell'),
+        ],
+      },
+      {
+        id: 'l53_bridge_solo',
+        label: 'Improvise Over Bridge (RH Target Phrase: D7 → G7 → C7 → F7)',
+        hand: 'BOTH',
+        freeNotes: ['D3', 'G3', 'C3', 'F3', 'D4', 'E4', 'F4', 'F#4', 'G4', 'A4', 'A#4', 'C5'],
+        requiredTapCount: 8,
+        steps: [
+          step('F#4', 'BOTH', 3, 1, undefined, ['D3', 'F#4'], undefined, 'D7 → F♯4'),
+          step('A4', 'RH', 5, 1),
+          step('F4', 'BOTH', 2, 1, undefined, ['G3', 'F4'], undefined, 'G7 → F4'),
+          step('G4', 'RH', 3, 1),
+          step('E4', 'BOTH', 2, 1, undefined, ['C3', 'E4'], undefined, 'C7 → E4'),
+          step('A#4', 'RH', 5, 1, undefined, undefined, undefined, 'B♭4'),
+          step('A4', 'BOTH', 4, 2, undefined, ['F3', 'A4'], undefined, 'F7 → A4'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 54,
+    lessonId: 'pk_54',
+    shortTitle: 'Piano Comping',
+    title: 'Piano Comping',
+    xpReward: 1400,
+    mainObjective: 'Support a soloist with rhythmic variety, open space, short staccato accents, and sustained chord colours.',
+    shortInstruction: 'Vary short stabbed hits, sustained chords, and breathing room across three comping rhythms.',
+    visualFocus: 'piano_comping',
+    hasMetronomeToggle: true,
+    defaultBpm: 84,
+    practiceSequence: [
+      step('D3', 'BOTH', 5, 1, 'Beat 1 Sustained Dm7', ['D3', 'F4', 'A4', 'C5'], undefined, 'Dm7 (Hold)'),
+      step('G3', 'BOTH', 5, 1, 'Syncopated G7 Hit', ['G3', 'F4', 'B4', 'E5'], undefined, 'G13 (Hit)'),
+      step('C3', 'BOTH', 5, 1, 'Off-Beat Cmaj7 Push', ['C3', 'E4', 'G4', 'B4'], undefined, 'Cmaj7 (Push)'),
+      step('A3', 'BOTH', 5, 1, 'Crisp Stab A7alt', ['A3', 'G4', 'C#5'], undefined, 'A7 (Stab)'),
+      step('D3', 'BOTH', 5, 1, 'Space + Dm9', ['D3', 'F4', 'C5', 'E5'], undefined, 'Dm9'),
+      step('G3', 'BOTH', 5, 2, 'Resolved G7 → C', ['G3', 'F4', 'B4', 'D5'], undefined, 'G7'),
+    ],
+    variants: [
+      {
+        id: 'l54_pattern1',
+        label: 'Variation 1: Sustained Downbeat + Open Space (Dm7 · G7 · Cmaj7)',
+        hand: 'BOTH',
+        steps: [
+          step('D3', 'BOTH', 5, 2, undefined, ['D3', 'F4', 'A4', 'C5'], undefined, 'Dm7'),
+          step('G3', 'BOTH', 5, 2, undefined, ['G3', 'F4', 'B4', 'D5'], undefined, 'G7'),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'E4', 'G4', 'B4'], undefined, 'Cmaj7'),
+        ],
+      },
+      {
+        id: 'l54_pattern2',
+        label: 'Variation 2: Syncopated Charleston Pattern (B♭maj7 · G7 · Cm7 · F7)',
+        hand: 'BOTH',
+        steps: [
+          step('A#3', 'BOTH', 5, 1, undefined, ['A#3', 'D4', 'A4'], undefined, 'B♭maj7'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'G7'),
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'D#4', 'A#4'], undefined, 'Cm7'),
+          step('F3', 'BOTH', 5, 2, undefined, ['F3', 'D#4', 'A4'], undefined, 'F7'),
+        ],
+      },
+      {
+        id: 'l54_pattern3',
+        label: 'Variation 3: Short Crisp Right-Hand Comping Chords',
+        hand: 'RH',
+        steps: [
+          step('F4', 'RH', 1, 1, undefined, ['F4', 'A4', 'C5'], undefined, 'Dm7 (Short)'),
+          step('F4', 'RH', 1, 1, undefined, ['F4', 'B4', 'E5'], undefined, 'G13 (Push)'),
+          step('E4', 'RH', 1, 1, undefined, ['E4', 'G4', 'B4'], undefined, 'Cmaj7 (Stab)'),
+          step('E4', 'RH', 1, 2, undefined, ['E4', 'A4', 'D5'], undefined, 'Cmaj6/9'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 55,
+    lessonId: 'pk_55',
+    shortTitle: 'Solo Arranging II',
+    title: 'Solo Piano Arranging',
+    xpReward: 1450,
+    mainObjective: 'Unify left-hand bass, broken chords, inversions, and stride patterns under a clear, balanced right-hand ballad melody.',
+    shortInstruction: 'LEFT: Bass + Chord on Beats 1 & 3 · RIGHT: Singing Melody + Phrase Fills with balanced dynamics.',
+    visualFocus: 'solo_piano_arranging',
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    practiceSequence: [
+      step('C3', 'LH', 5, 1, 'Beat 1 Bass + Chord', ['C3', 'G3', 'B3'], undefined, 'Cmaj7 LH', 0.38),
+      step('G4', 'BOTH', 3, 1, 'Melody Projection', ['E3', 'B3', 'G4'], undefined, 'Cmaj7/E + G4', 0.52),
+      step('A4', 'BOTH', 4, 1, 'Broken-Chord Motion', ['F3', 'C4', 'A4'], undefined, 'Fmaj7 + A4', 0.68),
+      step('G4', 'BOTH', 3, 1, 'Phrase Fill', ['G3', 'F4', 'B4', 'D5'], undefined, 'G9 Fill', 0.6),
+      step('E4', 'BOTH', 2, 2, 'Gentle Solo Ending', ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9 (p)', 0.34),
+    ],
+    variants: [
+      {
+        id: 'l55_lh_pattern',
+        label: 'Left Hand Bass & Broken Chord Foundation (Beats 1 & 3)',
+        hand: 'LH',
+        steps: [
+          step('C3', 'LH', 5, 1, undefined, ['C3', 'G3', 'B3'], undefined, 'Cmaj7'),
+          step('A3', 'LH', 5, 1, undefined, ['A3', 'E4', 'G4'], undefined, 'Am7'),
+          step('F3', 'LH', 5, 1, undefined, ['F3', 'C4', 'E4'], undefined, 'Fmaj7'),
+          step('G3', 'LH', 5, 2, undefined, ['G3', 'D4', 'F4'], undefined, 'G7sus4'),
+        ],
+      },
+      {
+        id: 'l55_full_ballad',
+        label: 'Complete Ballad Piece: Intro → Singing Melody + Fills → Ending',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 2, 1, undefined, ['C3', 'B3', 'E4'], undefined, 'Intro Cmaj7', 0.36),
+          step('G4', 'BOTH', 3, 1, undefined, ['A3', 'G4', 'C5'], undefined, 'Melody Am7', 0.56),
+          step('A4', 'BOTH', 4, 1, undefined, ['F3', 'E4', 'A4'], undefined, 'Fmaj7', 0.72),
+          step('F4', 'BOTH', 3, 1, undefined, ['D3', 'C4', 'F4'], undefined, 'Dm7 Fill', 0.62),
+          step('D4', 'BOTH', 2, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'G7 Cadence', 0.52),
+          step('E4', 'BOTH', 3, 2, undefined, ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9 Ending', 0.32),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 56,
+    lessonId: 'pk_56',
+    shortTitle: 'Jazz Ballad',
+    title: 'Jazz Ballad Playing',
+    xpReward: 1500,
+    mainObjective: 'Shape a slow jazz ballad with rubato breathing room, varied chord voicings per chorus, clean pedal, and an improvised chorus.',
+    shortInstruction: 'Let the melody breathe with rubato, clear sustain pedal on every harmony shift, and vary voicings on chorus 2.',
+    visualFocus: 'jazz_ballad',
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    practiceSequence: [
+      step('E4', 'BOTH', 3, 2, 'Rubato Theme (p)', ['C3', 'B3', 'E4', 'G4'], undefined, 'Cmaj7 (p)', 0.34),
+      step('G4', 'RH', 4, 1, 'Melodic Fill', undefined, undefined, 'G4–A4', 0.48),
+      step('F#4', 'BOTH', 3, 2, 'Lush Revoicing (mp)', ['D3', 'F#4', 'C5'], undefined, 'D7♯11/D9', 0.58),
+      step('F4', 'BOTH', 2, 2, 'Turnaround (mf)', ['G3', 'F4', 'B4', 'E5'], undefined, 'G13', 0.66),
+      step('E4', 'BOTH', 3, 2, 'Soft Pedal Resolve (p)', ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9 (p)', 0.3),
+    ],
+    variants: [
+      {
+        id: 'l56_chorus1',
+        label: 'Chorus 1: Written Ballad Melody with Rubato & Clean Pedal',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 3, 2, undefined, ['C3', 'B3', 'E4'], undefined, 'Cmaj7', 0.34),
+          step('G4', 'RH', 4, 1, undefined, undefined, undefined, 'G4', 0.46),
+          step('A4', 'BOTH', 5, 1, undefined, ['F3', 'E4', 'A4'], undefined, 'Fmaj7', 0.62),
+          step('F4', 'BOTH', 3, 2, undefined, ['G3', 'F4', 'B4'], undefined, 'G7', 0.54),
+          step('E4', 'BOTH', 3, 2, undefined, ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9', 0.32),
+        ],
+      },
+      {
+        id: 'l56_chorus2_improv',
+        label: 'Chorus 2: Varied Voicings & Improvised Ballad Chorus (Piano Only)',
+        hand: 'BOTH',
+        freeNotes: ['C3', 'D3', 'G3', 'A3', 'C4', 'D4', 'E4', 'F4', 'F#4', 'G4', 'A4', 'B4', 'C5', 'D5'],
+        requiredTapCount: 10,
+        steps: [
+          step('D5', 'BOTH', 5, 1, undefined, ['C3', 'E4', 'B4', 'D5'], undefined, 'Cmaj9'),
+          step('B4', 'RH', 4, 1),
+          step('A4', 'RH', 3, 1),
+          step('F#4', 'BOTH', 2, 1, undefined, ['D3', 'C4', 'F#4'], undefined, 'D7'),
+          step('G4', 'RH', 3, 1),
+          step('E4', 'BOTH', 2, 2, undefined, ['C3', 'B3', 'E4'], undefined, 'Cmaj7'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 57,
+    lessonId: 'pk_57',
+    shortTitle: 'Odd Meters',
+    title: 'Odd Meters and Polyrhythms',
+    xpReward: 1550,
+    mainObjective: 'Internalize odd-meter beat groupings (5/4 as 3+2, 7/8 as 3+2+2) and coordinate 3-against-2 between both hands.',
+    shortInstruction: '5/4: 1–2–3 | 1–2 · 7/8: 1–2–3 | 1–2 | 1–2 · 3-against-2 splits two pulses vs. three pulses simultaneously.',
+    visualFocus: 'odd_meters_polyrhythms',
+    hasMetronomeToggle: true,
+    defaultBpm: 76,
+    practiceSequence: [
+      step('C4', 'RH', 1, 1, '5/4 Beat 1 (Accent)', undefined, undefined, '1 (Accent)'),
+      step('E4', 'RH', 3, 1, 'Beat 2'),
+      step('G4', 'RH', 5, 1, 'Beat 3'),
+      step('F4', 'RH', 4, 1, '5/4 Beat 4 (Group 2)', undefined, undefined, '4 (Group 2)'),
+      step('D4', 'RH', 2, 1, 'Beat 5'),
+      step('C4', 'BOTH', 1, 1, '3-vs-2 Together', ['C3', 'C4'], undefined, 'LH+RH Beat 1'),
+    ],
+    variants: [
+      {
+        id: 'l57_five_four',
+        label: '5/4 Meter Melody: Group 1–2–3 | 1–2',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1, 1, undefined, undefined, undefined, '1: C4'),
+          step('E4', 'RH', 3, 1, undefined, undefined, undefined, '2: E4'),
+          step('G4', 'RH', 5, 1, undefined, undefined, undefined, '3: G4'),
+          step('F4', 'RH', 4, 1, undefined, undefined, undefined, '4: F4'),
+          step('D4', 'RH', 2, 1, undefined, undefined, undefined, '5: D4'),
+        ],
+      },
+      {
+        id: 'l57_seven_eight',
+        label: '7/8 Meter Phrase: Group 1–2–3 | 1–2 | 1–2',
+        hand: 'RH',
+        steps: [
+          step('D4', 'RH', 1, 1, undefined, undefined, undefined, '1: D4'),
+          step('F4', 'RH', 2, 1, undefined, undefined, undefined, '2: F4'),
+          step('A4', 'RH', 4, 1, undefined, undefined, undefined, '3: A4'),
+          step('G4', 'RH', 3, 1, undefined, undefined, undefined, '4: G4'),
+          step('F4', 'RH', 2, 1, undefined, undefined, undefined, '5: F4'),
+          step('E4', 'RH', 1, 1, undefined, undefined, undefined, '6: E4'),
+          step('D4', 'RH', 1, 1, undefined, undefined, undefined, '7: D4'),
+        ],
+      },
+      {
+        id: 'l57_three_against_two',
+        label: 'Both Hands 3-Against-2 Polyrhythm (LH 2 vs. RH 3)',
+        hand: 'BOTH',
+        steps: [
+          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4'], undefined, '1: Together'),
+          step('E4', 'RH', 3, 0.5, undefined, undefined, undefined, '2a: RH E4'),
+          step('G3', 'LH', 2, 0.5, undefined, undefined, undefined, '2b: LH G3'),
+          step('G4', 'RH', 5, 1, undefined, undefined, undefined, '3: RH G4'),
+          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4'], undefined, 'Cycle Complete'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 58,
+    lessonId: 'pk_58',
+    shortTitle: 'Latin & Montuno',
+    title: 'Latin and Afro-Cuban Piano Rhythms',
+    xpReward: 1600,
+    mainObjective: 'Play syncopated montuno chord patterns and bossa nova rhythms on acoustic piano over a steady left-hand bass.',
+    shortInstruction: 'Acoustic piano only: anchor LH bass downbeats against syncopated off-beat RH montuno patterns.',
+    visualFocus: 'latin_afrocuban',
+    hasMetronomeToggle: true,
+    defaultBpm: 88,
+    practiceSequence: [
+      step('D3', 'LH', 5, 1, 'Tumbao Bass D3'),
+      step('F4', 'RH', 2, 1, 'Dm7 Syncopation', ['F4', 'A4', 'C5'], undefined, 'Dm7 Off-Beat'),
+      step('A3', 'LH', 2, 1, 'Bass A3'),
+      step('F4', 'RH', 2, 1, 'G7 Montuno Peak', ['F4', 'B4', 'D5'], undefined, 'G7 Syncopation'),
+      step('G3', 'LH', 5, 1, 'Bass G3'),
+      step('E4', 'BOTH', 2, 2, 'Resolve Montuno', ['C3', 'E4', 'G4', 'B4'], undefined, 'Cmaj7'),
+    ],
+    variants: [
+      {
+        id: 'l58_lh_bass',
+        label: 'Left Hand Bass Pulse (Bossa Nova & Tumbao: D3 → A3 → G3 → C3)',
+        hand: 'LH',
+        steps: [
+          step('D3', 'LH', 5),
+          step('A3', 'LH', 2),
+          step('G3', 'LH', 3),
+          step('C3', 'LH', 5, 2),
+        ],
+      },
+      {
+        id: 'l58_rh_montuno',
+        label: 'Right Hand Two-Chord Montuno Pattern (Dm7 ↔ G7)',
+        hand: 'RH',
+        steps: [
+          step('D4', 'RH', 1),
+          step('F4', 'RH', 2, 1, undefined, ['F4', 'C5'], undefined, 'Dm7 (F–C)'),
+          step('A4', 'RH', 3),
+          step('F4', 'RH', 2, 1, undefined, ['F4', 'B4'], undefined, 'G7 (F–B)'),
+          step('G4', 'RH', 3),
+          step('D4', 'RH', 1, 2),
+        ],
+      },
+      {
+        id: 'l58_both_hands',
+        label: 'Both Hands: Clave-Anchored Two-Chord Montuno',
+        hand: 'BOTH',
+        steps: [
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'F4', 'C5'], undefined, 'D3 + F–C'),
+          step('A4', 'RH', 3, 1),
+          step('G3', 'BOTH', 3, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'G3 + F–B'),
+          step('D5', 'RH', 5, 1),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'E4', 'B4'], undefined, 'C3 + E–B'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 59,
+    lessonId: 'pk_59',
+    shortTitle: 'Funk Piano',
+    title: 'Funk and R&B Piano Techniques',
+    xpReward: 1650,
+    mainObjective: 'Create tight funk and R&B grooves purely on acoustic piano using staccato off-beat chords, repeated bass patterns, and rhythmic space.',
+    shortInstruction: 'Keep LH bass simple and locked; play crisp staccato RH chords on off-beats and leave deliberate space.',
+    visualFocus: 'funk_rb_piano',
+    hasMetronomeToggle: true,
+    defaultBpm: 92,
+    practiceSequence: [
+      step('C3', 'LH', 5, 1, 'Beat 1 Funk Bass C3'),
+      step('D#4', 'RH', 2, 0.5, 'Staccato Cm9 Off-Beat', ['D#4', 'G4', 'A#4', 'D5'], undefined, 'Cm9 (Stab)'),
+      step('D#3', 'LH', 3, 0.5, 'Bass Pickup E♭3', undefined, undefined, 'E♭3'),
+      step('F3', 'LH', 2, 1, 'Bass F3'),
+      step('G3', 'LH', 1, 0.5, 'Bass G3'),
+      step('D#4', 'RH', 2, 1, 'Crisp Accent Cm9', ['D#4', 'G4', 'A#4', 'D5'], undefined, 'Cm9 (Space)'),
+    ],
+    variants: [
+      {
+        id: 'l59_lh_bass',
+        label: 'Left Hand Repeated Groove Bass: C3 → E♭3 → F3 → G3',
+        hand: 'LH',
+        steps: [
+          step('C3', 'LH', 5),
+          step('D#3', 'LH', 3, 1, undefined, undefined, undefined, 'E♭3'),
+          step('F3', 'LH', 2),
+          step('G3', 'LH', 1),
+          step('C3', 'LH', 5, 2),
+        ],
+      },
+      {
+        id: 'l59_rh_staccato',
+        label: 'Right Hand Staccato Off-Beat Vamp Chords (Cm9 & F9)',
+        hand: 'RH',
+        steps: [
+          step('D#4', 'RH', 1, 1, undefined, ['D#4', 'G4', 'A#4', 'D5'], undefined, 'Cm9 (Short)'),
+          step('D#4', 'RH', 1, 1, undefined, ['D#4', 'A4', 'C5'], undefined, 'F9 (Push)'),
+          step('D#4', 'RH', 1, 1, undefined, ['D#4', 'G4', 'A#4', 'D5'], undefined, 'Cm9 (Accent)'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'G4', 'A#4'], undefined, 'Cm7 (Space)'),
+        ],
+      },
+      {
+        id: 'l59_both_hands',
+        label: 'Both Hands: One-Chord Acoustic Funk Vamp (C3 Bass + RH Stabs)',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'D#4', 'G4', 'A#4'], undefined, 'C3 + Cm7'),
+          step('D#3', 'LH', 3, 1, undefined, undefined, undefined, 'E♭3'),
+          step('F3', 'BOTH', 2, 1, undefined, ['F3', 'D#4', 'G4', 'D5'], undefined, 'F3 + Cm9'),
+          step('G3', 'LH', 1, 1),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'D#4', 'G4', 'A#4'], undefined, 'Lock Beat 1'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 60,
+    lessonId: 'pk_60',
+    shortTitle: 'Personal Style',
+    title: 'Developing Your Personal Piano Style',
+    xpReward: 1800,
+    mainObjective: 'Perform a complete acoustic solo presentation integrating Drop-2 voicings, guide tones, odd meters, Latin/funk groove, and original melodic style.',
+    shortInstruction: 'Unite all 60 lessons across ballad beauty, rhythmic mastery, and original acoustic improvisation.',
+    visualFocus: 'personal_piano_style',
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    hasMetronomeToggle: true,
+    defaultBpm: 78,
+    practiceSequence: [
+      step('G3', 'BOTH', 5, 1, 'Drop 2 Theme', ['G3', 'C4', 'E4', 'B4'], undefined, 'Drop 2 Cmaj7', 0.42),
+      step('F4', 'BOTH', 2, 1, 'Linear Guide Tone', ['D3', 'F4', 'C5'], undefined, 'Dm7 Guides', 0.56),
+      step('C#3', 'BOTH', 4, 1, 'Tritone Sub / Ballad Peak', ['C#3', 'F4', 'B4', 'D5'], undefined, 'D♭9♯11', 0.78),
+      step('D#4', 'BOTH', 2, 1, 'Latin/Funk Syncopation', ['C3', 'D#4', 'G4', 'A#4', 'D5'], undefined, 'Cm9 Groove', 0.86),
+      step('E4', 'BOTH', 3, 2, 'Signature Pedal Ending', ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Cmaj9 Finale', 0.32),
+    ],
+    variants: [
+      {
+        id: 'l60_movement1',
+        label: 'Part I: Lyrical Ballad with Guide Tones & Drop-2 Voicings',
+        hand: 'BOTH',
+        steps: [
+          step('A3', 'BOTH', 5, 2, undefined, ['A3', 'D4', 'F4', 'C5'], undefined, 'Dm7 Drop 2', 0.44),
+          step('F3', 'BOTH', 5, 2, undefined, ['F3', 'B3', 'D4', 'G4'], undefined, 'G7 Drop 2', 0.62),
+          step('G3', 'BOTH', 5, 2, undefined, ['G3', 'C4', 'E4', 'B4'], undefined, 'Cmaj7 Drop 2', 0.38),
+        ],
+      },
+      {
+        id: 'l60_movement2',
+        label: 'Part II: Rhythm Changes, 5/4 Odd Meter & Latin/Funk Acoustic Groove',
+        hand: 'BOTH',
+        steps: [
+          step('A#3', 'BOTH', 5, 1, undefined, ['A#3', 'D4', 'A4'], undefined, 'B♭maj7', 0.68),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'F#4', 'C5'], undefined, 'D7 Bridge', 0.78),
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'D#4', 'G4', 'A#4'], undefined, 'Cm7 Funk Stab', 0.88),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4', 'D5'], undefined, 'Montuno G7', 0.74),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'E4', 'G4', 'B4'], undefined, 'Cmaj7', 0.4),
+        ],
+      },
+      {
+        id: 'l60_movement3',
+        label: 'Part III: Original Melodic Statement & Personal Style Improv (Piano Only)',
+        hand: 'BOTH',
+        freeNotes: [
+          'C3', 'D3', 'F3', 'G3', 'A#3',
+          'C4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'A4', 'A#4', 'B4', 'C5', 'D5',
+        ],
+        requiredTapCount: 12,
+        steps: [
+          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4']),
+          step('E4', 'RH', 2, 1),
+          step('G4', 'RH', 3, 1),
+          step('B4', 'RH', 4, 1),
+          step('D5', 'RH', 5, 1),
+          step('C5', 'RH', 4, 2),
         ],
       },
     ],

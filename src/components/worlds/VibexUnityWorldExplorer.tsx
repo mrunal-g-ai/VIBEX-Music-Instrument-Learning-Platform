@@ -1289,6 +1289,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   const n40 = sortedLessonNodes.find((n) => n.lessonNumber === 40);
                   const n41 = sortedLessonNodes.find((n) => n.lessonNumber === 41);
                   const n50 = sortedLessonNodes.find((n) => n.lessonNumber === 50);
+                  const n51 = sortedLessonNodes.find((n) => n.lessonNumber === 51);
+                  const n60 = sortedLessonNodes.find((n) => n.lessonNumber === 60);
                   const beginnerTopPct =
                     n10 && n11 ? ((n10.y + n11.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage2TopPct =
@@ -1297,8 +1299,10 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                     n30 && n31 ? ((n30.y + n31.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage4TopPct =
                     n40 && n41 ? ((n40.y + n41.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage5TopPct = n50
-                    ? (Math.max(40, n50.y - 78) / layout.totalHeight) * 100
+                  const stage5TopPct =
+                    n50 && n51 ? ((n50.y + n51.y) / 2 / layout.totalHeight) * 100 : null;
+                  const stage6TopPct = n60
+                    ? (Math.max(40, n60.y - 78) / layout.totalHeight) * 100
                     : null;
                   return (
                     <>
@@ -1404,6 +1408,27 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                           </div>
                           <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
                             Tritone Sub, Modal Interchange, Upper Structures, Stride, Gospel &amp; Concert Performance
+                          </p>
+                        </div>
+                      )}
+                      {stage6TopPct !== null && (
+                        <div
+                          data-testid="piano-professional-banner"
+                          style={{
+                            top: `${stage6TopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(28,17,74,0.96) 0%, rgba(168,63,115,0.92) 52%, rgba(246,215,129,0.95) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[380px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_28px_rgba(246,215,129,0.65),0_12px_28px_rgba(32,12,68,0.58)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>🌟</span>
+                            <span>PROFESSIONAL PIANO – Lessons 51–60</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                            Guide Tones, Drop 2/3, Rhythm Changes, Comping, Odd Meters, Latin, Funk &amp; Style
                           </p>
                         </div>
                       )}

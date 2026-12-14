@@ -195,14 +195,40 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       regionNumber: 13,
       id: 'piano_region_13',
       name: 'Celestial Soloist Crown',
-      subtitle: 'Solo Arranging & Three-Part Concert Performance',
-      description: 'Arrange complete solo-piano repertoire from lead concepts and deliver an expressive three-part performance.',
+      subtitle: 'Arranging, Performance, Guide Tones & Drop Voicings',
+      description: 'Arrange complete solo-piano repertoire, master linear guide tones, open Drop-2/Drop-3 voicings, and perform expressively.',
       icon: '🏆',
       accentColor: '#F9C30C',
-      bossTitle: 'Piano Kingdom Grandmaster: Advanced Concert Performance',
-      bossSkill: 'Complete Solo Arranging, Reharmonization & Expressive Pedal Craft',
-      targetY: 70,
-      lessonIds: ['pk_49', 'pk_50'],
+      bossTitle: 'Harmony Architect: Solo Arranging & Open Drop-2 Mastery',
+      bossSkill: 'Linear Guide-Tone Motion & Multi-Key Drop-2 Voicing Fluency',
+      targetY: 130,
+      lessonIds: ['pk_49', 'pk_50', 'pk_51', 'pk_52'],
+    },
+    {
+      regionNumber: 14,
+      id: 'piano_region_14',
+      name: 'Jazz Mastery Sanctuary',
+      subtitle: 'Rhythm Changes, Comping, Solo Ballad Craft',
+      description: 'Command 32-bar Rhythm Changes, dynamic soloist comping, complete solo ballad arranging, and rubato expression.',
+      icon: '🎹',
+      accentColor: '#6792E0',
+      bossTitle: 'Jazz Pianist Laureate: Rhythm Changes, Comping & Ballads',
+      bossSkill: 'Spacious Comping, Rubato Ballad Voice Leading & Bridge Improv',
+      targetY: 90,
+      lessonIds: ['pk_53', 'pk_54', 'pk_55', 'pk_56'],
+    },
+    {
+      regionNumber: 15,
+      id: 'piano_region_15',
+      name: 'Pinnacle Concert Summit',
+      subtitle: 'Odd Meters, Montuno, Acoustic Funk & Personal Style',
+      description: 'Unite 5/4 & 7/8 polyrhythms, Afro-Cuban montunos, staccato acoustic funk grooves, and your signature concert voice.',
+      icon: '🌟',
+      accentColor: '#DE85B9',
+      bossTitle: 'Piano Kingdom Virtuoso: Professional Personal Style Capstone',
+      bossSkill: 'Cross-Genre Acoustic Mastery & Signature Solo Performance',
+      targetY: 50,
+      lessonIds: ['pk_57', 'pk_58', 'pk_59', 'pk_60'],
     },
   ],
   lessons: [
@@ -2781,7 +2807,6 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       durationMinutes: 30,
       xpReward: 1200,
       isBoss: true,
-      isFinalPerformance: true,
       bossTitle: 'Piano Kingdom Grandmaster: Three-Part Advanced Concert Performance',
       concept: 'Grand synthesis of all 50 lessons: substitutions, modal interchange, upper structures, quartal, stride, gospel, walking bass & expression',
       mentorDialogue:
@@ -2813,9 +2838,523 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
         independentPractice:
           'Perform your full three-part showcase from memory with intentional rubato and pedal.',
         shortAssessment:
-          'Piano Kingdom Grand Finale: Perform your three-part advanced solo showcase cleanly.',
+          'Piano Kingdom Showcase: Perform your three-part advanced solo showcase cleanly.',
         completionCriteria:
           'Complete Lesson 50 concert performance accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_51',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 51,
+      regionNumber: 13,
+      regionName: 'Celestial Soloist Crown',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Guide Tones and Linear Harmony',
+      subtitle: 'Dm7 (F & C) → G7 (F & B) → Cmaj7 (E & B) Voice Leading',
+      durationMinutes: 22,
+      xpReward: 1250,
+      isBoss: false,
+      concept: 'Guide tones (the 3rd and 7th) define every chord and move by step to form a singing linear inner melody',
+      mentorDialogue:
+        'Only two notes carry a chord’s soul: its 3rd and 7th! Watch F–C gently step into F–B and then E–B with almost no hand movement!',
+      practiceTarget: 'Play a ii–V–I progression using only right-hand guide tones and linear lines',
+      targetBpm: 74,
+      passingAccuracy: 86,
+      pedagogy: {
+        learningObjective:
+          'Isolate and connect 3rd and 7th guide tones through Dm7–G7–Cmaj7 to build smooth linear harmony.',
+        stepByStepExplanation: [
+          'Play Dm7 guide tones in RH: F4 and C5.',
+          'Keep F4 anchored while C5 steps down a half step to B4 for G7.',
+          'Hold B4 anchored while F4 steps down a half step to E4 for Cmaj7.',
+          'Add LH bass roots (D3 → G3 → C3) beneath the linear melody.',
+        ],
+        instrumentDemonstration:
+          'Vibe isolates the two-note guide tones and demonstrates the linear inner melody.',
+        practicalExercise:
+          'Practise RH Guide Tones, Linear Inner Melody, and Both Hands Roots + Guide Tones.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Leaping to new positions instead of keeping shared guide tones steady.',
+            correction: 'Hold the common note between chords and shift the moving note by one step.',
+          },
+        ],
+        guidedPractice:
+          'Hear how clear the progression remains using only two RH guide tones per chord.',
+        independentPractice:
+          'Cycle Dm7–G7–Cmaj7 with smooth legato weight.',
+        shortAssessment:
+          'Perform a ii–V–I cleanly using RH guide tones only.',
+        completionCriteria:
+          'Complete Lesson 51 guide tones accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_52',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 52,
+      regionNumber: 13,
+      regionName: 'Celestial Soloist Crown',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Drop 2 and Drop 3 Voicings',
+      subtitle: 'Close (C–E–G–B) · Drop 2 (G–C–E–B) · Drop 3 (E–C–G–B)',
+      durationMinutes: 24,
+      xpReward: 1300,
+      isBoss: true,
+      bossTitle: 'Harmony Architect: Solo Arranging & Open Drop-2 Mastery',
+      concept: 'Dropping the 2nd or 3rd voice from the top of a close-position chord creates wide, balanced concert piano voicings',
+      mentorDialogue:
+        'Open up close-position chords! Drop the second note from the top down an octave for Drop 2 — rich, warm, and super comfortable!',
+      practiceTarget: 'Compare Close, Drop 2, and Drop 3 shapes and play Drop 2 ii–V–I in C major and F major',
+      targetBpm: 74,
+      passingAccuracy: 86,
+      pedagogy: {
+        learningObjective:
+          'Convert close-position seventh chords into Drop 2 and Drop 3 voicings and play Drop 2 ii–V–I progressions in two keys.',
+        stepByStepExplanation: [
+          'Sound Cmaj7 close position: C4–E4–G4–B4.',
+          'Drop 2 lowers the 2nd voice from the top (G): G3–C4–E4–B4.',
+          'Drop 3 lowers the 3rd voice from the top (E): E3–C4–G4–B4.',
+          'Play Drop 2 ii–V–I in C major (Dm7–G7–Cmaj7) and F major (Gm7–C7–Fmaj7).',
+        ],
+        instrumentDemonstration:
+          'Vibe compares Close vs. Drop 2 vs. Drop 3 and performs Drop 2 ii–V–I in C and F.',
+        practicalExercise:
+          'Complete Shape Comparison, Key of C Drop 2 ii–V–I, and Key of F Drop 2 ii–V–I.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Voicing notes too tightly in the bass register where fourths sound muddy.',
+            correction: 'Place the dropped bottom note in the upper bass/tenor range around G3–E3.',
+          },
+        ],
+        guidedPractice:
+          'Distribute inner notes comfortably across LH thumb/index and RH.',
+        independentPractice:
+          'Move smoothly between Key of C and Key of F Drop 2 cadences.',
+        shortAssessment:
+          'Boss Check: Play Drop 2 ii–V–I cleanly in both C major and F major.',
+        completionCriteria:
+          'Complete Lesson 52 Drop 2 & Drop 3 voicings accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_53',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 53,
+      regionNumber: 14,
+      regionName: 'Jazz Mastery Sanctuary',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Rhythm Changes',
+      subtitle: 'A Section (B♭–G7 | Cm7–F7) & Cycle-of-4ths Bridge (D7–G7–C7–F7)',
+      durationMinutes: 25,
+      xpReward: 1350,
+      isBoss: false,
+      concept: '32-bar AABA Rhythm Changes pairs cyclical I–vi–ii–V progressions with dominant seventh chords moving in fourths across the bridge',
+      mentorDialogue:
+        'Lock in the repeating A section B♭–G7–Cm7–F7 turnaround, then ride the bridge dominant cycle D7 → G7 → C7 → F7!',
+      practiceTarget: 'Play A-section Rhythm Changes chords and improvise a clean RH phrase over the bridge',
+      targetBpm: 80,
+      passingAccuracy: 86,
+      pedagogy: {
+        learningObjective:
+          'Perform the A-section I–vi–ii–V changes and bridge dominant fourths progression with short right-hand solo phrases.',
+        stepByStepExplanation: [
+          'Play A-section changes smoothly: B♭maj7 → G7 | Cm7 → F7.',
+          'Practise the Bridge dominant shell progression: D7 → G7 → C7 → F7.',
+          'Listen for each chord’s 3rd and 7th shifting down by half step across the cycle of fourths.',
+          'Improvise clean RH target lines over the LH dominant shells.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs the A section, Bridge shells, and target RH solo phrasing.',
+        practicalExercise:
+          'Complete A-Section Changes, Bridge Shells, and Improvise Over the Bridge.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Losing form orientation between A sections and the dominant bridge.',
+            correction: 'Mark bar 17 clearly by hearing the lift up to D7.',
+          },
+        ],
+        guidedPractice:
+          'Practise the Bridge D7–G7–C7–F7 cycle slowly before connecting back to B♭.',
+        independentPractice:
+          'Aim for crisp guide-tone chord targets on beat 1 of each bridge chord.',
+        shortAssessment:
+          'Perform A-section chords and improvise over the dominant bridge.',
+        completionCriteria:
+          'Complete Lesson 53 Rhythm Changes accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_54',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 54,
+      regionNumber: 14,
+      regionName: 'Jazz Mastery Sanctuary',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Piano Comping',
+      subtitle: 'Rhythmic Space, Syncopated Hits, Sustained & Staccato Chords',
+      durationMinutes: 24,
+      xpReward: 1400,
+      isBoss: false,
+      concept: 'Accompanying soloists effectively requires rhythmic variety, breathing space, dynamic balance, and mixing short stabs with sustained chords',
+      mentorDialogue:
+        'Great comping leaves oxygen for the soloist! Alternate crisp off-beat hits with warm sustained pads instead of playing every beat.',
+      practiceTarget: 'Perform comping progressions across three distinct rhythmic variations with controlled space',
+      targetBpm: 84,
+      passingAccuracy: 86,
+      pedagogy: {
+        learningObjective:
+          'Apply at least three distinct rhythmic comping patterns balancing short staccato hits, syncopations, sustained voicings, and space.',
+        stepByStepExplanation: [
+          'Variation 1: Anchor sustained downbeat voicings and let space ring between measures.',
+          'Variation 2: Play the crisp syncopated Charleston anticipation (beat 1 & the "and" of 2).',
+          'Variation 3: Mix short detached RH hits with subtle dynamic shading.',
+          'Leave clean rests rather than crowding every beat.',
+        ],
+        instrumentDemonstration:
+          'Vibe contrasts sustained downbeat comping, Charleston syncopation, and short staccato hits.',
+        practicalExercise:
+          'Practise all three comping variations with the acoustic metronome at 84 BPM.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Playing heavy block chords continuously on all four beats.',
+            correction: 'Mute or lift after crisp off-beat hits so empty space grooves just as strongly.',
+          },
+        ],
+        guidedPractice:
+          'Switch smoothly between sustained and short hits while counting steadily.',
+        independentPractice:
+          'Maintain dynamic headroom beneath imaginary vocals or horn lines.',
+        shortAssessment:
+          'Demonstrate three rhythmic comping patterns cleanly.',
+        completionCriteria:
+          'Complete Lesson 54 comping variations accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_55',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 55,
+      regionNumber: 14,
+      regionName: 'Jazz Mastery Sanctuary',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Solo Piano Arranging',
+      subtitle: 'LEFT: Bass + Chords on 1 & 3 · RIGHT: Melody + Phrase Fills',
+      durationMinutes: 25,
+      xpReward: 1450,
+      isBoss: false,
+      concept: 'Complete solo-piano arranging balances left-hand bass, broken chords, inversions, and stride under a projected right-hand melody',
+      mentorDialogue:
+        'Be the entire ensemble on one acoustic piano! Ground beats 1 and 3 in the left hand while your right hand sings the melody and fills space gently!',
+      practiceTarget: 'Arrange and play a complete solo ballad structure combining LH accompaniment and singing RH melody',
+      targetBpm: 72,
+      passingAccuracy: 87,
+      pedagogy: {
+        learningObjective:
+          'Integrate LH bass notes, chords on beats 1 and 3, broken chords, and inversions beneath a projected RH ballad melody.',
+        stepByStepExplanation: [
+          'Establish LH beat 1 & 3 bass-chord rhythm using smooth inversions.',
+          'Add gentle broken-chord motion where melody pauses between phrases.',
+          'Keep upper pinky notes voiced slightly louder so the melody always sings.',
+          'Frame the piece with a calm intro and tapered dynamic cadence.',
+        ],
+        instrumentDemonstration:
+          'Vibe demonstrates LH bass-chord foundation and the complete solo ballad arrangement.',
+        practicalExercise:
+          'Practise LH Bass & Broken Chords first, then play the Complete Ballad Arrangement.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Letting LH accompaniment chords overpower the top RH melody note.',
+            correction: 'Play LH light and warm while leaning subtly into the top melody finger.',
+          },
+        ],
+        guidedPractice:
+          'Toggle Soft (p), Loud (f), and Sustain Pedal to refine hand-to-hand balance.',
+        independentPractice:
+          'Perform Intro through Ending cleanly in one continuous take.',
+        shortAssessment:
+          'Present a balanced complete solo-piano ballad.',
+        completionCriteria:
+          'Complete Lesson 55 solo piano arranging accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_56',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 56,
+      regionNumber: 14,
+      regionName: 'Jazz Mastery Sanctuary',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Jazz Ballad Playing',
+      subtitle: 'Rubato Phrasing, Clean Pedal & Varied Revoiced Choruses',
+      durationMinutes: 25,
+      xpReward: 1500,
+      isBoss: true,
+      bossTitle: 'Jazz Pianist Laureate: Rhythm Changes, Comping & Ballads',
+      concept: 'Expressive jazz ballad craft unites rubato timing freedom, crisp pedaling, melodic fills, and fresh chord revoicings on chorus 2',
+      mentorDialogue:
+        'Slow down and let every chord shimmer! Shape the written melody with gentle rubato, clear the sustain pedal cleanly, then improvise chorus 2!',
+      practiceTarget: 'Perform a written ballad chorus and an improvised/revoiced second chorus with clean sustain pedal',
+      targetBpm: 66,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Perform a jazz ballad combining rubato timing control, clear sustain pedaling, melodic fills, and a varied improvised chorus.',
+        stepByStepExplanation: [
+          'Play Chorus 1 tenderly with subtle rubato flexibility.',
+          'Insert short unhurried melodic fills during sustained whole notes.',
+          'Refresh voicings on Chorus 2 and improvise lyrical responses cleanly.',
+          'Lift and re-press sustain pedal on every chord change so harmonies never blur.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs Chorus 1 written ballad theme followed by revoiced Chorus 2 improvisation.',
+        practicalExercise:
+          'Complete Chorus 1 (Written Ballad Theme) and Chorus 2 (Varied Voicings & Improv).',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Holding the damper pedal down across clashing chromatic changes.',
+            correction: 'Change pedal swiftly right after sounding each new bass root.',
+          },
+        ],
+        guidedPractice:
+          'Breathe naturally at phrase endings before entering the next chord.',
+        independentPractice:
+          'Connect Chorus 1 straight into improvised Chorus 2 smoothly.',
+        shortAssessment:
+          'Boss Check: Deliver expressive ballad phrasing plus an improvised second chorus.',
+        completionCriteria:
+          'Complete Lesson 56 jazz ballad playing accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_57',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 57,
+      regionNumber: 15,
+      regionName: 'Pinnacle Concert Summit',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Odd Meters and Polyrhythms',
+      subtitle: '5/4 (1–2–3 | 1–2) · 7/8 (1–2–3 | 1–2 | 1–2) & 3-Against-2',
+      durationMinutes: 24,
+      xpReward: 1550,
+      isBoss: false,
+      concept: 'Odd time signatures subdivide into intuitive 2- and 3-beat groupings, while 3-against-2 trains complete hand rhythm independence',
+      mentorDialogue:
+        'Odd meters feel effortless once you group them cleanly: count "1–2–3 | 1–2" for 5/4, then feel 3 against 2 between your hands!',
+      practiceTarget: 'Play melodic phrases in 5/4 and 7/8 and coordinate a 3-against-2 two-hand polyrhythm',
+      targetBpm: 76,
+      passingAccuracy: 87,
+      pedagogy: {
+        learningObjective:
+          'Count and play 5/4 and 7/8 beat groupings accurately and perform a two-hand 3-against-2 polyrhythm.',
+        stepByStepExplanation: [
+          'Count 5/4 in two clear sub-groups: 1–2–3 | 1–2.',
+          'Count 7/8 in three quick sub-groups: 1–2–3 | 1–2 | 1–2.',
+          'Tap the 3-against-2 rhythm slowly: "Together · Right · Left · Right".',
+          'Transfer the exact 3-against-2 coordination directly onto the keyboard.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs 5/4 melody, 7/8 phrase, and 3-against-2 two-hand polyrhythm.',
+        practicalExercise:
+          'Practise 5/4 Meter Melody, 7/8 Meter Phrase, and Both Hands 3-Against-2.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Rushing the final two-beat group in 5/4 so it collapses toward 4/4.',
+            correction: 'Keep every quarter beat strictly even with the acoustic metronome.',
+          },
+        ],
+        guidedPractice:
+          'Speak "1-2-3, 1-2" softly aloud while playing the 5/4 phrase.',
+        independentPractice:
+          'Loop the 3-against-2 cycle smoothly without pausing at bar 1.',
+        shortAssessment:
+          'Perform a clean 5/4 phrase and 3-against-2 rhythmic coordination.',
+        completionCriteria:
+          'Complete Lesson 57 odd meters & polyrhythms accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_58',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 58,
+      regionNumber: 15,
+      regionName: 'Pinnacle Concert Summit',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Latin and Afro-Cuban Piano Rhythms',
+      subtitle: 'Acoustic Montuno Patterns, Clave Groove & Steady LH Bass',
+      durationMinutes: 25,
+      xpReward: 1600,
+      isBoss: false,
+      concept: 'Latin and Afro-Cuban piano builds vibrant rhythmic lock purely through syncopated montuno shapes against grounded LH bass',
+      mentorDialogue:
+        'Anchor your left hand on a steady bass pulse while your right hand dances across syncopated Dm7 ↔ G7 montuno patterns — pure acoustic groove!',
+      practiceTarget: 'Play a two-chord acoustic montuno pattern over a steady left-hand bass pulse',
+      targetBpm: 88,
+      passingAccuracy: 87,
+      pedagogy: {
+        learningObjective:
+          'Perform Afro-Cuban montuno and bossa nova syncopations on acoustic piano locked to a steady left-hand bass.',
+        stepByStepExplanation: [
+          'Lock the LH bass pulse (tumbao / bossa foundation: D3 → A3 → G3 → C3).',
+          'Practise the RH syncopated two-chord montuno switching smoothly between Dm7 and G7.',
+          'Align off-beat accents to an imagined two-bar clave rhythm.',
+          'Combine both hands cleanly at a steady acoustic tempo without drum machines.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs the LH bass pulse, RH two-chord montuno, and full two-hand clave groove.',
+        practicalExercise:
+          'Practise LH Bass Pulse, RH Two-Chord Montuno, and Both Hands Together.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Allowing off-beat RH syncopations to pull the steady LH bass off tempo.',
+            correction: 'Keep the LH locked to the acoustic metronome pulse at 88 BPM.',
+          },
+        ],
+        guidedPractice:
+          'Slow the tempo down until every off-beat montuno entrance feels crisp.',
+        independentPractice:
+          'Loop Dm7 ↔ G7 montuno cycles smoothly with clear percussive acoustic touch.',
+        shortAssessment:
+          'Perform a two-chord montuno with steady LH bass cleanly.',
+        completionCriteria:
+          'Complete Lesson 58 Latin & Afro-Cuban rhythms accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_59',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 59,
+      regionNumber: 15,
+      regionName: 'Pinnacle Concert Summit',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Funk and R&B Piano Techniques',
+      subtitle: 'Acoustic Staccato Chords, Syncopation, Repeated Bass & Space',
+      durationMinutes: 25,
+      xpReward: 1650,
+      isBoss: false,
+      concept: 'Funk and R&B groove on acoustic piano relies on crisp staccato off-beat chords, locked bass repetition, and intentional silence',
+      mentorDialogue:
+        'You don’t need synth tones to groove! Crisp staccato Cm9 hits on off-beats paired with a tight LH bass riff and clean rests lock the room!',
+      practiceTarget: 'Play a one-chord acoustic funk vamp with staccato off-beat variation and steady LH bass',
+      targetBpm: 92,
+      passingAccuracy: 87,
+      pedagogy: {
+        learningObjective:
+          'Create an authentic funk and R&B groove purely on acoustic piano using staccato off-beats, repeated bass lines, and space.',
+        stepByStepExplanation: [
+          'Lock the repeated LH bass groove: C3 → E♭3 → F3 → G3.',
+          'Strike short, dry staccato Cm9 chords in the RH on syncopated off-beats.',
+          'Avoid filling every gap — deliberate silence sharpens the pocket.',
+          'Add subtle rhythmic variations over the one-chord acoustic vamp.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs the LH bass groove, RH staccato chord stabs, and two-hand acoustic funk vamp.',
+        practicalExercise:
+          'Practise LH Repeated Groove Bass, RH Staccato Off-Beat Chords, and Both Hands Vamp.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Holding sustain pedal or blurring staccato off-beat chord releases.',
+            correction: 'Keep the sustain pedal completely up and release RH chord stabs crisply.',
+          },
+        ],
+        guidedPractice:
+          'Keep beat 1 anchored in the LH while varying off-beat RH accents.',
+        independentPractice:
+          'Hold the steady one-chord acoustic groove calmly with varied rhythmic phrases.',
+        shortAssessment:
+          'Perform a tight acoustic one-chord funk vamp with rhythmic space.',
+        completionCriteria:
+          'Complete Lesson 59 funk & R&B techniques accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_60',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 60,
+      regionNumber: 15,
+      regionName: 'Pinnacle Concert Summit',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Developing Your Personal Piano Style',
+      subtitle: 'Professional Capstone: Harmony, Groove, Improvisation & Expression',
+      durationMinutes: 30,
+      xpReward: 1800,
+      isBoss: true,
+      isFinalPerformance: true,
+      bossTitle: 'Piano Kingdom Virtuoso: Professional Personal Style Capstone',
+      concept: 'True musicianship unites guide tones, Drop-2 voicings, rhythm changes, ballad poetry, odd meters, Latin/funk grooves, and original voice',
+      mentorDialogue:
+        'Congratulations on reaching Lesson 60! Bring every voice, groove, and expression together into your own unmistakable acoustic piano voice!',
+      practiceTarget: 'Deliver a complete three-movement acoustic solo presentation with original improvisation & expression',
+      targetBpm: 78,
+      passingAccuracy: 90,
+      pedagogy: {
+        learningObjective:
+          'Present a cohesive solo-piano performance uniting advanced voicings, stylistic rhythmic grooves, improvisation, dynamics, and personal style.',
+        stepByStepExplanation: [
+          'Movement I (Ballad & Voicings): Shape Dm7–G7–Cmaj7 Drop 2 chords and linear guide tones with rubato & pedal.',
+          'Movement II (Groove & Changes): Transition seamlessly across Rhythm Changes, funk staccato, and Afro-Cuban montuno pulses.',
+          'Movement III (Original Expression): Improvise your personal melodic signature and resolve dynamically to Cmaj9.',
+          'Review timing, touch balance, and dynamic poise throughout.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs all three capstone movements seamlessly on concert acoustic piano.',
+        practicalExercise:
+          'Perform Part I (Ballad & Drop 2), Part II (Changes & Groove Showcase), and Part III (Original Solo Improvisation).',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Playing flashy harmony without serving the groove or singing melody.',
+            correction: 'Always let clear rhythmic pulse and melodic intention guide every chord choice.',
+          },
+        ],
+        guidedPractice:
+          'Rehearse transitions between ballad rubato and locked groove sections calmly.',
+        independentPractice:
+          'Record and listen closely to your dynamic control, touch, and phrasing balance.',
+        shortAssessment:
+          'Piano Kingdom Professional Capstone: Perform your complete three-movement solo presentation.',
+        completionCriteria:
+          'Complete Lesson 60 professional capstone accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -2864,26 +3403,38 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
     // Region 9 · Royal Concert Conservatory (Act III)
     33: { x: 455, y: 520, landmarkNear: 'conservatoryColonnade' },
     34: { x: 350, y: 410 },
-    35: { x: 225, y: 300 },
-    36: { x: 300, y: 240, isBoss: true, landmarkNear: 'conservatoryColonnade' },
+    35: { x: 225, y: 310 },
+    36: { x: 300, y: 255, isBoss: true, landmarkNear: 'conservatoryColonnade' },
     // Region 10 · Grand Recital Hall (Act III)
-    37: { x: 410, y: 215 },
-    38: { x: 450, y: 195 },
-    39: { x: 340, y: 175 },
-    40: { x: 230, y: 155, isBoss: true, landmarkNear: 'royalConcertHall' },
+    37: { x: 410, y: 235 },
+    38: { x: 450, y: 225 },
+    39: { x: 340, y: 215 },
+    40: { x: 230, y: 205, isBoss: true, landmarkNear: 'royalConcertHall' },
     // Region 11 · Harmonic Sky Spire (Act III)
-    41: { x: 190, y: 138 },
-    42: { x: 280, y: 122 },
-    43: { x: 400, y: 106 },
-    44: { x: 455, y: 92, isBoss: true },
+    41: { x: 190, y: 195 },
+    42: { x: 280, y: 185 },
+    43: { x: 400, y: 175 },
+    44: { x: 455, y: 165, isBoss: true },
     // Region 12 · Gospel & Jazz Pavilion (Act III)
-    45: { x: 375, y: 80 },
-    46: { x: 250, y: 70 },
-    47: { x: 195, y: 62 },
-    48: { x: 285, y: 56, isBoss: true },
+    45: { x: 375, y: 155 },
+    46: { x: 250, y: 145 },
+    47: { x: 195, y: 135 },
+    48: { x: 285, y: 125, isBoss: true },
     // Region 13 · Celestial Soloist Crown (Act III)
-    49: { x: 390, y: 52 },
-    50: { x: 320, y: 50, isBoss: true, landmarkNear: 'royalConcertHall' },
+    49: { x: 390, y: 115 },
+    50: { x: 450, y: 108, isBoss: true },
+    51: { x: 380, y: 100 },
+    52: { x: 260, y: 92, isBoss: true },
+    // Region 14 · Jazz Mastery Sanctuary (Act III)
+    53: { x: 190, y: 84 },
+    54: { x: 265, y: 78 },
+    55: { x: 390, y: 72 },
+    56: { x: 455, y: 66, isBoss: true },
+    // Region 15 · Pinnacle Concert Summit (Act III)
+    57: { x: 375, y: 61 },
+    58: { x: 250, y: 57 },
+    59: { x: 210, y: 53 },
+    60: { x: 320, y: 50, isBoss: true, landmarkNear: 'royalConcertHall' },
   },
   nodeStyle: {
     shape: 'piano_key',

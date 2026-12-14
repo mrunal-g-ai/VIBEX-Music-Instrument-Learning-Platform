@@ -839,5 +839,162 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
     );
   }
 
+  if (lesson.visualFocus === 'guide_tones_linear') {
+    return (
+      <div
+        data-testid="piano-visual-guide-tones"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Dm7: F &amp; C → G7: F &amp; B → Cmaj7: E &amp; B
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Linear Inner Melody (3rds &amp; 7ths)
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'drop_voicings') {
+    return (
+      <div
+        data-testid="piano-visual-drop-voicings"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Close: C–E–G–B
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Drop 2: G–C–E–B
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          Drop 3: E–C–G–B
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'rhythm_changes') {
+    return (
+      <div
+        data-testid="piano-visual-rhythm-changes"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          A Section: B♭–G7 | Cm7–F7
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Bridge (32-Bar AABA): D7 | G7 | C7 | F7
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'piano_comping') {
+    return (
+      <div
+        data-testid="piano-visual-comping"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#594EAD]/70 border border-[#A48BFF]/60 text-white">
+          3 Variations: Sustained · Charleston · Short Crisp Off-Beats
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#78C681]/20 border border-[#78C681]/60 text-[#BBF7D0]">
+          Leave Room for Melody
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'solo_piano_arranging') {
+    return (
+      <div
+        data-testid="piano-visual-solo-arranging"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          LEFT: Bass + Chords on 1 &amp; 3
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          RIGHT: Melody + Phrase Fills
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'jazz_ballad') {
+    return (
+      <div
+        data-testid="piano-visual-jazz-ballad"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#C4B5FD]/45 text-purple-100">
+          Rubato Freedom · Melodic Fills · Fresh Chorus Voicings · Clean Sustain Pedal
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'odd_meters_polyrhythms') {
+    return (
+      <div
+        data-testid="piano-visual-odd-meters"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          5/4: 1–2–3 | 1–2 · 7/8: 1–2–3 | 1–2 | 1–2
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          3-Against-2 Polyrhythm
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'latin_afrocuban') {
+    return (
+      <div
+        data-testid="piano-visual-latin"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          Clave Foundation · Off-Beat Montuno
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Steady LH Bass (Acoustic Piano Only)
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'funk_rb_piano') {
+    return (
+      <div
+        data-testid="piano-visual-funk"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Short Staccato Off-Beat Chords · Repeated LH Bass
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#78C681]/20 border border-[#78C681]/60 text-[#BBF7D0]">
+          Groove from Space (Acoustic Piano)
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'personal_piano_style') {
+    return (
+      <div
+        data-testid="piano-visual-personal-style"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/60 text-[#FEF08A]">
+          Capstone: Guide Tones &amp; Drop 2 · Changes &amp; Odd Meters · Latin/Funk Groove · Original Voice
+        </span>
+      </div>
+    );
+  }
+
   return null;
 };

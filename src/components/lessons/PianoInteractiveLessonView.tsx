@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Interactive Acoustic Piano Experience (Lessons 1–50)
+ * Interactive Acoustic Piano Experience (Lessons 1–60)
  *
  * Features:
  * - Reuses the exact SharedPianoKeyboard from Practice/Songs (zero duplicate keyboard)
@@ -10,7 +10,7 @@
  * - Authentic natural acoustic piano sound only (zero electronic voices/arranger controls)
  * - Audio-only mic pitch verification + direct key tap feedback (green correct / red incorrect)
  * - Audio-only detection (no webcam stream, video element, or computer-vision landmarks)
- * - Previous / Next navigation across Lessons 1–50 + persistent progress saving
+ * - Previous / Next navigation across Lessons 1–60 + persistent progress saving
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -313,7 +313,10 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       const st = activeSequence[idx];
       const pitches = st.chordNotes && st.chordNotes.length > 0 ? st.chordNotes : [st.pitch];
       setDemoNotes(pitches);
-      const isStaccato = activeVariant?.id === 'l13_staccato';
+      const isStaccato =
+        activeVariant?.id === 'l13_staccato' ||
+        activeVariant?.id === 'l59_rh_staccato' ||
+        lesson.visualFocus === 'funk_rb_piano';
       const dur = isStaccato ? 180 : pedalDown ? Math.max(1100, st.beats * 750) : Math.max(380, st.beats * 440);
       for (const p of pitches) {
         const info = PIANO_NOTE_FREQ[p];
@@ -344,7 +347,10 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 
   const handleKeyTap = (note: string) => {
     const info = PIANO_NOTE_FREQ[note];
-    const isStaccato = activeVariant?.id === 'l13_staccato';
+    const isStaccato =
+      activeVariant?.id === 'l13_staccato' ||
+      activeVariant?.id === 'l59_rh_staccato' ||
+      lesson.visualFocus === 'funk_rb_piano';
     const dur = isStaccato ? 190 : pedalDown ? 1700 : 650;
     vibexAudio.playInstrumentNote(
       'keyboard',
