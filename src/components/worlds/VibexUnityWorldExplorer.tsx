@@ -300,7 +300,10 @@ interface SculptedLessonPlatformProps {
 const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo(
   ({ node, isCurrentActive, isSelected, isShaking, onSelect }) => {
     const isPiano = node.lesson.instrument === 'keyboard';
-    const isBansuriMastery = node.lesson.instrument === 'bansuri' && node.lessonNumber >= 41;
+    const isBansuriSpecialised = node.lesson.instrument === 'bansuri' && node.lessonNumber >= 51;
+    const isLesson60Crown = node.lesson.instrument === 'bansuri' && node.lessonNumber === 60;
+    const isBansuriMastery =
+      node.lesson.instrument === 'bansuri' && node.lessonNumber >= 41 && node.lessonNumber <= 50;
     const isBansuriAdvanced =
       node.lesson.instrument === 'bansuri' && node.lessonNumber >= 31 && node.lessonNumber <= 40;
     const isBansuriIntermediate =
@@ -383,6 +386,19 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           boxShadow:
             '0 0 26px rgba(246,215,129,0.65), 0 0 16px rgba(236,72,153,0.55), 0 10px 22px rgba(20,8,48,0.65), inset 0 2px 5px rgba(255,255,255,0.75)',
         }
+      : isBansuriSpecialised
+      ? {
+          background: isLesson60Crown
+            ? 'linear-gradient(155deg, #FDE047 0%, #F4607B 42%, #7C3AED 78%, #2E1065 100%)'
+            : 'linear-gradient(155deg, #4C1D95 0%, #7C3AED 40%, #F4607B 76%, #DDD6FE 100%)',
+          borderTop: '3px solid #FEF08A',
+          borderLeft: '2.5px solid #EDE9FE',
+          borderRight: '2.5px solid #F9A8D4',
+          borderBottom: isLesson60Crown ? '9px solid #B45309' : '8px solid #3B0764',
+          boxShadow: isLesson60Crown
+            ? '0 0 36px rgba(253,224,71,0.9), 0 0 20px rgba(244,96,123,0.75), 0 12px 26px rgba(20,8,48,0.72), inset 0 2px 6px rgba(255,255,255,0.85)'
+            : '0 0 28px rgba(236,72,153,0.55), 0 0 18px rgba(246,215,129,0.5), 0 10px 22px rgba(20,8,48,0.65), inset 0 2px 5px rgba(255,255,255,0.75)',
+        }
       : {
           background: 'linear-gradient(160deg, #C8BCEF 0%, #A99BD6 44%, #7A6BB6 100%)',
           borderTop: '2.5px solid rgba(238, 232, 255, 0.9)',
@@ -420,7 +436,9 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           <div
             data-map-empty-node="true"
             className={`relative rounded-[50%] flex items-center justify-center transition-transform duration-200 ${
-              isBansuriMastery
+              isLesson60Crown
+                ? 'w-[72px] h-[64px] sm:w-[76px] sm:h-[68px]'
+                : isBansuriSpecialised || isBansuriMastery
                 ? 'w-[66px] h-[58px] sm:w-[70px] sm:h-[62px]'
                 : isBansuriAdvanced
                 ? 'w-[62px] h-[54px] sm:w-[66px] sm:h-[58px]'
@@ -1189,14 +1207,26 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   const n31 = sortedLessonNodes.find((n) => n.lessonNumber === 31);
                   const n40 = sortedLessonNodes.find((n) => n.lessonNumber === 40);
                   const n41 = sortedLessonNodes.find((n) => n.lessonNumber === 41);
+                  const n50 = sortedLessonNodes.find((n) => n.lessonNumber === 50);
+                  const n51 = sortedLessonNodes.find((n) => n.lessonNumber === 51);
+                  const n60 = sortedLessonNodes.find((n) => n.lessonNumber === 60);
                   const interTopPct =
                     n20 && n21 ? ((n20.y + n21.y) / 2 / layout.totalHeight) * 100 : null;
                   const advTopPct =
                     n30 && n31 ? ((n30.y + n31.y) / 2 / layout.totalHeight) * 100 : null;
                   const masteryTopPct =
                     n40 && n41 ? ((n40.y + n41.y) / 2 / layout.totalHeight) * 100 : null;
+                  const specTopPct =
+                    n50 && n51 ? ((n50.y + n51.y) / 2 / layout.totalHeight) * 100 : null;
+                  const summitCrownPct = n60
+                    ? (Math.max(52, n60.y - 95) / layout.totalHeight) * 100
+                    : null;
+                  const bansuriStats = progressService.current.getInstrumentStats('bansuri');
                   const all50Complete =
-                    sortedLessonNodes.length >= 50 &&
+                    sortedLessonNodes.slice(0, 50).length >= 50 &&
+                    sortedLessonNodes.slice(0, 50).every((n) => n.status === 'completed');
+                  const all60Complete =
+                    sortedLessonNodes.length >= 60 &&
                     sortedLessonNodes.every((n) => n.status === 'completed');
                   return (
                     <>
@@ -1271,11 +1301,54 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                             >
                               <span>🏆</span>
                               <span>
-                                Bansuri Mastery Laureate · 50/50 Complete ·{' '}
-                                {progressService.current.getInstrumentStats('bansuri').totalXp} XP
+                                Bansuri Mastery Laureate · 50/50 Complete · {bansuriStats.totalXp} XP
                               </span>
                             </div>
                           )}
+                        </div>
+                      )}
+                      {specTopPct !== null && (
+                        <div
+                          data-testid="bansuri-specialised-banner"
+                          style={{
+                            top: `${specTopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(42,14,96,0.97) 0%, rgba(124,58,237,0.95) 36%, rgba(244,96,123,0.94) 72%, rgba(246,215,129,0.96) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[19] w-[92%] max-w-[440px] px-5 py-3.5 rounded-3xl border-2 border-[#EDE9FE] text-center shadow-[0_0_44px_rgba(246,215,129,0.75),0_0_28px_rgba(124,58,237,0.7),0_16px_38px_rgba(20,8,48,0.75)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>🪷</span>
+                            <span>SPECIALISED MASTERY – Lessons 51–60</span>
+                            <span>✨</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-purple-100 mt-0.5 drop-shadow">
+                            ♪ Explore Rare Ragas, Classical Styles and Your Own Musical Identity ♫
+                          </p>
+                        </div>
+                      )}
+                      {all60Complete && summitCrownPct !== null && (
+                        <div
+                          data-testid="bansuri-grand-master-badge"
+                          style={{
+                            top: `${summitCrownPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(89,78,173,0.98) 0%, rgba(120,198,129,0.95) 48%, rgba(246,215,129,0.98) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[26] w-[92%] max-w-[440px] px-5 py-3 rounded-3xl border-2 border-white text-center shadow-[0_0_48px_rgba(246,215,129,0.9)] animate-pulse"
+                        >
+                          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-black text-white drop-shadow">
+                            <span>🏆</span>
+                            <span>Bansuri Grand Master Achievement</span>
+                            <span>👑</span>
+                          </div>
+                          <p className="text-[11px] font-extrabold text-[#1E104E] mt-0.5">
+                            60/60 Lessons Completed · {bansuriStats.totalXp} XP · Raga Repertoire Unlocked
+                          </p>
                         </div>
                       )}
                     </>

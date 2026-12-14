@@ -8,6 +8,7 @@ import {
   BANSURI_BEGINNER_LESSONS,
   BANSURI_INTERMEDIATE_LESSONS,
   BANSURI_MASTERY_LESSONS,
+  BANSURI_SPECIALISED_LESSONS,
   getBansuriBeginnerLesson,
 } from '../src/data/bansuriBeginnerLessons.ts';
 import { BANSURI_BAY_CONFIG } from '../src/data/kingdoms/bansuriBayData.ts';
@@ -68,12 +69,13 @@ test('Bansuri Beginner Lessons 4, 6, 7, and 9 use validated 6-hole fingerings in
   );
 });
 
-test('Bansuri Bay extends cleanly across all 50 lessons: Beginner 1-20, Intermediate 21-30, Advanced 31-40, Mastery 41-50', () => {
-  assert.equal(ALL_BANSURI_LESSONS.length, 50);
+test('Bansuri Bay extends cleanly across all 60 lessons: Beginner 1-20, Intermediate 21-30, Advanced 31-40, Mastery 41-50, Specialised Mastery 51-60', () => {
+  assert.equal(ALL_BANSURI_LESSONS.length, 60);
   assert.equal(BANSURI_INTERMEDIATE_LESSONS.length, 10);
   assert.equal(BANSURI_ADVANCED_LESSONS.length, 10);
   assert.equal(BANSURI_MASTERY_LESSONS.length, 10);
-  assert.equal(BANSURI_BAY_CONFIG.lessons.length, 50);
+  assert.equal(BANSURI_SPECIALISED_LESSONS.length, 10);
+  assert.equal(BANSURI_BAY_CONFIG.lessons.length, 60);
 
   assert.deepEqual(
     BANSURI_INTERMEDIATE_LESSONS.map((l) => l.title),
@@ -163,8 +165,42 @@ test('Bansuri Bay extends cleanly across all 50 lessons: Beginner 1-20, Intermed
     assert.ok(todi.targetSwaras.some((s) => s.swara === sw), `Todi must include ${sw}`);
   }
 
-  // Shuddha Ma preserves half-hole [0.5, 0, 0, 0, 0, 0] across Intermediate, Advanced & Mastery lessons
-  for (const num of [21, 23, 27, 29, 30, 31, 32, 37, 38, 40, 41, 45, 46, 47, 48, 49, 50]) {
+  assert.deepEqual(
+    BANSURI_SPECIALISED_LESSONS.map((l) => l.title),
+    [
+      'Raga Darbari Kanada',
+      'Raga Multani',
+      'Raga Puriya',
+      'Raga Shuddha Sarang',
+      'Raga Puriya Kalyan',
+      'Raga Asavari',
+      'Dhrupad and Dhamar',
+      'Thumri and Light Classical',
+      'Folk and Dhun',
+      'Building Your Repertoire',
+    ]
+  );
+
+  // Raga Darbari Kanada (51) & Raga Asavari (56) include komal Ga♭, Dha♭, Ni♭
+  for (const num of [51, 56]) {
+    const rag = getBansuriBeginnerLesson(num);
+    for (const sw of ['Ga♭', 'Dha♭', 'Ni♭']) {
+      assert.ok(rag.targetSwaras.some((s) => s.swara === sw), `Lesson ${num} must include ${sw}`);
+    }
+  }
+
+  // Raga Multani (52) includes Tivra Ma♯ & komal Ga♭
+  const multani = getBansuriBeginnerLesson(52);
+  assert.ok(multani.targetSwaras.some((s) => s.swara === 'Ma♯'));
+  assert.ok(multani.targetSwaras.some((s) => s.swara === 'Ga♭'));
+
+  // Raga Puriya (53) includes komal Re♭ & Tivra Ma♯
+  const puriya = getBansuriBeginnerLesson(53);
+  assert.ok(puriya.targetSwaras.some((s) => s.swara === 'Re♭'));
+  assert.ok(puriya.targetSwaras.some((s) => s.swara === 'Ma♯'));
+
+  // Shuddha Ma preserves half-hole [0.5, 0, 0, 0, 0, 0] across all stages
+  for (const num of [21, 23, 27, 29, 30, 31, 32, 37, 38, 40, 41, 45, 46, 47, 48, 49, 50, 51, 54, 56, 57, 58, 60]) {
     const les = getBansuriBeginnerLesson(num);
     const ma = les.targetSwaras.find((s) => s.swara === 'Ma');
     assert.ok(ma, `Lesson ${num} must preserve Shuddha Ma`);
