@@ -1286,12 +1286,16 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   const n21 = sortedLessonNodes.find((n) => n.lessonNumber === 21);
                   const n30 = sortedLessonNodes.find((n) => n.lessonNumber === 30);
                   const n31 = sortedLessonNodes.find((n) => n.lessonNumber === 31);
+                  const n40 = sortedLessonNodes.find((n) => n.lessonNumber === 40);
                   const beginnerTopPct =
                     n10 && n11 ? ((n10.y + n11.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage2TopPct =
                     n20 && n21 ? ((n20.y + n21.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage3TopPct =
                     n30 && n31 ? ((n30.y + n31.y) / 2 / layout.totalHeight) * 100 : null;
+                  const stage4TopPct = n40
+                    ? (Math.max(40, n40.y - 46) / layout.totalHeight) * 100
+                    : null;
                   return (
                     <>
                       {beginnerTopPct !== null && (
@@ -1354,6 +1358,27 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                           </div>
                           <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
                             Inversions, Voice Leading, Arpeggios, 7th Chords, Pedal &amp; Dynamics
+                          </p>
+                        </div>
+                      )}
+                      {stage4TopPct !== null && (
+                        <div
+                          data-testid="piano-early-advanced-banner"
+                          style={{
+                            top: `${stage4TopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(89,78,173,0.95) 0%, rgba(244,96,123,0.92) 52%, rgba(246,215,129,0.94) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[360px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_24px_rgba(246,215,129,0.55),0_10px_24px_rgba(32,12,68,0.55)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>👑</span>
+                            <span>EARLY ADVANCED PIANO – Lessons 31–40</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                            Dim/Aug/Sus, 6th/9th, Minor, Modes, Blues, Shells &amp; Soloing
                           </p>
                         </div>
                       )}

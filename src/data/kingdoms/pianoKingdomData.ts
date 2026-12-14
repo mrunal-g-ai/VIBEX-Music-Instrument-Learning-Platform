@@ -143,14 +143,27 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       regionNumber: 9,
       id: 'piano_region_9',
       name: 'Royal Concert Conservatory',
-      subtitle: 'Jazz Voicings, Sight-Reading & Grand Recital',
-      description: 'Master seventh-chord comping, fluent sight-reading across key signatures, stage memory, and the Final Piano Mastery Assessment.',
+      subtitle: 'Extensions, Minor Scales & Modes',
+      description: 'Master suspended chords, sixth/ninth extensions, natural & harmonic minor scales, and all seven modes.',
       icon: '🎼',
       accentColor: '#F9C30C',
-      bossTitle: 'Grand Kingdom Laureate: Final Piano Mastery Recital',
-      bossSkill: 'Complete Concert Artistry, Sight-Reading & Repertoire Mastery',
-      targetY: 360,
+      bossTitle: 'Modal Scholar: Scales, Extensions & Modal Mastery',
+      bossSkill: 'Fluent Minor Scales, Suspended Voicings & Modal Color',
+      targetY: 520,
       lessonIds: ['pk_33', 'pk_34', 'pk_35', 'pk_36'],
+    },
+    {
+      regionNumber: 10,
+      id: 'piano_region_10',
+      name: 'Grand Recital Hall',
+      subtitle: 'Improvisation, Shell Voicings & Concert Technique',
+      description: 'Combine pentatonic & blues phrasing, chord-tone soloing, shell voicings, sustain pedal & expressive performance.',
+      icon: '👑',
+      accentColor: '#DE85B9',
+      bossTitle: 'Grand Kingdom Laureate: Advanced Piano Technique Showcase',
+      bossSkill: 'Complete Harmonic Improvisation, Shell Voicings & Expressive Performance',
+      targetY: 200,
+      lessonIds: ['pk_37', 'pk_38', 'pk_39', 'pk_40'],
     },
   ],
   lessons: [
@@ -1750,48 +1763,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Syncopation, Dotted Rhythms & 3-Against-2 Polyrhythm Coordination',
-      subtitle: 'Off-Beat Accents, Ties Across Barlines & Cross-Rhythm Mastery',
-      durationMinutes: 20,
-      xpReward: 185,
+      title: 'Diminished Chords',
+      subtitle: 'Cdim (C–E♭–G♭) & Cdim7 (C–E♭–G♭–A) Passing Resolutions',
+      durationMinutes: 18,
+      xpReward: 620,
       isBoss: false,
-      concept: 'Syncopated off-beat ties and composite 6-subdivision 3-against-2 polyrhythm',
+      concept: 'Two stacked minor thirds create harmonic tension resolving smoothly to C major or D minor',
       mentorDialogue:
-        'Ready for true brain-hand independence? "Nice cup of tea" unlocks 3-against-2 polyrhythms like magic!',
-      practiceTarget: 'Syncopated melody drill and hands-together 3-against-2 polyrhythm cycles',
-      targetBpm: 76,
+        'Diminished chords add dramatic suspense before stepping naturally into a stable home chord!',
+      practiceTarget: 'Play Cdim and Cdim7 and resolve cleanly to C major or D minor',
+      targetBpm: 72,
       passingAccuracy: 82,
       pedagogy: {
         learningObjective:
-          'Execute tied off-beat syncopations accurately and coordinate 3-against-2 polyrhythms (triplets in one hand against duplet eighths in the other) fluently.',
+          'Play Cdim (C–E♭–G♭) and Cdim7 (C–E♭–G♭–A) cleanly and resolve both into C major or D minor.',
         stepByStepExplanation: [
-          'Anchor syncopation by keeping a rock-solid left-hand downbeat pulse while the right hand attacks on the "and" of beat 2 and ties across beat 3.',
-          'Decode 3-against-2 mathematically on a 6-pulse grid: Both hands land on 1, RH hits 3, LH hits 4, RH hits 5 ("TO-geth-er | right | left | right" — "Nice cup of tea").',
-          'Tap the composite rhythm on your knees first ("Both - R - L - R") until it swings smoothly, then invert the hands ("Both - L - R - L").',
-          'Transfer the 3-against-2 rhythm to melodic notes (RH C-D-E triplet over LH C-G eighth-note duplet) keeping both lines musical and unhurried.',
+          'Stack minor thirds: Cdim = C–E♭–G♭.',
+          'Add A (B♭♭) above G♭ for Cdim7: C–E♭–G♭–A.',
+          'Hear how the inner dissonances relax smoothly into C major or D minor.',
+          'Practise slowly hands separately before combining.',
         ],
         instrumentDemonstration:
-          'Vibe plays a jazzy syncopated phrase followed by a visual 6-slot polyrhythm wheel demonstrating RH triplets against LH duplets.',
+          'Vibe performs Cdim → Cdim7 → C major and Cdim7 → D minor.',
         practicalExercise:
-          'Perform 4 bars of syncopated tied rhythms in 4/4, followed by 4 unbroken bars of 3-against-2 polyrhythm (RH triplets C-D-E-F-G-F over LH steady eighths C3-G3) at 76 BPM.',
+          'Play Cdim, Cdim7, and their resolutions in both right and left hands.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Pulling the steady left-hand duplet off-beat whenever the right hand plays a syncopated accent.',
-            correction: 'Practice speaking "1-and-2-and-3-and-4-and" aloud while keeping the left hand locked strictly to the numbered beats.',
-          },
-          {
-            mistake: 'Compressing the 3-against-2 polyrhythm into an uneven dotted rhythm ("1-2-3-pause").',
-            correction: 'Count all 6 equal micro-pulses (1-2-3-4-5-6) at slow tempo first so the middle R-L-R exchange stays symmetrically spaced.',
+            mistake: 'Striking natural E or G instead of E♭ and G♭.',
+            correction: 'Place fingers calmly over the black keys E♭ and G♭ before dropping the wrist.',
           },
         ],
         guidedPractice:
-          'Tap and then play Vibe’s 3-against-2 composite trainer starting at 56 BPM and stepping cleanly up to 76 BPM.',
+          'Cycle Cdim → Cdim7 → C and Cdim7 → Dm slowly.',
         independentPractice:
-          'Practice switching smoothly from 2-against-2 to 3-against-2 every two measures without letting the main quarter-note beat shift speed.',
+          'Listen closely to the subtle step-wise motion inside the resolution.',
         shortAssessment:
-          'Complete an 8-measure rhythmic mastery check combining off-beat syncopations and 4 bars of clean 3-against-2 polyrhythm.',
+          'Play both diminished chord types and resolve them cleanly.',
         completionCriteria:
-          'Achieve at least 82% rhythmic subdivision and bimanual independence accuracy at 76 BPM.',
+          'Complete Lesson 31 diminished chord drill accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1805,49 +1814,45 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Baroque Counterpoint & Two-Voice Independence (Bach Minuet Study)',
-      subtitle: 'Independent Melodic Lines, Articulation Contrast & Baroque Ornamentation',
-      durationMinutes: 22,
-      xpReward: 230,
+      title: 'Augmented Chords',
+      subtitle: 'C Augmented (C–E–G♯) Moving Smoothly to F Major or A Minor',
+      durationMinutes: 18,
+      xpReward: 640,
       isBoss: true,
-      bossTitle: 'Counterpoint Master: Baroque Two-Voice Independence',
-      concept: 'Two equally important polyphonic voices with independent phrasing and Baroque articulation',
+      bossTitle: 'Counterpoint Master: Passing & Altered Triads Challenge',
+      concept: 'Raising the 5th creates Caug (C–E–G♯), pulling naturally toward F major or A minor',
       mentorDialogue:
-        'Counterpoint Citadel Boss! In Bach’s world, the left hand is not an accompanist — both hands sing equal intertwining melodies!',
-      practiceTarget: '16-measure Bach Minuet in G Major study with independent articulation',
-      targetBpm: 92,
-      passingAccuracy: 88,
+        'Raise the 5th to G♯ and listen to the dreamy upward lift that resolves cleanly into F major or A minor!',
+      practiceTarget: 'Play C augmented and resolve cleanly to F major or A minor',
+      targetBpm: 72,
+      passingAccuracy: 85,
       pedagogy: {
         learningObjective:
-          'Perform a 16-measure Baroque Minuet in G Major (Petzold/Bach Notebook style) with genuinely independent melodic phrasing, contrasting legato/non-legato articulation, and clean voice clarity without heavy pedal.',
+          'Build C augmented (C–E–G♯) and voice-lead cleanly to F major (C–F–A) or A minor (C–E–A).',
         stepByStepExplanation: [
-          'Play each voice completely solo first as an expressive melody: notice how the left-hand bass climbs and answers the right-hand treble in contrary motion.',
-          'Apply authentic Baroque articulation: slur smooth stepwise eighth-note groups (legato) while playing wider quarter-note leaps gently detached (non-legato) for crystalline clarity.',
-          'Practice contrasting articulations simultaneously (RH legato eighth notes while LH plays crisp detached quarter notes, and vice versa).',
-          'Add a crisp, graceful Baroque mordent or ornament on the cadence without disturbing the poised 3/4 courtly dance pulse.',
+          'Start on C major: C–E–G.',
+          'Raise G to G♯ to create Caug (C–E–G♯).',
+          'Step G♯ smoothly up to A for F major or A minor.',
+          'Practise each hand separately first.',
         ],
         instrumentDemonstration:
-          'Vibe performs the 16-bar Minuet in G Major at 92 BPM with dry Baroque clarity, highlighting how the two voices weave in contrary motion.',
+          'Vibe performs C → Caug → F major and C → Caug → A minor.',
         practicalExercise:
-          'Counterpoint Master Study: Rehearse bars 1–8 and bars 9–16 hands separately with full articulation markings, then perform all 16 bars hands together at 92 BPM.',
+          'Play Caug and resolve into F major and A minor in RH and LH.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Using heavy sustain pedal to hide choppy fingerings, turning Baroque counterpoint into a muddy blur.',
-            correction: 'Play with zero sustain pedal so finger legato and clean lifted phrasing shine transparently.',
-          },
-          {
-            mistake: 'Making both hands articulate identically (staccato together when only one hand should detach).',
-            correction: 'Isolate one measure at 60 BPM, consciously holding the legato voice deep while bouncing the detached voice cleanly.',
+            mistake: 'Jumping the whole hand instead of moving only G → G♯ → A.',
+            correction: 'Keep C anchored calmly while upper fingers step half-steps.',
           },
         ],
         guidedPractice:
-          'Shadow Vibe’s dual-voice color tracker (blue soprano, gold bass) through the complete 16-bar Minuet at 80 BPM, then 92 BPM.',
+          'Follow C → Caug → F and C → Caug → Am at slow tempo.',
         independentPractice:
-          'Play the piece twice switching spotlight focus: once singing along with the right-hand soprano, and once singing along with the left-hand bass line.',
+          'Feel the gentle leading upward pull on G♯.',
         shortAssessment:
-          'Counterpoint Master Boss Check: Perform the complete 16-measure Bach Minuet study with crisp two-voice independence at 92 BPM.',
+          'Counterpoint Boss: Play Caug and resolve to F or Am.',
         completionCriteria:
-          'Pass the Counterpoint Master Boss with at least 88% pitch, articulation, and tempo accuracy at 92 BPM.',
+          'Complete Lesson 32 augmented chord resolution accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1861,48 +1866,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Seventh Chords, Pop/Jazz Comping & Melodic Improvisation',
-      subtitle: 'Maj7, Min7 & Dom7 Voicings Over a Classic ii–V–I Progression',
-      durationMinutes: 20,
-      xpReward: 190,
+      title: 'Suspended Chords',
+      subtitle: 'Csus2 (C–D–G) & Csus4 (C–F–G) Open Resolutions to C Major',
+      durationMinutes: 18,
+      xpReward: 650,
       isBoss: false,
-      concept: 'Four-note seventh chords, ii7–V7–Imaj7 voice leading, and pentatonic melodic improvisation',
+      concept: 'Replacing the 3rd with the 2nd (sus2) or 4th (sus4) creates open expectancy before resolving',
       mentorDialogue:
-        'Welcome to the Royal Conservatory! Add a single 7th note to a triad and watch classic harmony bloom into lush pop and jazz color!',
-      practiceTarget: 'Dm7–G7–Cmaj7 comping progression with improvised right-hand melody',
-      targetBpm: 86,
+        'Remove the 3rd for an open suspended shimmer, then let F glide gently back down onto E!',
+      practiceTarget: 'Play C–Csus4–C and Csus2–Csus4–C cleanly',
+      targetBpm: 72,
       passingAccuracy: 82,
       pedagogy: {
         learningObjective:
-          'Voice Major 7th (Cmaj7), Minor 7th (Dm7), and Dominant 7th (G7) chords smoothly through a ii–V–I progression and improvise tasteful right-hand melodies over comped harmony.',
+          'Play Csus2 (C–D–G) and Csus4 (C–F–G) cleanly and hear them resolve back to C major (C–E–G).',
         stepByStepExplanation: [
-          'Build the three essential seventh chords in C: Dm7 (D-F-A-C), G7 (G-B-D-F), and Cmaj7 (C-E-G-B), hearing the soulful pull of the 3rd and 7th guide tones.',
-          'Practice sleek guide-tone voice leading in the left hand: Dm7 (D-F-A-C) -> G7 (D-F-G-B, moving just two top notes down by half/whole step) -> Cmaj7 (C-E-G-B).',
-          'Add rhythmic comping grooves: strike chords on beat 1 and the syncopated "and" of beat 2 to create warm modern pop/jazz momentum.',
-          'Improvise 2-bar question-and-answer right-hand melodies using the C Major Pentatonic (C-D-E-G-A) and chord tones, leaving space to breathe between motifs.',
+          'Play Csus2 (C–D–G) by replacing E with D.',
+          'Play Csus4 (C–F–G) by replacing E with F.',
+          'Resolve F gently down to E (C → Csus4 → C).',
+          'Practise RH and LH separately.',
         ],
         instrumentDemonstration:
-          'Vibe comps a velvety Dm7–G7–Cmaj7–Am7 groove in the left hand while spinning a relaxed, swinging right-hand melodic solo.',
+          'Vibe demonstrates C → Csus4 → C and Csus2 → Csus4 → C.',
         practicalExercise:
-          'Loop 8 measures of Dm7 | G7 | Cmaj7 | Am7 at 86 BPM: play 4 bars focusing on tight left-hand comping voicings, then 4 bars adding improvised right-hand motifs.',
+          'Perform all three suspended resolution variants cleanly.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Playing nonstop random scale runs during improvisation with zero rhythmic motifs or rests.',
-            correction: 'Play a short 3-to-4-note melody, pause for 2 beats to let the harmony ring, then echo or answer your own idea.',
-          },
-          {
-            mistake: 'Voicing four-note seventh chords too low in the muddy bass octave below C3.',
-            correction: 'Keep dense 4-note voicings centered around C3–C4 (or split root in bass and 3rd/7th in middle register) for shimmering clarity.',
+            mistake: 'Playing both E and F simultaneously in a muddy cluster.',
+            correction: 'Lift E completely when sounding Csus4, then step cleanly back to E.',
           },
         ],
         guidedPractice:
-          'Trade 2-bar improvisational solos back and forth with Vibe over the live Dm7–G7–Cmaj7 backing rhythm at 86 BPM.',
+          'Hear how the suspended 4th resolves calmly onto the 3rd.',
         independentPractice:
-          'Transpose the ii7–V7–Imaj7 voice-leading progression into G Major (Am7–D7–Gmaj7) for 4 minutes to lock in harmonic muscle memory.',
+          'Keep outer notes C and G steady while shifting middle fingers.',
         shortAssessment:
-          'Perform 8 continuous bars of voice-led Dm7–G7–Cmaj7–Am7 comping paired with a rhythmically grounded improvised melody.',
+          'Perform Csus2 and Csus4 resolving cleanly to C major.',
         completionCriteria:
-          'Achieve at least 82% harmonic voicing accuracy and steady rhythmic comping at 86 BPM.',
+          'Complete Lesson 33 suspended chords exercise accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1916,48 +1917,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Fluent Sight-Reading Strategies & Key Signature Mastery',
-      subtitle: 'Pre-Scan Checklists, Pattern Chunking & Reading in G, F & D Major',
+      title: 'Sixth and Ninth Chords',
+      subtitle: 'Rich Harmonic Extensions: C6, Cmaj9, C9 & C6–Am7–Fmaj7–G9',
       durationMinutes: 20,
-      xpReward: 195,
+      xpReward: 670,
       isBoss: false,
-      concept: 'STARS pre-reading scan (Signature, Time, Accidentals, Rhythm, Shifts) and eyes-ahead fluency',
+      concept: 'Adding 6ths and 9ths enriches plain triads for warm, modern piano harmony',
       mentorDialogue:
-        'Great sight-readers do not read note by note — they spot chords, scales, and key signatures in instant chunks!',
-      practiceTarget: 'First-sight Grand Staff pieces in G Major (1#), F Major (1b), and D Major (2#)',
-      targetBpm: 76,
+        'Sixth chords bring classic warmth while ninth chords blossom like sunlit waves across the piano!',
+      practiceTarget: 'Play C6, Cmaj9, C9 and C6–Am7–Fmaj7–G9 cleanly',
+      targetBpm: 72,
       passingAccuracy: 84,
       pedagogy: {
         learningObjective:
-          'Apply a structured 20-second pre-scan protocol to sight-read unfamiliar two-hand Grand Staff excerpts fluently in G Major, F Major, and D Major without stopping.',
+          'Build C6 (C–E–G–A), Cmaj9 (C–E–G–B–D), and C9 (C–E–G–B♭–D) and transition cleanly through C6–Am7–Fmaj7–G9.',
         stepByStepExplanation: [
-          'Run the 20-second STARS Pre-Scan before touching the keys: Key Signature (F# in G, Bb in F, F#/C# in D), Time signature, Accidentals, hardest Rhythm bar, and Hand Shifts.',
-          'Chunk visual shapes instead of reading individual dots: recognize blocked triads, broken chord outlines, and 5-finger scale runs as single visual units.',
-          'Train "eyes-ahead reading": force your eyes to glance into the next measure while your hands finish the current bar.',
-          'Maintain strict forward pulse at a comfortable sight-reading tempo — if a note slips, keep moving cleanly to the next downbeat.',
+          'Add the 6th above C major for C6 (C–E–G–A).',
+          'Stack the 9th (D) over Cmaj7 for Cmaj9 (C–E–G–B–D).',
+          'Lower the 7th to B♭ for C9 (C–E–G–B♭–D).',
+          'Connect C6 → Am7 → Fmaj7 → G9 smoothly.',
         ],
         instrumentDemonstration:
-          'Vibe performs a live narrated 20-second scan of an unseen G Major piece, highlighting F# landmarks and chord blocks before sight-reading straight through.',
+          'Vibe performs C6 → Am7 → Fmaj7 → G9 followed by C6, Cmaj9, and C9 chord colors.',
         practicalExercise:
-          'Sight-read three progressive 8-measure excerpts in sequence: Excerpt A in G Major (F#), Excerpt B in F Major (Bb), and Excerpt C in D Major (F#, C#) at 76 BPM.',
+          'Practise the extended progression and color chords slowly.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Forgetting the key signature accidental (playing F natural in G Major or B natural in F Major) mid-piece.',
-            correction: 'Play the scale and tonic triad of the key once silently on the keys during your 20-second pre-scan to prime your fingers.',
-          },
-          {
-            mistake: 'Stopping and stuttering backwards whenever a single wrong note happens.',
-            correction: 'Treat sight-reading like accompanying a live vocalist — never break the barline pulse; prioritize rhythm and bass notes first.',
+            mistake: 'Tensing the palm when stretching 5-note ninth chords.',
+            correction: 'Keep wrists relaxed and let fingers settle gently across the keys.',
           },
         ],
         guidedPractice:
-          'Complete two timed 20-second scans with Vibe’s look-ahead spotlight cursor before sight-reading each 8-bar excerpt.',
+          'Compare C6, Cmaj9, and C9 harmonic resonance.',
         independentPractice:
-          'Sight-read one fresh 8-measure piece daily at 75% tempo without stopping, keeping your gaze fixed above the keyboard.',
+          'Keep inner chord tones balanced and even.',
         shortAssessment:
-          'First-sight performance of an unseen 12-measure Grand Staff piece in F Major or G Major at 76 BPM.',
+          'Perform C6–Am7–Fmaj7–G9 cleanly.',
         completionCriteria:
-          'Achieve at least 84% pitch, key-signature accidental, and uninterrupted pulse accuracy at 76 BPM.',
+          'Complete Lesson 34 extended chord drill accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1971,48 +1968,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Concert Repertoire Interpretation & Stage Memory Preparation',
-      subtitle: 'Structural Memory Anchors, Endurance Pacing & Artistry Polish',
-      durationMinutes: 22,
-      xpReward: 210,
+      title: 'Minor Scales',
+      subtitle: 'A Natural Minor vs A Harmonic Minor (Raised G♯) · RH, LH & Both',
+      durationMinutes: 20,
+      xpReward: 690,
       isBoss: false,
-      concept: 'Multi-layered memorization (harmonic, visual, aural, tactile) and concert architectural pacing',
+      concept: 'Natural minor lowers 3rd, 6th, 7th; harmonic minor raises 7th (G♯) for leading-tone pull',
       mentorDialogue:
-        'Muscle memory alone can slip under stage lights — let’s build rock-solid harmonic landmarks and expressive storytelling for your Grand Recital!',
-      practiceTarget: 'Full concert piece sectional runs, memory recovery drills, and complete dress rehearsal',
-      targetBpm: 84,
-      passingAccuracy: 86,
+        'Hear the shift from lyrical A Natural Minor to dramatic A Harmonic Minor by raising just one key: G♯!',
+      practiceTarget: 'Play A natural minor and A harmonic minor one octave RH, LH, and together',
+      targetBpm: 76,
+      passingAccuracy: 84,
       pedagogy: {
         learningObjective:
-          'Prepare a complete multi-section concert repertoire piece for stage performance using structural memory checkpoints, deliberate tempo architecture, and expressive interpretation.',
+          'Play A Natural Minor (A–B–C–D–E–F–G–A) and A Harmonic Minor (A–B–C–D–E–F–G♯–A) with smooth fingerings.',
         stepByStepExplanation: [
-          'Divide your recital piece into 4 clearly labeled structural landmarks (Section A Theme, Section B Development, Climax Peak, Coda Resolution).',
-          'Practice "cold-start memory checkpoints": begin cleanly from Landmark B, C, or D without playing from measure 1, ensuring instant recovery if a slip occurs onstage.',
-          'Map the overarching dynamic architecture so you save your truest fortissimo (ff) for the single highest structural climax rather than peaking too early.',
-          'Run a full simulation rehearsal: walk mentally to the bench, breathe calmly, count two silent bars, perform straight through, and hold the final resonance cleanly.',
+          'Right hand: 1–2–3 on A–B–C, thumb under to D, then 2–3–4–5 up to A.',
+          'Left hand: 5–4–3–2–1 on A–B–C–D–E, cross 3 over to F, finish 2–1 on G/G♯–A.',
+          'Raise G to G♯ in Harmonic Minor.',
+          'Combine smoothly in parallel thirds.',
         ],
         instrumentDemonstration:
-          'Vibe demonstrates cold-start landmark jumps and compares a flat mechanical run against an architecturally paced concert interpretation.',
+          'Vibe performs A Natural Minor and A Harmonic Minor hands separately and in parallel thirds.',
         practicalExercise:
-          'Execute cold starts from Landmarks B, C, and D cleanly, then run a complete uninterrupted dress rehearsal of the concert repertoire piece at 84 BPM.',
+          'Practice Natural and Harmonic Minor variants slowly before combining.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Relying solely on automatic finger habits so a single distraction forces restarting from bar 1.',
-            correction: 'Name the harmonic chord progression aloud at every landmark so your analytical and aural memory instantly rescue your fingers.',
-          },
-          {
-            mistake: 'Accelerating unconsciously through exciting loud passages and losing clarity in the climax.',
-            correction: 'Channel excitement into richer arm-weight tone depth rather than faster tempo; anchor your internal subdivision on every barline.',
+            mistake: 'Reaching abruptly for G♯ near the top of A Harmonic Minor.',
+            correction: 'Keep the hand relaxed slightly forward toward the black-key zone.',
           },
         ],
         guidedPractice:
-          'Run Vibe’s Stage Spotlight Drill: respond to randomized landmark jump cues before completing a full concert dress rehearsal.',
+          'Run both minor scale variants evenly.',
         independentPractice:
-          'Play the entire concert piece once at 70% slow-motion tempo from memory (the ultimate test of genuine deep memorization), then once at full concert tempo.',
+          'Listen closely to the wide step from F to G♯.',
         shortAssessment:
-          'Successfully execute 3 randomized landmark cold starts plus one uninterrupted concert-tempo rehearsal run.',
+          'Play A Natural Minor and A Harmonic Minor smoothly.',
         completionCriteria:
-          'Achieve at least 86% accuracy across landmark recovery and full-piece dress rehearsal at 84 BPM.',
+          'Complete Lesson 35 minor scales accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -2026,51 +2019,251 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Final Piano Mastery Assessment & Grand Kingdom Recital',
-      subtitle: 'Complete Concert Showcase Integrating Technique, Harmony, Counterpoint & Artistry',
-      durationMinutes: 28,
-      xpReward: 400,
+      title: 'Modes of the Major Scale',
+      subtitle: 'Ionian (C), Dorian (D), Phrygian, Lydian, Mixolydian, Aeolian & Locrian',
+      durationMinutes: 22,
+      xpReward: 710,
       isBoss: true,
-      isFinalPerformance: true,
-      bossTitle: 'Grand Kingdom Laureate: Final Piano Mastery Recital',
-      concept:
-        'Comprehensive piano artistry uniting scales, inversions, syncopated pedaling, counterpoint, sight-reading, and concert performance',
+      bossTitle: 'Modal Scholar: Modes of the Major Scale Showcase',
+      concept: 'Starting the major scale on each degree shifts tonal center and expressive mood',
       mentorDialogue:
-        'The Royal Concert Hall awaits! Step onto the stage and unleash everything you mastered from Middle C to concert artistry — become a Piano Kingdom Laureate!',
-      practiceTarget: 'Complete Final Piano Mastery Recital & Comprehensive Technique Evaluation',
-      targetBpm: 88,
-      passingAccuracy: 92,
+        'Same white keys, seven completely new moods! Compare bright C Ionian directly against soulful D Dorian!',
+      practiceTarget: 'Play C Ionian and D Dorian and contrast modal colors',
+      targetBpm: 76,
+      passingAccuracy: 85,
       pedagogy: {
         learningObjective:
-          'Demonstrate complete Piano Kingdom mastery across a multi-part final assessment combining harmonic minor/arpeggio technique, first-sight reading, and a full expressive concert recital performance.',
+          'Understand all seven modes of C major (Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, Locrian) and play C Ionian vs D Dorian fluently.',
         stepByStepExplanation: [
-          'Part 1 — Technical Command: Perform one crisp Harmonic Minor scale and two-octave arpeggio showcasing balanced hand dome, smooth thumb crossings, and even tone.',
-          'Part 2 — Sight-Reading & Harmony: Read an 8-measure Grand Staff excerpt with voice-led inversions cleanly on the first attempt without breaking pulse.',
-          'Part 3 — Grand Kingdom Concert Recital: Deliver your full multi-section recital piece integrating expressive Romantic voicing, syncopated damper pedaling, contrapuntal clarity, and dynamic storytelling.',
-          'Close the concert with poised final cadence resonance and a serene two-hand release as the Royal Conservatory celebrates your graduation.',
+          'C Ionian (C–C): bright standard major.',
+          'D Dorian (D–D): minor mood lifted by a raised natural 6th (B).',
+          'E Phrygian (dark Spanish color), F Lydian (dreamy raised 4th B), G Mixolydian (bluesy flat 7th F), A Aeolian (natural minor), B Locrian (unstable diminished).',
+          'Hear how different tonic anchors change every interval feel.',
         ],
         instrumentDemonstration:
-          'Vibe performs a celebratory conservatory showcase highlighting seamless transitions from Baroque clarity to Romantic pedaled sweep and final triumphant chords.',
+          'Vibe contrasts C Ionian, D Dorian, F Lydian, and G Mixolydian.',
         practicalExercise:
-          'Final Mastery Gauntlet: Complete all three assessment movements consecutively — Technical Warmup, Sight-Reading Check, and the Grand Kingdom Concert Recital at 88 BPM.',
+          'Play C Ionian, D Dorian, F Lydian, and G Mixolydian cleanly.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Holding breath and tightening shoulders during the final assessment run.',
-            correction: 'Exhale steadily at every phrase cadence and trust the slow, structured preparation you built across all 36 lessons.',
-          },
-          {
-            mistake: 'Rushing the final cadence or lifting the pedal prematurely before the final tonic chord blooms.',
-            correction: 'Hold the final tonic resonance for four generous beats, letting every overtone shimmer cleanly before releasing.',
+            mistake: 'Playing every mode with a C-centered feel instead of hearing the new resting tonic.',
+            correction: 'Pause slightly on the starting tonic note (e.g. D in Dorian) to ground your ear.',
           },
         ],
         guidedPractice:
-          'Complete a calm 2-minute pre-recital warmup with Vibe, then launch directly into the official Final Piano Mastery Assessment.',
+          'Contrast C Ionian and D Dorian calmly.',
         independentPractice:
-          'Celebrate your Piano Kingdom Laureate status by recording your recital performance and exploring new classical, film, and jazz repertoire using your 36-lesson toolkit.',
+          'Try improvising brief shapes inside D Dorian.',
         shortAssessment:
-          'Final Piano Mastery Assessment: Comprehensive evaluation of technical fluency, sight-reading accuracy, pedaling/voicing artistry, and uninterrupted recital delivery.',
+          'Modal Boss: Perform C Ionian and D Dorian cleanly.',
         completionCriteria:
-          'Earn Piano Kingdom Laureate certification by achieving at least 92% overall mastery across the final assessment at 88 BPM.',
+          'Complete Lesson 36 modes challenge accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_37',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 37,
+      regionNumber: 10,
+      regionName: 'Grand Recital Hall',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Pentatonic and Blues Scales',
+      subtitle: 'C Pentatonic (C–D–E–G–A) & C Blues (C–E♭–F–G♭–G–B♭)',
+      durationMinutes: 20,
+      xpReward: 730,
+      isBoss: false,
+      concept: 'Building rock, jazz, and blues phrasing over simple left-hand acoustic piano harmony',
+      mentorDialogue:
+        'Add the flat-5th blue note (G♭) between F and G and listen to the C blues scale spring to life over pure piano chords!',
+      practiceTarget: 'Play C Pentatonic & C Blues scales and improvise a short motif over LH piano harmony',
+      targetBpm: 76,
+      passingAccuracy: 82,
+      pedagogy: {
+        learningObjective:
+          'Play C major pentatonic and C blues scales cleanly and improvise expressive motifs over left-hand piano harmony.',
+        stepByStepExplanation: [
+          'C major pentatonic removes the 4th and 7th: C–D–E–G–A.',
+          'C blues scale: C–E♭–F–G♭–G–B♭–C.',
+          'Anchor left hand softly on C piano harmony while right hand plays blues phrases.',
+          'Leave natural rhythmic spaces between phrases.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs C blues scale and a short piano-only blues motif over C7 LH chord.',
+        practicalExercise:
+          'Play C Blues, C Pentatonic, and test the free blues improvisation variant.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Rushing past the G♭ passing blue note.',
+            correction: 'Slide smoothly through F → G♭ → G with relaxed wrist balance.',
+          },
+        ],
+        guidedPractice:
+          'Practise the C blues scale slowly with finger 4 → thumb onto G4.',
+        independentPractice:
+          'Create short 3-note call-and-response motifs.',
+        shortAssessment:
+          'Play the C blues scale and improvise cleanly over LH piano harmony.',
+        completionCriteria:
+          'Complete Lesson 37 pentatonic & blues soloing accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_38',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 38,
+      regionNumber: 10,
+      regionName: 'Grand Recital Hall',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Chord-Tone Soloing',
+      subtitle: 'Targeting Dm7, G7 & Cmaj7 Guide Tones on Every Bar Change',
+      durationMinutes: 20,
+      xpReward: 750,
+      isBoss: false,
+      concept: 'Landing deliberately on chord tones (3rds/7ths) at harmony changes makes lines sound intentional',
+      mentorDialogue:
+        'Target chord tones right when each harmony arrives — see how F in Dm7 becomes the 7th of G7 and steps straight into E of Cmaj7!',
+      practiceTarget: 'Target Dm7, G7, and Cmaj7 chord tones smoothly across ii–V–I',
+      targetBpm: 76,
+      passingAccuracy: 84,
+      pedagogy: {
+        learningObjective:
+          'Outline Dm7 (D–F–A–C), G7 (G–B–D–F), and Cmaj7 (C–E–G–B) melodically across a ii–V–I progression.',
+        stepByStepExplanation: [
+          'Identify chord tones for Dm7 (D–F–A–C), G7 (G–B–D–F), and Cmaj7 (C–E–G–B).',
+          'Land cleanly on a chord tone at beat 1 of each bar.',
+          'Link chord tones using smooth neighbor passing notes.',
+          'Listen to how clearly the harmony speaks even inside a single-note melody.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs the guided two-hand ii–V–I chord-tone line.',
+        practicalExercise:
+          'Complete both the two-hand chord-tone soloing line and right-hand arpeggio target line.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Guessing random notes across chord changes.',
+            correction: 'Aim specifically for 3rd or 7th guide tones on beat 1.',
+          },
+        ],
+        guidedPractice:
+          'Practise landing cleanly on F4 (Dm7), F4/B4 (G7), and E4 (Cmaj7).',
+        independentPractice:
+          'Trace the chord-tone resolution ear-first.',
+        shortAssessment:
+          'Perform a coherent ii–V–I chord-tone solo.',
+        completionCriteria:
+          'Complete Lesson 38 chord-tone soloing accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_39',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 39,
+      regionNumber: 10,
+      regionName: 'Grand Recital Hall',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Shell Voicings and Rootless Chords',
+      subtitle: 'Cmaj7 (C–B), G7 (G–F) & Dm7 Rootless (F–A–C–E) Piano Voicings',
+      durationMinutes: 20,
+      xpReward: 780,
+      isBoss: false,
+      concept: 'Stripping dense chords down to root+7th shells or 3rd–5th–7th–9th rootless voicings creates open clarity',
+      mentorDialogue:
+        'Keep only what defines the chord! Two-note shells and four-note rootless voicings unlock effortless space for your right hand!',
+      practiceTarget: 'Play ii–V–I shell voicings and rootless chords with right-hand lines',
+      targetBpm: 76,
+      passingAccuracy: 84,
+      pedagogy: {
+        learningObjective:
+          'Perform ii–V–I using LH shell voicings (Dm7 D–C, G7 G–F, Cmaj7 C–B) and rootless chords (F–A–C–E) beneath RH melodies.',
+        stepByStepExplanation: [
+          'Play shell voicings with left hand: Cmaj7 (C–B), G7 (G–F), Dm7 (D–C).',
+          'Play rootless Dm7 (F–A–C–E) moving cleanly to G13 (F–B–E) and Cmaj9 (E–G–B–D).',
+          'Keep left hand light so right-hand lines breathe cleanly.',
+          'Combine both hands smoothly.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs LH shells, rootless voicings, and two-hand ii–V–I melody.',
+        practicalExercise:
+          'Practise Left Hand Shells, Rootless Voicings, and Both Hands Together.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Playing heavy low roots alongside dense four-note voicings.',
+            correction: 'Trust shell & rootless clarity — less mud means richer tone.',
+          },
+        ],
+        guidedPractice:
+          'Cycle Dm7 → G7 → Cmaj7 shells slowly.',
+        independentPractice:
+          'Add simple rhythmic melody notes above LH shells.',
+        shortAssessment:
+          'Perform ii–V–I using shell voicings and right-hand lines.',
+        completionCriteria:
+          'Complete Lesson 39 shell & rootless voicings accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_40',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 40,
+      regionNumber: 10,
+      regionName: 'Grand Recital Hall',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Advanced Piano Technique and Expression',
+      subtitle: 'Complete Acoustic Showcase: Extensions, Diminished, Modes, Blues, Shells & Pedal',
+      durationMinutes: 25,
+      xpReward: 850,
+      isBoss: true,
+      isFinalPerformance: true,
+      bossTitle: 'Grand Kingdom Laureate: Advanced Piano Technique & Improvisation Showcase',
+      concept: 'Comprehensive acoustic mastery: altered/extended chords, modes, blues soloing, LH shells, pedal & dynamics',
+      mentorDialogue:
+        'Step into the Grand Recital Hall! Unite diminished/augmented tension, LH shells, blues/modal improvisation, sustain pedal, and expressive dynamics!',
+      practiceTarget: 'Complete multi-part acoustic piano exercise including improvisation & dynamic resolution',
+      targetBpm: 78,
+      passingAccuracy: 90,
+      pedagogy: {
+        learningObjective:
+          'Perform a complete structured acoustic piano piece combining extended harmony, LH shells, modal/blues soloing, clean sustain pedal, and dynamics.',
+        stepByStepExplanation: [
+          'Introduction: Establish C6 and Cdim7 harmonic color softly with clean pedal.',
+          'Development: Combine LH shells with Dm7, Caug, G9, and D Dorian/C Blues solo lines.',
+          'Improvisation: Play at least 8 bars/phrases smoothly using chord tones & C blues notes.',
+          'Closing Cadence: Taper dynamically onto a resonant Cmaj9 with clean final pedal clear.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs both the structured harmonic showcase and free blues/modal improvisation section on acoustic piano.',
+        practicalExercise:
+          'Complete Part I (Intro, Harmonic Development & Cadence) and Part II (Blues & Modal Solo Improvisation).',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Forgetting to clear sustain pedal across diminished and altered chord transitions.',
+            correction: 'Lift and re-press the damper pedal cleanly at every harmonic resolution.',
+          },
+        ],
+        guidedPractice:
+          'Practise Part I and Part II calmly with dynamics and pedal.',
+        independentPractice:
+          'Perform straight through without stopping from Intro to final Cmaj9 cadence.',
+        shortAssessment:
+          'Piano Kingdom Finale: Perform the complete advanced technique & improvisation piece cleanly.',
+        completionCriteria:
+          'Complete Lesson 40 showcase accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -2120,7 +2313,12 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
     33: { x: 455, y: 520, landmarkNear: 'conservatoryColonnade' },
     34: { x: 350, y: 410 },
     35: { x: 225, y: 300 },
-    36: { x: 300, y: 190, isBoss: true, landmarkNear: 'royalConcertHall' },
+    36: { x: 300, y: 190, isBoss: true, landmarkNear: 'conservatoryColonnade' },
+    // Region 10 · Grand Recital Hall (Act IV)
+    37: { x: 430, y: 155 },
+    38: { x: 445, y: 120 },
+    39: { x: 320, y: 90 },
+    40: { x: 250, y: 60, isBoss: true, landmarkNear: 'royalConcertHall' },
   },
   nodeStyle: {
     shape: 'piano_key',

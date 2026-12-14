@@ -106,10 +106,14 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
               ? step.displayPitch
               : p.replace('#', '♯');
           const finger =
-            pitches.length === 4
+            pitches.length === 5
+              ? (step.hand === 'LH' ? [5, 4, 3, 2, 1] : [1, 2, 3, 4, 5])[idx] ?? step.finger
+              : pitches.length === 4
               ? (step.hand === 'LH' ? [5, 3, 2, 1] : [1, 2, 3, 5])[idx] ?? step.finger
               : pitches.length === 3
               ? (step.hand === 'LH' ? (lesson.lessonNumber === 9 ? [5, 3, 2] : [5, 3, 1]) : [1, 3, 5])[idx] ?? step.finger
+              : pitches.length === 2
+              ? (step.hand === 'LH' ? [5, 1] : [1, 5])[idx] ?? step.finger
               : step.finger;
           list.push({ pitch: p, displayPitch, hand: step.hand, finger });
         }
@@ -148,12 +152,16 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       const matchStep = activeSequence.find((s) => s.pitch === p) || targetStep;
       const chordLen = targetStep.chordNotes?.length ?? 0;
       const fingerForNote =
-        chordLen === 4
+        chordLen === 5
+          ? (matchStep.hand === 'LH' ? [5, 4, 3, 2, 1] : [1, 2, 3, 4, 5])[i] ?? matchStep.finger
+          : chordLen === 4
           ? (matchStep.hand === 'LH' ? [5, 3, 2, 1] : [1, 2, 3, 5])[i] ?? matchStep.finger
           : chordLen === 3
           ? matchStep.hand === 'LH'
             ? (lesson.lessonNumber === 9 ? [5, 3, 2] : [5, 3, 1])[i] ?? matchStep.finger
             : [1, 3, 5][i] ?? matchStep.finger
+          : chordLen === 2
+          ? (matchStep.hand === 'LH' ? [5, 1] : [1, 5])[i] ?? matchStep.finger
           : matchStep.finger;
 
       map.set(p, {
@@ -333,21 +341,26 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 
     if (practicalDone) return;
 
-    if (activeVariant?.freePentatonic) {
-      const pentatonicNotes = new Set(['C4', 'D4', 'E4', 'G4', 'A4']);
-      if (pentatonicNotes.has(note)) {
+    if (activeVariant?.freePentatonic || (activeVariant?.freeNotes && activeVariant.freeNotes.length > 0)) {
+      const allowedSet = new Set(
+        activeVariant.freeNotes && activeVariant.freeNotes.length > 0
+          ? activeVariant.freeNotes
+          : ['C4', 'D4', 'E4', 'G4', 'A4']
+      );
+      const targetTaps = activeVariant.requiredTapCount ?? 8;
+      if (allowedSet.has(note)) {
         flashKeyFeedback('correct', note);
         const nextCount = improvCount + 1;
         setImprovCount(nextCount);
-        if (nextCount >= 8) {
+        if (nextCount >= targetTaps) {
           setPracticalDone(true);
           showToast('Great playing!', 'success');
         } else {
-          showToast(`Nice! (${nextCount}/8 notes)`, 'success');
+          showToast(`Nice! (${nextCount}/${targetTaps} notes)`, 'success');
         }
       } else {
         flashKeyFeedback('incorrect', note);
-        showToast('Use C, D, E, G, or A.', 'correction');
+        showToast('Try a note inside the scale.', 'correction');
       }
       return;
     }

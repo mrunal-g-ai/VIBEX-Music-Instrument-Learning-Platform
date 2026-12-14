@@ -509,5 +509,184 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
     );
   }
 
+  if (lesson.visualFocus === 'diminished_chords') {
+    return (
+      <div
+        data-testid="piano-visual-diminished"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Cdim: C–E♭–G♭
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          Cdim7: C–E♭–G♭–A
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#78C681]/20 border border-[#78C681]/60 text-[#BBF7D0]">
+          Resolves → C Major / D Minor
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'augmented_chords') {
+    return (
+      <div
+        data-testid="piano-visual-augmented"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Caug: C–E–G♯
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          G♯ resolves ↑ to A (F Major or A Minor)
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'suspended_chords') {
+    return (
+      <div
+        data-testid="piano-visual-suspended"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Csus2: C–D–G
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          Csus4: C–F–G
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#78C681]/20 border border-[#78C681]/60 text-[#BBF7D0]">
+          Resolves → C (C–E–G)
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'sixth_ninth_chords') {
+    return (
+      <div
+        data-testid="piano-visual-extensions"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          C6: C–E–G–A
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Cmaj9: C–E–G–B–D
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          C9: C–E–G–B♭–D
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'minor_scales') {
+    return (
+      <div
+        data-testid="piano-visual-minor-scales"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          A Natural: A–B–C–D–E–F–G–A
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          A Harmonic: Raised 7th G♯
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'major_modes') {
+    return (
+      <div
+        data-testid="piano-visual-modes"
+        className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-black"
+      >
+        {[
+          'C Ionian (Bright)',
+          'D Dorian (Minor+6)',
+          'E Phrygian (Dark)',
+          'F Lydian (Dreamy+4)',
+          'G Mixolydian (Bluesy)',
+          'A Aeolian (Minor)',
+          'B Locrian (Dim.)',
+        ].map((m) => (
+          <span
+            key={m}
+            className="px-2 py-0.5 rounded-full bg-[#1A1044]/85 border border-[#A48BFF]/40 text-purple-100"
+          >
+            {m}
+          </span>
+        ))}
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'pentatonic_blues') {
+    return (
+      <div
+        data-testid="piano-visual-blues"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          C Pentatonic: C–D–E–G–A
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          C Blues: C–E♭–F–G♭–G–B♭
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'chord_tone_soloing') {
+    return (
+      <div
+        data-testid="piano-visual-chord-tones"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Dm7: D–F–A–C
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          G7: G–B–D–F
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#78C681]/20 border border-[#78C681]/60 text-[#BBF7D0]">
+          Cmaj7: C–E–G–B
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'shell_rootless_voicings') {
+    return (
+      <div
+        data-testid="piano-visual-shells"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Cmaj7 Shell: C–B · G7 Shell: G–F
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Dm7 Rootless: F–A–C–E
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'advanced_technique') {
+    return (
+      <div
+        data-testid="piano-visual-advanced"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#C4B5FD]/45 text-purple-100">
+          Intro → Development → 8-Bar Improv → Shell Cadence · Pedal &amp; Dynamics
+        </span>
+      </div>
+    );
+  }
+
   return null;
 };

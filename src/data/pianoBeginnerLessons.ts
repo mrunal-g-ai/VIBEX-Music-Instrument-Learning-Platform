@@ -26,6 +26,8 @@ export interface PianoPracticeVariant {
   label: string;
   hand: 'RH' | 'LH' | 'BOTH';
   freePentatonic?: boolean;
+  freeNotes?: string[];
+  requiredTapCount?: number;
   steps: PianoKeyNoteStep[];
 }
 
@@ -59,7 +61,17 @@ export type PianoVisualFocus =
   | 'sustain_pedal'
   | 'dynamics_expression'
   | 'ear_improvisation'
-  | 'intermediate_technique';
+  | 'intermediate_technique'
+  | 'diminished_chords'
+  | 'augmented_chords'
+  | 'suspended_chords'
+  | 'sixth_ninth_chords'
+  | 'minor_scales'
+  | 'major_modes'
+  | 'pentatonic_blues'
+  | 'chord_tone_soloing'
+  | 'shell_rootless_voicings'
+  | 'advanced_technique';
 
 export interface PianoBeginnerLesson {
   lessonNumber: number;
@@ -1235,6 +1247,567 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       step('E4', 'RH', 3, 1, 'Taper (dim.)', undefined, undefined, 'E4', 0.48),
       step('D4', 'RH', 2, 1, 'Cadence Approach', undefined, undefined, 'D4', 0.36),
       step('C4', 'BOTH', 1, 2, 'Resolved C + Pedal', ['C3', 'E3', 'G3', 'C4'], undefined, 'C Resolved (p)', 0.3),
+    ],
+  },
+  // =========================================================================
+  // LESSONS 31–40 · EARLY ADVANCED HARMONY, MODES & IMPROVISATION
+  // =========================================================================
+  {
+    lessonNumber: 31,
+    lessonId: 'pk_31',
+    shortTitle: 'Diminished Chords',
+    title: 'Diminished Chords',
+    xpReward: 620,
+    mainObjective: 'Play Cdim (C–E♭–G♭) and Cdim7 (C–E♭–G♭–A) and resolve cleanly to C major or D minor.',
+    shortInstruction: 'Cdim: C–E♭–G♭ · Cdim7: C–E♭–G♭–A. Hear how tense diminished passing chords resolve smoothly!',
+    visualFocus: 'diminished_chords',
+    practiceSequence: [
+      step('C4', 'RH', 1, 2, 'Cdim (C–E♭–G♭)', ['C4', 'D#4', 'F#4'], undefined, 'Cdim'),
+      step('C4', 'RH', 1, 2, 'Cdim7 (C–E♭–G♭–A)', ['C4', 'D#4', 'F#4', 'A4'], undefined, 'Cdim7'),
+      step('C4', 'RH', 1, 2, 'C Major Resolution', ['C4', 'E4', 'G4'], undefined, 'C Major'),
+    ],
+    variants: [
+      {
+        id: 'l31_rh_cmaj',
+        label: 'Right Hand: Cdim → Cdim7 → C Major',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'D#4', 'F#4'], undefined, 'Cdim'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'D#4', 'F#4', 'A4'], undefined, 'Cdim7'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4'], undefined, 'C Major'),
+        ],
+      },
+      {
+        id: 'l31_rh_dm',
+        label: 'Right Hand: Cdim7 → D Minor Resolution',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'D#4', 'F#4', 'A4'], undefined, 'Cdim7'),
+          step('D4', 'RH', 1, 2, undefined, ['D4', 'F4', 'A4'], 'Lower tones step smoothly into Dm', 'D Minor'),
+        ],
+      },
+      {
+        id: 'l31_lh',
+        label: 'Left Hand: Cdim7 → Dm',
+        hand: 'LH',
+        steps: [
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'D#3', 'F#3', 'A3'], undefined, 'Cdim7'),
+          step('D3', 'LH', 5, 2, undefined, ['D3', 'F3', 'A3'], undefined, 'D Minor'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 32,
+    lessonId: 'pk_32',
+    shortTitle: 'Augmented Chords',
+    title: 'Augmented Chords',
+    xpReward: 640,
+    mainObjective: 'Play C augmented (C–E–G♯) and resolve smoothly to F major or A minor.',
+    shortInstruction: 'Raise the 5th a half step: Caug = C–E–G♯ · Resolve G♯ up to A on F major or A minor!',
+    visualFocus: 'augmented_chords',
+    practiceSequence: [
+      step('C4', 'RH', 1, 2, 'C Major', ['C4', 'E4', 'G4'], undefined, 'C Major'),
+      step('C4', 'RH', 1, 2, 'Caug (C–E–G♯)', ['C4', 'E4', 'G#4'], undefined, 'Caug'),
+      step('C4', 'RH', 1, 2, 'F Major (Inv)', ['C4', 'F4', 'A4'], 'G♯ rises smoothly to A; E steps to F', 'F Major'),
+    ],
+    variants: [
+      {
+        id: 'l32_f',
+        label: 'Right Hand: C → Caug → F Major',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4'], undefined, 'C'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G#4'], undefined, 'Caug'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'F4', 'A4'], undefined, 'F Major'),
+        ],
+      },
+      {
+        id: 'l32_am',
+        label: 'Right Hand: C → Caug → A Minor',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4'], undefined, 'C'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G#4'], undefined, 'Caug'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'A4'], undefined, 'A Minor'),
+        ],
+      },
+      {
+        id: 'l32_lh',
+        label: 'Left Hand: C → Caug → Am',
+        hand: 'LH',
+        steps: [
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'G3'], undefined, 'C'),
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'G#3'], undefined, 'Caug'),
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'A3'], undefined, 'Am'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 33,
+    lessonId: 'pk_33',
+    shortTitle: 'Suspended Chords',
+    title: 'Suspended Chords',
+    xpReward: 650,
+    mainObjective: 'Play Csus2 and Csus4 and resolve cleanly back to C major.',
+    shortInstruction: 'Replace the 3rd with 2nd or 4th: Csus2 (C–D–G) · Csus4 (C–F–G). Practise C – Csus4 – C!',
+    visualFocus: 'suspended_chords',
+    practiceSequence: [
+      step('C4', 'RH', 1, 2, 'C Major', ['C4', 'E4', 'G4'], undefined, 'C'),
+      step('C4', 'RH', 1, 2, 'Csus4 (C–F–G)', ['C4', 'F4', 'G4'], undefined, 'Csus4'),
+      step('C4', 'RH', 1, 2, 'C Major (Resolved)', ['C4', 'E4', 'G4'], undefined, 'C'),
+    ],
+    variants: [
+      {
+        id: 'l33_sus4',
+        label: 'Right Hand: C → Csus4 → C',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4'], undefined, 'C'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'F4', 'G4'], undefined, 'Csus4'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4'], undefined, 'C'),
+        ],
+      },
+      {
+        id: 'l33_sus2',
+        label: 'Right Hand: Csus2 → Csus4 → C',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'D4', 'G4'], undefined, 'Csus2'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'F4', 'G4'], undefined, 'Csus4'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4'], undefined, 'C'),
+        ],
+      },
+      {
+        id: 'l33_lh',
+        label: 'Left Hand: C3 → C3sus4 → C3',
+        hand: 'LH',
+        steps: [
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'G3'], undefined, 'C'),
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'F3', 'G3'], undefined, 'Csus4'),
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'G3'], undefined, 'C'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 34,
+    lessonId: 'pk_34',
+    shortTitle: '6th & 9th Chords',
+    title: 'Sixth and Ninth Chords',
+    xpReward: 670,
+    mainObjective: 'Play C6, Cmaj9, C9 and an extended C6 → Am7 → Fmaj7 → G9 progression cleanly.',
+    shortInstruction: 'C6 (C–E–G–A) · Cmaj9 (C–E–G–B–D) · C9 (C–E–G–B♭–D). Rich extended piano harmony!',
+    visualFocus: 'sixth_ninth_chords',
+    practiceSequence: [
+      step('C4', 'RH', 1, 2, 'C6 (C–E–G–A)', ['C4', 'E4', 'G4', 'A4'], undefined, 'C6'),
+      step('A3', 'RH', 1, 2, 'Am7 (A–C–E–G)', ['A3', 'C4', 'E4', 'G4'], undefined, 'Am7'),
+      step('F3', 'RH', 1, 2, 'Fmaj7 (F–A–C–E)', ['F3', 'A3', 'C4', 'E4'], undefined, 'Fmaj7'),
+      step('G3', 'RH', 1, 2, 'G9 (G–B–D–F–A)', ['G3', 'B3', 'D4', 'F4', 'A4'], undefined, 'G9'),
+    ],
+    variants: [
+      {
+        id: 'l34_prog',
+        label: 'Progression: C6 → Am7 → Fmaj7 → G9',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4', 'A4'], undefined, 'C6'),
+          step('A3', 'RH', 1, 2, undefined, ['A3', 'C4', 'E4', 'G4'], undefined, 'Am7'),
+          step('F3', 'RH', 1, 2, undefined, ['F3', 'A3', 'C4', 'E4'], undefined, 'Fmaj7'),
+          step('G3', 'RH', 1, 2, undefined, ['G3', 'B3', 'D4', 'F4', 'A4'], undefined, 'G9'),
+        ],
+      },
+      {
+        id: 'l34_colors',
+        label: 'Extension Colors: C6 · Cmaj9 · C9',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4', 'A4'], undefined, 'C6'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4', 'B4', 'D5'], undefined, 'Cmaj9'),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4', 'A#4', 'D5'], undefined, 'C9'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 35,
+    lessonId: 'pk_35',
+    shortTitle: 'Minor Scales',
+    title: 'Minor Scales',
+    xpReward: 690,
+    mainObjective: 'Play A natural minor and A harmonic minor one octave, hands separately and together.',
+    shortInstruction: 'A Natural Minor: A–B–C–D–E–F–G–A · A Harmonic Minor raises the 7th: G♯.',
+    visualFocus: 'minor_scales',
+    practiceSequence: [
+      step('A3', 'RH', 1),
+      step('B3', 'RH', 2),
+      step('C4', 'RH', 3),
+      step('D4', 'RH', 1, 1, undefined, undefined, 'Thumb tucks under finger 3 onto D4'),
+      step('E4', 'RH', 2),
+      step('F4', 'RH', 3),
+      step('G4', 'RH', 4),
+      step('A4', 'RH', 5, 2),
+    ],
+    variants: [
+      {
+        id: 'l35_nat_rh',
+        label: 'Right Hand: A Natural Minor (1–2–3–1–2–3–4–5)',
+        hand: 'RH',
+        steps: [
+          step('A3', 'RH', 1),
+          step('B3', 'RH', 2),
+          step('C4', 'RH', 3),
+          step('D4', 'RH', 1, 1, undefined, undefined, 'Thumb tucks under finger 3 onto D4'),
+          step('E4', 'RH', 2),
+          step('F4', 'RH', 3),
+          step('G4', 'RH', 4),
+          step('A4', 'RH', 5, 2),
+        ],
+      },
+      {
+        id: 'l35_harm_rh',
+        label: 'Right Hand: A Harmonic Minor (Raised G♯)',
+        hand: 'RH',
+        steps: [
+          step('A3', 'RH', 1),
+          step('B3', 'RH', 2),
+          step('C4', 'RH', 3),
+          step('D4', 'RH', 1, 1, undefined, undefined, 'Thumb tucks under finger 3 onto D4'),
+          step('E4', 'RH', 2),
+          step('F4', 'RH', 3),
+          step('G#4', 'RH', 4, 1, undefined, undefined, undefined, 'G♯4'),
+          step('A4', 'RH', 5, 2),
+        ],
+      },
+      {
+        id: 'l35_harm_lh',
+        label: 'Left Hand: A Harmonic Minor (5–4–3–2–1–3–2–1)',
+        hand: 'LH',
+        steps: [
+          step('A3', 'LH', 5),
+          step('B3', 'LH', 4),
+          step('C4', 'LH', 3),
+          step('D4', 'LH', 2),
+          step('E4', 'LH', 1),
+          step('F4', 'LH', 3, 1, undefined, undefined, 'Cross finger 3 smoothly over thumb onto F4'),
+          step('G#4', 'LH', 2, 1, undefined, undefined, undefined, 'G♯4'),
+          step('A4', 'LH', 1, 2),
+        ],
+      },
+      {
+        id: 'l35_both',
+        label: 'Both Hands Parallel 3rds: A Harmonic Minor',
+        hand: 'BOTH',
+        steps: [
+          step('C4', 'BOTH', 1, 1, undefined, ['A3', 'C4']),
+          step('D4', 'BOTH', 2, 1, undefined, ['B3', 'D4']),
+          step('E4', 'BOTH', 3, 1, undefined, ['C4', 'E4']),
+          step('F4', 'BOTH', 4, 1, undefined, ['D4', 'F4']),
+          step('G#4', 'BOTH', 3, 1, undefined, ['E4', 'G#4'], undefined, 'E4+G♯4'),
+          step('A4', 'BOTH', 4, 2, undefined, ['A3', 'A4']),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 36,
+    lessonId: 'pk_36',
+    shortTitle: 'Major Modes',
+    title: 'Modes of the Major Scale',
+    xpReward: 710,
+    mainObjective: 'Play C Ionian and D Dorian and recognize all seven modal characters.',
+    shortInstruction: 'Start C major from any degree: C Ionian (bright) · D Dorian (minor + natural 6th) · E Phrygian · F Lydian · G Mixolydian · A Aeolian · B Locrian.',
+    visualFocus: 'major_modes',
+    practiceSequence: [
+      step('C4', 'RH', 1),
+      step('D4', 'RH', 2),
+      step('E4', 'RH', 3),
+      step('F4', 'RH', 1, 1, undefined, undefined, 'Thumb under finger 3 onto F4'),
+      step('G4', 'RH', 2),
+      step('A4', 'RH', 3),
+      step('B4', 'RH', 4),
+      step('C5', 'RH', 5, 2),
+    ],
+    variants: [
+      {
+        id: 'l36_ionian',
+        label: 'C Ionian (Bright Major)',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1),
+          step('D4', 'RH', 2),
+          step('E4', 'RH', 3),
+          step('F4', 'RH', 1),
+          step('G4', 'RH', 2),
+          step('A4', 'RH', 3),
+          step('B4', 'RH', 4),
+          step('C5', 'RH', 5, 2),
+        ],
+      },
+      {
+        id: 'l36_dorian',
+        label: 'D Dorian (Minor + Raised 6th B)',
+        hand: 'RH',
+        steps: [
+          step('D4', 'RH', 1),
+          step('E4', 'RH', 2),
+          step('F4', 'RH', 3),
+          step('G4', 'RH', 1),
+          step('A4', 'RH', 2),
+          step('B4', 'RH', 3),
+          step('C5', 'RH', 4),
+          step('D5', 'RH', 5, 2),
+        ],
+      },
+      {
+        id: 'l36_lydian',
+        label: 'F Lydian (Dreamy Raised 4th B)',
+        hand: 'RH',
+        steps: [
+          step('F3', 'RH', 1),
+          step('G3', 'RH', 2),
+          step('A3', 'RH', 3),
+          step('B3', 'RH', 4),
+          step('C4', 'RH', 1),
+          step('D4', 'RH', 2),
+          step('E4', 'RH', 3),
+          step('F4', 'RH', 4, 2),
+        ],
+      },
+      {
+        id: 'l36_mixolydian',
+        label: 'G Mixolydian (Bluesy Major · F Natural)',
+        hand: 'RH',
+        steps: [
+          step('G3', 'RH', 1),
+          step('A3', 'RH', 2),
+          step('B3', 'RH', 3),
+          step('C4', 'RH', 1),
+          step('D4', 'RH', 2),
+          step('E4', 'RH', 3),
+          step('F4', 'RH', 4),
+          step('G4', 'RH', 5, 2),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 37,
+    lessonId: 'pk_37',
+    shortTitle: 'Pentatonic & Blues',
+    title: 'Pentatonic and Blues Scales',
+    xpReward: 730,
+    mainObjective: 'Play C major pentatonic and C blues scale, then create a blues melody over LH piano chords.',
+    shortInstruction: 'C Pentatonic: C–D–E–G–A · C Blues adds ♭5: C–E♭–F–G♭–G–B♭. Pure piano chords & solo!',
+    visualFocus: 'pentatonic_blues',
+    practiceSequence: [
+      step('C4', 'RH', 1),
+      step('D#4', 'RH', 2, 1, undefined, undefined, undefined, 'E♭4'),
+      step('F4', 'RH', 3),
+      step('F#4', 'RH', 4, 1, undefined, undefined, undefined, 'G♭4'),
+      step('G4', 'RH', 1, 1, undefined, undefined, 'Thumb passes under finger 4 onto G4'),
+      step('A#4', 'RH', 3, 1, undefined, undefined, undefined, 'B♭4'),
+      step('C5', 'RH', 4, 2),
+    ],
+    variants: [
+      {
+        id: 'l37_blues_rh',
+        label: 'C Blues Scale: C–E♭–F–G♭–G–B♭–C',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1),
+          step('D#4', 'RH', 2, 1, undefined, undefined, undefined, 'E♭4'),
+          step('F4', 'RH', 3),
+          step('F#4', 'RH', 4, 1, undefined, undefined, undefined, 'G♭4'),
+          step('G4', 'RH', 1),
+          step('A#4', 'RH', 3, 1, undefined, undefined, undefined, 'B♭4'),
+          step('C5', 'RH', 4, 2),
+        ],
+      },
+      {
+        id: 'l37_pent_rh',
+        label: 'C Major Pentatonic: C–D–E–G–A',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1),
+          step('D4', 'RH', 2),
+          step('E4', 'RH', 3),
+          step('G4', 'RH', 4),
+          step('A4', 'RH', 5, 2),
+        ],
+      },
+      {
+        id: 'l37_improv',
+        label: 'Improvisation: Blues Motif over LH C7 Piano Chord',
+        hand: 'BOTH',
+        freeNotes: ['C3', 'C4', 'D#4', 'F4', 'F#4', 'G4', 'A#4', 'C5'],
+        requiredTapCount: 8,
+        steps: [
+          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4'], undefined, 'C3+C4'),
+          step('D#4', 'RH', 2, 1, undefined, undefined, undefined, 'E♭4'),
+          step('F4', 'RH', 3),
+          step('F#4', 'RH', 4, 1, undefined, undefined, undefined, 'G♭4'),
+          step('G4', 'RH', 1),
+          step('A#4', 'RH', 3, 1, undefined, undefined, undefined, 'B♭4'),
+          step('C5', 'RH', 4, 2),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 38,
+    lessonId: 'pk_38',
+    shortTitle: 'Chord-Tone Soloing',
+    title: 'Chord-Tone Soloing',
+    xpReward: 750,
+    mainObjective: 'Target chord tones (Dm7, G7, Cmaj7) on beat 1 and connect smoothly across a ii–V–I.',
+    shortInstruction: 'Land on a chord tone at each harmony shift: Dm7 (D–F–A–C) → G7 (G–B–D–F) → Cmaj7 (C–E–G–B).',
+    visualFocus: 'chord_tone_soloing',
+    practiceSequence: [
+      step('F4', 'BOTH', 2, 1, 'Dm7 Tone', ['D3', 'F4'], 'Target F (3rd of Dm7) on Beat 1'),
+      step('A4', 'RH', 4, 1),
+      step('G4', 'RH', 3, 1),
+      step('F4', 'BOTH', 2, 1, 'G7 Tone', ['G3', 'F4'], 'F becomes 7th of G7!'),
+      step('D4', 'RH', 1, 1),
+      step('B4', 'RH', 4, 1),
+      step('E4', 'BOTH', 3, 2, 'Cmaj7 Tone', ['C3', 'E4'], 'Resolve smoothly onto E (3rd of Cmaj7)'),
+    ],
+    variants: [
+      {
+        id: 'l38_guided',
+        label: 'Two-Hand Chord-Tone Soloing (ii–V–I)',
+        hand: 'BOTH',
+        steps: [
+          step('F4', 'BOTH', 2, 1, undefined, ['D3', 'F4']),
+          step('A4', 'RH', 4, 1),
+          step('G4', 'RH', 3, 1),
+          step('F4', 'BOTH', 2, 1, undefined, ['G3', 'F4']),
+          step('D4', 'RH', 1, 1),
+          step('B4', 'RH', 4, 1),
+          step('E4', 'BOTH', 3, 2, undefined, ['C3', 'E4']),
+        ],
+      },
+      {
+        id: 'l38_rh_line',
+        label: 'Right Hand Target Line: D–F–A | G–B–D–F | C–E–G–B',
+        hand: 'RH',
+        steps: [
+          step('D4', 'RH', 1),
+          step('F4', 'RH', 2),
+          step('A4', 'RH', 4),
+          step('G4', 'RH', 1),
+          step('B4', 'RH', 2),
+          step('D5', 'RH', 4),
+          step('F4', 'RH', 2),
+          step('E4', 'RH', 1),
+          step('G4', 'RH', 3),
+          step('B4', 'RH', 5, 2),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 39,
+    lessonId: 'pk_39',
+    shortTitle: 'Shell Voicings',
+    title: 'Shell Voicings and Rootless Chords',
+    xpReward: 780,
+    mainObjective: 'Play a ii–V–I progression using LH shell/rootless voicings and RH melodic lines.',
+    shortInstruction: 'Cmaj7 shell: C–B · G7 shell: G–F · Dm7 rootless: F–A–C–E. Uncluttered two-hand piano voicings!',
+    visualFocus: 'shell_rootless_voicings',
+    practiceSequence: [
+      step('D3', 'LH', 5, 2, 'Dm7 Shell (D–C)', ['D3', 'C4'], undefined, 'Dm7 Shell'),
+      step('G3', 'LH', 5, 2, 'G7 Shell (G–F)', ['G3', 'F4'], undefined, 'G7 Shell'),
+      step('C3', 'LH', 5, 2, 'Cmaj7 Shell (C–B)', ['C3', 'B3'], undefined, 'Cmaj7 Shell'),
+    ],
+    variants: [
+      {
+        id: 'l39_lh_shells',
+        label: 'Left Hand Shells: Dm7 (D–C) → G7 (G–F) → Cmaj7 (C–B)',
+        hand: 'LH',
+        steps: [
+          step('D3', 'LH', 5, 2, undefined, ['D3', 'C4'], undefined, 'Dm7 (D–C)'),
+          step('G3', 'LH', 5, 2, undefined, ['G3', 'F4'], undefined, 'G7 (G–F)'),
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'B3'], undefined, 'Cmaj7 (C–B)'),
+        ],
+      },
+      {
+        id: 'l39_rootless',
+        label: 'Rootless Dm7 (F–A–C–E) → G7 (F–B–E) → Cmaj7 (E–G–B–D)',
+        hand: 'LH',
+        steps: [
+          step('F3', 'LH', 5, 2, undefined, ['F3', 'A3', 'C4', 'E4'], undefined, 'Dm7 Rootless'),
+          step('F3', 'LH', 5, 2, undefined, ['F3', 'B3', 'E4'], undefined, 'G13 Rootless'),
+          step('E3', 'LH', 5, 2, undefined, ['E3', 'G3', 'B3', 'D4'], undefined, 'Cmaj9 Rootless'),
+        ],
+      },
+      {
+        id: 'l39_both_hands',
+        label: 'Both Hands: LH Shells + RH Melodic Line',
+        hand: 'BOTH',
+        steps: [
+          step('A4', 'BOTH', 3, 2, undefined, ['D3', 'C4', 'A4'], undefined, 'Dm7 + A4'),
+          step('F4', 'BOTH', 2, 2, undefined, ['G3', 'F4', 'B4'], undefined, 'G7 + B4'),
+          step('E4', 'BOTH', 3, 2, undefined, ['C3', 'B3', 'E4'], undefined, 'Cmaj7 + E4'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 40,
+    lessonId: 'pk_40',
+    shortTitle: 'Advanced Technique',
+    title: 'Advanced Piano Technique and Expression',
+    xpReward: 850,
+    mainObjective: 'Perform a structured multi-part piano exercise uniting extensions, shells, improvisation, pedal, and dynamics.',
+    shortInstruction: 'Combine Intro (C6 → Cdim7), Development (LH Shells + Blues/Modal phrases & Pedal), and Expressive Cadence (Cmaj9).',
+    visualFocus: 'advanced_technique',
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    practiceSequence: [
+      step('E4', 'BOTH', 3, 1, 'Intro: C6 + LH Shell', ['C3', 'B3', 'E4', 'A4'], undefined, 'Cmaj13 Intro', 0.4),
+      step('D#4', 'BOTH', 2, 1, 'Cdim7 Tension', ['C3', 'F#3', 'A3', 'D#4'], undefined, 'Cdim7', 0.58),
+      step('F4', 'BOTH', 3, 1, 'Dm7 Chord Tone', ['D3', 'C4', 'F4'], undefined, 'Dm7', 0.72),
+      step('G#4', 'RH', 4, 1, 'Caug Color (cresc.)', undefined, undefined, 'G♯4 (cresc.)', 0.84),
+      step('F4', 'BOTH', 2, 1, 'G9 Peak (f)', ['G3', 'F4', 'B4', 'D5'], undefined, 'G7/G9 (f)', 0.92),
+      step('E4', 'RH', 3, 1, 'Blues Taper', undefined, undefined, 'E4', 0.62),
+      step('D4', 'RH', 2, 1, 'D Dorian Step', undefined, undefined, 'D4', 0.44),
+      step('E4', 'BOTH', 3, 2, 'Resolved Cmaj9 (p)', ['C3', 'B3', 'E4', 'D5'], undefined, 'Cmaj9 + Pedal (p)', 0.32),
+    ],
+    variants: [
+      {
+        id: 'l40_etude',
+        label: 'Part I: Intro, Harmonic Development & Final Cadence',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 3, 1, undefined, ['C3', 'B3', 'E4', 'A4'], undefined, 'C6 / Cmaj7', 0.4),
+          step('D#4', 'BOTH', 2, 1, undefined, ['C3', 'F#3', 'A3', 'D#4'], undefined, 'Cdim7', 0.58),
+          step('F4', 'BOTH', 3, 1, undefined, ['D3', 'C4', 'F4'], undefined, 'Dm7', 0.72),
+          step('G#4', 'RH', 4, 1, undefined, undefined, undefined, 'G♯4', 0.84),
+          step('F4', 'BOTH', 2, 1, undefined, ['G3', 'F4', 'B4', 'D5'], undefined, 'G9', 0.92),
+          step('E4', 'RH', 3, 1, undefined, undefined, undefined, 'E4', 0.62),
+          step('D4', 'RH', 2, 1, undefined, undefined, undefined, 'D4', 0.44),
+          step('E4', 'BOTH', 3, 2, undefined, ['C3', 'B3', 'E4', 'D5'], undefined, 'Cmaj9', 0.32),
+        ],
+      },
+      {
+        id: 'l40_solo',
+        label: 'Part II: 8-Bar Blues & Modal Solo Improvisation (Piano Only)',
+        hand: 'BOTH',
+        freeNotes: ['C3', 'D3', 'G3', 'C4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'A4', 'A#4', 'B4', 'C5'],
+        requiredTapCount: 12,
+        steps: [
+          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4']),
+          step('D#4', 'RH', 2, 1, undefined, undefined, undefined, 'E♭4'),
+          step('F4', 'RH', 3, 1),
+          step('F#4', 'RH', 4, 1, undefined, undefined, undefined, 'G♭4'),
+          step('G4', 'RH', 1, 1),
+          step('A#4', 'RH', 3, 1, undefined, undefined, undefined, 'B♭4'),
+          step('B4', 'RH', 4, 1),
+          step('C5', 'RH', 5, 2),
+        ],
+      },
     ],
   },
 ];
