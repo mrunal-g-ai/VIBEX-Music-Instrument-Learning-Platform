@@ -184,8 +184,18 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       setStepIdx(idx);
       const sw = lesson.targetSwaras[idx];
       vibexAudio.playInstrumentNote('bansuri', sw.freq, Math.min(1800, sw.durationSec * 700));
+      const nextDelay =
+        lesson.mode === 'vilambit_drut'
+          ? idx < Math.floor(lesson.targetSwaras.length / 2)
+            ? 1250
+            : 440
+          : lesson.mode === 'concert' ||
+            lesson.mode === 'improvisation' ||
+            lesson.mode === 'mastery'
+          ? 600
+          : stepDelayMs;
       idx += 1;
-      demoTimerRef.current = window.setTimeout(playNext, stepDelayMs);
+      demoTimerRef.current = window.setTimeout(playNext, nextDelay);
     };
 
     playNext();

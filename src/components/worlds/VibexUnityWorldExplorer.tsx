@@ -300,7 +300,9 @@ interface SculptedLessonPlatformProps {
 const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo(
   ({ node, isCurrentActive, isSelected, isShaking, onSelect }) => {
     const isPiano = node.lesson.instrument === 'keyboard';
-    const isBansuriAdvanced = node.lesson.instrument === 'bansuri' && node.lessonNumber >= 31;
+    const isBansuriMastery = node.lesson.instrument === 'bansuri' && node.lessonNumber >= 41;
+    const isBansuriAdvanced =
+      node.lesson.instrument === 'bansuri' && node.lessonNumber >= 31 && node.lessonNumber <= 40;
     const isBansuriIntermediate =
       node.lesson.instrument === 'bansuri' && node.lessonNumber >= 21 && node.lessonNumber <= 30;
     const isCompleted = node.status === 'completed';
@@ -373,6 +375,16 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           boxShadow:
             '0 0 22px rgba(246,215,129,0.55), 0 0 12px rgba(168,85,247,0.6), 0 8px 18px rgba(24,10,58,0.55), inset 0 2px 5px rgba(255,255,255,0.68)',
         }
+      : isBansuriMastery
+      ? {
+          background: 'linear-gradient(155deg, #2E1065 0%, #6D28D9 38%, #EC4899 72%, #F6D781 100%)',
+          borderTop: '3px solid #FEF08A',
+          borderLeft: '2.5px solid #FDE68A',
+          borderRight: '2.5px solid #F9A8D4',
+          borderBottom: '8px solid #240750',
+          boxShadow:
+            '0 0 26px rgba(246,215,129,0.65), 0 0 16px rgba(236,72,153,0.55), 0 10px 22px rgba(20,8,48,0.65), inset 0 2px 5px rgba(255,255,255,0.75)',
+        }
       : {
           background: 'linear-gradient(160deg, #C8BCEF 0%, #A99BD6 44%, #7A6BB6 100%)',
           borderTop: '2.5px solid rgba(238, 232, 255, 0.9)',
@@ -410,7 +422,9 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           <div
             data-map-empty-node="true"
             className={`relative rounded-[50%] flex items-center justify-center transition-transform duration-200 ${
-              isBansuriAdvanced
+              isBansuriMastery
+                ? 'w-[66px] h-[58px] sm:w-[70px] sm:h-[62px]'
+                : isBansuriAdvanced
                 ? 'w-[62px] h-[54px] sm:w-[66px] sm:h-[58px]'
                 : 'w-[54px] h-[48px] sm:w-[58px] sm:h-[52px]'
             } ${
@@ -589,9 +603,9 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const roadSummitFadeStartY = Math.max(0, layout.summitPoint.y - 8);
   const roadSummitFadeEndY = Math.min(layout.topHeadroom - 18, layout.summitPoint.y + 84);
 
-  // Node windowing when totalLessons > 48 for smooth 60fps 100+ lesson scalability
+  // Node windowing when totalLessons > 64 for smooth 60fps 100+ lesson scalability
   const renderedLessonNodes = useMemo(() => {
-    if (sortedLessonNodes.length <= 48) {
+    if (sortedLessonNodes.length <= 64) {
       return sortedLessonNodes;
     }
     const overscan = 900;
@@ -1185,10 +1199,17 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   const n21 = sortedLessonNodes.find((n) => n.lessonNumber === 21);
                   const n30 = sortedLessonNodes.find((n) => n.lessonNumber === 30);
                   const n31 = sortedLessonNodes.find((n) => n.lessonNumber === 31);
+                  const n40 = sortedLessonNodes.find((n) => n.lessonNumber === 40);
+                  const n41 = sortedLessonNodes.find((n) => n.lessonNumber === 41);
                   const interTopPct =
                     n20 && n21 ? ((n20.y + n21.y) / 2 / layout.totalHeight) * 100 : null;
                   const advTopPct =
                     n30 && n31 ? ((n30.y + n31.y) / 2 / layout.totalHeight) * 100 : null;
+                  const masteryTopPct =
+                    n40 && n41 ? ((n40.y + n41.y) / 2 / layout.totalHeight) * 100 : null;
+                  const all50Complete =
+                    sortedLessonNodes.length >= 50 &&
+                    sortedLessonNodes.every((n) => n.status === 'completed');
                   return (
                     <>
                       {interTopPct !== null && (
@@ -1233,6 +1254,40 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                           <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
                             ♪ Master Advanced Ragas, Expression and Performance ♫
                           </p>
+                        </div>
+                      )}
+                      {masteryTopPct !== null && (
+                        <div
+                          data-testid="bansuri-mastery-banner"
+                          style={{
+                            top: `${masteryTopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(36,7,80,0.97) 0%, rgba(109,40,217,0.95) 38%, rgba(236,72,153,0.94) 72%, rgba(246,215,129,0.96) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[19] w-[92%] max-w-[420px] px-5 py-3.5 rounded-3xl border-2 border-[#FEF08A] text-center shadow-[0_0_40px_rgba(246,215,129,0.8),0_0_24px_rgba(236,72,153,0.65),0_16px_36px_rgba(20,8,48,0.72)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>👑</span>
+                            <span>MASTERY KINGDOM – Lessons 41–50</span>
+                            <span>🪷</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                            ♪ Master Advanced Ragas, Concert Performance and Musical Expression ♫
+                          </p>
+                          {all50Complete && (
+                            <div
+                              data-testid="bansuri-mastery-completed-badge"
+                              className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#78C681] border border-white text-white text-[11px] font-black shadow-lg animate-pulse"
+                            >
+                              <span>🏆</span>
+                              <span>
+                                Bansuri Mastery Laureate · 50/50 Complete ·{' '}
+                                {progressService.current.getInstrumentStats('bansuri').totalXp} XP
+                              </span>
+                            </div>
+                          )}
                         </div>
                       )}
                     </>

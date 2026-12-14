@@ -37,7 +37,11 @@ export interface BansuriBeginnerLesson {
     | 'layakari'
     | 'tihai'
     | 'andolan'
-    | 'recital';
+    | 'recital'
+    | 'vilambit_drut'
+    | 'concert'
+    | 'improvisation'
+    | 'mastery';
   requiresCamera: boolean;
   requiresMic: boolean;
   targetDurationSec: number;
@@ -744,10 +748,195 @@ export const BANSURI_ADVANCED_LESSONS: BansuriBeginnerLesson[] = [
   },
 ];
 
+export const BANSURI_MASTERY_LESSONS: BansuriBeginnerLesson[] = [
+  {
+    lessonNumber: 41,
+    title: 'Raga Malkauns',
+    shortExplanation: 'A deep midnight pentatonic raga using komal Ga♭, Dha♭, Ni♭, and natural Shuddha Ma (omitting Re and Pa).',
+    currentInstruction: 'Unfold expansive alap phrases and a vilambit bandish with grave, meditative phrasing.',
+    objective: 'Play a Malkauns alap and a slow bandish with a steady, meditative tone.',
+    mode: 'alap',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 4,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS['Ga♭'], BANSURI_SWARA_STEPS.Ma,
+      BANSURI_SWARA_STEPS['Dha♭'], BANSURI_SWARA_STEPS['Ni♭'], BANSURI_SWARA_STEPS["Sa'"],
+      BANSURI_SWARA_STEPS['Ni♭'], BANSURI_SWARA_STEPS['Dha♭'], BANSURI_SWARA_STEPS.Ma,
+      BANSURI_SWARA_STEPS['Ga♭'], BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 42,
+    title: 'Raga Marwa',
+    shortExplanation: 'A contemplative sunset raga without Pa, defined by komal Re♭, raised Tivra Ma♯, and lingering meend glides.',
+    currentInstruction: 'Emphasise komal Re♭ and Tivra Ma♯ phrases slowly with careful meend rather than jumping intervals.',
+    objective: 'Play a short Marwa alap with correct note treatment.',
+    mode: 'meend',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 3,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS['Re♭'], BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS.TiMa, BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.Ni,
+      BANSURI_SWARA_STEPS["Re'"], BANSURI_SWARA_STEPS["Sa'"], BANSURI_SWARA_STEPS.Ni,
+      BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.TiMa, BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS['Re♭'], BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 43,
+    title: 'Raga Todi',
+    shortExplanation: 'Miyan ki Todi blends komal Re♭, Ga♭, Dha♭, and Ni♭ with raised Tivra Ma♯ and gentle andolan.',
+    currentInstruction: 'Practise the pakad slowly and sustain komal Ga♭ and Dha♭ with subtle andolan oscillation.',
+    objective: 'Play a Todi composition with expressive ornaments and steady pitch.',
+    mode: 'andolan',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 3,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS['Re♭'], BANSURI_SWARA_STEPS['Ga♭'],
+      BANSURI_SWARA_STEPS.TiMa, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS['Dha♭'],
+      BANSURI_SWARA_STEPS['Ni♭'], BANSURI_SWARA_STEPS["Sa'"],
+      BANSURI_SWARA_STEPS['Ni♭'], BANSURI_SWARA_STEPS['Dha♭'], BANSURI_SWARA_STEPS.Pa,
+      BANSURI_SWARA_STEPS.TiMa, BANSURI_SWARA_STEPS['Ga♭'], BANSURI_SWARA_STEPS['Re♭'],
+      BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 44,
+    title: 'Raga Puriya Dhanashri',
+    shortExplanation: 'A rich twilight raga pairing komal Re♭ and Dha♭ with Tivra Ma♯, ascending from low Ni with liquid meend.',
+    currentInstruction: 'Trace the characteristic ascent and descent smoothly with long meends before entering a slow bandish.',
+    objective: 'Play a Puriya Dhanashri bandish with a clear alap.',
+    mode: 'meend',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 3,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS['Re♭'], BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS.TiMa, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS['Dha♭'],
+      BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS["Sa'"],
+      BANSURI_SWARA_STEPS['Re♭'], BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS['Dha♭'],
+      BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.TiMa, BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS['Re♭'], BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 45,
+    title: 'Raga Bageshri',
+    shortExplanation: 'A calm late-night raga highlighting komal Ga♭ and Ni♭ with graceful Ga♭–Ma–Dha movement.',
+    currentInstruction: 'Keep movement between Ga♭, half-covered Ma, and Dha unhurried, then weave crisp short taans.',
+    objective: 'Play a Bageshri bandish with expressive, unhurried phrasing.',
+    mode: 'sequence',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 2,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS['Ni♭'], BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS['Ga♭'],
+      BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS['Ni♭'],
+      BANSURI_SWARA_STEPS["Sa'"], BANSURI_SWARA_STEPS['Ni♭'], BANSURI_SWARA_STEPS.Dha,
+      BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Dha,
+      BANSURI_SWARA_STEPS['Ga♭'], BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS['Ga♭'],
+      BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 46,
+    title: 'Raga Kirwani',
+    shortExplanation: 'A lyrical minor-shaded raga pairing komal Ga♭ and Dha♭ with natural Re, Ma, Pa, and Shuddha Ni.',
+    currentInstruction: 'Contrast Kirwani\'s poignant Ga♭–Dha♭–Ni colour against Bhimpalasi and Bhairavi across alap and taans.',
+    objective: 'Play a Kirwani piece with correct note placement.',
+    mode: 'sequence',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 2,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS['Ga♭'],
+      BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS['Dha♭'],
+      BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS["Sa'"],
+      BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS['Dha♭'], BANSURI_SWARA_STEPS.Pa,
+      BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS['Ga♭'], BANSURI_SWARA_STEPS.Re,
+      BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 47,
+    title: 'Vilambit & Drut Compositions',
+    shortExplanation: 'Contrast expansive slow Vilambit alap & meend with energetic fast Drut taans and tihais in one raga.',
+    currentInstruction: 'Begin slowly with calm long phrases, then connect seamlessly into fast rhythmic Drut execution.',
+    objective: 'Perform a vilambit and a drut composition in the same raga.',
+    mode: 'vilambit_drut',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 3,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Ma,
+      BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.Ni,
+      BANSURI_SWARA_STEPS["Sa'"], BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 48,
+    title: 'Concert Structure & Presentation',
+    shortExplanation: 'Organise a full classical concert recital: Alap -> Jor -> Jhala -> Bandish -> Taans -> closing Tihai on Sam.',
+    currentInstruction: 'Move clearly through every stage of presentation and land your closing Tihai decisively on Sam.',
+    objective: 'Plan and perform a 10–15 minute recital piece with a clear structure.',
+    mode: 'concert',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 3,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS["Sa'"],
+      BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Re,
+      BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 49,
+    title: 'Accompaniment & Improvisation',
+    shortExplanation: 'Coordinate with tabla and tanpura accompaniment, improvising clean taans inside the raga and taal cycle.',
+    currentInstruction: 'Listen for beat 1 (Sam), blend phrasing dynamically with accompaniment, and recover smoothly.',
+    objective: 'Improvise for several cycles with tabla without losing the raga or the beat.',
+    mode: 'improvisation',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 2,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Ma,
+      BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS.Dha,
+      BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 50,
+    title: 'Mastery Review & Repertoire',
+    shortExplanation: 'Consolidate all 8–10 ragas, meend, gamak, taans, layakari, and tihais in a confident concert review.',
+    currentInstruction: 'Perform your complete showcase raga cleanly, evaluating tone, shruti intonation, rhythm, and structure.',
+    objective: 'Perform a complete raga with confidence and technical control.',
+    mode: 'mastery',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 3,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS['Ga♭'], BANSURI_SWARA_STEPS.Ma,
+      BANSURI_SWARA_STEPS.TiMa, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS['Dha♭'],
+      BANSURI_SWARA_STEPS['Ni♭'], BANSURI_SWARA_STEPS["Sa'"],
+      BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.Pa,
+      BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Re,
+      BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+];
+
 export const ALL_BANSURI_LESSONS: BansuriBeginnerLesson[] = [
   ...BANSURI_BEGINNER_LESSONS,
   ...BANSURI_INTERMEDIATE_LESSONS,
   ...BANSURI_ADVANCED_LESSONS,
+  ...BANSURI_MASTERY_LESSONS,
 ];
 
 export function getBansuriBeginnerLesson(lessonNumber: number): BansuriBeginnerLesson {
