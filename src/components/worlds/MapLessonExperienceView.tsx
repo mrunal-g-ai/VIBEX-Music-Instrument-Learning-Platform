@@ -12,6 +12,7 @@ import { VibexMentorAvatar } from '../common/VibexMentorAvatar';
 import { PianoLearnView } from '../piano/PianoLearnView';
 import { AnimatedLessonFramework } from '../lessons/AnimatedLessonFramework';
 import { BansuriInteractiveLessonView } from '../lessons/BansuriInteractiveLessonView';
+import { PianoInteractiveLessonView } from '../lessons/PianoInteractiveLessonView';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -95,6 +96,18 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
   if (node.lesson.instrument === 'bansuri') {
     return (
       <BansuriInteractiveLessonView
+        lessonNumber={node.lessonNumber}
+        lessonId={node.lesson.id}
+        onBackToMap={onBackToMap}
+        onCompleteLesson={onCompleteLesson}
+      />
+    );
+  }
+
+  // 0b. Piano Kingdom Lessons 1–5 use the dedicated audio-only PianoInteractiveLessonView
+  if (node.lesson.instrument === 'keyboard' && node.lessonNumber <= 5) {
+    return (
+      <PianoInteractiveLessonView
         lessonNumber={node.lessonNumber}
         lessonId={node.lesson.id}
         onBackToMap={onBackToMap}
