@@ -54,4 +54,17 @@ test('PianoInteractiveLessonView strictly forbids camera/webcam/MediaPipe and wi
     mapViewSrc.includes('PianoInteractiveLessonView'),
     'MapLessonExperienceView must render PianoInteractiveLessonView for Piano Lessons 1-5'
   );
+
+  const worldExplorerSrc = fs.readFileSync(
+    path.resolve('src/components/worlds/VibexUnityWorldExplorer.tsx'),
+    'utf8'
+  );
+  assert.ok(
+    worldExplorerSrc.includes('piano-bubble-number-'),
+    'Piano Map bubbles must display lesson numbers 1-5'
+  );
+  assert.ok(
+    !worldExplorerSrc.includes('setPreviewNode(node)'),
+    'Map bubble tap must open lesson directly without intermediate preview modal'
+  );
 });

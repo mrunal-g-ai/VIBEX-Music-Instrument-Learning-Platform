@@ -297,10 +297,11 @@ interface SculptedLessonPlatformProps {
 
 const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo(
   ({ node, isCurrentActive, isSelected, isShaking, onSelect }) => {
+    const isPiano = node.lesson.instrument === 'keyboard';
     const isCompleted = node.status === 'completed';
     const isInProgress = node.status === 'in_progress';
-    const isAvailable = node.status === 'unlocked';
-    const isLocked = node.status === 'locked';
+    const isLocked = isPiano ? false : node.status === 'locked';
+    const isAvailable = isPiano ? !isCompleted && !isInProgress : node.status === 'unlocked';
 
     const stateLabel = isCompleted
       ? 'completed'
@@ -396,6 +397,14 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
                   : 'linear-gradient(180deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 100%)',
               }}
             />
+            {isPiano && (
+              <span
+                data-testid={`piano-bubble-number-${node.lessonNumber}`}
+                className="relative z-10 text-white font-black text-base sm:text-lg leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] select-none"
+              >
+                {node.lessonNumber}
+              </span>
+            )}
           </div>
         </button>
       </div>
@@ -754,13 +763,29 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     setActiveLessonNode(null);
   }, [activeInstrument]);
 
+  const handleOpenLesson = useCallback(
+    (node: ResolvedMapLessonNode) => {
+      if (node.status === 'locked' && node.lesson.instrument !== 'keyboard') return;
+      if (scrollViewportRef.current) {
+        const currentTop = scrollViewportRef.current.scrollTop;
+        savedScrollByInstrumentRef.current[activeInstrument] = currentTop;
+        writePersistedScroll(activeInstrument, currentTop);
+      }
+      progressService.current.markLessonStarted(activeInstrument, node.lesson.id);
+      setProgressTick((t) => t + 1);
+      setPreviewNode(null);
+      setActiveLessonNode(node);
+    },
+    [activeInstrument]
+  );
+
   const handleNodeTap = useCallback(
     (node: ResolvedMapLessonNode) => {
       if (suppressNextClickRef.current) {
         suppressNextClickRef.current = false;
         return;
       }
-      if (node.status === 'locked') {
+      if (node.status === 'locked' && node.lesson.instrument !== 'keyboard') {
         setShakingLessonId(node.lesson.id);
         if (shakeTimeoutRef.current) window.clearTimeout(shakeTimeoutRef.current);
         shakeTimeoutRef.current = window.setTimeout(() => setShakingLessonId(null), 460);
@@ -769,23 +794,10 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
         );
         return;
       }
-      setPreviewNode(node);
+      handleOpenLesson(node);
     },
-    [showToast]
+    [handleOpenLesson, showToast]
   );
-
-  const handleOpenLesson = (node: ResolvedMapLessonNode) => {
-    if (node.status === 'locked') return;
-    if (scrollViewportRef.current) {
-      const currentTop = scrollViewportRef.current.scrollTop;
-      savedScrollByInstrumentRef.current[activeInstrument] = currentTop;
-      writePersistedScroll(activeInstrument, currentTop);
-    }
-    progressService.current.markLessonStarted(activeInstrument, node.lesson.id);
-    setProgressTick((t) => t + 1);
-    setPreviewNode(null);
-    setActiveLessonNode(node);
-  };
 
   const handleCompleteLesson = (lessonId: string, accuracyScore: number) => {
     const result = progressService.current.recordLessonCompletion(
