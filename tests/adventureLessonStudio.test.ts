@@ -2,22 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ADVENTURE_STAGES } from '../src/components/lessons/AdventureLessonShell.tsx';
 
-test('Redesigned Lesson Shell defines the 5-stage sequential learning experience', () => {
-  assert.deepEqual(
-    ADVENTURE_STAGES.map((s) => s.label),
-    ['Warm-up', 'Learn', 'Watch and Listen', 'Play with Me', 'Mini Challenge']
-  );
-});
-
-test('All 4 instrument lesson views use AdventureLessonShell and Piano forbids camera', () => {
+test('Redesigned Lesson Shell removes Warm-up, Watch & Listen, Play with Me, Mini Challenge, and quiz clutter', () => {
   const shellSrc = fs.readFileSync(
     path.resolve('src/components/lessons/AdventureLessonShell.tsx'),
     'utf8'
   );
-  assert.ok(shellSrc.includes('mentor-speech-bubble'), 'Shell must display mentor speech bubble');
+  assert.ok(shellSrc.includes('lesson-prev-btn'), 'Must include Previous lesson button');
+  assert.ok(shellSrc.includes('lesson-next-btn'), 'Must include Next lesson button');
   assert.ok(!shellSrc.includes('getUserMedia'), 'Shell must not invoke camera directly');
+  assert.ok(!shellSrc.includes("label: 'Warm-up'"), 'Must NOT include Warm-up section');
+  assert.ok(!shellSrc.includes("label: 'Mini Challenge'"), 'Must NOT include Mini Challenge section');
+});
+
+test('All 4 instrument lesson views use AdventureLessonShell and Piano removes quiz & camera', () => {
+  const pianoSrc = fs.readFileSync(
+    path.resolve('src/components/lessons/PianoInteractiveLessonView.tsx'),
+    'utf8'
+  );
+  assert.ok(!pianoSrc.includes('Knowledge Check'), 'Piano lesson must not render a quiz');
+  assert.ok(!pianoSrc.includes('getUserMedia'), 'Piano lesson must NEVER call getUserMedia');
 
   for (const rel of [
     'src/components/lessons/PianoInteractiveLessonView.tsx',

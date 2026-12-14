@@ -30,10 +30,7 @@ import {
   getBansuriBeginnerLesson,
 } from '../../data/bansuriBeginnerLessons';
 import { VibexAudioEngine } from '../../services/audioEngine';
-import {
-  AdventureLessonShell,
-  AdventureStageId,
-} from './AdventureLessonShell';
+import { AdventureLessonShell } from './AdventureLessonShell';
 
 const vibexAudio = VibexAudioEngine.getInstance();
 
@@ -70,8 +67,6 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   const [holdProgressSec, setHoldProgressSec] = useState(0);
   const [practicePassed, setPracticePassed] = useState(false);
   const [toast, setToast] = useState<FeedbackToast | null>(null);
-  const [activeStage, setActiveStage] = useState<AdventureStageId>('learn');
-  const [watchedDemo, setWatchedDemo] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -106,14 +101,12 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
 
   const handlePlayDemo = () => {
     if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
-    setActiveStage('watch');
     setIsPlayingDemo(true);
     let idx = 0;
 
     const playNext = () => {
       if (idx >= lesson.targetSwaras.length) {
         setIsPlayingDemo(false);
-        setWatchedDemo(true);
         setStepIdx(0);
         return;
       }
@@ -204,28 +197,20 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     }
   };
 
-  const completedStages: AdventureStageId[] = [
-    ...(activeStage !== 'warmup' ? (['warmup'] as AdventureStageId[]) : []),
-    ...(activeStage === 'watch' || activeStage === 'play' || activeStage === 'challenge'
-      ? (['learn'] as AdventureStageId[])
-      : []),
-    ...(watchedDemo ? (['watch'] as AdventureStageId[]) : []),
-    ...(isPracticing || practicePassed ? (['play'] as AdventureStageId[]) : []),
-    ...(practicePassed ? (['challenge'] as AdventureStageId[]) : []),
-  ];
-
   return (
     <AdventureLessonShell
       instrument="bansuri"
       lessonNumber={lesson.lessonNumber}
       totalLessons={BANSURI_BEGINNER_LESSONS.length}
       lessonTitle={lesson.title}
-      activeStage={activeStage}
-      completedStages={completedStages}
-      onSelectStage={setActiveStage}
+      lessonIntro={lesson.shortExplanation}
+      canComplete={practicePassed}
       onBackToMap={onBackToMap}
-      mentorSpeech={lesson.currentInstruction}
-      mentorExpression={practicePassed ? 'celebrating' : isPlayingDemo ? 'pointing' : isPracticing ? 'encouraging' : 'talking'}
+      onPrevLesson={() => onSelectLessonNumber?.(Math.max(1, lesson.lessonNumber - 1))}
+      onNextLesson={() =>
+        onSelectLessonNumber?.(Math.min(BANSURI_BEGINNER_LESSONS.length, lesson.lessonNumber + 1))
+      }
+      onCompleteLesson={() => onCompleteLesson(lessonId, 95)}
       aiFeedbackMessage={toast?.message || null}
       aiFeedbackTone={toast?.tone || 'neutral'}
       micActive={isPracticing}

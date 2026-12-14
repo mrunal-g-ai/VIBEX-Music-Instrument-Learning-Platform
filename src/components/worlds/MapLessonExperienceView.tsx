@@ -13,10 +13,7 @@ import { PianoLearnView } from '../piano/PianoLearnView';
 import { AnimatedLessonFramework } from '../lessons/AnimatedLessonFramework';
 import { BansuriInteractiveLessonView } from '../lessons/BansuriInteractiveLessonView';
 import { PianoInteractiveLessonView } from '../lessons/PianoInteractiveLessonView';
-import {
-  AdventureLessonShell,
-  AdventureStageId,
-} from '../lessons/AdventureLessonShell';
+import { AdventureLessonShell } from '../lessons/AdventureLessonShell';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -90,7 +87,6 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [selfCheckConfirmed, setSelfCheckConfirmed] = useState(false);
-  const [activeStage, setActiveStage] = useState<AdventureStageId>('learn');
 
   const kingdom = getKingdomByInstrument(node.lesson.instrument);
   const totalLessons = kingdom.lessons.length;
@@ -265,39 +261,26 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
         }))
       : [];
 
-  const completedStages: AdventureStageId[] = [
-    ...(activeStage !== 'warmup' ? (['warmup'] as AdventureStageId[]) : []),
-    ...(activeStage === 'watch' || activeStage === 'play' || activeStage === 'challenge'
-      ? (['learn'] as AdventureStageId[])
-      : []),
-    ...(showAnimatedDemo ? (['watch'] as AdventureStageId[]) : []),
-    ...(selfCheckConfirmed ? (['play'] as AdventureStageId[]) : []),
-    ...(quizSubmitted ? (['challenge'] as AdventureStageId[]) : []),
-  ];
-
   return (
     <AdventureLessonShell
       instrument={node.lesson.instrument}
       lessonNumber={node.lessonNumber}
       totalLessons={totalLessons}
       lessonTitle={lesson.title}
-      activeStage={activeStage}
-      completedStages={completedStages}
-      onSelectStage={setActiveStage}
-      onBackToMap={onBackToMap}
-      mentorSpeech={
+      lessonIntro={
         ped?.commonMistakesAndCorrections?.[0]?.correction ||
-        `Focus on ${lesson.practiceTarget || lesson.title} with relaxed posture.`
+        `Learn and practise ${lesson.practiceTarget || lesson.title}.`
       }
-      mentorExpression={quizSubmitted ? 'celebrating' : showAnimatedDemo ? 'pointing' : 'talking'}
+      xpReward={lesson.xpReward}
+      canComplete={selfCheckConfirmed || quizSubmitted}
+      onBackToMap={onBackToMap}
+      onCompleteLesson={() => onCompleteLesson(node.lesson.id, 95)}
       aiFeedbackMessage={
-        quizSubmitted
-          ? 'Great job completing the Mini Challenge!'
-          : selfCheckConfirmed
-          ? 'Technique check confirmed. Ready for Mini Challenge.'
+        selfCheckConfirmed
+          ? 'Technique check confirmed!'
           : null
       }
-      aiFeedbackTone={quizSubmitted || selfCheckConfirmed ? 'success' : 'neutral'}
+      aiFeedbackTone={selfCheckConfirmed ? 'success' : 'neutral'}
     >
       <div
         className="w-full flex flex-col gap-5 animate-in fade-in duration-300"
