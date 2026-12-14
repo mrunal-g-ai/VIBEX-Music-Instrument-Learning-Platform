@@ -20,7 +20,19 @@ export interface BansuriBeginnerLesson {
   shortExplanation: string;
   currentInstruction: string;
   objective: string;
-  mode: 'posture' | 'embouchure' | 'long_tone' | 'fingering' | 'sequence' | 'rhythm';
+  mode:
+    | 'posture'
+    | 'embouchure'
+    | 'long_tone'
+    | 'fingering'
+    | 'sequence'
+    | 'rhythm'
+    | 'meend'
+    | 'kan_murki'
+    | 'gamak'
+    | 'alap'
+    | 'taan'
+    | 'jhala';
   requiresCamera: boolean;
   requiresMic: boolean;
   targetDurationSec: number;
@@ -33,6 +45,7 @@ export const BANSURI_SWARA_STEPS: Record<string, BansuriSwaraStep> = {
   Re: { swara: 'Re', pitch: 'D4', freq: 293.66, holes: [1, 1, 0, 0, 0, 0], durationSec: 2 },
   Ga: { swara: 'Ga', pitch: 'E4', freq: 329.63, holes: [1, 0, 0, 0, 0, 0], durationSec: 2 },
   Ma: { swara: 'Ma', pitch: 'F4', freq: 349.23, holes: [0.5, 0, 0, 0, 0, 0], durationSec: 2 },
+  TiMa: { swara: 'Ma♯', pitch: 'F#4', freq: 369.99, holes: [0, 0, 0, 0, 0, 0], durationSec: 2 },
   Pa: { swara: 'Pa', pitch: 'G4', freq: 392.0, holes: [1, 1, 1, 1, 1, 1], durationSec: 2 },
   Dha: { swara: 'Dha', pitch: 'A4', freq: 440.0, holes: [1, 1, 1, 1, 1, 0], durationSec: 2 },
   Ni: { swara: 'Ni', pitch: 'B4', freq: 493.88, holes: [1, 1, 1, 1, 0, 0], durationSec: 2 },
@@ -378,7 +391,180 @@ export const BANSURI_BEGINNER_LESSONS: BansuriBeginnerLesson[] = [
   },
 ];
 
+export const BANSURI_INTERMEDIATE_LESSONS: BansuriBeginnerLesson[] = [
+  {
+    lessonNumber: 21,
+    title: 'Raga Durga',
+    shortExplanation: 'A five-note raga omitting Ni (Sa Re Ma Pa Dha), focusing on Dha (Vadi) and Re (Samvadi).',
+    currentInstruction: 'Play ascending (Sa Re Ma Pa Dha Sa\') and descending (Sa\' Dha Pa Ma Re Sa) with a slow bandish phrase.',
+    objective: 'Play the Durga scale and one short composition cleanly.',
+    mode: 'sequence',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 2,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Ma,
+      BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS["Sa'"],
+      BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Ma,
+      BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 22,
+    title: 'Introduction to Meend',
+    shortExplanation: 'Meend is a smooth glide between adjacent notes by gradually sliding fingers off the hole.',
+    currentInstruction: 'Glide smoothly Sa → Re and Re → Ga while keeping breath pressure steady without stepped jumps.',
+    objective: 'Produce a clean two-note meend without breaking the sound.',
+    mode: 'meend',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 3,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 23,
+    title: 'Kan and Murki',
+    shortExplanation: 'Light ornaments: Kan touches a neighbouring note quickly; Murki weaves a fast 3–4 note cluster.',
+    currentInstruction: 'Practise the touch-note kan (Re-Sa) and murki cluster slowly first, then build clean finger speed.',
+    objective: 'Add one kan and one simple murki to a known phrase.',
+    mode: 'kan_murki',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 2,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Re,
+      BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 24,
+    title: 'Gamak',
+    shortExplanation: 'Gamak is a forceful, oscillating ornament shaped by rhythmic breath pulses and finger weight.',
+    currentInstruction: 'Begin on Sa and Pa, adding steady rhythmic oscillation rather than random shaking.',
+    objective: 'Produce a steady gamak on one note for several seconds.',
+    mode: 'gamak',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 4,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 25,
+    title: 'Raga Yaman',
+    shortExplanation: 'An evening raga in Teentaal featuring raised Tivra Ma (Ma♯) and the signature Ni–Re–Ga pakad.',
+    currentInstruction: 'Leave all holes open for Tivra Ma (Ma♯), then play the pakad and slow bandish with calm phrasing.',
+    objective: 'Play the Yaman scale and a simple bandish with correct phrasing.',
+    mode: 'sequence',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 2,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS.TiMa, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Dha,
+      BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS["Sa'"],
+      BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.Pa,
+      BANSURI_SWARA_STEPS.TiMa, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Re,
+      BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 26,
+    title: 'Alap',
+    shortExplanation: 'Alap is the slow, unmetered raga introduction using sustained swaras and smooth meends.',
+    currentInstruction: 'Start on Sa and unfold Bhoopali or Yaman freely—focus on mood and note relationships without a beat.',
+    objective: 'Play a short 1–2 minute alap in Bhoopali or Yaman.',
+    mode: 'alap',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 5,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 27,
+    title: 'Taans',
+    shortExplanation: 'Taans are fast, rhythmic note patterns built from 4-note Teentaal phrases in dugun and chaugun.',
+    currentInstruction: 'Keep fingers light and breath steady—increase speed only while every note remains crisp and audible.',
+    objective: 'Play one taan pattern at medium speed without losing clarity.',
+    mode: 'taan',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 2,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Ma,
+      BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Pa,
+      BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Dha,
+      BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS["Sa'"],
+    ],
+  },
+  {
+    lessonNumber: 28,
+    title: 'Jhala',
+    shortExplanation: 'Jhala is the energetic rhythmic finale driven by bright, accented Sa–Pa–Sa\' movements.',
+    currentInstruction: 'Practise crisp rhythmic bursts between Sa, Pa, and Sa\' keeping your embouchure relaxed and bright.',
+    objective: 'Play a short jhala section in a known raga.',
+    mode: 'jhala',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 2,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS["Sa'"],
+      BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS["Sa'"], BANSURI_SWARA_STEPS.Pa,
+      BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 29,
+    title: 'Raga Bihag / Bhimpalasi',
+    shortExplanation: 'Explore Raga Bihag or Bhimpalasi with its own characteristic pakad, mood, alap, and bandish.',
+    currentInstruction: 'Contrast its scale and phrases against Yaman and Bhoopali, preserving half-covered Ma where needed.',
+    objective: 'Play a short bandish with alap in the new raga.',
+    mode: 'sequence',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 2,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Ma,
+      BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS["Sa'"],
+      BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.Pa,
+      BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Re,
+      BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+  {
+    lessonNumber: 30,
+    title: 'Full Composition and Review',
+    shortExplanation: 'Bring all intermediate skills together: alap, bandish, taans, and jhala in one complete performance.',
+    currentInstruction: 'Perform start to finish, then listen closely to tone, rhythm, and ornament clarity.',
+    objective: 'Perform a complete short raga piece start to finish.',
+    mode: 'rhythm',
+    requiresCamera: true,
+    requiresMic: true,
+    targetDurationSec: 2,
+    targetSwaras: [
+      BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Ga,
+      BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Dha,
+      BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS["Sa'"],
+      BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Re,
+      BANSURI_SWARA_STEPS.Sa,
+    ],
+  },
+];
+
+export const ALL_BANSURI_LESSONS: BansuriBeginnerLesson[] = [
+  ...BANSURI_BEGINNER_LESSONS,
+  ...BANSURI_INTERMEDIATE_LESSONS,
+];
+
 export function getBansuriBeginnerLesson(lessonNumber: number): BansuriBeginnerLesson {
-  const idx = Math.max(0, Math.min(BANSURI_BEGINNER_LESSONS.length - 1, lessonNumber - 1));
-  return BANSURI_BEGINNER_LESSONS[idx];
+  const idx = Math.max(0, Math.min(ALL_BANSURI_LESSONS.length - 1, lessonNumber - 1));
+  return ALL_BANSURI_LESSONS[idx];
 }

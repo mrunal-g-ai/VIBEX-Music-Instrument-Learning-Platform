@@ -300,6 +300,7 @@ interface SculptedLessonPlatformProps {
 const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo(
   ({ node, isCurrentActive, isSelected, isShaking, onSelect }) => {
     const isPiano = node.lesson.instrument === 'keyboard';
+    const isBansuriIntermediate = node.lesson.instrument === 'bansuri' && node.lessonNumber >= 21;
     const isCompleted = node.status === 'completed';
     const isInProgress = node.status === 'in_progress';
     const isLocked = isPiano ? false : node.status === 'locked';
@@ -326,25 +327,39 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
         }
       : isInProgress
       ? {
-          background: 'linear-gradient(155deg, #86C8FF 0%, #5A9AD6 48%, #594EAD 100%)',
+          background: isBansuriIntermediate
+            ? 'linear-gradient(155deg, #F6D781 0%, #FB923C 50%, #F4607B 100%)'
+            : 'linear-gradient(155deg, #86C8FF 0%, #5A9AD6 48%, #594EAD 100%)',
           borderTop: '2.5px solid #FFFFFF',
           borderLeft: '2.5px solid #C5E4FF',
           borderRight: '2.5px solid #8D84DA',
-          borderBottom: '7px solid #365E99',
+          borderBottom: isBansuriIntermediate ? '7px solid #C2410C' : '7px solid #365E99',
           boxShadow: isSelected
-            ? '0 0 0 4px rgba(126,232,250,0.92), 0 0 24px rgba(134,200,255,0.85), inset 0 2px 5px rgba(255,255,255,0.78)'
-            : '0 0 0 3px rgba(126,232,250,0.6), 0 8px 22px rgba(54,94,153,0.6), inset 0 2px 5px rgba(255,255,255,0.74)',
+            ? '0 0 0 4px rgba(246,215,129,0.95), 0 0 26px rgba(251,146,60,0.85), inset 0 2px 5px rgba(255,255,255,0.78)'
+            : '0 0 0 3px rgba(246,215,129,0.72), 0 8px 22px rgba(54,94,153,0.6), inset 0 2px 5px rgba(255,255,255,0.74)',
         }
       : isAvailable || isCurrentActive
       ? {
-          background: 'linear-gradient(155deg, #FF839B 0%, #F4607B 48%, #E64866 100%)',
+          background: isBansuriIntermediate
+            ? 'linear-gradient(155deg, #F6D781 0%, #FB923C 48%, #F4607B 100%)'
+            : 'linear-gradient(155deg, #FF839B 0%, #F4607B 48%, #E64866 100%)',
           borderTop: '3px solid #FFFFFF',
           borderLeft: '2.5px solid #FFD3DC',
           borderRight: '2.5px solid #FFBDA8',
-          borderBottom: '7px solid #B8294A',
+          borderBottom: isBansuriIntermediate ? '7px solid #B8294A' : '7px solid #B8294A',
           boxShadow: isSelected
             ? '0 0 0 4px rgba(255,255,255,0.92), 0 0 26px rgba(244,96,123,0.9), inset 0 2px 5px rgba(255,255,255,0.82)'
             : '0 0 0 3px rgba(246,215,129,0.72), 0 0 20px rgba(244,96,123,0.7), inset 0 2px 5px rgba(255,255,255,0.78)',
+        }
+      : isBansuriIntermediate
+      ? {
+          background: 'linear-gradient(155deg, #E9D5FF 0%, #9333EA 48%, #F59E0B 100%)',
+          borderTop: '2.5px solid #FEF08A',
+          borderLeft: '2px solid #FDE68A',
+          borderRight: '2px solid #F9A8D4',
+          borderBottom: '7px solid #594EAD',
+          boxShadow:
+            '0 0 16px rgba(246,215,129,0.42), 0 7px 16px rgba(28,18,64,0.48), inset 0 2px 4px rgba(255,255,255,0.6)',
         }
       : {
           background: 'linear-gradient(160deg, #C8BCEF 0%, #A99BD6 44%, #7A6BB6 100%)',
@@ -1146,8 +1161,37 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               )}
             </svg>
 
-            {/* 3. ALL CLEAN EMPTY SCULPTED PROGRESSION NODES ALONG THE S-CURVE */}
+            {/* 3. ALL CLEAN SCULPTED PROGRESSION NODES + INTERMEDIATE BANNER ALONG THE S-CURVE */}
             <div className="absolute inset-0 z-[15]">
+              {activeInstrument === 'bansuri' &&
+                (() => {
+                  const n20 = sortedLessonNodes.find((n) => n.lessonNumber === 20);
+                  const n21 = sortedLessonNodes.find((n) => n.lessonNumber === 21);
+                  if (!n20 || !n21) return null;
+                  const bannerTopPct = ((n20.y + n21.y) / 2 / layout.totalHeight) * 100;
+                  return (
+                    <div
+                      data-testid="bansuri-intermediate-banner"
+                      style={{
+                        top: `${bannerTopPct}%`,
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        background:
+                          'linear-gradient(135deg, rgba(89,78,173,0.95) 0%, rgba(147,51,234,0.92) 52%, rgba(246,215,129,0.94) 100%)',
+                      }}
+                      className="pointer-events-none absolute z-[18] w-[88%] max-w-[360px] px-4 py-2.5 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_28px_rgba(246,215,129,0.55),0_12px_28px_rgba(32,12,68,0.55)] backdrop-blur-md"
+                    >
+                      <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
+                        <span>🪷</span>
+                        <span>INTERMEDIATE STAGE – Lessons 21–30</span>
+                        <span>🌸</span>
+                      </div>
+                      <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                        ♪ Explore Ragas, Ornaments and Complete Compositions ♫
+                      </p>
+                    </div>
+                  );
+                })()}
               {renderedLessonNodes.map((node) => {
                 const isCurrent = node.lessonNumber === currentActiveLessonNum;
                 const topPct = (node.y / layout.totalHeight) * 100;

@@ -95,19 +95,21 @@ describe('VIBEX – Four Musical Kingdoms Architecture & Palettes', () => {
     const all = getAllKingdoms();
 
     all.forEach((kingdom) => {
-      // 1. Sequential regions (6 for 24-lesson baseline, 9 for full 36-lesson 3-Act curriculum)
-      assert.ok(
-        kingdom.regions.length >= 6 && kingdom.regions.length * 4 === kingdom.lessons.length,
-        `${kingdom.name} must have aligned regions (4 lessons per region)`
+      // 1. Sequential regions (Bansuri Bay uses 8 regions for 30 lessons; others use 9 regions for 36)
+      const totalFromRegions = kingdom.regions.reduce((sum, r) => sum + r.lessonIds.length, 0);
+      assert.strictEqual(
+        totalFromRegions,
+        kingdom.lessons.length,
+        `${kingdom.name} regions must account for all ${kingdom.lessons.length} lessons`
       );
       kingdom.regions.forEach((region, rIdx) => {
         assert.strictEqual(region.regionNumber, rIdx + 1, 'Region number must be sequential');
-        assert.strictEqual(region.lessonIds.length, 4, `Region ${region.name} must contain 4 lessons`);
+        assert.ok(region.lessonIds.length >= 2 && region.lessonIds.length <= 4, `Region ${region.name} must contain 2-4 lessons`);
         assert.ok(region.bossTitle, 'Region must define a boss title');
         assert.ok(region.bossSkill, 'Region must define a boss skill');
       });
 
-      // 2. Dynamic lesson count (24 baseline -> 36 full 3-Act curriculum, zero hardcoded cap)
+      // 2. Dynamic lesson count (>= 24 baseline -> 30 Bansuri / 36 Piano, Guitar, Violin)
       assert.ok(kingdom.lessons.length >= 24, `${kingdom.name} must have at least 24 lessons`);
       kingdom.lessons.forEach((lesson, lIdx) => {
         assert.strictEqual(lesson.lessonNumber, lIdx + 1, 'Lesson number must be sequential');
@@ -119,11 +121,14 @@ describe('VIBEX – Four Musical Kingdoms Architecture & Palettes', () => {
         assert.ok(lesson.xpReward >= 50, 'XP reward must be at least 50');
       });
 
-      // 3. Boss challenges at every 4th lesson (4, 8, 12, 16, 20, 24, [28, 32, 36])
+      // 3. Boss challenges at every 4th lesson plus the final lesson
       const bossNumbers = Array.from(
-        { length: kingdom.regions.length },
+        { length: Math.floor(kingdom.lessons.length / 4) },
         (_, idx) => (idx + 1) * 4
       );
+      if (!bossNumbers.includes(kingdom.lessons.length)) {
+        bossNumbers.push(kingdom.lessons.length);
+      }
       bossNumbers.forEach((bNum) => {
         const lesson = kingdom.lessons[bNum - 1];
         assert.strictEqual(lesson.isBoss, true, `Lesson ${bNum} must be marked as a boss challenge`);

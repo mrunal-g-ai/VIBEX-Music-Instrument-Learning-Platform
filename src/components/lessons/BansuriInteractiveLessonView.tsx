@@ -14,7 +14,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, Mic, MicOff, Play, Volume2 } from 'lucide-react';
 import {
-  BANSURI_BEGINNER_LESSONS,
+  ALL_BANSURI_LESSONS,
   getBansuriBeginnerLesson,
 } from '../../data/bansuriBeginnerLessons';
 import { VibexAudioEngine } from '../../services/audioEngine';
@@ -53,6 +53,7 @@ const SWARA_COLORS: Record<string, SwaraTheme> = {
   Re: { bg: '#38BDF8', text: '#FFFFFF', border: '#BAE6FD', glow: 'rgba(56,189,248,0.75)', laneX: 54.7 },
   Ga: { bg: '#F4607B', text: '#FFFFFF', border: '#FECDD3', glow: 'rgba(244,96,123,0.75)', laneX: 47.47 },
   Ma: { bg: '#FB923C', text: '#FFFFFF', border: '#FED7AA', glow: 'rgba(251,146,60,0.75)', laneX: 47.47 },
+  'Ma♯': { bg: '#F43F5E', text: '#FFFFFF', border: '#FFE4E6', glow: 'rgba(244,63,94,0.85)', laneX: 47.47 },
   Pa: { bg: '#2DD4BF', text: '#0B2F2B', border: '#99F6E4', glow: 'rgba(45,212,191,0.75)', laneX: 83.78 },
   Dha: { bg: '#A855F7', text: '#FFFFFF', border: '#E9D5FF', glow: 'rgba(168,85,247,0.75)', laneX: 76.54 },
   Ni: { bg: '#3B82F6', text: '#FFFFFF', border: '#BFDBFE', glow: 'rgba(59,130,246,0.75)', laneX: 69.3 },
@@ -152,6 +153,17 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     setIsPlayingDemo(true);
     let idx = 0;
 
+    const stepDelayMs =
+      lesson.mode === 'taan'
+        ? 380
+        : lesson.mode === 'jhala'
+        ? 340
+        : lesson.mode === 'alap'
+        ? 1450
+        : lesson.mode === 'meend'
+        ? 1250
+        : 1050;
+
     const playNext = () => {
       if (idx >= lesson.targetSwaras.length) {
         setIsPlayingDemo(false);
@@ -162,7 +174,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       const sw = lesson.targetSwaras[idx];
       vibexAudio.playInstrumentNote('bansuri', sw.freq, Math.min(1800, sw.durationSec * 700));
       idx += 1;
-      demoTimerRef.current = window.setTimeout(playNext, 1050);
+      demoTimerRef.current = window.setTimeout(playNext, stepDelayMs);
     };
 
     playNext();
@@ -249,7 +261,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     <AdventureLessonShell
       instrument="bansuri"
       lessonNumber={lesson.lessonNumber}
-      totalLessons={BANSURI_BEGINNER_LESSONS.length}
+      totalLessons={ALL_BANSURI_LESSONS.length}
       lessonTitle={lesson.title}
       lessonIntro={lesson.shortExplanation}
       xpReward={100 + lesson.lessonNumber * 10}
@@ -426,11 +438,15 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
                     data-testid={`lesson-hole-${holeIdx}`}
                     data-state={isClosed ? 'closed' : 'open'}
                     style={{ left: `${xPct}%` }}
-                    className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 transition-all duration-200 ${
+                    className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 transition-all ${
+                      lesson.mode === 'meend' ? 'duration-700' : 'duration-200'
+                    } ${
                       isClosed
                         ? practicePassed
                           ? 'bg-[#78C681] border-white shadow-[0_0_16px_#78C681]'
-                          : 'bg-[#2DD4BF] border-white shadow-[0_0_16px_#2DD4BF]'
+                          : `bg-[#2DD4BF] border-white shadow-[0_0_16px_#2DD4BF] ${
+                              lesson.mode === 'gamak' ? 'animate-pulse' : ''
+                            }`
                         : 'bg-[#2A170D]/90 border-white/40'
                     }`}
                   />
