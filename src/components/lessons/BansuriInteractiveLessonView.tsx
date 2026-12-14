@@ -58,7 +58,17 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   onCompleteLesson,
   onSelectLessonNumber,
 }) => {
-  const lesson = useMemo(() => getBansuriBeginnerLesson(lessonNumber), [lessonNumber]);
+  const [activeNum, setActiveNum] = useState(lessonNumber);
+  useEffect(() => {
+    setActiveNum(lessonNumber);
+  }, [lessonNumber]);
+
+  const lesson = useMemo(() => getBansuriBeginnerLesson(activeNum), [activeNum]);
+
+  const handleSelectLesson = (n: number) => {
+    setActiveNum(n);
+    onSelectLessonNumber?.(n);
+  };
 
   const [stepIdx, setStepIdx] = useState(0);
   const [isPlayingDemo, setIsPlayingDemo] = useState(false);
@@ -197,6 +207,25 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     }
   };
 
+  const learningPanel = (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="px-2.5 py-0.5 rounded-full bg-[#A48BFF]/25 text-purple-100 text-[11px] font-extrabold">
+          Focus: {activeSwara.swara} ({activeSwara.pitch})
+        </span>
+        <button
+          type="button"
+          onClick={handlePlayDemo}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#5A9AD6] text-white text-xs font-bold cursor-pointer"
+        >
+          <Play className="w-3.5 h-3.5" />
+          <span>{isPlayingDemo ? 'Playing...' : 'See It'}</span>
+        </button>
+      </div>
+      <p className="text-xs sm:text-sm text-purple-100/90 leading-relaxed">{lesson.currentInstruction}</p>
+    </div>
+  );
+
   return (
     <AdventureLessonShell
       instrument="bansuri"
@@ -204,20 +233,22 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       totalLessons={BANSURI_BEGINNER_LESSONS.length}
       lessonTitle={lesson.title}
       lessonIntro={lesson.shortExplanation}
+      reminderText={lesson.objective}
       canComplete={practicePassed}
       onBackToMap={onBackToMap}
-      onPrevLesson={() => onSelectLessonNumber?.(Math.max(1, lesson.lessonNumber - 1))}
+      onPrevLesson={() => handleSelectLesson(Math.max(1, lesson.lessonNumber - 1))}
       onNextLesson={() =>
-        onSelectLessonNumber?.(Math.min(BANSURI_BEGINNER_LESSONS.length, lesson.lessonNumber + 1))
+        handleSelectLesson(Math.min(BANSURI_BEGINNER_LESSONS.length, lesson.lessonNumber + 1))
       }
       onCompleteLesson={() => onCompleteLesson(lessonId, 95)}
       aiFeedbackMessage={toast?.message || null}
       aiFeedbackTone={toast?.tone || 'neutral'}
       micActive={isPracticing}
+      learningPanel={learningPanel}
     >
       <div data-testid="bansuri-interactive-lesson" className="flex flex-col gap-3">
         {/* Main Learning Area: Large Interactive 6-Hole Bansuri */}
-        <div className="rounded-3xl bg-[#F5F0FC] border border-[#D6C9EE] p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-[0_10px_28px_rgba(89,78,173,0.12)]">
+        <div className="rounded-2xl bg-[#1D124B]/60 border border-[#A48BFF]/30 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between gap-2">
             <span className="px-3 py-1 rounded-full bg-[#5A9AD6]/15 text-[#594EAD] text-xs font-extrabold">
               Focus: {activeSwara.swara} ({activeSwara.pitch})
