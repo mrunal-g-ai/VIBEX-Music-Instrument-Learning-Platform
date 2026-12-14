@@ -6,6 +6,7 @@
 import { InstrumentType } from '../types/vibex';
 import { KingdomLesson, KingdomProgressState } from '../types/kingdomAdventure';
 import { getKingdomByInstrument, getLessonInKingdom } from '../data/kingdoms/kingdomRegistry';
+import { fetchProgress } from './vibexApiClient';
 
 const STORAGE_KEY = 'vibex_kingdom_progress_v2';
 const LEGACY_PIANO_KEY = 'vibex_piano_kingdom_progress_v1';
@@ -294,5 +295,42 @@ export class UnifiedKingdomProgressService {
       isNewCompletion,
       unlockedNextLessonId,
     };
+  }
+
+  /**
+   * Merge persisted backend lesson records into local kingdom state when authenticated.
+   */
+  public async syncFromBackend(): Promise<boolean> {
+    if (typeof window === 'undefined') return false;
+    try {
+      const res = await fetchProgress();
+      if (!res.ok || !Array.isArray(res.data) || res.data.length === 0) {
+        return false;
+      }
+      let changed = false;
+      for (const rec of res.data) {
+        if (rec.status !== 'completed' || !rec.lesson_id) continue;
+        const existing = this.state.completedLessons[rec.lesson_id];
+        if (!existing) {
+          this.state.completedLessons[rec.lesson_id] = {
+            stars: rec.stars || 3,
+            bestAccuracy: rec.accuracy ?? 95,
+            completedAt: rec.completed_at || new Date().toISOString(),
+            attempts: 1,
+          };
+          if (typeof rec.xp_earned === 'number' && rec.xp_earned > 0) {
+            this.state.totalXp += rec.xp_earned;
+          }
+          changed = true;
+        }
+      }
+      if (changed) {
+        this.saveState();
+        window.dispatchEvent(new Event('vibex:progress-updated'));
+      }
+      return changed;
+    } catch {
+      return false;
+    }
   }
 }

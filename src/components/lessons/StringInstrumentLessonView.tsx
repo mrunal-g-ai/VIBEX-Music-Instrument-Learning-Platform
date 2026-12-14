@@ -14,7 +14,7 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Mic, MicOff, Play, RotateCcw, Volume2 } from 'lucide-react';
+import { Camera, Mic, MicOff, Play, Volume2 } from 'lucide-react';
 import { getKingdomByInstrument } from '../../data/kingdoms/kingdomRegistry';
 import { VibexAudioEngine } from '../../services/audioEngine';
 import { NoteGuide } from '../../types/vibex';
@@ -163,6 +163,8 @@ export const StringInstrumentLessonView: React.FC<StringInstrumentLessonViewProp
   const pitchTimerRef = useRef<number | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const completeNavTimerRef = useRef<number | null>(null);
+  const completedFiredRef = useRef(false);
 
   const activeStep = steps[stepIdx] || steps[0];
 
@@ -172,12 +174,23 @@ export const StringInstrumentLessonView: React.FC<StringInstrumentLessonViewProp
     setIsPracticing(false);
     setPracticePassed(false);
     setToast(null);
+    completedFiredRef.current = false;
   }, [activeNum]);
+
+  useEffect(() => {
+    if (!practicePassed || completedFiredRef.current) return;
+    completedFiredRef.current = true;
+    setToast({ msg: 'Lesson completed! Returning to map...', tone: 'success' });
+    completeNavTimerRef.current = window.setTimeout(() => {
+      onCompleteLesson(initialLessonId, 95);
+    }, 900);
+  }, [practicePassed, initialLessonId, onCompleteLesson]);
 
   useEffect(() => {
     return () => {
       if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
       if (pitchTimerRef.current) window.clearInterval(pitchTimerRef.current);
+      if (completeNavTimerRef.current) window.clearTimeout(completeNavTimerRef.current);
       if (streamRef.current) streamRef.current.getTracks().forEach((t) => t.stop());
       vibexAudio.stopPitchTracking();
     };
@@ -297,8 +310,6 @@ export const StringInstrumentLessonView: React.FC<StringInstrumentLessonViewProp
     }
   };
 
-  const completeId = activeNum === initialLessonNumber ? initialLessonId : currentLesson.id;
-
   return (
     <AdventureLessonShell
       instrument={instrument}
@@ -307,11 +318,7 @@ export const StringInstrumentLessonView: React.FC<StringInstrumentLessonViewProp
       lessonTitle={currentLesson.title}
       lessonIntro={currentLesson.subtitle || `Play ${currentLesson.practiceTarget || currentLesson.concept}.`}
       xpReward={currentLesson.xpReward}
-      canComplete={practicePassed}
       onBackToMap={onBackToMap}
-      onPrevLesson={() => setActiveNum((n) => Math.max(1, n - 1))}
-      onNextLesson={() => setActiveNum((n) => Math.min(kingdom.lessons.length, n + 1))}
-      onCompleteLesson={() => onCompleteLesson(completeId, 95)}
       aiFeedbackMessage={toast?.msg || null}
       aiFeedbackTone={toast?.tone || 'neutral'}
       micActive={isPracticing}
@@ -397,24 +404,14 @@ export const StringInstrumentLessonView: React.FC<StringInstrumentLessonViewProp
 
         {/* Simple Lesson Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePlayDemo}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-b from-[#38BDF8] to-[#0284C7] text-white font-extrabold text-xs sm:text-sm shadow-md cursor-pointer"
-            >
-              {isPlayingDemo ? <Volume2 className="w-4 h-4 animate-pulse" /> : <Play className="w-4 h-4" />}
-              <span>{isPlayingDemo ? 'Listening...' : 'Listen'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handlePlayDemo}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs sm:text-sm cursor-pointer"
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span>Replay</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handlePlayDemo}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-b from-[#38BDF8] to-[#0284C7] text-white font-extrabold text-xs sm:text-sm shadow-md cursor-pointer"
+          >
+            {isPlayingDemo ? <Volume2 className="w-4 h-4 animate-pulse" /> : <Play className="w-4 h-4" />}
+            <span>{isPlayingDemo ? 'Listening...' : 'Listen'}</span>
+          </button>
 
           <button
             type="button"

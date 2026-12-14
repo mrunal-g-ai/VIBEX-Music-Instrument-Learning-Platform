@@ -4,12 +4,11 @@
  *
  * Magical Fantasy Game-Inspired Lesson Shell (All 4 Instruments)
  *
- * Design:
- * - Fantasy kingdom backdrop with subtle floating notes, glow particles & waterfall sheen
- * - Compact glowing purple header (Back to Map, VIBEX logo, Instrument + Lesson, XP, Progress, Mentor avatar)
- * - Prominent colorful decorative lesson title banner + short 1-line intro
+ * Clean focused layout:
+ * - Compact glowing header (Back to Map, VIBEX logo, Instrument + Lesson, XP, Progress, Mentor avatar)
+ * - Prominent colorful decorative lesson title banner
  * - Instrument-centered glowing glass stage + compact floating side AI feedback card
- * - Simple bottom Previous / progress dots / Complete / Next bar
+ * - Zero bottom navigation clutter (auto-navigates back to Map on real completion)
  * - Audio-only Piano (never invokes camera here)
  */
 
@@ -17,8 +16,6 @@ import React from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Mic,
   Sparkles,
 } from 'lucide-react';
@@ -34,10 +31,6 @@ export interface AdventureLessonShellProps {
   xpReward?: number;
   isCompleted?: boolean;
   onBackToMap: () => void;
-  onPrevLesson?: () => void;
-  onNextLesson?: () => void;
-  onCompleteLesson?: () => void;
-  canComplete?: boolean;
   aiFeedbackMessage?: string | null;
   aiFeedbackTone?: 'success' | 'correction' | 'neutral';
   micActive?: boolean;
@@ -67,12 +60,7 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
   lessonTitle,
   lessonIntro,
   xpReward,
-  isCompleted = false,
   onBackToMap,
-  onPrevLesson,
-  onNextLesson,
-  onCompleteLesson,
-  canComplete = false,
   aiFeedbackMessage = null,
   aiFeedbackTone = 'neutral',
   micActive = false,
@@ -90,12 +78,11 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
   const pct = Math.round((lessonNumber / Math.max(1, totalLessons)) * 100);
   const circumference = 2 * Math.PI * 14;
   const dashOffset = circumference * (1 - pct / 100);
-  const dotCount = Math.min(totalLessons, 10);
 
   return (
     <div
       data-testid="adventure-lesson-shell"
-      className="fixed inset-0 z-[60] overflow-y-auto overflow-x-hidden w-full min-h-[100dvh] bg-[#1E104E] text-white px-3 sm:px-6 py-3.5 sm:py-5 flex flex-col justify-between gap-3.5"
+      className="fixed inset-0 z-[60] overflow-y-auto overflow-x-hidden w-full min-h-[100dvh] bg-[#1E104E] text-white px-3 sm:px-6 py-4 sm:py-5 flex flex-col gap-4"
     >
       {/* Magical Fantasy World Atmosphere Backdrop */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -111,7 +98,6 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
               'radial-gradient(circle at 18% 15%, rgba(244, 96, 123, 0.24), transparent 45%), radial-gradient(circle at 82% 20%, rgba(90, 154, 214, 0.28), transparent 45%), radial-gradient(circle at 50% 85%, rgba(120, 198, 129, 0.16), transparent 50%), linear-gradient(180deg, rgba(34, 18, 92, 0.84) 0%, rgba(48, 28, 118, 0.80) 50%, rgba(24, 12, 68, 0.92) 100%)',
           }}
         />
-        {/* Subtle Fantasy Shimmer & Floating Notes */}
         <span className="absolute top-[14%] left-[8%] text-2xl text-[#F6D781]/45 animate-pulse select-none">
           ♪
         </span>
@@ -136,7 +122,7 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-b from-white/20 to-white/10 hover:from-white/30 hover:to-white/15 border border-white/30 text-white text-xs font-extrabold shadow-sm cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Map</span>
+            <span>Back to Map</span>
           </button>
           <img
             src="/assets/brand/vibex-logo.png"
@@ -205,8 +191,8 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
       </div>
 
       {/* 3. Main Instrument Centerpiece + Compact Side Floating AI Feedback */}
-      <div className="relative z-10 w-full max-w-6xl mx-auto flex-1 flex flex-col lg:flex-row items-stretch justify-center gap-3">
-        <div className="flex-1 min-w-0 rounded-3xl bg-gradient-to-b from-[#2B176D]/82 to-[#1D0F4F]/88 border-2 border-[#B79DFF]/45 backdrop-blur-md p-3.5 sm:p-5 shadow-[0_18px_48px_rgba(10,5,36,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] flex flex-col justify-center">
+      <div className="relative z-10 w-full max-w-6xl mx-auto flex-1 flex flex-col lg:flex-row items-stretch justify-center gap-3 pb-2">
+        <div className="flex-1 min-w-0 rounded-3xl bg-gradient-to-b from-[#2B176D]/82 to-[#1D0F4F]/88 border-2 border-[#B79DFF]/45 backdrop-blur-md p-4 sm:p-6 shadow-[0_18px_48px_rgba(10,5,36,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] flex flex-col justify-center">
           {children}
         </div>
 
@@ -226,63 +212,6 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
           </div>
         )}
       </div>
-
-      {/* 4. Simple Bottom Lesson Controls */}
-      <footer className="relative z-10 w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 pt-1">
-        <button
-          type="button"
-          data-testid="lesson-prev-btn"
-          disabled={!onPrevLesson || lessonNumber <= 1}
-          onClick={onPrevLesson}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-b from-white/20 to-white/10 hover:from-white/30 hover:to-white/15 border border-white/30 text-white text-xs font-extrabold disabled:opacity-35 shadow-md cursor-pointer"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          <span>Previous</span>
-        </button>
-
-        <div className="flex items-center gap-1.5" aria-label="Lesson progress">
-          {Array.from({ length: dotCount }).map((_, idx) => {
-            const active = idx + 1 === ((lessonNumber - 1) % dotCount) + 1;
-            const passed = idx + 1 < ((lessonNumber - 1) % dotCount) + 1;
-            return (
-              <span
-                key={idx}
-                className={`h-2.5 rounded-full transition-all ${
-                  active
-                    ? 'w-7 bg-gradient-to-r from-[#F4607B] to-[#F6D781] shadow-[0_0_10px_rgba(244,96,123,0.75)]'
-                    : passed
-                    ? 'w-2.5 bg-[#78C681]'
-                    : 'w-2.5 bg-white/25'
-                }`}
-              />
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-2">
-          {onCompleteLesson && (isCompleted || canComplete) && (
-            <button
-              type="button"
-              data-testid="lesson-complete-btn"
-              onClick={onCompleteLesson}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-b from-[#8CE095] to-[#5BB366] text-white text-xs font-black shadow-[0_6px_18px_rgba(120,198,129,0.5)] cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{isCompleted ? 'Completed' : 'Complete Lesson'}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            data-testid="lesson-next-btn"
-            disabled={!onNextLesson || lessonNumber >= totalLessons}
-            onClick={onNextLesson}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-2xl bg-gradient-to-b from-[#FF758F] to-[#E64866] hover:opacity-95 text-white text-xs font-black disabled:opacity-35 shadow-[0_6px_18px_rgba(244,96,123,0.5)] cursor-pointer"
-          >
-            <span>Next</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      </footer>
     </div>
   );
 };

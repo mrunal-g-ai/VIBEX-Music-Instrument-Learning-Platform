@@ -24,6 +24,7 @@ import { InstrumentType } from '../../types/vibex';
 import { KingdomLesson } from '../../types/kingdomAdventure';
 import { useInstrument } from '../../contexts/InstrumentContext';
 import { UnifiedKingdomProgressService } from '../../services/unifiedKingdomProgressService';
+import { saveLessonProgress } from '../../services/vibexApiClient';
 import {
   resolveContinuousWorldMap,
   ResolvedMapLessonNode,
@@ -51,6 +52,7 @@ import {
 } from '../common/OfficialMentorSprite';
 import {
   BookOpen,
+  Check,
   CheckCircle2,
   Clock,
   Play,
@@ -313,36 +315,36 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
 
     const discStyle: React.CSSProperties = isCompleted
       ? {
-          background: 'linear-gradient(160deg, #FFF2BC 0%, #F6D781 42%, #F4607B 100%)',
-          borderTop: '2.5px solid #FFFDF2',
-          borderLeft: '2.5px solid #FBE3A1',
-          borderRight: '2.5px solid #F9AE8B',
-          borderBottom: '7px solid #B86B2B',
+          background: 'linear-gradient(155deg, #9BF0A7 0%, #78C681 48%, #479B52 100%)',
+          borderTop: '2.5px solid #E9FCEE',
+          borderLeft: '2.5px solid #B6F4BF',
+          borderRight: '2.5px solid #8AE096',
+          borderBottom: '7px solid #2E7838',
           boxShadow: isSelected
-            ? '0 0 0 4px rgba(255,255,255,0.85), 0 10px 24px rgba(184,107,43,0.6), inset 0 2px 4px rgba(255,255,255,0.85)'
-            : '0 8px 18px rgba(32,18,68,0.45), inset 0 2px 4px rgba(255,255,255,0.78)',
+            ? '0 0 0 4px rgba(255,255,255,0.88), 0 10px 24px rgba(71,155,82,0.65), inset 0 2px 4px rgba(255,255,255,0.78)'
+            : '0 8px 18px rgba(32,78,44,0.45), inset 0 2px 4px rgba(255,255,255,0.72)',
         }
       : isInProgress
       ? {
-          background: 'linear-gradient(155deg, #86C8FF 0%, #78C681 48%, #594EAD 100%)',
+          background: 'linear-gradient(155deg, #86C8FF 0%, #5A9AD6 48%, #594EAD 100%)',
           borderTop: '2.5px solid #FFFFFF',
           borderLeft: '2.5px solid #C5E4FF',
           borderRight: '2.5px solid #8D84DA',
           borderBottom: '7px solid #365E99',
           boxShadow: isSelected
-            ? '0 0 0 4px rgba(126,232,250,0.92), 0 10px 26px rgba(54,94,153,0.7), inset 0 2px 5px rgba(255,255,255,0.78)'
-            : '0 8px 20px rgba(32,22,78,0.48), inset 0 2px 5px rgba(255,255,255,0.74)',
+            ? '0 0 0 4px rgba(126,232,250,0.92), 0 0 24px rgba(134,200,255,0.85), inset 0 2px 5px rgba(255,255,255,0.78)'
+            : '0 0 0 3px rgba(126,232,250,0.6), 0 8px 22px rgba(54,94,153,0.6), inset 0 2px 5px rgba(255,255,255,0.74)',
         }
       : isAvailable || isCurrentActive
       ? {
-          background: 'linear-gradient(155deg, #FF839B 0%, #F4607B 48%, #F4607B 100%)',
+          background: 'linear-gradient(155deg, #FF839B 0%, #F4607B 48%, #E64866 100%)',
           borderTop: '3px solid #FFFFFF',
           borderLeft: '2.5px solid #FFD3DC',
           borderRight: '2.5px solid #FFBDA8',
           borderBottom: '7px solid #B8294A',
           boxShadow: isSelected
-            ? '0 0 0 4px rgba(255,255,255,0.88), 0 10px 26px rgba(244,96,123,0.75), inset 0 2px 5px rgba(255,255,255,0.82)'
-            : '0 8px 20px rgba(36,16,66,0.48), inset 0 2px 5px rgba(255,255,255,0.78)',
+            ? '0 0 0 4px rgba(255,255,255,0.92), 0 0 26px rgba(244,96,123,0.9), inset 0 2px 5px rgba(255,255,255,0.82)'
+            : '0 0 0 3px rgba(246,215,129,0.72), 0 0 20px rgba(244,96,123,0.7), inset 0 2px 5px rgba(255,255,255,0.78)',
         }
       : {
           background: 'linear-gradient(160deg, #C8BCEF 0%, #A99BD6 44%, #7A6BB6 100%)',
@@ -397,12 +399,22 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
                   : 'linear-gradient(180deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 100%)',
               }}
             />
-            {isPiano && (
+            <span
+              data-testid={
+                isPiano
+                  ? `piano-bubble-number-${node.lessonNumber}`
+                  : `map-bubble-number-${node.lessonNumber}`
+              }
+              className="relative z-10 inline-flex items-center justify-center gap-0.5 text-white font-black text-base sm:text-lg leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] select-none"
+            >
+              {node.lessonNumber}
+            </span>
+            {isCompleted && (
               <span
-                data-testid={`piano-bubble-number-${node.lessonNumber}`}
-                className="relative z-10 text-white font-black text-base sm:text-lg leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] select-none"
+                data-testid={`map-bubble-check-${node.lessonNumber}`}
+                className="absolute -top-1.5 -right-1.5 z-20 w-5 h-5 rounded-full bg-[#2E7838] border-2 border-white text-white flex items-center justify-center shadow"
               >
-                {node.lessonNumber}
+                <Check className="w-3 h-3 stroke-[3.5]" />
               </span>
             )}
           </div>
@@ -451,6 +463,15 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const toastTimeoutRef = useRef<number | null>(null);
   const shakeTimeoutRef = useRef<number | null>(null);
   const scrollRafRef = useRef<number | null>(null);
+
+  // Sync persistent progress from backend API when logged in
+  useEffect(() => {
+    void progressService.current.syncFromBackend().then((changed) => {
+      if (changed) {
+        setProgressTick((t) => t + 1);
+      }
+    });
+  }, []);
 
   // Track responsive viewport width cleanly for mobile (<640px) vs tablet/desktop (>=640px)
   useEffect(() => {
@@ -806,6 +827,14 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
       accuracyScore,
       activeLessonNode?.lesson.xpReward || 50
     );
+    void saveLessonProgress({
+      lessonId,
+      instrument: activeInstrument,
+      status: 'completed',
+      stars: result.stars,
+      accuracy: accuracyScore,
+      xpEarned: result.xpAwarded,
+    });
     shouldPanToActiveOnReturnRef.current = Boolean(result.unlockedNextLessonId);
     setActiveLessonNode(null);
     setProgressTick((t) => t + 1);

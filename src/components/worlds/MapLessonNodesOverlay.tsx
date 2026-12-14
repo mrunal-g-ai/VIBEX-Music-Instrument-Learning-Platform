@@ -167,29 +167,23 @@ export const MapLessonNodesOverlay: React.FC<MapLessonNodesOverlayProps> = ({
               </g>
             )}
 
-            {/* Node Label: Lock Glyph OR Lesson Number */}
-            {isLocked ? (
-              <g transform="translate(0, 1)">
-                <rect x="-7" y="-2" width="14" height="11" rx="3" fill="#736D94" />
-                <path
-                  d="M-4,-2 L-4,-6 A4,4 0 0,1 4,-6 L4,-2"
-                  fill="none"
-                  stroke="#736D94"
-                  strokeWidth="2.4"
-                />
+            {/* Node Label: Always show Lesson Number + Checkmark on Completed */}
+            <text
+              x="0"
+              y="6"
+              textAnchor="middle"
+              fontSize={node.isBoss ? '17' : '15'}
+              fontWeight="900"
+              fill={textFill}
+              fontFamily="Plus Jakarta Sans, sans-serif"
+            >
+              {node.lessonNumber}
+            </text>
+            {isCompleted && (
+              <g transform={`translate(${radius * 0.72}, ${-radius * 0.72})`}>
+                <circle cx="0" cy="0" r="8" fill="#2E7838" stroke="#FFFFFF" strokeWidth="1.5" />
+                <path d="M-3.5,0 L-1,2.5 L3.8,-2.5" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </g>
-            ) : (
-              <text
-                x="0"
-                y="6"
-                textAnchor="middle"
-                fontSize={node.isBoss ? '17' : '15'}
-                fontWeight="900"
-                fill={textFill}
-                fontFamily="Plus Jakarta Sans, sans-serif"
-              >
-                {node.lessonNumber}
-              </text>
             )}
           </g>
         );

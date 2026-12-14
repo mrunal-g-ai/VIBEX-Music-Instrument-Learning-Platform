@@ -7,12 +7,13 @@
  * Uncluttered design:
  *  - Top instruction: LEFT HAND / RIGHT HAND / BOTH HANDS + exact keys to press
  *  - Reuses the exact SharedPianoKeyboard from Practice
- *  - Highlights only the required keys for the current lesson
- *  - Audio-only mic detection & sound playback (zero camera, zero quiz)
+ *  - Controls kept strictly to: Back to Map (in header), Listen (demo), Start Practice (mic)
+ *  - Automatically completes & returns to Map once all lesson keys are verified
+ *  - Audio-only (zero camera, zero quiz)
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Hand, Mic, MicOff, Pause, Play, RotateCcw } from 'lucide-react';
+import { Hand, Mic, MicOff, Pause, Play } from 'lucide-react';
 import {
   PIANO_BEGINNER_LESSONS,
   PIANO_NOTE_FREQ,
@@ -29,7 +30,6 @@ interface PianoInteractiveLessonViewProps {
   lessonId: string;
   onBackToMap: () => void;
   onCompleteLesson: (lessonId: string, accuracyScore: number) => void;
-  onSelectLessonNumber?: (num: number) => void;
 }
 
 export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProps> = ({
@@ -37,19 +37,8 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   lessonId,
   onBackToMap,
   onCompleteLesson,
-  onSelectLessonNumber,
 }) => {
-  const [activeNum, setActiveNum] = useState(lessonNumber);
-  useEffect(() => {
-    setActiveNum(lessonNumber);
-  }, [lessonNumber]);
-
-  const lesson = useMemo(() => getPianoBeginnerLesson(activeNum), [activeNum]);
-
-  const handleSelectLesson = (n: number) => {
-    setActiveNum(n);
-    onSelectLessonNumber?.(n);
-  };
+  const lesson = useMemo(() => getPianoBeginnerLesson(lessonNumber), [lessonNumber]);
 
   const [seqIdx, setSeqIdx] = useState(0);
   const [practicalDone, setPracticalDone] = useState(false);
@@ -63,10 +52,11 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const demoTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const tapTimerRef = useRef<number | null>(null);
+  const completeNavTimerRef = useRef<number | null>(null);
+  const completedFiredRef = useRef(false);
 
   const targetStep = lesson.practiceSequence[seqIdx] || lesson.practiceSequence[0];
 
-  // Unique required keys in order of appearance for this lesson
   const requiredKeys = useMemo(() => {
     const seen = new Set<string>();
     const list: Array<{ pitch: string; hand: 'RH' | 'LH' | 'BOTH'; finger: number }> = [];
@@ -79,12 +69,10 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     return list;
   }, [lesson]);
 
-  // Determine hand label for current step / lesson
   const currentHand = targetStep?.hand || 'RH';
   const handLabel =
     currentHand === 'LH' ? 'LEFT HAND' : currentHand === 'BOTH' ? 'BOTH HANDS' : 'RIGHT HAND';
 
-  // Map of all required keys for this lesson (bright mint highlight)
   const highlightedKeys = useMemo(() => {
     const map = new Map<string, PianoKeyHighlight>();
     for (const item of requiredKeys) {
@@ -96,7 +84,6 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     return map;
   }, [requiredKeys]);
 
-  // Map of the currently expected target key (bright cyan/blue active glow) or demo key
   const activeKeys = useMemo(() => {
     const map = new Map<string, PianoKeyHighlight>();
     const highlightPitch = demoPitch || (!practicalDone ? targetStep?.pitch : null);
@@ -120,7 +107,16 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     setDemoPitch(null);
     setTappedKey(null);
     setToast(null);
-  }, [activeNum]);
+    completedFiredRef.current = false;
+  }, [lessonNumber]);
+
+  useEffect(() => {
+    if (!practicalDone || completedFiredRef.current) return;
+    completedFiredRef.current = true;
+    completeNavTimerRef.current = window.setTimeout(() => {
+      onCompleteLesson(lessonId, 96);
+    }, 900);
+  }, [practicalDone, lessonId, onCompleteLesson]);
 
   useEffect(() => {
     return () => {
@@ -128,6 +124,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
       if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current);
+      if (completeNavTimerRef.current) window.clearTimeout(completeNavTimerRef.current);
       vibexAudio.stopPitchTracking();
     };
   }, []);
@@ -164,12 +161,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 
   const handleKeyTap = (note: string) => {
     const info = PIANO_NOTE_FREQ[note];
-    if (info) {
-      vibexAudio.playInstrumentNote('keyboard', info.freq, 650, 0.8);
-    } else {
-      // Fallback frequency for keys outside PIANO_NOTE_FREQ (e.g. black keys / E5)
-      vibexAudio.playInstrumentNote('keyboard', 261.63, 450, 0.65);
-    }
+    vibexAudio.playInstrumentNote('keyboard', info ? info.freq : 261.63, 650, info ? 0.8 : 0.65);
 
     setTappedKey(note);
     if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current);
@@ -181,7 +173,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       const next = seqIdx + 1;
       if (next >= lesson.practiceSequence.length) {
         setPracticalDone(true);
-        showToast('Lesson completed!', 'success');
+        showToast('Lesson completed! Returning to map...', 'success');
       } else {
         setSeqIdx(next);
         showToast(`Great! ${note}`, 'success');
@@ -217,7 +209,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
             const next = prev + 1;
             if (next >= lesson.practiceSequence.length) {
               setPracticalDone(true);
-              showToast('Lesson completed!', 'success');
+              showToast('Lesson completed! Returning to map...', 'success');
               return prev;
             }
             showToast(`Detected ${noteInfo.noteName}`, 'success');
@@ -238,23 +230,16 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       lessonTitle={lesson.title}
       lessonIntro={lesson.mainObjective}
       xpReward={lesson.xpReward}
-      canComplete={practicalDone}
       hideMentorAndReminder
       onBackToMap={onBackToMap}
-      onPrevLesson={() => handleSelectLesson(Math.max(1, lesson.lessonNumber - 1))}
-      onNextLesson={() =>
-        handleSelectLesson(Math.min(PIANO_BEGINNER_LESSONS.length, lesson.lessonNumber + 1))
-      }
-      onCompleteLesson={() => onCompleteLesson(lessonId, 96)}
       aiFeedbackMessage={toast?.msg || null}
       aiFeedbackTone={toast?.tone || 'neutral'}
       micActive={micActive}
     >
       <div data-testid="piano-interactive-lesson" className="flex flex-col gap-5">
-        {/* Simple Top Instruction: Hand + Exact Keys to Press */}
+        {/* Top Bar: Hand + Exact Keys + Listen & Start Practice */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div className="flex flex-wrap items-center gap-3">
-            {/* Hand Indicator Badge */}
             <div
               data-testid="piano-hand-indicator"
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl border font-black text-xs sm:text-sm tracking-wide shadow-md ${
@@ -276,7 +261,6 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
               <span>{handLabel}</span>
             </div>
 
-            {/* Required Keys Display */}
             <div
               data-testid="piano-required-keys"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#1D124B]/80 border border-[#A48BFF]/40"
@@ -301,38 +285,28 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
             </div>
           </div>
 
-          {/* Compact Action Controls */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               data-testid="piano-demo-btn"
               onClick={handleToggleDemo}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#5A9AD6] hover:opacity-95 text-white text-xs font-bold shadow cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-b from-[#38BDF8] to-[#0284C7] text-white text-xs sm:text-sm font-extrabold shadow-md cursor-pointer"
             >
-              {isDemoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              <span>{isDemoPlaying ? 'Pause' : 'See It'}</span>
+              {isDemoPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              <span>{isDemoPlaying ? 'Listening...' : 'Listen'}</span>
             </button>
             <button
               type="button"
               data-testid="piano-mic-btn"
               onClick={handleToggleMic}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                micActive ? 'bg-[#78C681] text-white' : 'bg-[#594EAD] border border-[#A48BFF]/40 text-white'
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs sm:text-sm font-black shadow-md cursor-pointer ${
+                micActive
+                  ? 'bg-[#78C681] text-white'
+                  : 'bg-gradient-to-b from-[#FF758F] to-[#E64866] text-white'
               }`}
             >
-              {micActive ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-              <span>{micActive ? 'Stop Mic' : 'Use Mic'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSeqIdx(0);
-                setPracticalDone(false);
-                setToast(null);
-              }}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" /> Reset
+              {micActive ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              <span>{micActive ? 'Stop Practice' : 'Start Practice'}</span>
             </button>
           </div>
         </div>

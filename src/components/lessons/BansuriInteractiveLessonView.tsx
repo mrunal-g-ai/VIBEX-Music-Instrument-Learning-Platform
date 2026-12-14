@@ -12,7 +12,7 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Mic, MicOff, Play, RotateCcw, Volume2 } from 'lucide-react';
+import { Camera, Mic, MicOff, Play, Volume2 } from 'lucide-react';
 import {
   BANSURI_BEGINNER_LESSONS,
   getBansuriBeginnerLesson,
@@ -27,7 +27,6 @@ interface BansuriInteractiveLessonViewProps {
   lessonId: string;
   onBackToMap: () => void;
   onCompleteLesson: (lessonId: string, accuracyScore: number) => void;
-  onSelectLessonNumber?: (num: number) => void;
 }
 
 const FLUTE_HOLE_X_PCT = [47.47, 54.7, 62.0, 69.3, 76.54, 83.78];
@@ -68,19 +67,8 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   lessonId,
   onBackToMap,
   onCompleteLesson,
-  onSelectLessonNumber,
 }) => {
-  const [activeNum, setActiveNum] = useState(lessonNumber);
-  useEffect(() => {
-    setActiveNum(lessonNumber);
-  }, [lessonNumber]);
-
-  const lesson = useMemo(() => getBansuriBeginnerLesson(activeNum), [activeNum]);
-
-  const handleSelectLesson = (n: number) => {
-    setActiveNum(n);
-    onSelectLessonNumber?.(n);
-  };
+  const lesson = useMemo(() => getBansuriBeginnerLesson(lessonNumber), [lessonNumber]);
 
   const [stepIdx, setStepIdx] = useState(0);
   const [isPlayingDemo, setIsPlayingDemo] = useState(false);
@@ -94,6 +82,8 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   const streamRef = useRef<MediaStream | null>(null);
   const demoTimerRef = useRef<number | null>(null);
   const pitchTimerRef = useRef<number | null>(null);
+  const completeNavTimerRef = useRef<number | null>(null);
+  const completedFiredRef = useRef(false);
 
   const activeSwara = lesson.targetSwaras[stepIdx] || lesson.targetSwaras[0];
 
@@ -129,12 +119,23 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     setHoldProgressSec(0);
     setPracticePassed(false);
     setToast(null);
-  }, [activeNum]);
+    completedFiredRef.current = false;
+  }, [lessonNumber]);
+
+  useEffect(() => {
+    if (!practicePassed || completedFiredRef.current) return;
+    completedFiredRef.current = true;
+    showToast('Lesson completed! Returning to map...', 'success');
+    completeNavTimerRef.current = window.setTimeout(() => {
+      onCompleteLesson(lessonId, 95);
+    }, 900);
+  }, [practicePassed, lessonId, onCompleteLesson]);
 
   useEffect(() => {
     return () => {
       if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
       if (pitchTimerRef.current) window.clearInterval(pitchTimerRef.current);
+      if (completeNavTimerRef.current) window.clearTimeout(completeNavTimerRef.current);
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
       }
@@ -252,13 +253,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       lessonTitle={lesson.title}
       lessonIntro={lesson.shortExplanation}
       xpReward={100 + lesson.lessonNumber * 10}
-      canComplete={practicePassed}
       onBackToMap={onBackToMap}
-      onPrevLesson={() => handleSelectLesson(Math.max(1, lesson.lessonNumber - 1))}
-      onNextLesson={() =>
-        handleSelectLesson(Math.min(BANSURI_BEGINNER_LESSONS.length, lesson.lessonNumber + 1))
-      }
-      onCompleteLesson={() => onCompleteLesson(lessonId, 95)}
       aiFeedbackMessage={toast?.message || null}
       aiFeedbackTone={toast?.tone || 'neutral'}
       micActive={isPracticing}
@@ -476,26 +471,16 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
           )}
         </div>
 
-        {/* Simple Lesson Action Bar: Listen / Replay / Start Practice */}
+        {/* Simple Lesson Action Bar: Listen / Start Practice */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePlayDemo}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-b from-[#38BDF8] to-[#0284C7] text-white font-extrabold text-xs sm:text-sm shadow-md cursor-pointer"
-            >
-              {isPlayingDemo ? <Volume2 className="w-4 h-4 animate-pulse" /> : <Play className="w-4 h-4" />}
-              <span>{isPlayingDemo ? 'Listening...' : 'Listen'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handlePlayDemo}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs sm:text-sm cursor-pointer"
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span>Replay</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handlePlayDemo}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-b from-[#38BDF8] to-[#0284C7] text-white font-extrabold text-xs sm:text-sm shadow-md cursor-pointer"
+          >
+            {isPlayingDemo ? <Volume2 className="w-4 h-4 animate-pulse" /> : <Play className="w-4 h-4" />}
+            <span>{isPlayingDemo ? 'Listening...' : 'Listen'}</span>
+          </button>
 
           <button
             type="button"

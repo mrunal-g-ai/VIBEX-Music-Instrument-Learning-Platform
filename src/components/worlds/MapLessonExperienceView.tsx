@@ -82,8 +82,6 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
       lessonIntro={lesson.subtitle || `Play ${lesson.practiceTarget || lesson.title}.`}
       xpReward={lesson.xpReward}
       onBackToMap={onBackToMap}
-      onCompleteLesson={() => onCompleteLesson(node.lesson.id, 95)}
-      canComplete
     >
       <div className="p-6 text-center text-sm text-purple-100">{lesson.title}</div>
     </AdventureLessonShell>
