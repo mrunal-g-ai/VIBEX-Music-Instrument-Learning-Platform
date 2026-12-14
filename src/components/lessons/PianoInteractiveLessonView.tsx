@@ -29,45 +29,13 @@ import {
   PianoKeyNoteStep,
   getPianoBeginnerLesson,
 } from '../../data/pianoBeginnerLessons';
+import { resolveStepNotes } from '../../data/pianoFingering';
 import { VibexAudioEngine } from '../../services/audioEngine';
 import { AdventureLessonShell } from './AdventureLessonShell';
 import { PianoLessonVisualHelpers } from './PianoLessonVisualHelpers';
 import { PianoKeyHighlight, SharedPianoKeyboard } from '../piano/SharedPianoKeyboard';
 
 const vibexAudio = VibexAudioEngine.getInstance();
-
-function fingerListForCount(count: number, hand: 'RH' | 'LH', lessonNumber: number): number[] {
-  if (count === 5) return hand === 'LH' ? [5, 4, 3, 2, 1] : [1, 2, 3, 4, 5];
-  if (count === 4) return hand === 'LH' ? [5, 3, 2, 1] : [1, 2, 3, 5];
-  if (count === 3) return hand === 'LH' ? (lessonNumber === 9 ? [5, 3, 2] : [5, 3, 1]) : [1, 3, 5];
-  if (count === 2) return hand === 'LH' ? [5, 1] : [1, 5];
-  return [hand === 'LH' ? 5 : 1];
-}
-
-function getChordFingers(
-  pitches: string[],
-  hand: 'RH' | 'LH' | 'BOTH',
-  fallbackFinger: number,
-  lessonNumber: number
-): number[] {
-  if (pitches.length <= 1) return [fallbackFinger];
-  if (hand === 'BOTH') {
-    const lhIdx = pitches.reduce<number[]>((acc, p, i) => (p.endsWith('3') ? [...acc, i] : acc), []);
-    const rhIdx = pitches.reduce<number[]>((acc, p, i) => (!p.endsWith('3') ? [...acc, i] : acc), []);
-    const lhFingers = fingerListForCount(lhIdx.length, 'LH', lessonNumber);
-    const rhFingers = fingerListForCount(rhIdx.length, 'RH', lessonNumber);
-    const result = new Array<number>(pitches.length).fill(fallbackFinger);
-    lhIdx.forEach((pos, idx) => {
-      result[pos] = lhFingers[idx] ?? fallbackFinger;
-    });
-    rhIdx.forEach((pos, idx) => {
-      result[pos] = rhFingers[idx] ?? fallbackFinger;
-    });
-    return result;
-  }
-  const list = fingerListForCount(pitches.length, hand, lessonNumber);
-  return pitches.map((_, idx) => list[idx] ?? fallbackFinger);
-}
 
 interface PianoInteractiveLessonViewProps {
   lessonNumber: number;
@@ -96,7 +64,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const [practicalDone, setPracticalDone] = useState(false);
   const [micActive, setMicActive] = useState(false);
   const [isDemoPlaying, setIsDemoPlaying] = useState(false);
-  const [demoNotes, setDemoNotes] = useState<string[]>([]);
+  const [demoStep, setDemoStep] = useState<PianoKeyNoteStep | null>(null);
   const [activeBeat, setActiveBeat] = useState(1);
   const [dynamicLevel, setDynamicLevel] = useState<'soft' | 'loud'>('soft');
   const [metronomeOn, setMetronomeOn] = useState(false);
@@ -132,86 +100,88 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 
   const requiredKeys = useMemo(() => {
     const seen = new Set<string>();
-    const list: Array<{ pitch: string; displayPitch: string; hand: 'RH' | 'LH' | 'BOTH'; finger: number }> = [];
+    const list: Array<{ pitch: string; displayPitch: string; hand: 'RH' | 'LH'; finger: number }> = [];
     for (const step of activeSequence) {
-      const pitches = step.chordNotes && step.chordNotes.length > 0 ? step.chordNotes : [step.pitch];
-      const fingers = getChordFingers(pitches, step.hand, step.finger, lesson.lessonNumber);
-      pitches.forEach((p, idx) => {
-        if (!seen.has(p)) {
-          seen.add(p);
+      const resolved = resolveStepNotes(step);
+      resolved.forEach((entry) => {
+        const keyId = `${entry.pitch}:${entry.hand}`;
+        if (!seen.has(keyId)) {
+          seen.add(keyId);
           const preferFlat =
             Boolean(step.displayPitch?.includes('♭')) ||
             Boolean(activeVariant?.label.includes('♭')) ||
             Boolean(step.label?.includes('dim'));
           const displayPitch =
-            pitches.length === 1 && step.displayPitch
+            resolved.length === 1 && step.displayPitch
               ? step.displayPitch
               : preferFlat
-              ? p.replace('A#', 'B♭').replace('D#', 'E♭').replace('G#', 'A♭').replace('#', '♯')
-              : p.replace('#', '♯');
-          const keyHand: 'RH' | 'LH' =
-            step.hand === 'BOTH' ? (p.endsWith('3') ? 'LH' : 'RH') : step.hand;
-          list.push({ pitch: p, displayPitch, hand: keyHand, finger: fingers[idx] ?? step.finger });
+              ? entry.pitch.replace('A#', 'B♭').replace('D#', 'E♭').replace('G#', 'A♭').replace('#', '♯')
+              : entry.pitch.replace('#', '♯');
+          list.push({
+            pitch: entry.pitch,
+            displayPitch,
+            hand: entry.hand,
+            finger: entry.finger,
+          });
         }
       });
     }
     return list;
-  }, [activeSequence, activeVariant?.label, lesson.lessonNumber]);
+  }, [activeSequence, activeVariant?.label]);
 
   const currentHand = activeVariant?.hand || targetStep?.hand || 'RH';
   const handLabel =
     currentHand === 'LH' ? 'LEFT HAND' : currentHand === 'BOTH' ? 'BOTH HANDS' : 'RIGHT HAND';
 
+  const targetResolvedNotes = useMemo(() => {
+    if (practicalDone || !targetStep) return [];
+    return resolveStepNotes(targetStep);
+  }, [practicalDone, targetStep]);
+
+  const targetKeyLookup = useMemo(() => {
+    const map = new Map<string, { hand: 'RH' | 'LH'; finger: number }>();
+    for (const entry of targetResolvedNotes) {
+      map.set(`${entry.pitch}:${entry.hand}`, { hand: entry.hand, finger: entry.finger });
+    }
+    return map;
+  }, [targetResolvedNotes]);
+
   const highlightedKeys = useMemo(() => {
     const map = new Map<string, PianoKeyHighlight>();
     for (const item of requiredKeys) {
+      const prev = map.get(item.pitch) ?? {};
+      const activeOverride = targetKeyLookup.get(`${item.pitch}:${item.hand}`);
+      const finger = activeOverride?.finger ?? item.finger;
       map.set(item.pitch, {
-        rhFinger: item.hand === 'RH' || item.hand === 'BOTH' ? item.finger : undefined,
-        lhFinger: item.hand === 'LH' || item.hand === 'BOTH' ? item.finger : undefined,
+        rhFinger: item.hand === 'RH' ? finger : prev.rhFinger,
+        lhFinger: item.hand === 'LH' ? finger : prev.lhFinger,
       });
     }
     return map;
-  }, [requiredKeys]);
+  }, [requiredKeys, targetKeyLookup]);
 
   const activeKeys = useMemo(() => {
     const map = new Map<string, PianoKeyHighlight>();
-    const targetList =
-      demoNotes.length > 0
-        ? demoNotes
-        : !practicalDone && targetStep
-        ? targetStep.chordNotes && targetStep.chordNotes.length > 0
-          ? targetStep.chordNotes
-          : [targetStep.pitch]
-        : [];
+    const activeSourceStep = demoStep ?? (!practicalDone && targetStep ? targetStep : null);
+    if (!activeSourceStep) return map;
 
-    const targetFingers = targetStep
-      ? getChordFingers(targetList, targetStep.hand, targetStep.finger, lesson.lessonNumber)
-      : [];
-
-    targetList.forEach((p, i) => {
-      const matchStep = activeSequence.find((s) => s.pitch === p) || targetStep;
-      const fingerForNote = targetFingers[i] ?? matchStep.finger;
-
-      map.set(p, {
-        rhFinger:
-          matchStep.hand === 'RH' || (matchStep.hand === 'BOTH' && !p.endsWith('3'))
-            ? fingerForNote
-            : undefined,
-        lhFinger:
-          matchStep.hand === 'LH' || (matchStep.hand === 'BOTH' && p.endsWith('3'))
-            ? fingerForNote
-            : undefined,
+    const resolved = resolveStepNotes(activeSourceStep);
+    for (const entry of resolved) {
+      const prev = map.get(entry.pitch) ?? {};
+      map.set(entry.pitch, {
+        rhFinger: entry.hand === 'RH' ? entry.finger : prev.rhFinger,
+        lhFinger: entry.hand === 'LH' ? entry.finger : prev.lhFinger,
       });
-    });
+    }
     return map;
-  }, [demoNotes, practicalDone, targetStep, activeSequence, lesson.lessonNumber]);
+  }, [demoStep, practicalDone, targetStep]);
 
   useEffect(() => {
     setVariantIdx(0);
     setSeqIdx(0);
     setPracticalDone(false);
     setIsDemoPlaying(false);
-    setDemoNotes([]);
+    setDemoStep(null);
     setActiveBeat(1);
     setDynamicLevel('soft');
     setMetronomeOn(false);
@@ -316,7 +286,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     if (isDemoPlaying) {
       if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
       setIsDemoPlaying(false);
-      setDemoNotes([]);
+      setDemoStep(null);
       return;
     }
     setIsDemoPlaying(true);
@@ -324,12 +294,12 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     const playNext = () => {
       if (idx >= activeSequence.length) {
         setIsDemoPlaying(false);
-        setDemoNotes([]);
+        setDemoStep(null);
         return;
       }
       const st = activeSequence[idx];
       const pitches = st.chordNotes && st.chordNotes.length > 0 ? st.chordNotes : [st.pitch];
-      setDemoNotes(pitches);
+      setDemoStep(st);
       const isStaccato =
         activeVariant?.id === 'l13_staccato' ||
         activeVariant?.id === 'l59_rh_staccato' ||
@@ -549,17 +519,23 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
               className="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-2xl bg-[#1D124B]/80 border border-[#A48BFF]/40"
             >
               {requiredKeys.map((k) => {
-                const isCurrent = !practicalDone && targetStep.pitch === k.pitch;
+                const activeMatch = targetKeyLookup.get(`${k.pitch}:${k.hand}`);
+                const isCurrent = Boolean(activeMatch);
+                const shownFinger = activeMatch?.finger ?? k.finger;
+                const fingerText =
+                  currentHand === 'BOTH'
+                    ? `${k.hand === 'LH' ? 'L' : 'R'}${shownFinger}`
+                    : `${shownFinger}`;
                 return (
                   <span
-                    key={k.pitch}
+                    key={`${k.pitch}:${k.hand}`}
                     className={`px-2 py-0.5 rounded-xl text-xs font-black transition-all ${
                       isCurrent
                         ? 'bg-[#0EA5E9] text-white shadow-[0_0_12px_rgba(14,165,233,0.75)]'
                         : 'bg-[#78C681]/25 text-[#A7F3D0] border border-[#78C681]/50'
                     }`}
                   >
-                    {k.displayPitch} ({k.finger})
+                    {k.displayPitch} ({fingerText})
                   </span>
                 );
               })}

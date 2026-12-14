@@ -156,22 +156,31 @@ export const SharedPianoKeyboard: React.FC<SharedPianoKeyboardProps> = ({
           {BLACK_KEYS.map((keySpec) => {
             const leftPct = ((keySpec.whiteIndex + 0.68) / WHITE_KEY_COUNT) * 100;
             const widthPct = (0.62 / WHITE_KEY_COUNT) * 100;
-            const isActive = activeKeys.has(keySpec.note);
-            const isRequired = highlightedKeys?.has(keySpec.note) ?? false;
+            const base = exerciseKeyBadges?.get(keySpec.note);
+            const lessonHighlight = highlightedKeys?.get(keySpec.note);
+            const active = activeKeys.get(keySpec.note);
+            const isActive = Boolean(active);
+            const isRequired = Boolean(lessonHighlight);
+            const isInExercise = Boolean(base) || isRequired;
             const isTapped = tappedKey === keySpec.note;
             const isCorrect = correctKey === keySpec.note;
             const isIncorrect = incorrectKey === keySpec.note;
+
+            const showRh = active?.rhFinger ?? lessonHighlight?.rhFinger ?? base?.rhFinger;
+            const showLh = active?.lhFinger ?? lessonHighlight?.lhFinger ?? base?.lhFinger;
 
             return (
               <button
                 key={keySpec.note}
                 type="button"
                 data-testid={`piano-key-${keySpec.note}`}
+                data-active={isActive ? 'true' : 'false'}
+                data-in-exercise={isInExercise ? 'true' : 'false'}
                 data-feedback={isCorrect ? 'correct' : isIncorrect ? 'incorrect' : undefined}
                 aria-label={`Piano key ${keySpec.note}`}
                 onClick={() => onKeyTap(keySpec.note)}
                 style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
-                className={`absolute top-0 h-[58%] rounded-b-lg border border-[#3E376E] z-20 flex items-end justify-center pb-1.5 shadow-md transition-colors cursor-pointer ${
+                className={`absolute top-0 h-[58%] rounded-b-lg border border-[#3E376E] z-20 flex flex-col items-center justify-end gap-0.5 pb-1.5 shadow-md transition-colors cursor-pointer ${
                   isIncorrect
                     ? 'bg-[#EF4444] text-white border-[#FECACA]'
                     : isCorrect
@@ -183,6 +192,34 @@ export const SharedPianoKeyboard: React.FC<SharedPianoKeyboardProps> = ({
                     : 'bg-gradient-to-b from-[#2B2552] to-[#13102B] text-white/60 hover:from-[#3A326E]'
                 }`}
               >
+                {(showLh !== undefined || showRh !== undefined) && (
+                  <div className="flex flex-col items-center gap-0.5 mb-0.5">
+                    {showRh !== undefined && (
+                      <span
+                        data-testid={`piano-finger-rh-${keySpec.note}`}
+                        className={`px-1 py-0.5 rounded-full text-[8px] font-black leading-none ${
+                          active?.rhFinger !== undefined
+                            ? 'bg-white text-[#0369A1]'
+                            : 'bg-[#F4607B] text-white'
+                        }`}
+                      >
+                        R{showRh}
+                      </span>
+                    )}
+                    {showLh !== undefined && (
+                      <span
+                        data-testid={`piano-finger-lh-${keySpec.note}`}
+                        className={`px-1 py-0.5 rounded-full text-[8px] font-black leading-none ${
+                          active?.lhFinger !== undefined
+                            ? 'bg-[#F6D781] text-[#594EAD]'
+                            : 'bg-[#594EAD] text-white'
+                        }`}
+                      >
+                        L{showLh}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <span className="text-[8px] font-bold">{keySpec.label}</span>
               </button>
             );

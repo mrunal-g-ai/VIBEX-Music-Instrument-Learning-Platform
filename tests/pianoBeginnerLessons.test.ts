@@ -8,6 +8,7 @@ import test from 'node:test';
 import { PianoInteractiveLessonView } from '../src/components/lessons/PianoInteractiveLessonView';
 import { PIANO_KINGDOM_CONFIG } from '../src/data/kingdoms/pianoKingdomData';
 import { PIANO_BEGINNER_LESSONS, getPianoBeginnerLesson } from '../src/data/pianoBeginnerLessons';
+import { pitchToMidi, resolveStepNotes } from '../src/data/pianoFingering';
 
 const read = (relPath: string) => fs.readFileSync(path.resolve(relPath), 'utf8');
 
@@ -501,4 +502,119 @@ test('PianoInteractiveLessonView renders clean acoustic UI across all 90 lessons
     assert.doesNotMatch(html, /piano-lesson-completed-banner|Revisit or advance|min\/day/i);
     assert.doesNotMatch(html, /<video/i);
   }
+});
+
+test('All 90 Piano lessons satisfy strict piano fingering biomechanics and pedagogical accuracy', () => {
+  for (const lesson of PIANO_BEGINNER_LESSONS) {
+    const sequences = [
+      { name: 'MAIN', steps: lesson.practiceSequence },
+      ...(lesson.variants ?? []).map((v) => ({ name: v.id, steps: v.steps })),
+    ];
+
+    for (const seq of sequences) {
+      seq.steps.forEach((stepItem, idx) => {
+        const resolved = resolveStepNotes(stepItem);
+        if (stepItem.chordNotes && stepItem.chordNotes.length > 0) {
+          assert.ok(
+            stepItem.chordNotes.includes(stepItem.pitch),
+            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: pitch ${stepItem.pitch} missing from chordNotes`
+          );
+          for (let i = 1; i < stepItem.chordNotes.length; i++) {
+            assert.ok(
+              pitchToMidi(stepItem.chordNotes[i]) >= pitchToMidi(stepItem.chordNotes[i - 1]),
+              `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: chordNotes must be ordered low-to-high`
+            );
+          }
+        }
+
+        for (const n of resolved) {
+          assert.ok(
+            Number.isInteger(n.finger) && n.finger >= 1 && n.finger <= 5,
+            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: invalid finger ${n.finger}`
+          );
+        }
+
+        const rh = resolved
+          .filter((n) => n.hand === 'RH')
+          .sort((a, b) => pitchToMidi(a.pitch) - pitchToMidi(b.pitch));
+        for (let i = 1; i < rh.length; i++) {
+          assert.ok(
+            rh[i].finger > rh[i - 1].finger,
+            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: RH chord fingers must increase (${rh.map((x) => `${x.pitch}:${x.finger}`).join(',')})`
+          );
+        }
+        if (rh.length >= 2) {
+          assert.ok(
+            pitchToMidi(rh[rh.length - 1].pitch) - pitchToMidi(rh[0].pitch) <= 14,
+            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: RH span exceeds playable range`
+          );
+        }
+
+        const lh = resolved
+          .filter((n) => n.hand === 'LH')
+          .sort((a, b) => pitchToMidi(a.pitch) - pitchToMidi(b.pitch));
+        for (let i = 1; i < lh.length; i++) {
+          assert.ok(
+            lh[i].finger < lh[i - 1].finger,
+            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: LH chord fingers must decrease (${lh.map((x) => `${x.pitch}:${x.finger}`).join(',')})`
+          );
+        }
+        if (lh.length >= 2) {
+          assert.ok(
+            pitchToMidi(lh[lh.length - 1].pitch) - pitchToMidi(lh[0].pitch) <= 14,
+            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: LH span exceeds playable range`
+          );
+        }
+      });
+    }
+  }
+
+  // Exact C Major Scale standard fingering (Section 4)
+  const l8 = getPianoBeginnerLesson(8);
+  const rhAsc = l8.variants?.find((v) => v.id === 'l8_rh');
+  const rhDesc = l8.variants?.find((v) => v.id === 'l8_rh_desc');
+  const lhAsc = l8.variants?.find((v) => v.id === 'l8_lh');
+  const lhDesc = l8.variants?.find((v) => v.id === 'l8_lh_desc');
+  assert.deepEqual(rhAsc?.steps.map((s) => s.finger), [1, 2, 3, 1, 2, 3, 4, 5]);
+  assert.deepEqual(rhDesc?.steps.map((s) => s.finger), [5, 4, 3, 2, 1, 3, 2, 1]);
+  assert.deepEqual(lhAsc?.steps.map((s) => s.finger), [5, 4, 3, 2, 1, 3, 2, 1]);
+  assert.deepEqual(lhDesc?.steps.map((s) => s.finger), [1, 2, 3, 1, 2, 3, 4, 5]);
+
+  // Standard LH root triad 5-3-1 (never 5-3-2)
+  const l9 = getPianoBeginnerLesson(9);
+  const l9Lh = l9.variants?.find((v) => v.id === 'l9_lh')!;
+  assert.deepEqual(resolveStepNotes(l9Lh.steps[0]).map((n) => n.finger), [5, 3, 1]);
+
+  // Chord inversions & voice leading (2nd inv LH 5-2-1, 1st inv RH 1-2-5)
+  const l21 = getPianoBeginnerLesson(21);
+  assert.deepEqual(resolveStepNotes(l21.practiceSequence[2]).map((n) => n.finger), [5, 2, 1]);
+  const l22 = getPianoBeginnerLesson(22);
+  const l22Rh = l22.variants?.find((v) => v.id === 'l22_rh')!;
+  assert.deepEqual(resolveStepNotes(l22Rh.steps[2]).map((n) => n.finger), [1, 2, 5]);
+
+  // Two-hand octave arpeggio independent LH (5-3-2-1) and RH (1-2-3-5)
+  const l23 = getPianoBeginnerLesson(23);
+  const l23Both = l23.variants?.find((v) => v.id === 'l23_both')!;
+  assert.deepEqual(
+    l23Both.steps.map((st) => resolveStepNotes(st).map((n) => `${n.hand}:${n.finger}`)),
+    [
+      ['LH:5', 'RH:1'],
+      ['LH:3', 'RH:2'],
+      ['LH:2', 'RH:3'],
+      ['LH:1', 'RH:5'],
+    ]
+  );
+
+  // Black-key finger badges render directly on black keys (e.g. G major F#4)
+  const l12Html = renderToStaticMarkup(
+    React.createElement(PianoInteractiveLessonView, {
+      lessonNumber: 12,
+      lessonId: 'pk_12',
+      isAlreadyCompleted: false,
+      onBackToMap: () => {},
+      onCompleteLesson: () => {},
+      onSelectLessonNumber: () => {},
+    })
+  );
+  assert.match(l12Html, /piano-finger-rh-F#4[^>]*>R4</);
 });
