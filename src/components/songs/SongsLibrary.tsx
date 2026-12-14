@@ -71,9 +71,10 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
   }, [songs, activeInstrument, collectionTab, searchQuery]);
 
   return (
-    <div className="min-h-full w-full pb-24 md:pb-10 bg-[#F4EAF9]">
-      {/* Clean Plum Purple Header Band with Heading, Selected Instrument Badge, and Search */}
-      <div className="rounded-b-[28px] md:rounded-3xl bg-gradient-to-br from-[#4B399E] via-[#594EAD] to-[#7D58C8] px-4 sm:px-6 pt-5 pb-5 text-white shadow-[0_14px_36px_rgba(89,78,173,0.28)]">
+    <div className="min-h-full w-full pb-24 md:pb-10 bg-[#8171BD]/25">
+      <div className="min-h-full w-full bg-[#E8E0F5] md:rounded-3xl pb-8">
+        {/* Deep Plum Purple Header Band with Heading, Selected Instrument Badge, and Search */}
+        <div className="rounded-b-[28px] md:rounded-3xl bg-gradient-to-br from-[#4A3F96] via-[#594EAD] to-[#6B5EC2] px-4 sm:px-6 pt-5 pb-5 text-white shadow-[0_14px_36px_rgba(89,78,173,0.28)]">
         <div className="flex items-center gap-3 flex-wrap">
           <img
             src="/assets/brand/vibex-logo.png"
@@ -128,8 +129,10 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
                 onClick={() => onCollectionTabChange(tab.id)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
                   active
-                    ? 'bg-[#F6D781] text-[#594EAD] text-white border-[#594EAD] shadow-sm'
-                    : 'bg-white/85 text-[#594EAD] border-purple-200 hover:bg-white'
+                    ? tab.id === 'favorites'
+                      ? 'bg-[#F4607B] text-white border-[#F4607B] shadow-sm'
+                      : 'bg-[#8171BD] text-white border-[#594EAD] shadow-sm'
+                    : 'bg-[#F5F0FC] text-[#594EAD] border-[#D6C9EE] hover:bg-white'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -214,6 +217,7 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
             </button>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

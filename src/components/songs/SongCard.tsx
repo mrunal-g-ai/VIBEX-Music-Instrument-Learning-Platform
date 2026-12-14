@@ -44,7 +44,7 @@ export const SongCard: React.FC<SongCardProps> = ({
           onOpenSong(song);
         }
       }}
-      className="group relative flex items-center gap-3.5 rounded-[22px] p-3.5 sm:p-4 transition-all duration-200 border bg-white/95 hover:bg-white cursor-pointer border-white/80 shadow-[0_10px_28px_rgba(89,78,173,0.12)] hover:shadow-[0_14px_34px_rgba(89,78,173,0.20)] hover:-translate-y-0.5"
+      className="group relative flex items-center gap-3.5 rounded-[22px] p-3.5 sm:p-4 transition-all duration-200 border bg-[#F5F0FC] hover:bg-[#FAF7FE] cursor-pointer border-[#D6C9EE] shadow-[0_10px_28px_rgba(89,78,173,0.14)] hover:shadow-[0_14px_34px_rgba(89,78,173,0.22)] hover:-translate-y-0.5"
     >
       {/* Left: Song Cover Artwork */}
       <div className="relative shrink-0">
@@ -82,9 +82,9 @@ export const SongCard: React.FC<SongCardProps> = ({
         {/* Section Progress Bar (if user started this song) */}
         {typeof progressPct === 'number' && progressPct > 0 && (
           <div className="mt-2 flex items-center gap-2">
-            <div className="h-1.5 flex-1 rounded-full bg-[#594EAD]/12 overflow-hidden">
+            <div className="h-1.5 flex-1 rounded-full bg-[#E8E0F5] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#F4607B] to-[#F99E85]"
+                className="h-full rounded-full bg-gradient-to-r from-[#594EAD] to-[#5A9AD6]"
                 style={{ width: `${Math.min(100, progressPct)}%` }}
               />
             </div>
@@ -120,7 +120,7 @@ export const SongCard: React.FC<SongCardProps> = ({
             e.stopPropagation();
             onOpenSong(song);
           }}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#F4607B] to-[#E13E5E] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(244,96,123,0.40)] group-hover:scale-105 transition-transform cursor-pointer"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#594EAD] hover:bg-[#4A3F96] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(89,78,173,0.38)] group-hover:scale-105 transition-transform cursor-pointer"
         >
           <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-white ml-0.5" />
         </button>
