@@ -70,10 +70,18 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
     });
   }, [songs, activeInstrument, collectionTab, searchQuery]);
 
+  const isPiano = activeInstrument === 'keyboard';
+
   return (
-    <div className="min-h-full w-full pb-24 md:pb-10">
+    <div className={`min-h-full w-full pb-24 md:pb-10 ${isPiano ? 'bg-[#F4EAF9]' : ''}`}>
       {/* Clean Purple Header Band with Heading, Selected Instrument Badge, and Search */}
-      <div className="rounded-b-[28px] md:rounded-3xl bg-gradient-to-br from-[#4B399E] via-[#F6D781] to-[#7D58C8] px-4 sm:px-6 pt-5 pb-5 text-white shadow-[0_14px_36px_rgba(89,78,173,0.28)]">
+      <div
+        className={`rounded-b-[28px] md:rounded-3xl px-4 sm:px-6 pt-5 pb-5 text-white shadow-[0_14px_36px_rgba(89,78,173,0.28)] ${
+          isPiano
+            ? 'bg-gradient-to-br from-[#4B399E] via-[#594EAD] to-[#7D58C8]'
+            : 'bg-gradient-to-br from-[#4B399E] via-[#F6D781] to-[#7D58C8]'
+        }`}
+      >
         <div className="flex items-center gap-3 flex-wrap">
           <img
             src="/assets/brand/vibex-logo.png"
@@ -103,7 +111,9 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={`Search ${instMeta.label.toLowerCase()} songs by title, artist or mood...`}
             data-testid="songs-search-input"
-            className="w-full h-11 pl-10 pr-4 rounded-2xl bg-white/95 text-[#231B4D] placeholder:text-[#594EAD]/55 text-sm font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-[#F6D781]"
+            className={`w-full h-11 pl-10 pr-4 rounded-2xl bg-white/95 text-[#231B4D] placeholder:text-[#594EAD]/55 text-sm font-medium shadow-md focus:outline-none focus:ring-2 ${
+              isPiano ? 'focus:ring-[#F4607B]/50' : 'focus:ring-[#F6D781]'
+            }`}
           />
         </div>
       </div>
