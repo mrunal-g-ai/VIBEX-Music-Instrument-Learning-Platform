@@ -92,7 +92,7 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       id: 'piano_region_5',
       name: 'Harmony Meadows',
       subtitle: 'Your First Melodies',
-      description: 'Play the C Major scale, finger thumb-tucks, note sequences, and Ode to Joy.',
+      description: 'Play the C Major scale, finger thumb-tucks, intervals, and expressive acoustic phrasing.',
       icon: '🌾',
       accentColor: '#DE85B9',
       bossTitle: 'Meadow Muse: Fluent Melody Performance Test',
@@ -389,14 +389,14 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actName: 'Act I · Beginner',
       difficulty: 'beginner',
       title: 'Your First Right-Hand Melody',
-      subtitle: 'Five-Note Melody & Mary Had a Little Lamb (RH)',
+      subtitle: 'Five-Finger Pattern & Stepwise Exercise (RH)',
       durationMinutes: 12,
       xpReward: 160,
       isBoss: false,
-      concept: 'Right hand C–D–E–F–G–F–E–D–C (1–2–3–4–5–4–3–2–1) and E–D–C–D–E–E–E (3–2–1–2–3–3–3)',
+      concept: 'Right hand C–D–E–F–G–F–E–D–C (1–2–3–4–5–4–3–2–1) and stepwise pattern E–D–C–D–E–E–E (3–2–1–2–3–3–3)',
       mentorDialogue:
-        'Step into Finger Forest! Keep your right thumb on Middle C and play your first song melody.',
-      practiceTarget: 'Play a short melody with the right hand, using correct fingers',
+        'Step into Finger Forest! Keep your right thumb on Middle C and follow the finger numbers smoothly.',
+      practiceTarget: 'Play a smooth right-hand melodic exercise using fingers 1–5',
       targetBpm: 60,
       passingAccuracy: 70,
       pedagogy: {
@@ -665,14 +665,14 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actName: 'Act I · Beginner',
       difficulty: 'beginner',
       title: 'Both Hands Together',
-      subtitle: 'Two-Hand Coordination, Twinkle & Ode to Joy',
+      subtitle: 'Two-Hand Coordination & Contrary Motion Study',
       durationMinutes: 16,
       xpReward: 250,
       isBoss: false,
-      concept: 'Combine LH C–G bass pulse with RH C–D–E–F–G–F–E–D melody, then play a complete beginner piece',
+      concept: 'Combine LH C–G bass pulse with RH C–D–E–F–G–F–E–D melodic motion',
       mentorDialogue:
-        'Master both hands separately first, then combine slowly! Celebrate with Twinkle Twinkle or Ode to Joy.',
-      practiceTarget: 'Play a short piece with both hands, slowly and steadily',
+        'Master both hands separately first, then combine slowly with relaxed, balanced weight!',
+      practiceTarget: 'Play a two-hand coordination exercise steadily',
       targetBpm: 60,
       passingAccuracy: 75,
       pedagogy: {
@@ -719,41 +719,41 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 1,
       actName: 'Act I · Beginner',
       difficulty: 'beginner',
-      title: 'Sharps, Flats and Touch Sensitivity',
-      subtitle: 'Black Keys (C♯ / D♭) and Soft vs Firm Touch Control',
+      title: 'Sharps, Flats and Touch Control',
+      subtitle: 'Black Keys (C♯ / D♭) and Soft (p) vs Loud (f) Touch',
       durationMinutes: 14,
       xpReward: 260,
       isBoss: false,
-      concept: 'Sharp (♯) raises a note, flat (♭) lowers it; touch speed shapes volume',
-      mentorDialogue: 'Sharp (♯) raises a pitch and flat (♭) lowers it — control volume smoothly through touch!',
-      practiceTarget: 'Play a 5-note melody softly and loudly with touch control',
+      concept: 'Sharp (♯) raises a note, flat (♭) lowers it; touch control shapes acoustic volume',
+      mentorDialogue: 'Sharp (♯) raises a pitch and flat (♭) lowers it — control volume smoothly through key weight!',
+      practiceTarget: 'Play a 5-note exercise softly and loudly with touch control',
       targetBpm: 66,
       passingAccuracy: 75,
       pedagogy: {
         learningObjective:
-          'Understand sharps (♯), flats (♭), enharmonic black keys like C♯/D♭, and soft vs firm touch sensitivity dynamics.',
+          'Understand sharps (♯), flats (♭), enharmonic black keys like C♯/D♭, and soft (p) vs loud (f) acoustic piano touch.',
         stepByStepExplanation: [
           'Sharp (♯) raises a note one half step right; flat (♭) lowers a note one half step left.',
           'Locate C♯ right of C and D♭ left of D on the same black key.',
-          'Press gently for a soft (p) tone and firmly for a louder (f) tone without forcing.',
-          'Perform the 5-note C–C♯–D–E–C phrase smoothly in both soft and firm dynamics.',
+          'Press gently for a soft (p) piano tone and with firm arm weight for a loud (f) tone.',
+          'Perform C–C♯–D–E–C smoothly with both soft and loud touch.',
         ],
         instrumentDemonstration:
-          'Vibe plays C–C♯–D–E–C softly first, then loudly with firm key weight.',
+          'Vibe plays C–C♯–D–E–C softly first, then loudly with natural acoustic piano resonance.',
         practicalExercise:
-          'Perform the 5-note black-key melody softly and then loudly using VIBEX touch velocity control.',
+          'Play the five-note black-key phrase softly (p), then firmly (f).',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Hitting the key harshly when playing loud.',
-            correction: 'Use balanced arm weight rather than stiff finger slamming.',
+            mistake: 'Stiffly striking keys when playing loud.',
+            correction: 'Use relaxed forearm weight rather than stiff finger tension.',
           },
         ],
         guidedPractice:
-          'Play C–C♯–D–E–C cleanly in Soft (p) mode, then switch to Firm (f) mode.',
+          'Play C–C♯–D–E–C cleanly in Soft (p) touch, then Loud (f) touch.',
         independentPractice:
-          'Compare soft and firm tones on white and black keys across one octave.',
+          'Compare soft and loud tones across white and black keys.',
         shortAssessment:
-          'Demonstrate smooth soft and loud dynamic contrast on C4–C♯4–D4–E4–C4.',
+          'Demonstrate controlled soft and loud dynamics on C4–C♯4–D4–E4–C4.',
         completionCriteria:
           'Complete the sharp/flat & dynamic touch sequence cleanly.',
         mediaStatus: 'interactive_synth_demo',
@@ -788,16 +788,16 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
           'Replace F natural with the black key F♯ right before top G.',
           'Right hand: play 1–2–3 on G–A–B, tuck thumb smoothly under onto C, then play 2–3–4–5 up to G.',
           'Left hand: play 5–4–3–2–1 on G–A–B–C–D, cross finger 3 over thumb onto E, then finish 2–1 on F♯–G.',
-          'Keep both tone and timing steady across the crossing point.',
+          'Keep natural piano tone and timing steady across every crossing.',
         ],
         instrumentDemonstration:
-          'Vibe performs G major one octave with clear Grand Piano tone and finger numbers.',
+          'Vibe performs G major one octave with clear acoustic piano tone and finger numbers.',
         practicalExercise:
           'Practice Right Hand G major (1-2-3-1-2-3-4-5) and Left Hand G major (5-4-3-2-1-3-2-1).',
         commonMistakesAndCorrections: [
           {
             mistake: 'Playing F natural instead of F♯ near the top of the scale.',
-            correction: 'Prepare finger 4 (RH) or finger 2 (LH) slightly forward toward the F♯ black key.',
+            correction: 'Prepare finger 4 (RH) or finger 2 (LH) slightly forward toward F♯.',
           },
         ],
         guidedPractice:
@@ -813,7 +813,7 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
     },
 
     // =========================================================================
-    // ACT II · INTERMEDIATE & KEYBOARD SKILLS (Lessons 13–24 · Regions 4–6)
+    // ACT II · ACOUSTIC PIANO TECHNIQUE & EXPRESSION (Lessons 13–24)
     // =========================================================================
     {
       id: 'pk_13',
@@ -825,44 +825,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Choosing Voices (Tones)',
-      subtitle: 'Grand Piano, Strings, Flute & Organ Character',
+      title: 'Piano Tone, Legato and Staccato',
+      subtitle: 'Connected Smooth Touch vs Light Crisp Detachment',
       durationMinutes: 12,
       xpReward: 290,
       isBoss: false,
-      concept: 'Selecting instrument voices changes melody timbre and phrasing character',
+      concept: 'Controlling acoustic piano resonance with legato connection and staccato release',
       mentorDialogue:
-        'Try the same melody on Grand Piano, Strings, Flute, and Organ — hear how its personality transforms!',
-      practiceTarget: 'Play one short melody using three different voices',
+        'Connect notes smoothly for warm legato singing, or bounce lightly from the wrist for crisp staccato!',
+      practiceTarget: 'Play a melodic pattern with legato and staccato touch',
       targetBpm: 72,
       passingAccuracy: 75,
       pedagogy: {
         learningObjective:
-          'Audition multiple synthesized voices (Grand Piano, Strings, Flute, Organ) and adapt touch to each tone character.',
+          'Contrast connected legato weight transfer with crisp detached staccato articulation on an acoustic piano.',
         stepByStepExplanation: [
-          'Play the short melody first with the crisp hammer sound of Grand Piano.',
-          'Switch to sustained Strings, singing Flute, and drawbar Organ tones.',
-          'Notice how sustained voices blend legatos while percussive tones highlight rhythm.',
-          'Try playing the melody across at least three voices.',
+          'Play C–D–E–G–E–C smoothly by holding one key until the next finger lands (legato).',
+          'Switch to staccato: tap and release lightly from the wrist for short, crisp notes.',
+          'Keep shoulders and forearms relaxed in both touches.',
+          'Listen closely to the clarity of each natural piano tone.',
         ],
         instrumentDemonstration:
-          'VIBEX Web Audio synthesizer plays C4–E4–G4–E4–C4 in Piano, Strings, Flute, and Organ.',
+          'Vibe performs C4–D4–E4–G4–E4–C4 first legato, then staccato on acoustic piano.',
         practicalExercise:
-          'Switch between at least 3 voices above the keyboard and complete the short melody.',
+          'Complete the five-note pattern in both Legato and Staccato variants.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Playing detached staccato notes on Strings without letting them breathe.',
-            correction: 'Hold keys slightly longer when using sustained Strings or Organ voices.',
+            mistake: 'Playing staccato by jabbing from a stiff arm.',
+            correction: 'Keep fingertips close to the keys and spring gently upward from the knuckle.',
           },
         ],
         guidedPractice:
-          'Play the C–E–G–E–C phrase once on Grand Piano, once on Strings, and once on Flute or Organ.',
+          'Compare Legato and Staccato phrases cleanly with steady fingerings 1–2–3–5.',
         independentPractice:
-          'Experiment matching bright melodies to Piano/Flute and warm pads to Strings.',
+          'Practice alternating 4 bars legato with 4 bars staccato.',
         shortAssessment:
-          'Complete the melody while testing at least three synthesized voices.',
+          'Play the six-note phrase smoothly in both articulations.',
         completionCriteria:
-          'Play the melody cleanly across three voices.',
+          'Complete both Legato and Staccato exercises cleanly.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -876,44 +876,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Rhythm Styles and Tempo',
-      subtitle: 'Pop, Rock, Waltz, March & Ballad Grooves at 70–80 BPM',
+      title: 'Steady Rhythm and Tempo Control',
+      subtitle: 'Acoustic Metronome Alignment at 72–80 BPM',
       durationMinutes: 14,
       xpReward: 300,
       isBoss: false,
-      concept: 'Drum/bass style selection, 70–80 BPM tempo control, and Start/Stop groove locking',
+      concept: 'Maintaining an even 4/4 tempo pulse without rushing or dragging',
       mentorDialogue:
-        'Pick a 4/4 Pop or Rock style around 70–80 BPM and keep every note locked without rushing!',
-      practiceTarget: 'Play a steady melody over a 70–80 BPM drum pattern',
-      targetBpm: 75,
+        'Use the metronome tick at 72 BPM and land every note squarely on the pulse!',
+      practiceTarget: 'Keep a steady exercise aligned to an acoustic metronome click',
+      targetBpm: 72,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Select rhythm styles, set comfortable 70–80 BPM tempo, and perform a steady melody aligned to the drum pattern.',
+          'Maintain steady tempo control at 72–80 BPM using a calm acoustic metronome pulse.',
         stepByStepExplanation: [
-          'Select a simple 4/4 Pop or Rock rhythm pattern (or preview Waltz, March, and Ballad).',
-          'Dial tempo smoothly to 70–80 BPM.',
-          'Use Start/Stop Rhythm to feel Beat 1 kick before entering.',
-          'Keep your melody steady without speeding up.',
+          'Start the metronome click at 72 BPM and count "1–2–3–4" before playing.',
+          'Keep fingers relaxed and close to the keys to avoid rushing.',
+          'Match every keystroke cleanly to the beat click.',
+          'Finish on the final 2-beat half note without accelerating.',
         ],
         instrumentDemonstration:
-          'Vibe starts the 4/4 Pop groove at 75 BPM and plays C–D–E–G–E–D–C cleanly on the beat.',
+          'Vibe demonstrates C–D–E–G–E–D–C locked cleanly to a 72 BPM metronome.',
         practicalExercise:
-          'Start the rhythm at 75 BPM and play the steady 7-note melody without rushing.',
+          'Turn on the 72 BPM metronome click and play the steady 7-note pattern.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Speeding up ahead of the snare/kick groove on simple phrases.',
-            correction: 'Listen for the snare backbeat on beats 2 and 4 to stay relaxed.',
+            mistake: 'Speeding up on easy ascending patterns.',
+            correction: 'Count every beat evenly in your head alongside the click.',
           },
         ],
         guidedPractice:
-          'Play along with the 75 BPM Pop rhythm for steady timing.',
+          'Play along with the 72 BPM click cleanly.',
         independentPractice:
-          'Switch between Pop, Rock, Waltz, March, and Ballad to hear how meters change feel.',
+          'Gradually test 72, 76, and 80 BPM with even tone.',
         shortAssessment:
-          'Complete the melody over the rhythm groove at 70–80 BPM.',
+          'Complete the sequence smoothly at steady tempo.',
         completionCriteria:
-          'Complete the rhythm-backed melody sequence cleanly.',
+          'Complete the tempo-control drill accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -927,44 +927,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Auto Accompaniment and Left-Hand Chords',
-      subtitle: 'C Major, F Major, G Major & A Minor 4-Beat Backing',
+      title: 'Left-Hand Chord Progressions',
+      subtitle: 'C Major, F Major, G Major & A Minor Triads (4 Beats Each)',
       durationMinutes: 14,
       xpReward: 310,
       isBoss: false,
-      concept: 'Left-hand chords trigger full bass and drum backing tracks',
+      concept: 'Sustained left-hand chords moving smoothly through C, F, G, and A minor',
       mentorDialogue:
-        'Left-hand C, F, G, and Am chords bring the whole rhythm band alive! Hold each chord 4 beats.',
-      practiceTarget: 'Hold C, F, G, and Am left-hand chords for 4 beats each',
-      targetBpm: 76,
+        'Anchor your left hand calmly through C, F, G, and Am chords — hold each triad smoothly for four full beats.',
+      practiceTarget: 'Hold C, F, G, and Am left-hand chords cleanly for 4 beats each',
+      targetBpm: 72,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Trigger left-hand chords (C major, F major, G major, A minor) steadily over 4-beat measures with auto accompaniment.',
+          'Play root-position left-hand triads (C major, F major, G major, A minor) smoothly for four beats each.',
         stepByStepExplanation: [
-          'Form each triad smoothly in the left hand: C–E–G, F–A–C, G–B–D, and A–C–E.',
-          'Hold each chord smoothly across all four beats while the bass and drum groove plays.',
-          'Move calmly to the next chord right before the next barline.',
-          'Listen to how the backing harmony shifts seamlessly with each chord.',
+          'Shape each triad cleanly in the left hand: C–E–G, F–A–C, G–B–D, and A–C–E.',
+          'Keep the wrist relaxed as you hold each chord for four steady counts.',
+          'Move calmly to the next triad without jarring arm jumps.',
+          'Listen for balanced, warm acoustic resonance across all three chord tones.',
         ],
         instrumentDemonstration:
-          'VIBEX Auto Accompaniment simulator backs each left-hand chord with bass + drums.',
+          'Vibe performs C, F, G, and A minor left-hand triads for four beats each.',
         practicalExercise:
-          'Play C major, F major, G major, and A minor in the left hand cleanly for 4 beats each.',
+          'Play C major, F major, G major, and A minor in the left hand cleanly.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Releasing the chord too early before Beat 4 finishes.',
-            correction: 'Keep fingers calm until the next beat 1 downbeat.',
+            mistake: 'Collapsing the fifth finger when holding root-position triads.',
+            correction: 'Support finger 5 with natural curved arch and balanced wrist height.',
           },
         ],
         guidedPractice:
-          'Cycle C -> F -> G -> Am steadily with Vibe’s accompaniment groove.',
+          'Move smoothly through C -> F -> G -> Am.',
         independentPractice:
-          'Look ahead to the next root key while holding beats 3 and 4.',
+          'Check that every triad tone speaks simultaneously.',
         shortAssessment:
-          'Trigger all four left-hand chords steadily with accompaniment.',
+          'Play all four left-hand triads cleanly.',
         completionCriteria:
-          'Complete C, F, G, and Am accompaniment progression cleanly.',
+          'Complete C, F, G, and Am progression accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -978,45 +978,45 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Single-Finger and Fingered Chords',
-      subtitle: 'C–F–G–C Using Single-Key & Full Triad Chord Modes',
+      title: 'Blocked Chords and Arpeggios',
+      subtitle: 'C–F–G–C Solid Triads & Rolling Three-Note Patterns',
       durationMinutes: 16,
       xpReward: 320,
       isBoss: true,
-      bossTitle: 'River Siren: Chord Mode Mastery Challenge',
-      concept: 'Single-finger chord (1 root key) vs Fingered chord (full triad voicing)',
+      bossTitle: 'River Siren: Triad & Arpeggio Challenge',
+      concept: 'Playing triads both together (blocked) and one note at a time (arpeggio)',
       mentorDialogue:
-        'River Siren challenge! Master both Single-Finger convenience and Fingered triad control across C–F–G–C!',
-      practiceTarget: 'Play C–F–G–C in both Single-Finger and Fingered modes',
-      targetBpm: 76,
+        'River Siren test! Play chords blocked as one rich sound and broken smoothly as flowing arpeggios!',
+      practiceTarget: 'Play C–F–G–C in both blocked and broken arpeggio forms',
+      targetBpm: 72,
       passingAccuracy: 85,
       pedagogy: {
         learningObjective:
-          'Compare Single-Finger chord triggering and full Fingered triad playing across C–F–G–C.',
+          'Execute C, F, and G major triads cleanly in both solid blocked form and flowing 1–3–5 broken arpeggios.',
         stepByStepExplanation: [
-          'In Single-Finger mode, pressing a single root key triggers the full auto-accompanied major chord.',
-          'In Fingered mode, you shape the full triad notes (C–E–G, F–A–C, G–B–D) yourself.',
-          'Practice switching modes to understand speed vs harmonic control.',
-          'Play C–F–G–C cleanly in both modes.',
+          'Press all three triad notes together evenly for Blocked Chords.',
+          'Roll smoothly from bottom to top (1–3–5) for Broken Arpeggios.',
+          'Keep wrist motion supple and flowing from root to fifth.',
+          'Complete both the Blocked Chords and Broken Arpeggios exercises.',
         ],
         instrumentDemonstration:
-          'VIBEX Chord Mode simulator demonstrates Single-Finger vs Fingered C–F–G–C.',
+          'Vibe performs blocked C–F–G–C triads followed by broken C–E–G, F–A–C, and G–B–D arpeggios.',
         practicalExercise:
-          'Toggle between Single-Finger and Fingered chord modes and play C–F–G–C cleanly.',
+          'Switch between Blocked Chords and Broken Arpeggios and complete both cleanly.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Relying only on Single-Finger mode without learning real triad shapes.',
-            correction: 'Use Single-Finger to lock in rhythm, then switch to Fingered mode for real triad shapes.',
+            mistake: 'Playing arpeggio fingers stiffly without subtle wrist rotation.',
+            correction: 'Let the wrist glide slightly right as fingers 1–3–5 play sequentially.',
           },
         ],
         guidedPractice:
-          'Complete C–F–G–C in both variants cleanly.',
+          'Complete both Blocked Chords and Broken Arpeggios cleanly.',
         independentPractice:
-          'Check that Fingered chords keep fingers 5-3-1 cleanly balanced.',
+          'Practice both forms hands separately before combining.',
         shortAssessment:
-          'River Siren Boss: Perform C–F–G–C across both chord modes.',
+          'River Siren Boss: Perform blocked chords and broken arpeggios.',
         completionCriteria:
-          'Complete C–F–G–C chord-mode drill accurately.',
+          'Complete blocked and broken chord patterns accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1030,44 +1030,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Syncro Start and Count-In',
-      subtitle: 'Arm Syncro Start & 1-Bar Count-In for Beat 1 Entry',
+      title: 'Strong Downbeats and Lead-In Counting',
+      subtitle: 'Counting One Full 4/4 Bar Aloud Before Beat 1',
       durationMinutes: 15,
       xpReward: 330,
       isBoss: false,
-      concept: 'Syncro start launches backing on your first chord; Count-in cues 4 clicks',
+      concept: 'Preparing rhythm internally with a four-beat lead-in before landing Beat 1',
       mentorDialogue:
-        'Hit Syncro Start — the backing band launches the exact instant your left hand strikes Beat 1!',
-      practiceTarget: 'Enter cleanly on Beat 1 using Syncro Start and Count-In',
-      targetBpm: 76,
+        'Count a steady "1 – 2 – 3 – 4" aloud first so your fingers enter confidently right on Beat 1!',
+      practiceTarget: 'Count a 4-beat lead-in and enter cleanly on Beat 1 across C–F–G–C',
+      targetBpm: 72,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Launch rhythm accompaniment effortlessly on Beat 1 using Syncro Start and 1-bar Count-In clicks.',
+          'Establish an accurate internal pulse with a 1-bar count-in ("1–2–3–4") before launching Beat 1 cleanly.',
         stepByStepExplanation: [
-          'Select your rhythm style cleanly before touching the keys.',
-          'Enable Syncro Start so the band waits poised for your first key strike.',
-          'Optionally trigger a 1-bar Count-In (1-2-3-4) to feel tempo before Beat 1.',
-          'Strike C on Beat 1 and follow cleanly through F–G–C.',
+          'Listen to four steady clicks (1–2–3–4) before touching the first key.',
+          'Place fingers gently over C–E–G during beats 3 and 4.',
+          'Drop calmly into Beat 1 on C major, then progress cleanly through F, G, and C.',
+          'Maintain steady Beat 1 downbeats on every barline.',
         ],
         instrumentDemonstration:
-          'Vibe arms Syncro Start, counts "1-2-3-4", and enters on Beat 1 with zero hesitation.',
+          'Vibe counts four metronome clicks and lands cleanly on Beat 1 through C–F–G–C.',
         practicalExercise:
-          'Arm Syncro Start, optionally use Count-In, and launch C–F–G–C on Beat 1.',
+          'Start the metronome click, count four beats aloud, and enter on Beat 1.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Fumbling between clicking Start and jumping back to the keyboard.',
-            correction: 'Let Syncro Start launch the groove automatically when you press your first chord.',
+            mistake: 'Hesitating on Beat 1 because fingers were not positioned in advance.',
+            correction: 'Prepare your hand silently over C major while counting beats 3 and 4.',
           },
         ],
         guidedPractice:
-          'Repeat Syncro Start entry on C3 until Beat 1 feels natural.',
+          'Practice clean Beat 1 entries through C–F–G–C.',
         independentPractice:
-          'Practice counting "1-2-3-4" aloud along with the Count-In clicks.',
+          'Count aloud without rushing beats 3 and 4.',
         shortAssessment:
-          'Perform a clean Syncro Start Beat 1 entry through C–F–G–C.',
+          'Enter cleanly on Beat 1 after a steady four-beat count-in.',
         completionCriteria:
-          'Complete the Syncro Start progression cleanly.',
+          'Complete the downbeat counting progression accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1081,44 +1081,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Split Mode and Layering',
-      subtitle: 'Left Bass/Chords | Right Melody & Piano+Strings Layer',
+      title: 'Two-Hand Balance: Harmony and Melody',
+      subtitle: 'Gentle Left-Hand Support Under Singing Right-Hand Line',
       durationMinutes: 15,
       xpReward: 340,
       isBoss: false,
-      concept: 'Split assigns chords/bass to LH & melody to RH; Layer stacks two voices',
+      concept: 'Acoustic voicing balance: soft left-hand bass/harmony under singing right-hand melody',
       mentorDialogue:
-        'Split separates left chords from right melody, while Layer blends Piano and Strings into lush orchestration!',
-      practiceTarget: 'Play a melody over LH split chords, then try Piano+Strings Layer',
-      targetBpm: 76,
+        'Keep your left hand gentle and warm so your right-hand melody sings clearly above!',
+      practiceTarget: 'Coordinate soft left-hand harmony with singing right-hand melody',
+      targetBpm: 74,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Play two-hand accompaniment + melody in Split Mode (C3–B3 | C4–E5) and hear dual-voice Piano + Strings Layering.',
+          'Voicing control between both hands: quiet left-hand accompaniment supporting a clear, expressive right-hand line.',
         stepByStepExplanation: [
-          'Split Mode splits the keyboard at B3 | C4: left side plays chords/bass, right side plays melody.',
-          'Layer (Dual Voice) stacks Piano and warm Strings together across every key.',
-          'Play the right-hand melody over left-hand chords in Split Mode first.',
-          'Switch to Layer Mode to hear Piano + Strings resonate simultaneously.',
+          'Keep left hand calm and soft on C3 and G3 bass notes.',
+          'Let fingers 1–5 of the right hand carry a clear, singing melodic tone.',
+          'Strike synchronized Beat 1 intervals cleanly together.',
+          'Listen to how musical clarity improves when melody stands above accompaniment.',
         ],
         instrumentDemonstration:
-          'VIBEX software synthesizer demonstrates Split Mode (C3–B3 bass/chords + C4–E5 melody) and Piano+Strings dual layering.',
+          'Vibe plays the two-hand balance study with gentle LH harmony and singing RH melody.',
         practicalExercise:
-          'Complete the Split Mode two-hand phrase, then switch to Layer Mode and play with dual tone.',
+          'Practice the right-hand singing line alone first, then combine with soft left-hand support.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Crossing the right hand below C4 into the left-hand split chord zone.',
-            correction: 'Keep left hand in C3–B3 and right hand from Middle C4 upward.',
+            mistake: 'Playing both hands at the same heavy loudness.',
+            correction: 'Release slightly more natural arm weight into the right hand while keeping the left hand light.',
           },
         ],
         guidedPractice:
-          'Toggle Split and Layer modes smoothly to hear both setups.',
+          'Complete both the two-hand voicing study and right-hand solo check.',
         independentPractice:
-          'Balance left-hand accompaniment softly underneath a bright right-hand melody.',
+          'Record or listen carefully to ensure the melody clearly leads.',
         shortAssessment:
-          'Perform both Split Mode and Piano+Strings Layer phrases.',
+          'Play the balanced two-hand study cleanly.',
         completionCriteria:
-          'Complete Split and Layer demonstrations cleanly.',
+          'Complete the two-hand balance exercise accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1132,44 +1132,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Intros, Endings and Fills',
-      subtitle: 'Musical Lead-Ins, Phrase Drum Fills & Clean Cadences',
+      title: 'Musical Phrases and Clean Cadences',
+      subtitle: 'Shaping Phrase Rise, Breath & G–C Harmonic Resolution',
       durationMinutes: 15,
       xpReward: 360,
       isBoss: false,
-      concept: 'Arranger Intro starts cleanly, Fill adds transition energy, Ending resolves smoothly',
+      concept: 'Phrase shaping, natural wrist breath, and clean dominant-to-tonic cadence resolution',
       mentorDialogue:
-        'Use an Intro to welcome listeners, a Fill between phrases, and an Ending to finish cleanly!',
-      practiceTarget: 'Play a 16-bar short song using an Intro, one Fill, and an Ending',
-      targetBpm: 78,
+        'Shape every phrase like a graceful musical sentence, breathing at the peak and landing calmly on the final C cadence!',
+      practiceTarget: 'Play a shaped phrase cleanly through its G–C closing cadence',
+      targetBpm: 74,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Trigger software Intro, Fill-In, and Ending transitions musically around a structured melody phrase.',
+          'Shape an expressive acoustic piano phrase through its melodic rise, wrist breath, and final harmonic cadence.',
         stepByStepExplanation: [
-          'Intro plays a short musical lead-in before Beat 1 of the main verse.',
-          'Fill-In drops a lively snare/crash drum break right at the end of a phrase.',
-          'Ending creates a polished closing cadence on the final chord.',
-          'Combine Intro + melody + Fill + Ending cleanly.',
+          'Begin gently on C4+C3 and build softly up toward G4.',
+          'Take a light wrist breath before resolving D4+G3 down to C4+C3.',
+          'Hold the final cadence cleanly until the sound fades smoothly.',
+          'Maintain steady beat alignment throughout.',
         ],
         instrumentDemonstration:
-          'VIBEX software arranger triggers a synthesized 4-beat Intro, phrase Fill break, and resolved Ending.',
+          'Vibe plays the phrasing study smoothly with a graceful final G–C cadence.',
         practicalExercise:
-          'Press Intro, play the song phrase, trigger one Fill-In, and close with Ending.',
+          'Perform the complete 7-step phrased progression smoothly from start to final cadence.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Pressing Fill or Ending late after the downbeat has already passed.',
-            correction: 'Tap Fill-In on Beat 3 or 4 of a bar so it flows naturally into the next phrase.',
+            mistake: 'Cutting off the closing tonic chord abruptly.',
+            correction: 'Hold the final C4+C3 cadence steadily for two full beats with relaxed fingers.',
           },
         ],
         guidedPractice:
-          'Cue Intro, play C–D–E–G–E–D–C smoothly, fire one Fill, and tap Ending.',
+          'Follow the phrase arch smoothly through the final cadence.',
         independentPractice:
-          'Practice feeling 4-bar phrase lengths before pressing Fill-In.',
+          'Lift gracefully at the end of the cadence with a relaxed wrist.',
         shortAssessment:
-          'Complete the phrase using software Intro, Fill-In, and Ending cues.',
+          'Perform the phrased motif cleanly through the final cadence.',
         completionCriteria:
-          'Play the phrase cleanly with Intro/Fill/Ending cues.',
+          'Complete the musical phrasing and cadence exercise accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1183,45 +1183,45 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Your First Full Keyboard Performance',
-      subtitle: 'Complete Performance: Voice, Chords, Rhythm, Fill & Dynamics',
+      title: 'Your First Acoustic Piano Piece',
+      subtitle: 'Two-Hand Acoustic Etude: Scales, Harmony, Phrasing & Dynamics',
       durationMinutes: 18,
       xpReward: 420,
       isBoss: true,
-      bossTitle: 'Meadow Muse: Complete Electronic Keyboard Showcase',
-      concept: 'Combine voice, rhythm, auto accompaniment, intro/fill/ending & touch dynamics',
+      bossTitle: 'Meadow Muse: Acoustic Piano Recital Showcase',
+      concept: 'Combine LH C/F/G harmony, RH legato phrasing, controlled dynamics & steady tempo',
       mentorDialogue:
-        'Meadow Muse Grand Performance! Pick your favorite piece and perform cleanly from Intro to Ending!',
-      practiceTarget: 'Perform one complete piece from intro to ending without stopping',
-      targetBpm: 78,
+        'Meadow Muse Capstone! Bring together everything you have learned in one smooth, expressive acoustic performance!',
+      practiceTarget: 'Perform a complete two-hand acoustic piano etude steadily',
+      targetBpm: 76,
       passingAccuracy: 85,
       pedagogy: {
         learningObjective:
-          'Perform a complete song ("Ode to Joy", "Twinkle, Twinkle, Little Star", "Jingle Bells", or "When the Saints Go Marching In") uniting all 20 lessons.',
+          'Perform a complete two-hand acoustic piano recital etude uniting chord harmony, legato phrasing, and soft/loud dynamics.',
         stepByStepExplanation: [
-          'Choose your preferred song, voice (Grand Piano, Strings, Flute, Organ, or Piano+Strings), and rhythm style.',
-          'Launch cleanly with Intro or Syncro Start and balance Soft/Firm touch dynamics.',
-          'Play left-hand accompaniment with right-hand melody steadily, add one Fill, and finish with Ending.',
-          'Keep going cleanly without stopping.',
+          'Position left hand over low C–G harmony and right hand over Middle C–G.',
+          'Begin cleanly, shape the phrase smoothly through F and G harmony, and resolve cleanly to C.',
+          'Test both soft (p) and loud (f) dynamic expression.',
+          'Play smoothly from start to finish without stopping.',
         ],
         instrumentDemonstration:
-          'Vibe performs a full keyboard arrangement uniting voice selection, rhythm groove, split accompaniment, fill, and ending.',
+          'Vibe performs both recital etudes smoothly on acoustic piano.',
         practicalExercise:
-          'Perform any of the 4 song choices from Intro to Ending without stopping.',
+          'Complete Study I (Two-Hand Legato Etude) and Study II (Arpeggiated Harmony Study).',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Stopping if one small note slips mid-song.',
-            correction: 'Keep riding the rhythm groove smoothly through to the Ending.',
+            mistake: 'Pausing mid-etude before moving left-hand harmonies.',
+            correction: 'Keep your eyes slightly ahead of the next beat so both hands land together calmly.',
           },
         ],
         guidedPractice:
-          'Perform your chosen song with Vibe backing at 78 BPM.',
+          'Perform Study I calmly from opening Beat 1 through the closing cadence.',
         independentPractice:
-          'Try performing the same song once in Grand Piano and once in Layered Piano+Strings.',
+          'Practice Study I softly (p), then firmly (f) to refine dynamic control.',
         shortAssessment:
-          'Meadow Muse Boss: Perform one full song cleanly from Intro to Ending.',
+          'Meadow Muse Capstone: Perform the two-hand acoustic recital etude smoothly.',
         completionCriteria:
-          'Complete one full keyboard performance song accurately.',
+          'Complete the Lesson 20 acoustic recital etude accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1352,7 +1352,7 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       concept: 'Independent hand control: right hand plays melody while left hand holds root chords',
       mentorDialogue:
         'The magic moment: your left hand creates the rich foundation while your right hand sings!',
-      practiceTarget: 'Hands-together Ode to Joy with C and G chords',
+      practiceTarget: 'Hands-together recital study with C and G chords',
       targetBpm: 65,
       passingAccuracy: 80,
       pedagogy: {
@@ -1362,12 +1362,12 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
           'Map exact vertical alignment points first: circle every beat 1 where the left-hand chord strikes simultaneously with a right-hand melody note.',
           'Hold the left-hand C Major or G Major chord smoothly for the entire measure while the right hand continues stepping freely through quarter notes.',
           'Practice dynamic hand separation: lean slightly more arm weight into the right-hand melody (mf) while keeping left-hand harmony light (mp).',
-          'Rehearse 2-measure chunks hands-together slowly at 52 BPM before stitching the entire 8-bar arrangement together at 65 BPM.',
+          'Rehearse 2-measure chunks hands-together slowly at 52 BPM before stitching the entire 8-bar etude together at 65 BPM.',
         ],
         instrumentDemonstration:
-          'Vibe performs "Ode to Joy" hands-together at 65 BPM, highlighting the left-hand C and G harmonic shifts beneath the singing right-hand line.',
+          'Vibe performs an 8-measure hands-together etude at 65 BPM, highlighting the left-hand C and G harmonic shifts beneath the singing right-hand line.',
         practicalExercise:
-          'Play bars 1–8 of "Ode to Joy" hands-together: LH holds whole-note C Major (bars 1, 3, 5, 7, 8) and G Major (bars 2, 4, 6) while RH plays the melody cleanly.',
+          'Play bars 1–8 hands-together: LH holds whole-note C Major (bars 1, 3, 5, 7, 8) and G Major (bars 2, 4, 6) while RH plays the melody cleanly.',
         commonMistakesAndCorrections: [
           {
             mistake: 'Accidentally lifting the left-hand chord every time the right hand moves to beat 2.',

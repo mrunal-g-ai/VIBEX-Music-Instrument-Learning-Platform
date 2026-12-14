@@ -37,8 +37,6 @@ export interface SharedPianoKeyboardProps {
   incorrectKey?: string | null;
   /** Handler when a white or black key is clicked */
   onKeyTap: (note: string) => void;
-  /** Optional key where Split Mode begins (e.g. 'C4' shows split divider on C4) */
-  splitPointNote?: string | null;
   containerTestId?: string;
 }
 
@@ -50,7 +48,6 @@ export const SharedPianoKeyboard: React.FC<SharedPianoKeyboardProps> = ({
   correctKey = null,
   incorrectKey = null,
   onKeyTap,
-  splitPointNote = null,
   containerTestId = 'piano-keyboard-container',
 }) => {
   return (
@@ -87,10 +84,6 @@ export const SharedPianoKeyboard: React.FC<SharedPianoKeyboardProps> = ({
                 aria-label={`Piano key ${keySpec.note}`}
                 onClick={() => onKeyTap(keySpec.note)}
                 className={`relative flex-1 h-full rounded-b-xl border flex flex-col items-center justify-end pb-2 transition-all cursor-pointer ${
-                  splitPointNote === keySpec.note
-                    ? 'border-l-4 border-l-[#F6D781] '
-                    : ''
-                }${
                   isIncorrect
                     ? 'bg-[#EF4444] text-white border-[#FECACA] shadow-[0_0_22px_rgba(239,68,68,0.9)] z-20'
                     : isCorrect

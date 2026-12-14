@@ -2,20 +2,9 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Complete 10-Lesson Interactive Beginner Piano Curriculum
- * Audio-only detection & finger-number guidance (strictly zero camera usage).
- *
- * Sequence:
- *  1. The Keyboard and Finding C
- *  2. Middle C and Octaves
- *  3. Finger Numbers and Hand Position
- *  4. The Steady Beat and Note Values
- *  5. Your First Right-Hand Melody
- *  6. Left-Hand Basics
- *  7. Reading Music – Treble and Bass Clef
- *  8. Major Scales – C Major
- *  9. Your First Chords
- * 10. Both Hands Together
+ * Complete 20-Lesson Acoustic Piano Curriculum
+ * Audio-only detection & finger-number guidance (strictly zero camera usage,
+ * zero electronic keyboard voices/arranger controls, and natural acoustic piano sound only).
  */
 
 export interface PianoKeyNoteStep {
@@ -34,7 +23,6 @@ export interface PianoPracticeVariant {
   id: string;
   label: string;
   hand: 'RH' | 'LH' | 'BOTH';
-  formulaHint?: string;
   steps: PianoKeyNoteStep[];
 }
 
@@ -51,25 +39,14 @@ export type PianoVisualFocus =
   | 'both_hands'
   | 'sharps_flats_touch'
   | 'g_major_scale'
-  | 'choosing_voices'
-  | 'rhythm_styles_tempo'
-  | 'auto_accompaniment'
-  | 'chord_modes'
-  | 'syncro_start_count_in'
-  | 'split_and_layering'
-  | 'intros_endings_fills'
-  | 'full_keyboard_performance';
-
-export type PianoElectronicFeature =
-  | 'touch_dynamics'
-  | 'voice_selector'
-  | 'rhythm_tempo'
-  | 'auto_accomp'
-  | 'chord_modes'
-  | 'syncro_count_in'
-  | 'split_layer'
-  | 'intros_endings_fills'
-  | 'full_performance';
+  | 'articulation'
+  | 'tempo_pulse'
+  | 'lh_chord_progressions'
+  | 'arpeggios'
+  | 'downbeat_counting'
+  | 'hand_balance'
+  | 'phrasing_cadences'
+  | 'recital_exercise';
 
 export interface PianoBeginnerLesson {
   lessonNumber: number;
@@ -77,17 +54,12 @@ export interface PianoBeginnerLesson {
   shortTitle: string;
   title: string;
   xpReward: number;
-  weeklyGuidance: string;
   mainObjective: string;
   shortInstruction: string;
   visualFocus: PianoVisualFocus;
-  electronicFeature?: PianoElectronicFeature;
+  hasDynamicsToggle?: boolean;
+  hasMetronomeToggle?: boolean;
   defaultBpm?: number;
-  teachingSteps: Array<{
-    title: string;
-    explanation: string;
-    instruction: string;
-  }>;
   practiceSequence: PianoKeyNoteStep[];
   variants?: PianoPracticeVariant[];
 }
@@ -154,23 +126,15 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     shortTitle: 'Finding C',
     title: 'The Keyboard and Finding C',
     xpReward: 100,
-    weeklyGuidance: 'Week 1 · ~10–15 min/day guidance',
-    mainObjective: 'Find every C on the keyboard without help.',
-    shortInstruction: 'C sits just left of a two-black-key group; F sits left of three black keys.',
+    mainObjective: 'Find every C on the piano without help.',
+    shortInstruction: 'C sits left of a two-black-key group; F sits left of three black keys.',
     visualFocus: 'black_key_groups',
-    teachingSteps: [
-      {
-        title: 'White Keys & Black Key Groups',
-        explanation: 'Black keys are grouped in twos and threes. C is the white key immediately left of two black keys; F is left of three black keys.',
-        instruction: 'Find and tap every C across the keyboard (C3, C4, C5).',
-      },
-    ],
     practiceSequence: [
-      step('C3', 'LH', 5, 1, 'Low C (Left of 2 black keys)'),
-      step('C4', 'RH', 1, 1, 'Middle C (Left of 2 black keys)'),
-      step('C5', 'RH', 1, 1, 'High C (Left of 2 black keys)'),
-      step('F4', 'RH', 4, 1, 'Bonus check: F (Left of 3 black keys)'),
-      step('C4', 'RH', 1, 1, 'Finish on Middle C'),
+      step('C3', 'LH', 5, 1, 'Low C'),
+      step('C4', 'RH', 1, 1, 'Middle C'),
+      step('C5', 'RH', 1, 1, 'High C'),
+      step('F4', 'RH', 4, 1, 'F Landmark'),
+      step('C4', 'RH', 1, 1, 'Middle C'),
     ],
   },
   {
@@ -179,22 +143,14 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     shortTitle: 'Octaves',
     title: 'Middle C and Octaves',
     xpReward: 120,
-    weeklyGuidance: 'Week 2 · ~10–15 min/day guidance',
     mainObjective: 'Play Middle C, then the C one octave above and one octave below.',
-    shortInstruction: 'Middle C is near the center; an octave spans from one C to the next C.',
+    shortInstruction: 'Middle C sits near the center; an octave spans from one C to the next C.',
     visualFocus: 'octaves',
-    teachingSteps: [
-      {
-        title: 'Low C · Middle C · High C',
-        explanation: 'The note pattern repeats every octave, making the same letter sound higher or lower.',
-        instruction: 'Play Middle C (C4), High C (C5), and Low C (C3).',
-      },
-    ],
     practiceSequence: [
       step('C4', 'RH', 1, 1, 'Middle C'),
-      step('C5', 'RH', 1, 1, 'High C (1 octave above)'),
-      step('C3', 'LH', 5, 1, 'Low C (1 octave below)'),
-      step('C4', 'RH', 1, 1, 'Return to Middle C'),
+      step('C5', 'RH', 1, 1, 'High C'),
+      step('C3', 'LH', 5, 1, 'Low C'),
+      step('C4', 'RH', 1, 1, 'Middle C'),
     ],
   },
   {
@@ -203,47 +159,39 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     shortTitle: 'Hand Position',
     title: 'Finger Numbers and Hand Position',
     xpReward: 130,
-    weeklyGuidance: 'Week 3 · ~10–15 min/day guidance',
     mainObjective: 'Play C–D–E–F–G with the correct fingers in each hand.',
     shortInstruction: '1 Thumb · 2 Index · 3 Middle · 4 Ring · 5 Pinky. Curve fingers gently with level wrists.',
     visualFocus: 'finger_numbers',
-    teachingSteps: [
-      {
-        title: 'Right & Left Hand C Position',
-        explanation: 'Right thumb (1) rests on Middle C (C4); left pinky (5) rests on Low C (C3). Keep shoulders relaxed.',
-        instruction: 'Play C–D–E–F–G using the numbered fingers in each hand.',
-      },
-    ],
     practiceSequence: [
-      step('C4', 'RH', 1, 1, '1 Thumb'),
-      step('D4', 'RH', 2, 1, '2 Index'),
-      step('E4', 'RH', 3, 1, '3 Middle'),
-      step('F4', 'RH', 4, 1, '4 Ring'),
-      step('G4', 'RH', 5, 1, '5 Pinky'),
+      step('C4', 'RH', 1, 1),
+      step('D4', 'RH', 2, 1),
+      step('E4', 'RH', 3, 1),
+      step('F4', 'RH', 4, 1),
+      step('G4', 'RH', 5, 1),
     ],
     variants: [
       {
         id: 'l3_rh',
-        label: 'Right Hand (1–2–3–4–5)',
+        label: 'Right Hand: C4–G4 (1–2–3–4–5)',
         hand: 'RH',
         steps: [
-          step('C4', 'RH', 1, 1, '1 Thumb'),
-          step('D4', 'RH', 2, 1, '2 Index'),
-          step('E4', 'RH', 3, 1, '3 Middle'),
-          step('F4', 'RH', 4, 1, '4 Ring'),
-          step('G4', 'RH', 5, 1, '5 Pinky'),
+          step('C4', 'RH', 1, 1),
+          step('D4', 'RH', 2, 1),
+          step('E4', 'RH', 3, 1),
+          step('F4', 'RH', 4, 1),
+          step('G4', 'RH', 5, 1),
         ],
       },
       {
         id: 'l3_lh',
-        label: 'Left Hand (5–4–3–2–1)',
+        label: 'Left Hand: C3–G3 (5–4–3–2–1)',
         hand: 'LH',
         steps: [
-          step('C3', 'LH', 5, 1, '5 Pinky'),
-          step('D3', 'LH', 4, 1, '4 Ring'),
-          step('E3', 'LH', 3, 1, '3 Middle'),
-          step('F3', 'LH', 2, 1, '2 Index'),
-          step('G3', 'LH', 1, 1, '1 Thumb'),
+          step('C3', 'LH', 5, 1),
+          step('D3', 'LH', 4, 1),
+          step('E3', 'LH', 3, 1),
+          step('F3', 'LH', 2, 1),
+          step('G3', 'LH', 1, 1),
         ],
       },
     ],
@@ -254,44 +202,28 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     shortTitle: 'Steady Beat',
     title: 'The Steady Beat and Note Values',
     xpReward: 150,
-    weeklyGuidance: 'Week 4 · ~10–15 min/day guidance',
     mainObjective: 'Clap and play a four-beat rhythm evenly.',
-    shortInstruction: 'Count aloud "1 – 2 – 3 – 4": Whole = 4 beats · Half = 2 beats · Quarter = 1 beat.',
+    shortInstruction: 'Count "1 – 2 – 3 – 4": Whole = 4 beats · Half = 2 beats · Quarter = 1 beat.',
     visualFocus: 'note_values',
-    teachingSteps: [
-      {
-        title: 'Quarter, Half & Whole Notes',
-        explanation: 'Clap a steady 1–2–3–4 pulse before playing quarter (1 beat), half (2 beats), and whole (4 beats) notes on Middle C.',
-        instruction: 'Play the four-beat rhythm sequence evenly on C4.',
-      },
-    ],
     practiceSequence: [
-      step('C4', 'RH', 1, 1, 'Quarter (1)'),
-      step('C4', 'RH', 1, 1, 'Quarter (2)'),
-      step('C4', 'RH', 1, 1, 'Quarter (3)'),
-      step('C4', 'RH', 1, 1, 'Quarter (4)'),
-      step('C4', 'RH', 1, 2, 'Half (1–2)'),
-      step('C4', 'RH', 1, 2, 'Half (3–4)'),
-      step('C4', 'RH', 1, 4, 'Whole (1–2–3–4)'),
+      step('C4', 'RH', 1, 1),
+      step('C4', 'RH', 1, 1),
+      step('C4', 'RH', 1, 1),
+      step('C4', 'RH', 1, 1),
+      step('C4', 'RH', 1, 2),
+      step('C4', 'RH', 1, 2),
+      step('C4', 'RH', 1, 4),
     ],
   },
   {
     lessonNumber: 5,
     lessonId: 'pk_05',
-    shortTitle: 'RH Melody',
+    shortTitle: 'RH Exercise',
     title: 'Your First Right-Hand Melody',
     xpReward: 160,
-    weeklyGuidance: 'Week 5 · ~10–15 min/day guidance',
-    mainObjective: 'Play a short melody with the right hand, using correct fingers.',
-    shortInstruction: 'Right hand in C position: C–D–E–F–G–F–E–D–C (1–2–3–4–5–4–3–2–1) & Mary Had a Little Lamb.',
+    mainObjective: 'Play a smooth right-hand melodic exercise using fingers 1–5.',
+    shortInstruction: 'Right hand in C position: C–D–E–F–G–F–E–D–C (1–2–3–4–5–4–3–2–1).',
     visualFocus: 'rh_melody',
-    teachingSteps: [
-      {
-        title: 'Five-Note Melody & Mary Had a Little Lamb',
-        explanation: 'Keep your right thumb on Middle C and follow the finger numbers above each key.',
-        instruction: 'Play the right-hand melody cleanly in order.',
-      },
-    ],
     practiceSequence: [
       step('C4', 'RH', 1),
       step('D4', 'RH', 2),
@@ -321,8 +253,8 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
         ],
       },
       {
-        id: 'l5_mary',
-        label: 'Mary Had a Little Lamb: E–D–C–D–E–E–E (3–2–1–2–3–3–3)',
+        id: 'l5_stepwise',
+        label: 'Stepwise Pattern: E–D–C–D–E–E–E (3–2–1–2–3–3–3)',
         hand: 'RH',
         steps: [
           step('E4', 'RH', 3),
@@ -342,17 +274,9 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     shortTitle: 'LH Basics',
     title: 'Left-Hand Basics',
     xpReward: 170,
-    weeklyGuidance: 'Week 6 · ~10–15 min/day guidance',
     mainObjective: 'Play the five-finger pattern comfortably with the left hand alone.',
-    shortInstruction: 'Left hand on low C3–G3: C–D–E–F–G–F–E–D–C with fingers 5–4–3–2–1–2–3–4–5.',
+    shortInstruction: 'Left hand on low C3–G3: C–D–E–F–G–F–E–D–C (5–4–3–2–1–2–3–4–5).',
     visualFocus: 'lh_basics',
-    teachingSteps: [
-      {
-        title: 'Bass C Position',
-        explanation: 'Left pinky (5) starts on low C3, moving smoothly up to thumb (1) on G3 while keeping wrists relaxed.',
-        instruction: 'Play the left-hand five-finger pattern slowly and evenly.',
-      },
-    ],
     practiceSequence: [
       step('C3', 'LH', 5),
       step('D3', 'LH', 4),
@@ -371,23 +295,15 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     shortTitle: 'Reading Music',
     title: 'Reading Music – Treble and Bass Clef',
     xpReward: 180,
-    weeklyGuidance: 'Week 7 · ~10–15 min/day guidance',
     mainObjective: 'Identify Middle C, D, E, F, and G on the staff.',
-    shortInstruction: 'Treble clef = higher / Right Hand · Bass clef = lower / Left Hand. Match C4–G4 on the staff.',
+    shortInstruction: 'Treble clef = Right Hand · Bass clef = Left Hand. Match C4–G4 on the staff.',
     visualFocus: 'staff_clef',
-    teachingSteps: [
-      {
-        title: 'Treble & Bass Grand Staff',
-        explanation: 'Lines and spaces map directly to keys. Middle C sits on its short ledger line right between the treble and bass staffs.',
-        instruction: 'Match C4, D4, E4, F4, and G4 on the mini staff to the keys.',
-      },
-    ],
     practiceSequence: [
-      step('C4', 'RH', 1, 1, 'Middle C (Ledger Line)'),
-      step('D4', 'RH', 2, 1, 'D (Below Bottom Line)'),
-      step('E4', 'RH', 3, 1, 'E (Line 1)'),
-      step('F4', 'RH', 4, 1, 'F (Space 1)'),
-      step('G4', 'RH', 5, 1, 'G (Line 2)'),
+      step('C4', 'RH', 1, 1),
+      step('D4', 'RH', 2, 1),
+      step('E4', 'RH', 3, 1),
+      step('F4', 'RH', 4, 1),
+      step('G4', 'RH', 5, 1),
     ],
   },
   {
@@ -396,22 +312,14 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     shortTitle: 'C Major Scale',
     title: 'Major Scales – C Major',
     xpReward: 200,
-    weeklyGuidance: 'Week 8 · ~10–15 min/day guidance',
     mainObjective: 'Play one octave of C major, hands separately.',
-    shortInstruction: 'Whole – Whole – Half – Whole – Whole – Whole – Half. RH: 1–2–3 (thumb under) 1–2–3–4–5 · LH: 5–4–3–2–1–3–2–1.',
+    shortInstruction: 'Right hand: 1–2–3, thumb under C4->F4, 1–2–3–4–5 · Left hand: 5–4–3–2–1, cross 3–2–1.',
     visualFocus: 'c_major_scale',
-    teachingSteps: [
-      {
-        title: 'One-Octave C Major Scale',
-        explanation: 'Right hand passes thumb (1) smoothly under finger 3 onto F4; left hand crosses finger 3 over thumb onto A3.',
-        instruction: 'Practise RH (C4–C5) and LH (C3–C4) separately.',
-      },
-    ],
     practiceSequence: [
       step('C4', 'RH', 1),
       step('D4', 'RH', 2),
       step('E4', 'RH', 3),
-      step('F4', 'RH', 1, 1, 'Thumb under!', undefined, 'Thumb under (3 → 1)'),
+      step('F4', 'RH', 1, 1, undefined, undefined, 'Thumb tucks under finger 3 onto F4'),
       step('G4', 'RH', 2),
       step('A4', 'RH', 3),
       step('B4', 'RH', 4),
@@ -420,14 +328,13 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l8_rh',
-        label: 'Right Hand: 1–2–3–1–2–3–4–5 (C4–C5)',
+        label: 'Right Hand: 1–2–3–1–2–3–4–5',
         hand: 'RH',
-        formulaHint: 'W – W – H – W – W – W – H',
         steps: [
           step('C4', 'RH', 1),
           step('D4', 'RH', 2),
           step('E4', 'RH', 3),
-          step('F4', 'RH', 1, 1, 'Thumb under!', undefined, 'Thumb under (3 → 1)'),
+          step('F4', 'RH', 1, 1, undefined, undefined, 'Thumb under finger 3 onto F4'),
           step('G4', 'RH', 2),
           step('A4', 'RH', 3),
           step('B4', 'RH', 4),
@@ -436,16 +343,15 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l8_lh',
-        label: 'Left Hand: 5–4–3–2–1–3–2–1 (C3–C4)',
+        label: 'Left Hand: 5–4–3–2–1–3–2–1',
         hand: 'LH',
-        formulaHint: 'W – W – H – W – W – W – H',
         steps: [
           step('C3', 'LH', 5),
           step('D3', 'LH', 4),
           step('E3', 'LH', 3),
           step('F3', 'LH', 2),
           step('G3', 'LH', 1),
-          step('A3', 'LH', 3, 1, 'Finger 3 over!', undefined, 'Cross 3 over (1 → 3)'),
+          step('A3', 'LH', 3, 1, undefined, undefined, 'Cross finger 3 over thumb onto A3'),
           step('B3', 'LH', 2),
           step('C4', 'LH', 1),
         ],
@@ -458,59 +364,36 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     shortTitle: 'First Chords',
     title: 'Your First Chords',
     xpReward: 220,
-    weeklyGuidance: 'Week 9 · ~10–15 min/day guidance',
-    mainObjective: 'Play C, F, and G major chords cleanly with each hand.',
-    shortInstruction: 'C (C–E–G) · F (F–A–C) · G (G–B–D). RH: 1–3–5 · LH: 5–3–2.',
+    mainObjective: 'Play C, F, and G major triads cleanly with each hand.',
+    shortInstruction: 'C Major (C–E–G) · F Major (F–A–C) · G Major (G–B–D).',
     visualFocus: 'first_chords',
-    teachingSteps: [
-      {
-        title: 'Triads: C Major, F Major & G Major',
-        explanation: 'A triad sounds three notes together. Keep fingers curved and press all three keys evenly.',
-        instruction: 'Play the highlighted chord tones cleanly with RH (1–3–5) and LH (5–3–2).',
-      },
-    ],
     practiceSequence: [
-      step('C4', 'RH', 1, 2, 'C Major Triad (C–E–G)', ['C4', 'E4', 'G4']),
-      step('E4', 'RH', 3, 1, 'C Major (3rd: E4)', ['C4', 'E4', 'G4']),
-      step('G4', 'RH', 5, 1, 'C Major (5th: G4)', ['C4', 'E4', 'G4']),
-      step('F4', 'RH', 1, 2, 'F Major Triad (F–A–C)', ['F4', 'A4', 'C5']),
-      step('A4', 'RH', 3, 1, 'F Major (3rd: A4)', ['F4', 'A4', 'C5']),
-      step('C5', 'RH', 5, 1, 'F Major (5th: C5)', ['F4', 'A4', 'C5']),
-      step('G4', 'RH', 1, 2, 'G Major Triad (G–B–D)', ['G4', 'B4', 'D5']),
-      step('B4', 'RH', 3, 1, 'G Major (3rd: B4)', ['G4', 'B4', 'D5']),
-      step('D5', 'RH', 5, 1, 'G Major (5th: D5)', ['G4', 'B4', 'D5']),
+      step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4']),
+      step('F4', 'RH', 1, 2, undefined, ['F4', 'A4', 'C5']),
+      step('G4', 'RH', 1, 2, undefined, ['G4', 'B4', 'D5']),
+      step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4']),
     ],
     variants: [
       {
-        id: 'l9_rh_c',
-        label: 'RH: C – F – G Major (1–3–5)',
+        id: 'l9_rh',
+        label: 'Right Hand: C – F – G Major (1–3–5)',
         hand: 'RH',
         steps: [
-          step('C4', 'RH', 1, 2, 'C Major (C–E–G)', ['C4', 'E4', 'G4']),
-          step('E4', 'RH', 3, 1, 'C Major: E4', ['C4', 'E4', 'G4']),
-          step('G4', 'RH', 5, 1, 'C Major: G4', ['C4', 'E4', 'G4']),
-          step('F4', 'RH', 1, 2, 'F Major (F–A–C)', ['F4', 'A4', 'C5']),
-          step('A4', 'RH', 3, 1, 'F Major: A4', ['F4', 'A4', 'C5']),
-          step('C5', 'RH', 5, 1, 'F Major: C5', ['F4', 'A4', 'C5']),
-          step('G4', 'RH', 1, 2, 'G Major (G–B–D)', ['G4', 'B4', 'D5']),
-          step('B4', 'RH', 3, 1, 'G Major: B4', ['G4', 'B4', 'D5']),
-          step('D5', 'RH', 5, 1, 'G Major: D5', ['G4', 'B4', 'D5']),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4']),
+          step('F4', 'RH', 1, 2, undefined, ['F4', 'A4', 'C5']),
+          step('G4', 'RH', 1, 2, undefined, ['G4', 'B4', 'D5']),
+          step('C4', 'RH', 1, 2, undefined, ['C4', 'E4', 'G4']),
         ],
       },
       {
-        id: 'l9_lh_c',
-        label: 'LH: C – F – G Major (5–3–2)',
+        id: 'l9_lh',
+        label: 'Left Hand: C – F – G Major (5–3–2)',
         hand: 'LH',
         steps: [
-          step('C3', 'LH', 5, 2, 'C Major LH (5–3–2)', ['C3', 'E3', 'G3']),
-          step('E3', 'LH', 3, 1, 'C Major LH: E3', ['C3', 'E3', 'G3']),
-          step('G3', 'LH', 2, 1, 'C Major LH: G3', ['C3', 'E3', 'G3']),
-          step('F3', 'LH', 5, 2, 'F Major LH (5–3–2)', ['F3', 'A3', 'C4']),
-          step('A3', 'LH', 3, 1, 'F Major LH: A3', ['F3', 'A3', 'C4']),
-          step('C4', 'LH', 2, 1, 'F Major LH: C4', ['F3', 'A3', 'C4']),
-          step('G3', 'LH', 5, 2, 'G Major LH (5–3–2)', ['G3', 'B3', 'D4']),
-          step('B3', 'LH', 3, 1, 'G Major LH: B3', ['G3', 'B3', 'D4']),
-          step('D4', 'LH', 2, 1, 'G Major LH: D4', ['G3', 'B3', 'D4']),
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'G3']),
+          step('F3', 'LH', 5, 2, undefined, ['F3', 'A3', 'C4']),
+          step('G3', 'LH', 5, 2, undefined, ['G3', 'B3', 'D4']),
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'G3']),
         ],
       },
     ],
@@ -521,26 +404,18 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     shortTitle: 'Both Hands',
     title: 'Both Hands Together',
     xpReward: 250,
-    weeklyGuidance: 'Week 10 · ~10–15 min/day guidance',
-    mainObjective: 'Play a short piece with both hands, slowly and steadily.',
-    shortInstruction: 'LEFT HAND: C G C G C G C G · RIGHT HAND: C D E F G F E D · Combine slowly!',
+    mainObjective: 'Play a two-hand coordination exercise steadily.',
+    shortInstruction: 'LEFT HAND: C–G bass · RIGHT HAND: C–D–E–F–G–F–E–D.',
     visualFocus: 'both_hands',
-    teachingSteps: [
-      {
-        title: 'Two-Hand Coordination & Starter Piece',
-        explanation: 'Practice Left Hand (C–G) first, Right Hand (C–D–E–F–G–F–E–D) next, then combine slowly before finishing with Twinkle or Ode to Joy.',
-        instruction: 'Complete the selected practice mode steadily.',
-      },
-    ],
     practiceSequence: [
-      step('C4', 'BOTH', 1, 1, 'LH C3 + RH C4', ['C3', 'C4']),
-      step('D4', 'BOTH', 2, 1, 'LH G3 + RH D4', ['G3', 'D4']),
-      step('E4', 'BOTH', 3, 1, 'LH C3 + RH E4', ['C3', 'E4']),
-      step('F4', 'BOTH', 4, 1, 'LH G3 + RH F4', ['G3', 'F4']),
-      step('G4', 'BOTH', 5, 1, 'LH C3 + RH G4', ['C3', 'G4']),
-      step('F4', 'BOTH', 4, 1, 'LH G3 + RH F4', ['G3', 'F4']),
-      step('E4', 'BOTH', 3, 1, 'LH C3 + RH E4', ['C3', 'E4']),
-      step('D4', 'BOTH', 2, 1, 'LH G3 + RH D4', ['G3', 'D4']),
+      step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4']),
+      step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4']),
+      step('E4', 'BOTH', 3, 1, undefined, ['C3', 'E4']),
+      step('F4', 'BOTH', 4, 1, undefined, ['G3', 'F4']),
+      step('G4', 'BOTH', 5, 1, undefined, ['C3', 'G4']),
+      step('F4', 'BOTH', 4, 1, undefined, ['G3', 'F4']),
+      step('E4', 'BOTH', 3, 1, undefined, ['C3', 'E4']),
+      step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4']),
     ],
     variants: [
       {
@@ -548,14 +423,14 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
         label: 'Together (LH C–G + RH C–D–E–F–G–F–E–D)',
         hand: 'BOTH',
         steps: [
-          step('C4', 'BOTH', 1, 1, 'LH C3 + RH C4', ['C3', 'C4']),
-          step('D4', 'BOTH', 2, 1, 'LH G3 + RH D4', ['G3', 'D4']),
-          step('E4', 'BOTH', 3, 1, 'LH C3 + RH E4', ['C3', 'E4']),
-          step('F4', 'BOTH', 4, 1, 'LH G3 + RH F4', ['G3', 'F4']),
-          step('G4', 'BOTH', 5, 1, 'LH C3 + RH G4', ['C3', 'G4']),
-          step('F4', 'BOTH', 4, 1, 'LH G3 + RH F4', ['G3', 'F4']),
-          step('E4', 'BOTH', 3, 1, 'LH C3 + RH E4', ['C3', 'E4']),
-          step('D4', 'BOTH', 2, 1, 'LH G3 + RH D4', ['G3', 'D4']),
+          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4']),
+          step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4']),
+          step('E4', 'BOTH', 3, 1, undefined, ['C3', 'E4']),
+          step('F4', 'BOTH', 4, 1, undefined, ['G3', 'F4']),
+          step('G4', 'BOTH', 5, 1, undefined, ['C3', 'G4']),
+          step('F4', 'BOTH', 4, 1, undefined, ['G3', 'F4']),
+          step('E4', 'BOTH', 3, 1, undefined, ['C3', 'E4']),
+          step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4']),
         ],
       },
       {
@@ -589,64 +464,38 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
         ],
       },
       {
-        id: 'l10_twinkle',
-        label: 'Twinkle Twinkle (Both Hands)',
+        id: 'l10_cadence',
+        label: 'Contrary Motion & Cadence (Both Hands)',
         hand: 'BOTH',
         steps: [
-          step('C4', 'BOTH', 1, 1, 'Twinkle', ['C3', 'C4']),
-          step('C4', 'RH', 1, 1),
-          step('G4', 'BOTH', 5, 1, 'G', ['C3', 'G4']),
-          step('G4', 'RH', 5, 1),
-          step('A4', 'BOTH', 5, 1, 'A', ['F3', 'A4']),
-          step('A4', 'RH', 5, 1),
-          step('G4', 'BOTH', 4, 2, 'G', ['C3', 'G4']),
-        ],
-      },
-      {
-        id: 'l10_ode',
-        label: 'Ode to Joy (Both Hands)',
-        hand: 'BOTH',
-        steps: [
-          step('E4', 'BOTH', 3, 1, 'Ode to Joy', ['C3', 'E4']),
-          step('E4', 'RH', 3, 1),
-          step('F4', 'RH', 4, 1),
-          step('G4', 'BOTH', 5, 1, 'G', ['G3', 'G4']),
-          step('G4', 'RH', 5, 1),
-          step('F4', 'RH', 4, 1),
-          step('E4', 'RH', 3, 1),
-          step('D4', 'BOTH', 2, 1, 'D', ['G3', 'D4']),
-          step('C4', 'BOTH', 1, 2, 'C', ['C3', 'C4']),
+          step('E4', 'BOTH', 3, 1, undefined, ['C3', 'E4']),
+          step('D4', 'BOTH', 2, 1, undefined, ['D3', 'D4']),
+          step('C4', 'BOTH', 1, 1, undefined, ['E3', 'C4']),
+          step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4']),
+          step('C4', 'BOTH', 1, 2, undefined, ['C3', 'C4']),
         ],
       },
     ],
   },
   // =========================================================================
-  // LESSONS 11–20 · KEYBOARD SKILLS, VOICES, RHYTHMS & ACCOMPANIMENT
+  // LESSONS 11–20 · ACOUSTIC PIANO TECHNIQUE, RHYTHM, CHORDS & COORDINATION
   // =========================================================================
   {
     lessonNumber: 11,
     lessonId: 'pk_11',
     shortTitle: 'Sharps & Touch',
-    title: 'Sharps, Flats and Touch Sensitivity',
+    title: 'Sharps, Flats and Touch Control',
     xpReward: 260,
-    weeklyGuidance: 'Week 11 · Soft (p) vs Firm (f) dynamic control',
-    mainObjective: 'Understand sharps, flats and touch control.',
-    shortInstruction: 'C♯ = black key right of C · D♭ = same key, left of D. Play softly (p), then firmly (f)!',
+    mainObjective: 'Play black keys (♯ / ♭) with controlled soft (p) and loud (f) acoustic dynamics.',
+    shortInstruction: 'C♯ = right of C · D♭ = left of D. Practice soft (p) and loud (f) key control.',
     visualFocus: 'sharps_flats_touch',
-    electronicFeature: 'touch_dynamics',
-    teachingSteps: [
-      {
-        title: 'Black Keys & Touch Dynamics',
-        explanation: 'Sharp (♯) raises a note; flat (♭) lowers it. C♯ and D♭ share the same black key. Soft touch sounds gentle; firm touch sounds loud.',
-        instruction: 'Play the five-note melody softly first, then toggle Firm Touch and play loudly.',
-      },
-    ],
+    hasDynamicsToggle: true,
     practiceSequence: [
-      step('C4', 'RH', 1, 1, 'C4'),
-      step('C#4', 'RH', 2, 1, 'C♯4 / D♭4'),
-      step('D4', 'RH', 3, 1, 'D4'),
-      step('E4', 'RH', 4, 1, 'E4'),
-      step('C4', 'RH', 1, 2, 'C4'),
+      step('C4', 'RH', 1, 1),
+      step('C#4', 'RH', 2, 1),
+      step('D4', 'RH', 3, 1),
+      step('E4', 'RH', 4, 1),
+      step('C4', 'RH', 1, 2),
     ],
     variants: [
       {
@@ -654,23 +503,23 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
         label: 'Soft Touch (p): C–C♯–D–E–C',
         hand: 'RH',
         steps: [
-          step('C4', 'RH', 1, 1, 'Soft C4'),
-          step('C#4', 'RH', 2, 1, 'Soft C♯4 / D♭4'),
-          step('D4', 'RH', 3, 1, 'Soft D4'),
-          step('E4', 'RH', 4, 1, 'Soft E4'),
-          step('C4', 'RH', 1, 2, 'Soft C4'),
+          step('C4', 'RH', 1, 1),
+          step('C#4', 'RH', 2, 1),
+          step('D4', 'RH', 3, 1),
+          step('E4', 'RH', 4, 1),
+          step('C4', 'RH', 1, 2),
         ],
       },
       {
         id: 'l11_loud',
-        label: 'Firm Touch (f): C–C♯–D–E–C',
+        label: 'Loud Touch (f): C–C♯–D–E–C',
         hand: 'RH',
         steps: [
-          step('C4', 'RH', 1, 1, 'Firm C4'),
-          step('C#4', 'RH', 2, 1, 'Firm C♯4 / D♭4'),
-          step('D4', 'RH', 3, 1, 'Firm D4'),
-          step('E4', 'RH', 4, 1, 'Firm E4'),
-          step('C4', 'RH', 1, 2, 'Firm C4'),
+          step('C4', 'RH', 1, 1),
+          step('C#4', 'RH', 2, 1),
+          step('D4', 'RH', 3, 1),
+          step('E4', 'RH', 4, 1),
+          step('C4', 'RH', 1, 2),
         ],
       },
     ],
@@ -681,26 +530,18 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     shortTitle: 'G Major & F♯',
     title: 'The G Major Scale and F♯',
     xpReward: 280,
-    weeklyGuidance: 'Week 12 · RH 1-2-3-1-2-3-4-5 & LH 5-4-3-2-1-3-2-1',
-    mainObjective: 'Play one octave of G major correctly.',
-    shortInstruction: 'G – A – B – C – D – E – F♯ – G · Right hand: 1–2–3, thumb under C, 1–2–3–4–5.',
+    mainObjective: 'Play one octave of G major cleanly with F♯.',
+    shortInstruction: 'G – A – B – C – D – E – F♯ – G · Right hand: 1–2–3, thumb under, 1–2–3–4–5.',
     visualFocus: 'g_major_scale',
-    teachingSteps: [
-      {
-        title: 'G Major Scale with F♯',
-        explanation: 'G major replaces F with the black key F♯. Right hand tucks thumb after B; left hand crosses finger 3 over D onto E.',
-        instruction: 'Practise the G major scale cleanly with each hand separately.',
-      },
-    ],
     practiceSequence: [
-      step('G3', 'RH', 1, 1, 'G3 (1)'),
-      step('A3', 'RH', 2, 1, 'A3 (2)'),
-      step('B3', 'RH', 3, 1, 'B3 (3)'),
-      step('C4', 'RH', 1, 1, 'C4 (1)', undefined, 'Thumb tucks smoothly under finger 3 onto C4!'),
-      step('D4', 'RH', 2, 1, 'D4 (2)'),
-      step('E4', 'RH', 3, 1, 'E4 (3)'),
-      step('F#4', 'RH', 4, 1, 'F♯4 (4)'),
-      step('G4', 'RH', 5, 2, 'G4 (5)'),
+      step('G3', 'RH', 1, 1),
+      step('A3', 'RH', 2, 1),
+      step('B3', 'RH', 3, 1),
+      step('C4', 'RH', 1, 1, undefined, undefined, 'Thumb tucks smoothly under finger 3 onto C4'),
+      step('D4', 'RH', 2, 1),
+      step('E4', 'RH', 3, 1),
+      step('F#4', 'RH', 4, 1),
+      step('G4', 'RH', 5, 2),
     ],
     variants: [
       {
@@ -711,10 +552,10 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
           step('G3', 'RH', 1, 1),
           step('A3', 'RH', 2, 1),
           step('B3', 'RH', 3, 1),
-          step('C4', 'RH', 1, 1, 'Thumb under', undefined, 'Tuck thumb under finger 3 onto C4'),
+          step('C4', 'RH', 1, 1, undefined, undefined, 'Thumb tucks under finger 3 onto C4'),
           step('D4', 'RH', 2, 1),
           step('E4', 'RH', 3, 1),
-          step('F#4', 'RH', 4, 1, 'F♯4'),
+          step('F#4', 'RH', 4, 1),
           step('G4', 'RH', 5, 2),
         ],
       },
@@ -728,8 +569,8 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
           step('B3', 'LH', 3, 1),
           step('C4', 'LH', 2, 1),
           step('D4', 'LH', 1, 1),
-          step('E4', 'LH', 3, 1, 'Cross 3 over', undefined, 'Cross finger 3 smoothly over thumb onto E4'),
-          step('F#4', 'LH', 2, 1, 'F♯4'),
+          step('E4', 'LH', 3, 1, undefined, undefined, 'Cross finger 3 over thumb onto E4'),
+          step('F#4', 'LH', 2, 1),
           step('G4', 'LH', 1, 2),
         ],
       },
@@ -738,48 +579,60 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
   {
     lessonNumber: 13,
     lessonId: 'pk_13',
-    shortTitle: 'Choosing Voices',
-    title: 'Choosing Voices (Tones)',
+    shortTitle: 'Articulation',
+    title: 'Piano Tone, Legato and Staccato',
     xpReward: 290,
-    weeklyGuidance: 'Week 13 · Compare Grand Piano, Strings, Flute & Organ',
-    mainObjective: 'Understand how different voices change the character of a melody.',
-    shortInstruction: 'Select a Web Audio voice (Grand Piano, Strings, Flute, Organ) and play the melody with 3 voices.',
-    visualFocus: 'choosing_voices',
-    electronicFeature: 'voice_selector',
-    teachingSteps: [
-      {
-        title: 'Keyboard Voices & Timbre',
-        explanation: 'Electronic keyboards offer instrument tones called voices. Switching voices transforms how the exact same notes feel.',
-        instruction: 'Pick at least 3 voices above the keyboard and play the short melody.',
-      },
-    ],
+    mainObjective: 'Contrast smooth connected legato playing with crisp detached staccato.',
+    shortInstruction: 'Legato connects each note smoothly; staccato releases cleanly with light wrist bounce.',
+    visualFocus: 'articulation',
     practiceSequence: [
-      step('C4', 'RH', 1, 1, 'C4'),
-      step('E4', 'RH', 3, 1, 'E4'),
-      step('G4', 'RH', 5, 1, 'G4'),
-      step('E4', 'RH', 3, 1, 'E4'),
-      step('C4', 'RH', 1, 2, 'C4'),
+      step('C4', 'RH', 1, 1),
+      step('D4', 'RH', 2, 1),
+      step('E4', 'RH', 3, 1),
+      step('G4', 'RH', 5, 1),
+      step('E4', 'RH', 3, 1),
+      step('C4', 'RH', 1, 2),
+    ],
+    variants: [
+      {
+        id: 'l13_legato',
+        label: 'Legato (Smooth & Connected)',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1, 1),
+          step('D4', 'RH', 2, 1),
+          step('E4', 'RH', 3, 1),
+          step('G4', 'RH', 5, 1),
+          step('E4', 'RH', 3, 1),
+          step('C4', 'RH', 1, 2),
+        ],
+      },
+      {
+        id: 'l13_staccato',
+        label: 'Staccato (Light & Crisp)',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1, 1),
+          step('D4', 'RH', 2, 1),
+          step('E4', 'RH', 3, 1),
+          step('G4', 'RH', 5, 1),
+          step('E4', 'RH', 3, 1),
+          step('C4', 'RH', 1, 2),
+        ],
+      },
     ],
   },
   {
     lessonNumber: 14,
     lessonId: 'pk_14',
-    shortTitle: 'Rhythm & Tempo',
-    title: 'Rhythm Styles and Tempo',
+    shortTitle: 'Tempo Control',
+    title: 'Steady Rhythm and Tempo Control',
     xpReward: 300,
-    weeklyGuidance: 'Week 14 · Steady 70–80 BPM over 4/4 Pop or Rock',
-    mainObjective: 'Keep a steady melody without speeding up.',
-    shortInstruction: 'Choose a 4/4 Pop or Rock style at 70–80 BPM, press Start Rhythm, and play steadily.',
-    visualFocus: 'rhythm_styles_tempo',
-    electronicFeature: 'rhythm_tempo',
-    defaultBpm: 75,
-    teachingSteps: [
-      {
-        title: 'Drum Patterns & BPM',
-        explanation: 'The rhythm section plays pop, rock, waltz, march, or ballad patterns. Set tempo slowly (70–80 BPM) to lock in evenly.',
-        instruction: 'Start the rhythm style at 70–80 BPM and keep a steady melody.',
-      },
-    ],
+    mainObjective: 'Keep an even pulse using an acoustic metronome click at 72 BPM.',
+    shortInstruction: 'Turn on the metronome tick (72 BPM) and land every note squarely on the beat.',
+    visualFocus: 'tempo_pulse',
+    hasMetronomeToggle: true,
+    defaultBpm: 72,
     practiceSequence: [
       step('C4', 'RH', 1, 1),
       step('D4', 'RH', 2, 1),
@@ -793,75 +646,60 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
   {
     lessonNumber: 15,
     lessonId: 'pk_15',
-    shortTitle: 'Auto Accomp',
-    title: 'Auto Accompaniment and Left-Hand Chords',
+    shortTitle: 'LH Chords',
+    title: 'Left-Hand Chord Progressions',
     xpReward: 310,
-    weeklyGuidance: 'Week 15 · Hold C, F, G & Am for 4 beats each',
-    mainObjective: 'Play the four chords with steady timing.',
-    shortInstruction: 'LEFT HAND triggers backing bass & drums: C (C–E–G), F (F–A–C), G (G–B–D), Am (A–C–E).',
-    visualFocus: 'auto_accompaniment',
-    electronicFeature: 'auto_accomp',
-    defaultBpm: 76,
-    teachingSteps: [
-      {
-        title: 'Left-Hand Chords Drive the Band',
-        explanation: 'In auto accompaniment, your left-hand chord controls the software bass and drum backing pattern.',
-        instruction: 'Trigger each of the four chords cleanly and hold for 4 beats.',
-      },
-    ],
+    mainObjective: 'Hold C, F, G, and A minor left-hand chords evenly for four beats each.',
+    shortInstruction: 'Left hand chords: C (C–E–G), F (F–A–C), G (G–B–D), Am (A–C–E).',
+    visualFocus: 'lh_chord_progressions',
     practiceSequence: [
-      step('C3', 'LH', 5, 4, 'C Major (C–E–G)', ['C3', 'E3', 'G3']),
-      step('F3', 'LH', 5, 4, 'F Major (F–A–C)', ['F3', 'A3', 'C4']),
-      step('G3', 'LH', 5, 4, 'G Major (G–B–D)', ['G3', 'B3', 'D4']),
-      step('A3', 'LH', 5, 4, 'A Minor (A–C–E)', ['A3', 'C4', 'E4']),
+      step('C3', 'LH', 5, 4, undefined, ['C3', 'E3', 'G3']),
+      step('F3', 'LH', 5, 4, undefined, ['F3', 'A3', 'C4']),
+      step('G3', 'LH', 5, 4, undefined, ['G3', 'B3', 'D4']),
+      step('A3', 'LH', 5, 4, undefined, ['A3', 'C4', 'E4']),
     ],
   },
   {
     lessonNumber: 16,
     lessonId: 'pk_16',
-    shortTitle: 'Chord Modes',
-    title: 'Single-Finger and Fingered Chords',
+    shortTitle: 'Arpeggios',
+    title: 'Blocked Chords and Arpeggios',
     xpReward: 320,
-    weeklyGuidance: 'Week 16 · Play C–F–G–C in both chord modes',
-    mainObjective: 'Understand both chord-playing methods.',
-    shortInstruction: 'Single-Finger: 1 root key triggers the full chord · Fingered: play all triad notes yourself.',
-    visualFocus: 'chord_modes',
-    electronicFeature: 'chord_modes',
-    defaultBpm: 76,
-    teachingSteps: [
-      {
-        title: 'Two Chord Input Methods',
-        explanation: 'Single-finger mode lets one key trigger a full chord quickly; fingered mode gives full triad voicing control.',
-        instruction: 'Play C–F–G–C using Single-Finger and Fingered modes.',
-      },
-    ],
+    mainObjective: 'Play C–F–G–C triads both together (blocked) and broken (arpeggio).',
+    shortInstruction: 'Blocked = press all 3 chord keys together · Arpeggio = roll bottom to top.',
+    visualFocus: 'arpeggios',
     practiceSequence: [
-      step('C3', 'LH', 5, 2, 'Single-Finger C', ['C3', 'E3', 'G3']),
-      step('F3', 'LH', 5, 2, 'Single-Finger F', ['F3', 'A3', 'C4']),
-      step('G3', 'LH', 5, 2, 'Single-Finger G', ['G3', 'B3', 'D4']),
-      step('C3', 'LH', 5, 2, 'Single-Finger C', ['C3', 'E3', 'G3']),
+      step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'G3']),
+      step('F3', 'LH', 5, 2, undefined, ['F3', 'A3', 'C4']),
+      step('G3', 'LH', 5, 2, undefined, ['G3', 'B3', 'D4']),
+      step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'G3']),
     ],
     variants: [
       {
-        id: 'l16_single',
-        label: 'Single-Finger Chord (1 key = full chord)',
+        id: 'l16_blocked',
+        label: 'Blocked Chords (C – F – G – C)',
         hand: 'LH',
         steps: [
-          step('C3', 'LH', 5, 2, 'C Root Key', ['C3', 'E3', 'G3']),
-          step('F3', 'LH', 5, 2, 'F Root Key', ['F3', 'A3', 'C4']),
-          step('G3', 'LH', 5, 2, 'G Root Key', ['G3', 'B3', 'D4']),
-          step('C3', 'LH', 5, 2, 'C Root Key', ['C3', 'E3', 'G3']),
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'G3']),
+          step('F3', 'LH', 5, 2, undefined, ['F3', 'A3', 'C4']),
+          step('G3', 'LH', 5, 2, undefined, ['G3', 'B3', 'D4']),
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'E3', 'G3']),
         ],
       },
       {
-        id: 'l16_fingered',
-        label: 'Fingered Chord (full C–E–G, F–A–C, G–B–D)',
-        hand: 'LH',
+        id: 'l16_arpeggio',
+        label: 'Broken Arpeggios (C–E–G · F–A–C · G–B–D)',
+        hand: 'RH',
         steps: [
-          step('C3', 'LH', 5, 2, 'C–E–G (5-3-1)', ['C3', 'E3', 'G3']),
-          step('F3', 'LH', 5, 2, 'F–A–C (5-3-1)', ['F3', 'A3', 'C4']),
-          step('G3', 'LH', 5, 2, 'G–B–D (5-3-1)', ['G3', 'B3', 'D4']),
-          step('C3', 'LH', 5, 2, 'C–E–G (5-3-1)', ['C3', 'E3', 'G3']),
+          step('C4', 'RH', 1, 1),
+          step('E4', 'RH', 3, 1),
+          step('G4', 'RH', 5, 1),
+          step('F4', 'RH', 1, 1),
+          step('A4', 'RH', 3, 1),
+          step('C5', 'RH', 5, 1),
+          step('G4', 'RH', 1, 1),
+          step('B4', 'RH', 3, 1),
+          step('D5', 'RH', 5, 1),
         ],
       },
     ],
@@ -869,80 +707,62 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
   {
     lessonNumber: 17,
     lessonId: 'pk_17',
-    shortTitle: 'Syncro & Count-In',
-    title: 'Syncro Start and Count-In',
+    shortTitle: 'Downbeat Counting',
+    title: 'Strong Downbeats and Lead-In Counting',
     xpReward: 330,
-    weeklyGuidance: 'Week 17 · Arm Syncro Start and enter on Beat 1',
-    mainObjective: 'Begin a song cleanly on the first beat.',
-    shortInstruction: 'Arm Syncro Start (or press Count-In 1-2-3-4), then strike C3 on Beat 1 to launch accompaniment!',
-    visualFocus: 'syncro_start_count_in',
-    electronicFeature: 'syncro_count_in',
-    defaultBpm: 76,
-    teachingSteps: [
-      {
-        title: 'Clean Song Entries on Beat 1',
-        explanation: 'Syncro Start waits silently and triggers the rhythm the instant you strike Beat 1. Count-In gives a 4-click lead-in.',
-        instruction: 'Arm Syncro Start, play C3 on Beat 1, then continue F–G–C smoothly.',
-      },
-    ],
+    mainObjective: 'Count one full 4/4 bar aloud before entering cleanly on Beat 1.',
+    shortInstruction: 'Count "1 – 2 – 3 – 4", then land cleanly on Beat 1 through C–F–G–C.',
+    visualFocus: 'downbeat_counting',
+    hasMetronomeToggle: true,
+    defaultBpm: 72,
     practiceSequence: [
-      step('C3', 'LH', 5, 4, 'Beat 1 Entry: C', ['C3', 'E3', 'G3']),
-      step('F3', 'LH', 5, 4, 'F Chord', ['F3', 'A3', 'C4']),
-      step('G3', 'LH', 5, 4, 'G Chord', ['G3', 'B3', 'D4']),
-      step('C3', 'LH', 5, 4, 'Final C Chord', ['C3', 'E3', 'G3']),
+      step('C3', 'LH', 5, 4, undefined, ['C3', 'E3', 'G3']),
+      step('F3', 'LH', 5, 4, undefined, ['F3', 'A3', 'C4']),
+      step('G3', 'LH', 5, 4, undefined, ['G3', 'B3', 'D4']),
+      step('C3', 'LH', 5, 4, undefined, ['C3', 'E3', 'G3']),
     ],
   },
   {
     lessonNumber: 18,
     lessonId: 'pk_18',
-    shortTitle: 'Split & Layer',
-    title: 'Split Mode and Layering',
+    shortTitle: 'Hand Balance',
+    title: 'Two-Hand Balance: Harmony and Melody',
     xpReward: 340,
-    weeklyGuidance: 'Week 18 · Practice Split (LH|RH) and Piano+Strings Layer',
-    mainObjective: 'Understand split and layered sounds.',
-    shortInstruction: 'LEFT SIDE (C3–B3): Chords / Bass | RIGHT SIDE (C4–E5): Melody · Try Dual Piano + Strings too!',
-    visualFocus: 'split_and_layering',
-    electronicFeature: 'split_layer',
-    defaultBpm: 76,
-    teachingSteps: [
-      {
-        title: 'Split Zones & Dual Layering',
-        explanation: 'Split Mode divides C3–B3 (left accompaniment) from C4–E5 (right melody). Layer stacks Piano and Strings together across every key.',
-        instruction: 'Play the melody with Left-Hand Split chords, then switch to Layered Piano + Strings.',
-      },
-    ],
+    mainObjective: 'Keep the left-hand accompaniment gentle so the right-hand line sings clearly.',
+    shortInstruction: 'LEFT HAND: soft C3/G3 support · RIGHT HAND: singing E4–F4–G4–E4–D4–C4 line.',
+    visualFocus: 'hand_balance',
     practiceSequence: [
-      step('E4', 'BOTH', 3, 1, 'Split: C3 + E4', ['C3', 'E4']),
-      step('F4', 'RH', 4, 1, 'RH F4'),
-      step('G4', 'BOTH', 5, 1, 'Split: C3 + G4', ['C3', 'G4']),
-      step('E4', 'RH', 3, 1, 'RH E4'),
-      step('D4', 'BOTH', 2, 1, 'Split: G3 + D4', ['G3', 'D4']),
-      step('C4', 'BOTH', 1, 2, 'Split: C3 + C4', ['C3', 'C4']),
+      step('E4', 'BOTH', 3, 1, undefined, ['C3', 'E4']),
+      step('F4', 'RH', 4, 1),
+      step('G4', 'BOTH', 5, 1, undefined, ['C3', 'G4']),
+      step('E4', 'RH', 3, 1),
+      step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4']),
+      step('C4', 'BOTH', 1, 2, undefined, ['C3', 'C4']),
     ],
     variants: [
       {
-        id: 'l18_split',
-        label: 'Split Mode (LH Bass/Chords | RH Melody)',
+        id: 'l18_both',
+        label: 'Two-Hand Voicing (Soft LH + Singing RH)',
         hand: 'BOTH',
         steps: [
-          step('E4', 'BOTH', 3, 1, 'LH C3 + RH E4', ['C3', 'E4']),
+          step('E4', 'BOTH', 3, 1, undefined, ['C3', 'E4']),
           step('F4', 'RH', 4, 1),
-          step('G4', 'BOTH', 5, 1, 'LH C3 + RH G4', ['C3', 'G4']),
+          step('G4', 'BOTH', 5, 1, undefined, ['C3', 'G4']),
           step('E4', 'RH', 3, 1),
-          step('D4', 'BOTH', 2, 1, 'LH G3 + RH D4', ['G3', 'D4']),
-          step('C4', 'BOTH', 1, 2, 'LH C3 + RH C4', ['C3', 'C4']),
+          step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4']),
+          step('C4', 'BOTH', 1, 2, undefined, ['C3', 'C4']),
         ],
       },
       {
-        id: 'l18_layer',
-        label: 'Layer Mode (Piano + Strings Dual Voice)',
+        id: 'l18_melody',
+        label: 'Right-Hand Singing Line Alone',
         hand: 'RH',
         steps: [
-          step('C4', 'RH', 1, 1, 'Layered C4'),
-          step('E4', 'RH', 3, 1, 'Layered E4'),
-          step('G4', 'RH', 5, 1, 'Layered G4'),
-          step('E4', 'RH', 3, 1, 'Layered E4'),
-          step('C4', 'RH', 1, 2, 'Layered C4'),
+          step('C4', 'RH', 1, 1),
+          step('E4', 'RH', 3, 1),
+          step('G4', 'RH', 5, 1),
+          step('E4', 'RH', 3, 1),
+          step('C4', 'RH', 1, 2),
         ],
       },
     ],
@@ -950,121 +770,71 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
   {
     lessonNumber: 19,
     lessonId: 'pk_19',
-    shortTitle: 'Intros & Fills',
-    title: 'Intros, Endings and Fills',
+    shortTitle: 'Phrasing & Cadence',
+    title: 'Musical Phrases and Clean Cadences',
     xpReward: 360,
-    weeklyGuidance: 'Week 19 · Trigger Intro, phrase Fill-In, and Ending cadence',
-    mainObjective: 'Play a 16-bar song with an intro, fill and ending.',
-    shortInstruction: 'Press Intro -> play the melody phrase -> hit Fill-In between bars -> press Ending on the final chord!',
-    visualFocus: 'intros_endings_fills',
-    electronicFeature: 'intros_endings_fills',
-    defaultBpm: 78,
-    teachingSteps: [
-      {
-        title: 'Song Structure Arranger Controls',
-        explanation: 'Software Intro sets the mood, Fill-In adds a drum break between phrases, and Ending closes cleanly on beat 1.',
-        instruction: 'Use Intro, trigger one Fill-In, play the phrase, and close with Ending.',
-      },
-    ],
+    mainObjective: 'Shape a rising piano phrase and taper smoothly at the final cadence.',
+    shortInstruction: 'Breathe gently at the phrase peak (G4) and resolve softly to C4 + C3.',
+    visualFocus: 'phrasing_cadences',
     practiceSequence: [
-      step('C4', 'BOTH', 1, 1, 'Bar 1: C', ['C3', 'C4']),
-      step('D4', 'RH', 2, 1, 'D4'),
-      step('E4', 'RH', 3, 1, 'E4'),
-      step('G4', 'BOTH', 5, 1, 'Phrase end (Try Fill!)', ['G3', 'G4']),
-      step('E4', 'RH', 3, 1, 'Second phrase'),
-      step('D4', 'BOTH', 2, 1, 'G3 + D4', ['G3', 'D4']),
-      step('C4', 'BOTH', 1, 2, 'Final chord + Ending', ['C3', 'C4']),
+      step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4']),
+      step('D4', 'RH', 2, 1),
+      step('E4', 'RH', 3, 1),
+      step('G4', 'BOTH', 5, 1, undefined, ['G3', 'G4']),
+      step('E4', 'RH', 3, 1),
+      step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4']),
+      step('C4', 'BOTH', 1, 2, undefined, ['C3', 'C4']),
     ],
   },
   {
     lessonNumber: 20,
     lessonId: 'pk_20',
-    shortTitle: 'Full Performance',
-    title: 'Your First Full Keyboard Performance',
+    shortTitle: 'Recital Exercise',
+    title: 'Your First Acoustic Piano Piece',
     xpReward: 420,
-    weeklyGuidance: 'Week 20 · Complete Intro-to-Ending Performance',
-    mainObjective: 'Perform one complete song from intro to ending without stopping.',
-    shortInstruction: 'Combine Voice, Rhythm Style, Left-Hand Chords, Intro/Fill/Ending & Touch Dynamics!',
-    visualFocus: 'full_keyboard_performance',
-    electronicFeature: 'full_performance',
-    defaultBpm: 78,
-    teachingSteps: [
-      {
-        title: 'Stage-Ready Keyboard Performance',
-        explanation: 'Pick your song, choose a voice & rhythm, launch with Intro or Syncro Start, play smoothly with both hands, add a Fill, and finish with Ending.',
-        instruction: 'Complete your chosen song steadily from Intro to Ending!',
-      },
-    ],
+    mainObjective: 'Perform a complete two-hand acoustic piano etude smoothly without stopping.',
+    shortInstruction: 'Combine C/G/F left-hand harmony with smooth right-hand phrasing and controlled dynamics.',
+    visualFocus: 'recital_exercise',
+    hasDynamicsToggle: true,
     practiceSequence: [
-      step('E4', 'BOTH', 3, 1, 'Ode to Joy', ['C3', 'E4']),
+      step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4']),
+      step('D4', 'RH', 2, 1),
       step('E4', 'RH', 3, 1),
-      step('F4', 'RH', 4, 1),
-      step('G4', 'BOTH', 5, 1, 'G', ['G3', 'G4']),
-      step('G4', 'RH', 5, 1),
+      step('F4', 'BOTH', 4, 1, undefined, ['F3', 'F4']),
+      step('G4', 'BOTH', 5, 1, undefined, ['C3', 'G4']),
       step('F4', 'RH', 4, 1),
       step('E4', 'RH', 3, 1),
-      step('D4', 'BOTH', 2, 1, 'D', ['G3', 'D4']),
-      step('C4', 'BOTH', 1, 2, 'C', ['C3', 'C4']),
+      step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4']),
+      step('C4', 'BOTH', 1, 2, undefined, ['C3', 'C4']),
     ],
     variants: [
       {
-        id: 'l20_ode',
-        label: 'Ode to Joy',
+        id: 'l20_etude1',
+        label: 'Study I: Two-Hand Legato Etude',
         hand: 'BOTH',
         steps: [
-          step('E4', 'BOTH', 3, 1, 'Ode to Joy', ['C3', 'E4']),
-          step('E4', 'RH', 3, 1),
-          step('F4', 'RH', 4, 1),
-          step('G4', 'BOTH', 5, 1, 'G', ['G3', 'G4']),
-          step('G4', 'RH', 5, 1),
-          step('F4', 'RH', 4, 1),
-          step('E4', 'RH', 3, 1),
-          step('D4', 'BOTH', 2, 1, 'D', ['G3', 'D4']),
-          step('C4', 'BOTH', 1, 2, 'C', ['C3', 'C4']),
-        ],
-      },
-      {
-        id: 'l20_twinkle',
-        label: 'Twinkle, Twinkle, Little Star',
-        hand: 'BOTH',
-        steps: [
-          step('C4', 'BOTH', 1, 1, 'C', ['C3', 'C4']),
-          step('C4', 'RH', 1, 1),
-          step('G4', 'BOTH', 5, 1, 'G', ['C3', 'G4']),
-          step('G4', 'RH', 5, 1),
-          step('A4', 'BOTH', 5, 1, 'A', ['F3', 'A4']),
-          step('A4', 'RH', 5, 1),
-          step('G4', 'BOTH', 4, 2, 'G', ['C3', 'G4']),
-        ],
-      },
-      {
-        id: 'l20_jingle',
-        label: 'Jingle Bells',
-        hand: 'BOTH',
-        steps: [
-          step('E4', 'BOTH', 3, 1, 'E', ['C3', 'E4']),
-          step('E4', 'RH', 3, 1),
-          step('E4', 'RH', 3, 2),
-          step('E4', 'BOTH', 3, 1, 'E', ['C3', 'E4']),
-          step('G4', 'RH', 5, 1),
-          step('C4', 'BOTH', 1, 1, 'C', ['C3', 'C4']),
+          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4']),
           step('D4', 'RH', 2, 1),
-          step('E4', 'BOTH', 3, 2, 'E', ['C3', 'E4']),
+          step('E4', 'RH', 3, 1),
+          step('F4', 'BOTH', 4, 1, undefined, ['F3', 'F4']),
+          step('G4', 'BOTH', 5, 1, undefined, ['C3', 'G4']),
+          step('F4', 'RH', 4, 1),
+          step('E4', 'RH', 3, 1),
+          step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4']),
+          step('C4', 'BOTH', 1, 2, undefined, ['C3', 'C4']),
         ],
       },
       {
-        id: 'l20_saints',
-        label: 'When the Saints Go Marching In',
+        id: 'l20_etude2',
+        label: 'Study II: Arpeggiated Harmony Study',
         hand: 'BOTH',
         steps: [
-          step('C4', 'BOTH', 1, 1, 'C', ['C3', 'C4']),
+          step('E4', 'BOTH', 3, 1, undefined, ['C3', 'E4']),
+          step('G4', 'RH', 5, 1),
+          step('F4', 'BOTH', 4, 1, undefined, ['F3', 'F4']),
           step('E4', 'RH', 3, 1),
-          step('F4', 'RH', 4, 1),
-          step('G4', 'BOTH', 5, 2, 'G', ['C3', 'G4']),
-          step('C4', 'BOTH', 1, 1, 'C', ['C3', 'C4']),
-          step('E4', 'RH', 3, 1),
-          step('F4', 'RH', 4, 1),
-          step('G4', 'BOTH', 5, 2, 'G', ['C3', 'G4']),
+          step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4']),
+          step('C4', 'BOTH', 1, 2, undefined, ['C3', 'C4']),
         ],
       },
     ],

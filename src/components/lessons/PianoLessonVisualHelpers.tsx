@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Compact Lesson-Focused Visual Demonstrations for the 10-Lesson Beginner Piano Course.
- * Zero quizzes, zero clutter — concise visual anchors paired directly with SharedPianoKeyboard.
+ * Compact Acoustic Piano Visual Helpers for Lessons 1–20.
+ * Zero electronic keyboard presets, zero quizzes, zero decorative clutter.
  */
 
 import React from 'react';
@@ -123,21 +123,31 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
     );
   }
 
-  if (lesson.visualFocus === 'note_values') {
+  if (lesson.visualFocus === 'note_values' || lesson.visualFocus === 'tempo_pulse' || lesson.visualFocus === 'downbeat_counting') {
+    const testId =
+      lesson.visualFocus === 'note_values'
+        ? 'piano-visual-rhythm'
+        : lesson.visualFocus === 'tempo_pulse'
+        ? 'piano-visual-tempo-pulse'
+        : 'piano-visual-downbeat';
     return (
       <div
-        data-testid="piano-visual-rhythm"
+        data-testid={testId}
         className="flex flex-wrap items-center justify-center gap-2 text-xs font-black"
       >
-        <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-purple-100">
-          Whole = 4 beats
-        </span>
-        <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-purple-100">
-          Half = 2 beats
-        </span>
-        <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-purple-100">
-          Quarter = 1 beat
-        </span>
+        {lesson.visualFocus === 'note_values' && (
+          <>
+            <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-purple-100">
+              Whole = 4 beats
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-purple-100">
+              Half = 2 beats
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-purple-100">
+              Quarter = 1 beat
+            </span>
+          </>
+        )}
         <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1A1044] border border-[#F6D781]/50">
           {[1, 2, 3, 4].map((b) => (
             <span
@@ -163,7 +173,6 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
         className="w-full max-w-md mx-auto rounded-2xl bg-[#180E42]/90 border border-[#C4B5FD]/40 px-4 py-2 flex items-center justify-between gap-3"
       >
         <svg viewBox="0 0 260 124" className="w-56 sm:w-64 h-24 shrink-0" aria-label="Treble and Bass mini staff">
-          {/* Treble Staff (5 lines) */}
           {[20, 34, 48, 62].map((y) => (
             <line key={y} x1="22" y1={y} x2="248" y2={y} stroke="rgba(255,255,255,0.4)" strokeWidth="1.2" />
           ))}
@@ -172,7 +181,6 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
             𝄞
           </text>
 
-          {/* Bass Staff hint line */}
           {[94, 108].map((y) => (
             <line key={y} x1="22" y1={y} x2="248" y2={y} stroke="rgba(255,255,255,0.28)" strokeWidth="1.2" />
           ))}
@@ -180,7 +188,6 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
             𝄢
           </text>
 
-          {/* C4 – G4 notes on staff */}
           {STAFF_NOTES.map((sn, idx) => {
             const cx = 82 + idx * 36;
             const isCur = activePitch === sn.pitch;
@@ -252,24 +259,28 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
     );
   }
 
-  if (lesson.visualFocus === 'first_chords') {
+  if (lesson.visualFocus === 'first_chords' || lesson.visualFocus === 'lh_chord_progressions') {
+    const testId =
+      lesson.visualFocus === 'first_chords' ? 'piano-visual-chords' : 'piano-visual-lh-chords';
     return (
       <div
-        data-testid="piano-visual-chords"
+        data-testid={testId}
         className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
       >
         <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
-          C Major: C–E–G
+          C: C–E–G
         </span>
         <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
-          F Major: F–A–C
+          F: F–A–C
         </span>
         <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
-          G Major: G–B–D
+          G: G–B–D
         </span>
-        <span className="px-2.5 py-1 rounded-full bg-white/12 border border-white/25 text-white">
-          {activeHand === 'LH' ? 'LH: 5–3–2' : 'RH: 1–3–5'}
-        </span>
+        {lesson.visualFocus === 'lh_chord_progressions' && (
+          <span className="px-2.5 py-1 rounded-full bg-white/12 border border-white/25 text-white">
+            Am: A–C–E
+          </span>
+        )}
       </div>
     );
   }
@@ -308,11 +319,8 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
               D
             </span>
           </div>
-          <span className="text-[#FEF08A]">C♯ = right of C · D♭ = same key, left of D</span>
+          <span className="text-[#FEF08A]">C♯ = right of C · D♭ = left of D</span>
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/25 text-purple-100">
-          Sharp (♯) raises · Flat (♭) lowers
-        </span>
       </div>
     );
   }
@@ -331,120 +339,6 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
             ? 'LH: 5–4–3–2–1 · cross 3–2–1'
             : 'RH: 1–2–3 · thumb under · 1–2–3–4–5'}
         </span>
-      </div>
-    );
-  }
-
-  if (lesson.visualFocus === 'auto_accompaniment') {
-    return (
-      <div
-        data-testid="piano-visual-auto-accomp"
-        className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-black"
-      >
-        {[
-          'C major: C–E–G',
-          'F major: F–A–C',
-          'G major: G–B–D',
-          'A minor: A–C–E',
-        ].map((item) => (
-          <span
-            key={item}
-            className="px-2.5 py-1 rounded-full bg-[#1A1044]/85 border border-[#A48BFF]/40 text-purple-100"
-          >
-            {item}
-          </span>
-        ))}
-      </div>
-    );
-  }
-
-  if (lesson.visualFocus === 'chord_modes') {
-    return (
-      <div
-        data-testid="piano-visual-chord-modes"
-        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
-      >
-        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
-          Single-Finger: 1 root key = full chord
-        </span>
-        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
-          Fingered: play all triad notes
-        </span>
-      </div>
-    );
-  }
-
-  if (lesson.visualFocus === 'split_and_layering') {
-    return (
-      <div
-        data-testid="piano-visual-split-layer"
-        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
-      >
-        <span className="px-2.5 py-1 rounded-full bg-[#594EAD]/80 border border-[#93C5FD]/50 text-[#BAE6FD]">
-          LEFT SIDE (C3–B3): Chords / Bass
-        </span>
-        <span className="text-purple-200/70">|</span>
-        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/80 border border-white/30 text-white">
-          RIGHT SIDE (C4–E5): Melody
-        </span>
-      </div>
-    );
-  }
-
-  if (
-    lesson.visualFocus === 'choosing_voices' ||
-    lesson.visualFocus === 'rhythm_styles_tempo' ||
-    lesson.visualFocus === 'syncro_start_count_in' ||
-    lesson.visualFocus === 'intros_endings_fills' ||
-    lesson.visualFocus === 'full_keyboard_performance'
-  ) {
-    const labelMap: Record<string, { testId: string; text: string }> = {
-      choosing_voices: {
-        testId: 'piano-visual-voices',
-        text: 'Try the melody across 3 different Web Audio voices above',
-      },
-      rhythm_styles_tempo: {
-        testId: 'piano-visual-rhythm-styles',
-        text: 'Select 4/4 Pop or Rock at 70–80 BPM · Beat pulses below',
-      },
-      syncro_start_count_in: {
-        testId: 'piano-visual-syncro',
-        text: 'Arm Syncro Start, play first chord on Beat 1 (or use Count-In)',
-      },
-      intros_endings_fills: {
-        testId: 'piano-visual-arranger',
-        text: 'Intro (Lead-In) → Play Phrase → Fill-In (Drum Break) → Ending',
-      },
-      full_keyboard_performance: {
-        testId: 'piano-visual-full-performance',
-        text: 'Voice + Rhythm + LH Chords + Intro/Fill/Ending + Dynamics',
-      },
-    };
-    const meta = labelMap[lesson.visualFocus];
-    return (
-      <div
-        data-testid={meta.testId}
-        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-extrabold"
-      >
-        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#C4B5FD]/40 text-purple-100">
-          {meta.text}
-        </span>
-        {lesson.visualFocus === 'rhythm_styles_tempo' && (
-          <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1A1044] border border-[#F6D781]/50">
-            {[1, 2, 3, 4].map((b) => (
-              <span
-                key={b}
-                className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black transition-all ${
-                  activeBeat === b
-                    ? 'bg-[#F6D781] text-[#1E104E] scale-110'
-                    : 'bg-white/10 text-purple-200'
-                }`}
-              >
-                {b}
-              </span>
-            ))}
-          </div>
-        )}
       </div>
     );
   }

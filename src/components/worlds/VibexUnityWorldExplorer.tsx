@@ -1324,11 +1324,11 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                           className="pointer-events-none absolute z-[18] w-[88%] max-w-[360px] px-4 py-2 rounded-3xl border-2 border-[#C4B5FD] text-center shadow-[0_0_24px_rgba(164,139,255,0.5),0_10px_24px_rgba(32,12,68,0.5)] backdrop-blur-md"
                         >
                           <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                            <span>🎛️</span>
-                            <span>KEYBOARD COURSE – Lessons 11–20</span>
+                            <span>🎹</span>
+                            <span>PIANO TECHNIQUE &amp; EXPRESSION – Lessons 11–20</span>
                           </div>
                           <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Sharps, G Major, Voices, Rhythms, Chords & Full Performance
+                            Sharps, G Major, Articulation, Chords, Phrasing &amp; Two-Hand Piece
                           </p>
                         </div>
                       )}

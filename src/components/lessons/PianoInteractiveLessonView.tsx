@@ -2,22 +2,21 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Interactive 10-Lesson Beginner Piano Experience (Lessons 1–10)
+ * Interactive 20-Lesson Acoustic Piano Experience (Lessons 1–20)
  *
  * Features:
  * - Reuses the exact SharedPianoKeyboard from Practice/Songs (zero duplicate keyboard)
- * - Displays LEFT HAND / RIGHT HAND / BOTH HANDS, required notes & finger numbers
- * - Lesson-focused visual helpers (2/3 black keys, octaves, 4-beat pulse, mini Treble/Bass staff, C major formula, chords)
+ * - Displays active hand (LEFT HAND / RIGHT HAND / BOTH HANDS), required notes & finger numbers
+ * - Authentic natural acoustic piano sound only (zero electronic voices/arranger controls)
  * - Audio-only mic pitch verification + direct key tap feedback (green correct / red incorrect)
  * - Audio-only detection (no webcam stream, video element, or computer-vision landmarks)
- * - Previous / Next navigation across Lessons 1–10 + persistent progress on real completion
+ * - Previous / Next navigation across Lessons 1–20 + persistent progress saving
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   Hand,
   Mic,
   MicOff,
@@ -30,18 +29,8 @@ import {
   PianoKeyNoteStep,
   getPianoBeginnerLesson,
 } from '../../data/pianoBeginnerLessons';
-import {
-  KeyboardVoiceId,
-  RhythmStyleId,
-  VibexAudioEngine,
-} from '../../services/audioEngine';
+import { VibexAudioEngine } from '../../services/audioEngine';
 import { AdventureLessonShell } from './AdventureLessonShell';
-import {
-  ChordPlayMode,
-  KeyboardZoneMode,
-  PianoElectronicControls,
-  TouchDynamicLevel,
-} from './PianoElectronicControls';
 import { PianoLessonVisualHelpers } from './PianoLessonVisualHelpers';
 import { PianoKeyHighlight, SharedPianoKeyboard } from '../piano/SharedPianoKeyboard';
 
@@ -63,7 +52,6 @@ interface PianoInteractiveLessonViewProps {
 export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProps> = ({
   lessonNumber,
   lessonId,
-  isAlreadyCompleted = false,
   onBackToMap,
   onCompleteLesson,
   onSelectLessonNumber,
@@ -77,6 +65,8 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const [isDemoPlaying, setIsDemoPlaying] = useState(false);
   const [demoNotes, setDemoNotes] = useState<string[]>([]);
   const [activeBeat, setActiveBeat] = useState(1);
+  const [dynamicLevel, setDynamicLevel] = useState<'soft' | 'loud'>('soft');
+  const [metronomeOn, setMetronomeOn] = useState(false);
   const [tappedKey, setTappedKey] = useState<string | null>(null);
   const [correctKey, setCorrectKey] = useState<string | null>(null);
   const [incorrectKey, setIncorrectKey] = useState<string | null>(null);
@@ -85,29 +75,13 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     tone: 'success' | 'correction' | 'neutral';
   } | null>(null);
 
-  // Electronic keyboard feature states (Lessons 11–20 software synth & arranger)
-  const [touchLevel, setTouchLevel] = useState<TouchDynamicLevel>('soft');
-  const [selectedVoice, setSelectedVoice] = useState<KeyboardVoiceId>('grand_piano');
-  const [voicesTried, setVoicesTried] = useState<KeyboardVoiceId[]>([]);
-  const [rhythmStyle, setRhythmStyle] = useState<RhythmStyleId>('pop_4_4');
-  const [bpm, setBpm] = useState<number>(75);
-  const [rhythmRunning, setRhythmRunning] = useState(false);
-  const [chordMode, setChordMode] = useState<ChordPlayMode>('single_finger');
-  const [syncroArmed, setSyncroArmed] = useState(false);
-  const [zoneMode, setZoneMode] = useState<KeyboardZoneMode>('split');
-  const [arrangerPhase, setArrangerPhase] = useState<'idle' | 'intro' | 'playing' | 'fill' | 'ending'>('idle');
-
   const pitchTimerRef = useRef<number | null>(null);
   const demoTimerRef = useRef<number | null>(null);
   const beatTimerRef = useRef<number | null>(null);
-  const rhythmTimerRef = useRef<number | null>(null);
-  const arrangerTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const tapTimerRef = useRef<number | null>(null);
   const feedbackFlashTimerRef = useRef<number | null>(null);
   const completedFiredRef = useRef(false);
-  const bassRootFreqRef = useRef<number>(130.81);
-  const rhythmBeatRef = useRef<number>(0);
 
   const activeVariant = lesson.variants?.[variantIdx] || null;
   const activeSequence: PianoKeyNoteStep[] = useMemo(
@@ -188,30 +162,19 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     setIsDemoPlaying(false);
     setDemoNotes([]);
     setActiveBeat(1);
+    setDynamicLevel('soft');
+    setMetronomeOn(false);
     setTappedKey(null);
     setCorrectKey(null);
     setIncorrectKey(null);
     setToast(null);
-    setTouchLevel(lesson.lessonNumber === 11 ? 'soft' : 'firm');
-    setSelectedVoice('grand_piano');
-    setVoicesTried([]);
-    setRhythmStyle('pop_4_4');
-    setBpm(lesson.defaultBpm ?? 75);
-    setRhythmRunning(false);
-    setChordMode('single_finger');
-    setSyncroArmed(false);
-    setZoneMode(lesson.visualFocus === 'split_and_layering' ? 'split' : 'normal');
-    setArrangerPhase('idle');
-    bassRootFreqRef.current = 130.81;
-    rhythmBeatRef.current = 0;
     completedFiredRef.current = false;
+    vibexAudio.stopMetronome();
     if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
     if (beatTimerRef.current) window.clearInterval(beatTimerRef.current);
-    if (rhythmTimerRef.current) window.clearInterval(rhythmTimerRef.current);
-    if (arrangerTimerRef.current) window.clearTimeout(arrangerTimerRef.current);
-  }, [lessonNumber, lesson.defaultBpm, lesson.lessonNumber, lesson.visualFocus]);
+  }, [lessonNumber]);
 
-  // Pulse indicator for Lesson 4 (The Steady Beat)
+  // Pulse indicator for Lesson 4 (Note Values)
   useEffect(() => {
     if (lesson.visualFocus !== 'note_values' || (!isDemoPlaying && !micActive)) {
       return;
@@ -224,43 +187,20 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     };
   }, [lesson.visualFocus, isDemoPlaying, micActive]);
 
-  // Genuine Web Audio rhythm & accompaniment groove loop for Lessons 14–20
+  // Simple acoustic metronome tick when enabled in rhythm/downbeat lessons
   useEffect(() => {
-    if (!rhythmRunning) {
-      if (rhythmTimerRef.current) window.clearInterval(rhythmTimerRef.current);
+    if (!metronomeOn) {
+      vibexAudio.stopMetronome();
       return;
     }
-    const beatsInBar = rhythmStyle === 'waltz_3_4' ? 3 : 4;
-    const msPerBeat = Math.round(60000 / Math.max(60, bpm));
-    const triggerBeat = () => {
-      const beatIdx = rhythmBeatRef.current % beatsInBar;
-      setActiveBeat(beatIdx + 1);
-      if (beatIdx === 0) {
-        vibexAudio.playDrumHit('kick', 0.7);
-        vibexAudio.playDrumHit('hihat', 0.45);
-        if (lesson.electronicFeature === 'auto_accomp' || lesson.lessonNumber >= 15) {
-          vibexAudio.playBassNote(bassRootFreqRef.current, msPerBeat * 0.9, 0.55);
-        }
-      } else if (rhythmStyle === 'waltz_3_4') {
-        vibexAudio.playDrumHit('hihat', 0.55);
-      } else if (beatIdx === 1 || beatIdx === 3) {
-        vibexAudio.playDrumHit('snare', rhythmStyle === 'rock_4_4' ? 0.65 : 0.48);
-        vibexAudio.playDrumHit('hihat', 0.4);
-      } else {
-        vibexAudio.playDrumHit('kick', 0.55);
-        vibexAudio.playDrumHit('hihat', 0.4);
-        if (lesson.lessonNumber >= 15) {
-          vibexAudio.playBassNote(bassRootFreqRef.current * 1.498, msPerBeat * 0.8, 0.45);
-        }
-      }
-      rhythmBeatRef.current = (rhythmBeatRef.current + 1) % beatsInBar;
-    };
-    triggerBeat();
-    rhythmTimerRef.current = window.setInterval(triggerBeat, msPerBeat);
+    const tempo = lesson.defaultBpm ?? 72;
+    vibexAudio.startMetronome(tempo, 'quarter', 'woodblock', (beatIdx) => {
+      setActiveBeat((beatIdx % 4) + 1);
+    });
     return () => {
-      if (rhythmTimerRef.current) window.clearInterval(rhythmTimerRef.current);
+      vibexAudio.stopMetronome();
     };
-  }, [rhythmRunning, rhythmStyle, bpm, lesson.electronicFeature, lesson.lessonNumber]);
+  }, [metronomeOn, lesson.defaultBpm]);
 
   useEffect(() => {
     if (!practicalDone || completedFiredRef.current) return;
@@ -273,11 +213,10 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       if (pitchTimerRef.current) window.clearInterval(pitchTimerRef.current);
       if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
       if (beatTimerRef.current) window.clearInterval(beatTimerRef.current);
-      if (rhythmTimerRef.current) window.clearInterval(rhythmTimerRef.current);
-      if (arrangerTimerRef.current) window.clearTimeout(arrangerTimerRef.current);
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
       if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current);
       if (feedbackFlashTimerRef.current) window.clearTimeout(feedbackFlashTimerRef.current);
+      vibexAudio.stopMetronome();
       vibexAudio.stopPitchTracking();
     };
   }, []);
@@ -285,7 +224,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const showToast = (msg: string, tone: 'success' | 'correction' | 'neutral') => {
     setToast({ msg, tone });
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(null), 2400);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 2200);
   };
 
   const flashKeyFeedback = (kind: 'correct' | 'incorrect', note: string) => {
@@ -303,12 +242,11 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     }, 450);
   };
 
-  const resolveActiveVoiceForKey = (note: string): KeyboardVoiceId => {
-    if (lesson.electronicFeature === 'split_layer') {
-      if (zoneMode === 'layer') return 'piano_strings';
-      return note.endsWith('3') ? 'strings' : 'grand_piano';
+  const getPlaybackVelocity = (): number => {
+    if (lesson.hasDynamicsToggle) {
+      return dynamicLevel === 'soft' ? 0.28 : 0.92;
     }
-    return selectedVoice;
+    return 0.78;
   };
 
   const handleToggleDemo = () => {
@@ -329,15 +267,15 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       const st = activeSequence[idx];
       const pitches = st.chordNotes && st.chordNotes.length > 0 ? st.chordNotes : [st.pitch];
       setDemoNotes(pitches);
-      const demoVel =
-        lesson.lessonNumber === 11 ? (touchLevel === 'soft' ? 0.25 : 0.9) : 0.72;
+      const isStaccato = activeVariant?.id === 'l13_staccato';
+      const dur = isStaccato ? 180 : Math.max(380, st.beats * 440);
       for (const p of pitches) {
         const info = PIANO_NOTE_FREQ[p];
-        vibexAudio.playKeyboardVoice(
-          resolveActiveVoiceForKey(p),
+        vibexAudio.playInstrumentNote(
+          'keyboard',
           info ? info.freq : st.freq,
-          Math.max(380, st.beats * 440),
-          demoVel
+          dur,
+          getPlaybackVelocity()
         );
       }
       idx += 1;
@@ -346,130 +284,27 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     playNext();
   };
 
-  const handleTriggerCountIn = () => {
-    setSyncroArmed(false);
-    const msPerBeat = Math.round(60000 / Math.max(60, bpm));
-    [0, 1, 2, 3].forEach((b) => {
-      window.setTimeout(() => {
-        vibexAudio.playDrumHit(b === 0 ? 'count_accent' : 'count', 0.75);
-        setActiveBeat(b + 1);
-      }, b * msPerBeat);
-    });
-    if (arrangerTimerRef.current) window.clearTimeout(arrangerTimerRef.current);
-    arrangerTimerRef.current = window.setTimeout(() => {
-      setRhythmRunning(true);
-      setArrangerPhase('playing');
-      showToast('Beat 1! Accompaniment started.', 'success');
-    }, 4 * msPerBeat);
-  };
-
-  const handleTriggerIntro = () => {
-    setArrangerPhase('intro');
-    vibexAudio.playDrumHit('crash', 0.65);
-    [261.63, 329.63, 392.0].forEach((f, idx) => {
-      window.setTimeout(() => vibexAudio.playKeyboardVoice(selectedVoice, f, 360, 0.55), idx * 180);
-    });
-    if (arrangerTimerRef.current) window.clearTimeout(arrangerTimerRef.current);
-    arrangerTimerRef.current = window.setTimeout(() => {
-      setRhythmRunning(true);
-      setArrangerPhase('playing');
-    }, 750);
-    showToast('Intro lead-in playing!', 'neutral');
-  };
-
-  const handleTriggerFill = () => {
-    setArrangerPhase('fill');
-    vibexAudio.playDrumHit('snare', 0.75);
-    window.setTimeout(() => vibexAudio.playDrumHit('snare', 0.8), 140);
-    window.setTimeout(() => vibexAudio.playDrumHit('crash', 0.7), 280);
-    if (arrangerTimerRef.current) window.clearTimeout(arrangerTimerRef.current);
-    arrangerTimerRef.current = window.setTimeout(() => setArrangerPhase('playing'), 550);
-    showToast('Fill-in drum break!', 'neutral');
-  };
-
-  const handleTriggerEnding = () => {
-    setArrangerPhase('ending');
-    setRhythmRunning(false);
-    [261.63, 329.63, 392.0, 523.25].forEach((f) => {
-      vibexAudio.playKeyboardVoice(selectedVoice, f, 950, 0.68);
-    });
-    vibexAudio.playDrumHit('crash', 0.7);
-    if (arrangerTimerRef.current) window.clearTimeout(arrangerTimerRef.current);
-    arrangerTimerRef.current = window.setTimeout(() => setArrangerPhase('idle'), 1100);
-    showToast('Clean ending cadence!', 'success');
-  };
-
   const advanceOnMatch = (note: string) => {
     flashKeyFeedback('correct', note);
     const next = seqIdx + 1;
     if (next >= activeSequence.length) {
-      if (lesson.electronicFeature === 'voice_selector') {
-        const nextVoices = voicesTried.includes(selectedVoice)
-          ? voicesTried
-          : [...voicesTried, selectedVoice];
-        setVoicesTried(nextVoices);
-        if (nextVoices.length < 3) {
-          setSeqIdx(0);
-          showToast(
-            `Great tone! Try another voice (${nextVoices.length}/3 tested).`,
-            'success'
-          );
-          return;
-        }
-      }
       setPracticalDone(true);
-      showToast('Great job!', 'success');
+      showToast('Great playing!', 'success');
     } else {
       setSeqIdx(next);
-      showToast(next === 1 ? 'Correct! Play the next key.' : 'Great job!', 'success');
+      showToast(next === 1 ? 'Correct! Play the next key.' : 'Great playing!', 'success');
     }
   };
 
   const handleKeyTap = (note: string) => {
     const info = PIANO_NOTE_FREQ[note];
-    const activeVoice = resolveActiveVoiceForKey(note);
-    const tapVelocity =
-      lesson.lessonNumber === 11 || lesson.lessonNumber === 20
-        ? touchLevel === 'soft'
-          ? 0.25
-          : 0.92
-        : 0.8;
-
-    vibexAudio.playKeyboardVoice(activeVoice, info ? info.freq : 261.63, 650, tapVelocity);
-
-    if (lesson.electronicFeature === 'voice_selector' && !voicesTried.includes(selectedVoice)) {
-      setVoicesTried((prev) => [...prev, selectedVoice]);
-    }
-
-    // Track left-hand chord root for auto accompaniment bass groove & sound triad on Single-Finger match
-    if (note.endsWith('3') && info) {
-      bassRootFreqRef.current = info.freq;
-    }
-
-    if (syncroArmed && !rhythmRunning && note === targetStep.pitch) {
-      setSyncroArmed(false);
-      setRhythmRunning(true);
-      setArrangerPhase('playing');
-    }
-
-    if (
-      targetStep.chordNotes &&
-      targetStep.chordNotes.length > 1 &&
-      note === targetStep.pitch &&
-      (lesson.electronicFeature === 'auto_accomp' ||
-        (lesson.electronicFeature === 'chord_modes' && chordMode === 'single_finger') ||
-        lesson.electronicFeature === 'syncro_count_in' ||
-        lesson.electronicFeature === 'split_layer')
-    ) {
-      targetStep.chordNotes
-        .filter((p) => p !== note)
-        .forEach((p) => {
-          const chInfo = PIANO_NOTE_FREQ[p];
-          if (chInfo) {
-            vibexAudio.playKeyboardVoice('strings', chInfo.freq, 620, 0.35);
-          }
-        });
-    }
+    const isStaccato = activeVariant?.id === 'l13_staccato';
+    vibexAudio.playInstrumentNote(
+      'keyboard',
+      info ? info.freq : 261.63,
+      isStaccato ? 190 : 650,
+      getPlaybackVelocity()
+    );
 
     setTappedKey(note);
     if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current);
@@ -478,7 +313,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     if (practicalDone) return;
 
     const acceptedPitches =
-      targetStep.chordNotes && targetStep.chordNotes.length > 0 && chordMode === 'fingered'
+      targetStep.chordNotes && targetStep.chordNotes.length > 0
         ? targetStep.chordNotes
         : [targetStep.pitch];
 
@@ -493,7 +328,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       showToast('Use your right hand.', 'correction');
     } else {
       flashKeyFeedback('incorrect', note);
-      showToast('Try that note again.', 'correction');
+      showToast('Try again', 'correction');
     }
   };
 
@@ -525,7 +360,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
             const next = prev + 1;
             if (next >= activeSequence.length) {
               setPracticalDone(true);
-              showToast('Great job!', 'success');
+              showToast('Great playing!', 'success');
               return prev;
             }
             showToast('Correct! Play the next key.', 'success');
@@ -533,7 +368,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           });
         } else if (res.clarity > 0.88) {
           flashKeyFeedback('incorrect', noteInfo.noteName);
-          showToast('Try that note again.', 'correction');
+          showToast('Try again', 'correction');
         }
       }, 220);
     } catch {
@@ -554,11 +389,10 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       aiFeedbackTone={toast?.tone || 'neutral'}
       micActive={micActive}
     >
-      <div data-testid="piano-interactive-lesson" className="w-full min-w-0 max-w-full flex flex-col gap-3">
-        {/* Top Vibe Guide & Hand / Keys Bar */}
+      <div data-testid="piano-interactive-lesson" className="w-full min-w-0 max-w-full flex flex-col gap-3.5">
+        {/* Top Vibe Guide, Active Hand, Required Notes + Finger Numbers, Listen & Start Practice */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 px-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Vibe Piano Mentor Portrait */}
             <img
               src="/assets/characters/vibe-portrait.png"
               alt="Vibe Piano Mentor"
@@ -611,7 +445,61 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {lesson.hasDynamicsToggle && (
+              <div className="inline-flex items-center gap-1 rounded-full bg-[#120A30] p-0.5 border border-white/15">
+                <button
+                  type="button"
+                  data-testid="piano-dynamics-soft-btn"
+                  onClick={() => {
+                    setDynamicLevel('soft');
+                    if (lesson.variants && lesson.variants.length >= 2) {
+                      setVariantIdx(0);
+                      setSeqIdx(0);
+                    }
+                  }}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-black cursor-pointer ${
+                    dynamicLevel === 'soft' ? 'bg-[#38BDF8] text-[#082F49]' : 'text-purple-200'
+                  }`}
+                >
+                  Soft (p)
+                </button>
+                <button
+                  type="button"
+                  data-testid="piano-dynamics-loud-btn"
+                  onClick={() => {
+                    setDynamicLevel('loud');
+                    if (lesson.variants && lesson.variants.length >= 2) {
+                      setVariantIdx(1);
+                      setSeqIdx(0);
+                    }
+                  }}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-black cursor-pointer ${
+                    dynamicLevel === 'loud' ? 'bg-[#F4607B] text-white' : 'text-purple-200'
+                  }`}
+                >
+                  Loud (f)
+                </button>
+              </div>
+            )}
+
+            {lesson.hasMetronomeToggle && (
+              <button
+                type="button"
+                data-testid="piano-metronome-btn"
+                onClick={() => setMetronomeOn((m) => !m)}
+                className={`px-3 py-2 rounded-2xl text-xs font-black border cursor-pointer ${
+                  metronomeOn
+                    ? 'bg-[#78C681] text-[#112A15] border-white'
+                    : 'bg-white/10 text-purple-100 border-white/25 hover:bg-white/20'
+                }`}
+              >
+                {metronomeOn
+                  ? `Metronome On (${lesson.defaultBpm ?? 72} BPM)`
+                  : `Metronome (${lesson.defaultBpm ?? 72} BPM)`}
+              </button>
+            )}
+
             <button
               type="button"
               data-testid="piano-demo-btn"
@@ -637,7 +525,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           </div>
         </div>
 
-        {/* Practice Mode Variants (e.g. RH/LH, Mary Had a Little Lamb, Chords, Twinkle/Ode) */}
+        {/* Clean Practice Pattern Variants (RH/LH, Blocked/Arpeggio, Studies) */}
         {lesson.variants && lesson.variants.length > 0 && (
           <div
             data-testid="piano-variant-switcher"
@@ -664,69 +552,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           </div>
         )}
 
-        {/* Electronic Keyboard Feature Controls (Lessons 11 & 13–20) */}
-        {lesson.electronicFeature && (
-          <PianoElectronicControls
-            feature={lesson.electronicFeature}
-            touchLevel={touchLevel}
-            onChangeTouchLevel={(lvl) => {
-              setTouchLevel(lvl);
-              showToast(
-                lvl === 'soft' ? 'Soft Touch (p) active' : 'Firm Touch (f) active',
-                'neutral'
-              );
-            }}
-            selectedVoice={selectedVoice}
-            onSelectVoice={(v) => {
-              setSelectedVoice(v);
-              setVoicesTried((prev) => (prev.includes(v) ? prev : [...prev, v]));
-            }}
-            voicesTriedCount={voicesTried.length}
-            rhythmStyle={rhythmStyle}
-            onSelectRhythmStyle={(s) => setRhythmStyle(s)}
-            bpm={bpm}
-            onChangeBpm={(next) => setBpm(next)}
-            rhythmRunning={rhythmRunning}
-            onToggleRhythm={() => setRhythmRunning((r) => !r)}
-            chordMode={chordMode}
-            onChangeChordMode={(m) => {
-              setChordMode(m);
-              if (lesson.variants && lesson.variants.length >= 2) {
-                setVariantIdx(m === 'single_finger' ? 0 : 1);
-                setSeqIdx(0);
-              }
-            }}
-            syncroArmed={syncroArmed}
-            onToggleSyncro={() => {
-              setSyncroArmed((a) => !a);
-              setRhythmRunning(false);
-            }}
-            onTriggerCountIn={handleTriggerCountIn}
-            zoneMode={zoneMode}
-            onChangeZoneMode={(z) => {
-              setZoneMode(z);
-              if (z === 'layer') {
-                setSelectedVoice('piano_strings');
-                if (lesson.variants && lesson.variants.length >= 2) {
-                  setVariantIdx(1);
-                  setSeqIdx(0);
-                }
-              } else {
-                setSelectedVoice('grand_piano');
-                if (lesson.variants && lesson.variants.length >= 1) {
-                  setVariantIdx(0);
-                  setSeqIdx(0);
-                }
-              }
-            }}
-            onTriggerIntro={handleTriggerIntro}
-            onTriggerFill={handleTriggerFill}
-            onTriggerEnding={handleTriggerEnding}
-            arrangerPhase={arrangerPhase}
-          />
-        )}
-
-        {/* Focused Lesson Visual Demonstration (Never a bloated text panel) */}
+        {/* Concise Visual Demonstration */}
         <PianoLessonVisualHelpers
           lesson={lesson}
           activePitch={targetStep?.pitch || null}
@@ -734,27 +560,14 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           activeHand={currentHand}
         />
 
-        {/* Crossing / Step Hint or Completion Banner */}
-        {(practicalDone || isAlreadyCompleted) && (
-          <div
-            data-testid="piano-lesson-completed-banner"
-            className="mx-auto inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#78C681] border border-white text-white text-xs font-black shadow-md"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>
-              {practicalDone
-                ? `Completed! Goal met: ${lesson.mainObjective}`
-                : `Completed · Revisit or advance to next lesson`}
-            </span>
-          </div>
-        )}
+        {/* Crossing Hint when applicable */}
         {!practicalDone && targetStep?.crossingCue && (
           <div className="text-center text-xs font-black text-[#F6D781]">
-            Tip: {targetStep.crossingCue}
+            {targetStep.crossingCue}
           </div>
         )}
 
-        {/* Exact Reused Interactive Piano Keyboard from Practice */}
+        {/* Exact Reused Interactive Acoustic Piano Keyboard */}
         <SharedPianoKeyboard
           activeKeys={activeKeys}
           highlightedKeys={highlightedKeys}
@@ -762,14 +575,11 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           correctKey={correctKey}
           incorrectKey={incorrectKey}
           onKeyTap={handleKeyTap}
-          splitPointNote={
-            lesson.electronicFeature === 'split_layer' && zoneMode === 'split' ? 'C4' : null
-          }
           containerTestId="piano-lesson-keyboard"
         />
 
-        {/* Previous / Next Navigation + Compact Weekly Guidance */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        {/* Clean Bottom Previous / Next Navigation Only */}
+        <div className="flex items-center justify-between gap-2 pt-1">
           <button
             type="button"
             data-testid="piano-prev-lesson-btn"
@@ -784,10 +594,6 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Previous</span>
           </button>
-
-          <span className="text-[11px] font-bold text-purple-200/90 text-center">
-            {lesson.weeklyGuidance}
-          </span>
 
           <button
             type="button"
