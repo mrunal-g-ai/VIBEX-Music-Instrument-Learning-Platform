@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Complete 70-Lesson Acoustic Piano Curriculum (Beginner -> Mastery)
+ * Complete 80-Lesson Acoustic Piano Curriculum (Beginner -> Working Musician)
  * Audio-only detection & finger-number guidance (strictly zero camera usage,
  * zero electronic keyboard voices/arranger controls, and natural acoustic piano sound only).
  */
@@ -101,7 +101,17 @@ export type PianoVisualFocus =
   | 'motif_development'
   | 'composition_form'
   | 'ensemble_arranging'
-  | 'performance_mastery';
+  | 'performance_mastery'
+  | 'advanced_sight_reading'
+  | 'score_reduction'
+  | 'transposition'
+  | 'memorization_techniques'
+  | 'collaborative_accompaniment'
+  | 'conducting_keyboard'
+  | 'session_rehearsal'
+  | 'performance_preparation'
+  | 'recital_preparation'
+  | 'working_musician';
 
 export interface PianoBeginnerLesson {
   lessonNumber: number;
@@ -115,6 +125,7 @@ export interface PianoBeginnerLesson {
   hasDynamicsToggle?: boolean;
   hasMetronomeToggle?: boolean;
   hasPedalToggle?: boolean;
+  hasRecordingReview?: boolean;
   defaultBpm?: number;
   practiceSequence: PianoKeyNoteStep[];
   variants?: PianoPracticeVariant[];
@@ -3491,6 +3502,581 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
           step('E4', 'LH', 3, 1),
           step('G3', 'LH', 2, 1),
           step('C5', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'C5']),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 71,
+    lessonId: 'pk_71',
+    shortTitle: 'Sight-Reading',
+    title: 'Advanced Sight-Reading',
+    xpReward: 2600,
+    mainObjective: 'Scan key signature, time signature, and rhythmic patterns ahead of your hands without stopping the pulse on slips.',
+    shortInstruction: 'G Major (F♯) · 4/4 Time · Read harmonic patterns smoothly and keep eyes ahead without pausing.',
+    visualFocus: 'advanced_sight_reading',
+    hasMetronomeToggle: true,
+    defaultBpm: 72,
+    practiceSequence: [
+      step('G4', 'RH', 1, 1, 'Key: G Major (1♯)'),
+      step('B4', 'RH', 3, 1, 'Broken Triad Step'),
+      step('D5', 'RH', 5, 1, 'Top Peak'),
+      step('C5', 'RH', 4, 1, 'Stepwise Scan'),
+      step('B4', 'RH', 3, 1, 'Look Ahead'),
+      step('A4', 'RH', 2, 1, 'Leading Step'),
+      step('F#4', 'RH', 2, 1, 'Notice F♯!', undefined, 'F♯4'),
+      step('G4', 'RH', 1, 2, 'Steady Resolve'),
+    ],
+    variants: [
+      {
+        id: 'l71_pattern_g',
+        label: 'Pattern 1 (G Major · 4/4): Read Chord Shapes & F♯ Ahead',
+        hand: 'RH',
+        steps: [
+          step('G4', 'RH', 1),
+          step('B4', 'RH', 3),
+          step('D5', 'RH', 5),
+          step('C5', 'RH', 4),
+          step('B4', 'RH', 3),
+          step('A4', 'RH', 2),
+          step('F#4', 'RH', 2, 1, undefined, undefined, undefined, 'F♯4'),
+          step('G4', 'RH', 1, 2),
+        ],
+      },
+      {
+        id: 'l71_three_four',
+        label: 'Pattern 2 (F Major · 3/4 Time): Keep Pulse Even',
+        hand: 'BOTH',
+        steps: [
+          step('F3', 'BOTH', 5, 1, undefined, ['F3', 'A4', 'C5'], undefined, 'Bar 1: F (1–2–3)'),
+          step('A#4', 'RH', 4, 1, undefined, undefined, undefined, 'B♭4'),
+          step('A4', 'RH', 3, 1),
+          step('G4', 'BOTH', 2, 1, undefined, ['C3', 'G4'], undefined, 'Bar 2: C7 + G4'),
+          step('E4', 'RH', 1, 1),
+          step('F4', 'BOTH', 2, 2, undefined, ['F3', 'F4'], undefined, 'Bar 3: F'),
+        ],
+      },
+      {
+        id: 'l71_unseen',
+        label: 'Two-Hand Sight-Read Flow (Never Stop Pulse)',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 2, 1, undefined, ['C3', 'E4'], undefined, 'm.1: C + E4'),
+          step('G4', 'RH', 4, 1),
+          step('F4', 'BOTH', 3, 1, undefined, ['D3', 'F4'], undefined, 'm.2: Dm + F4'),
+          step('D4', 'RH', 1, 1),
+          step('E4', 'BOTH', 2, 1, undefined, ['G3', 'E4'], undefined, 'm.3: G13 + E4'),
+          step('C4', 'BOTH', 1, 2, undefined, ['C3', 'C4'], undefined, 'm.4: Home'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 72,
+    lessonId: 'pk_72',
+    shortTitle: 'Score Reduction',
+    title: 'Score Reading and Reduction',
+    xpReward: 2650,
+    mainObjective: 'Read a four-part score by isolating bass and melody first, identifying harmony, and reducing to clean two-hand piano parts.',
+    shortInstruction: 'Four-Part Score (Soprano–Alto–Tenor–Bass): keep Bass & Soprano clear while simplifying inner passing tones.',
+    visualFocus: 'score_reduction',
+    practiceSequence: [
+      step('C3', 'BOTH', 5, 1, 'I: C (Bass+Soprano)', ['C3', 'E4', 'G4'], undefined, 'C (m.1)'),
+      step('B3', 'BOTH', 4, 1, 'V6: G/B Inversion', ['B3', 'D4', 'G4'], undefined, 'G/B (m.2)'),
+      step('A3', 'BOTH', 5, 1, 'vi: Am', ['A3', 'C4', 'E4'], undefined, 'Am (m.3)'),
+      step('F3', 'BOTH', 5, 1, 'IV: F', ['F3', 'C4', 'A4'], undefined, 'F (m.4)'),
+      step('G3', 'BOTH', 5, 1, 'V7: G7', ['G3', 'F4', 'B4'], undefined, 'G7 (m.5)'),
+      step('C3', 'BOTH', 5, 2, 'I: C Resolve', ['C3', 'E4', 'C5'], undefined, 'C (m.6)'),
+    ],
+    variants: [
+      {
+        id: 'l72_outer_voices',
+        label: 'Step 1: Isolate Outer Voices (Bass + Soprano Melody)',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'G4'], undefined, 'C3 + G4'),
+          step('B3', 'BOTH', 4, 1, undefined, ['B3', 'G4'], undefined, 'B3 + G4'),
+          step('A3', 'BOTH', 5, 1, undefined, ['A3', 'E4'], undefined, 'A3 + E4'),
+          step('F3', 'BOTH', 5, 1, undefined, ['F3', 'A4'], undefined, 'F3 + A4'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'B4'], undefined, 'G3 + B4'),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'C5'], undefined, 'C3 + C5'),
+        ],
+      },
+      {
+        id: 'l72_inner_simplify',
+        label: 'Step 2: Simplify Inner Alto/Tenor Harmonies',
+        hand: 'RH',
+        steps: [
+          step('E4', 'RH', 1, 1, undefined, ['E4', 'G4'], undefined, 'I: E4–G4'),
+          step('D4', 'RH', 1, 1, undefined, ['D4', 'G4'], undefined, 'V6: D4–G4'),
+          step('C4', 'RH', 1, 1, undefined, ['C4', 'E4'], undefined, 'vi: C4–E4'),
+          step('C4', 'RH', 1, 1, undefined, ['C4', 'A4'], undefined, 'IV: C4–A4'),
+          step('F4', 'RH', 2, 1, undefined, ['F4', 'B4'], undefined, 'V7: F4–B4'),
+          step('E4', 'RH', 1, 2, undefined, ['E4', 'C5'], undefined, 'I: E4–C5'),
+        ],
+      },
+      {
+        id: 'l72_full_reduction',
+        label: 'Step 3: Playable 2-Hand Piano Reduction (C – G/B – Am – F – G7 – C)',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E4', 'G4'], undefined, 'C'),
+          step('B3', 'BOTH', 4, 1, undefined, ['B3', 'D4', 'G4'], undefined, 'G/B'),
+          step('A3', 'BOTH', 5, 1, undefined, ['A3', 'C4', 'E4'], undefined, 'Am'),
+          step('F3', 'BOTH', 5, 1, undefined, ['F3', 'C4', 'A4'], undefined, 'F'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'G7'),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'E4', 'C5'], undefined, 'C'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 73,
+    lessonId: 'pk_73',
+    shortTitle: 'Transposition',
+    title: 'Transposition',
+    xpReward: 2700,
+    mainObjective: 'Think in Roman numeral functions (I–IV–V–I) and fixed intervals to transpose a melody & progression across three new keys.',
+    shortInstruction: 'Read Roman numerals (I → IV → V → I) rather than fixed letter names: compare C Major, G Major, F Major, and D Major.',
+    visualFocus: 'transposition',
+    practiceSequence: [
+      step('C3', 'BOTH', 5, 1, 'C: I (E4)', ['C3', 'E4', 'G4'], undefined, 'C Major (I)'),
+      step('F3', 'BOTH', 5, 1, 'C: IV (F4)', ['F3', 'F4', 'A4'], undefined, 'F Major (IV)'),
+      step('G3', 'BOTH', 5, 1, 'C: V (G4)', ['G3', 'G4', 'B4'], undefined, 'G Major (V)'),
+      step('C3', 'BOTH', 5, 1, 'I (E4)', ['C3', 'E4'], undefined, 'C + E4'),
+      step('G3', 'BOTH', 5, 1, 'V (D4)', ['G3', 'D4'], undefined, 'G + D4'),
+      step('C3', 'BOTH', 5, 2, 'Resolve I (C4)', ['C3', 'C4'], undefined, 'C + C4'),
+    ],
+    variants: [
+      {
+        id: 'l73_key_c',
+        label: 'Original (C Major): I–IV–V–I (C–F–G–C)',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E4', 'G4'], undefined, 'I: C'),
+          step('F3', 'BOTH', 5, 1, undefined, ['F3', 'F4', 'A4'], undefined, 'IV: F'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'G4', 'B4'], undefined, 'V: G'),
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E4'], undefined, 'I (3rd)'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'D4'], undefined, 'V (5th)'),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'C4'], undefined, 'I (Root)'),
+        ],
+      },
+      {
+        id: 'l73_key_g',
+        label: 'Key 1 (G Major, +5th): I–IV–V–I (G–C–D–G)',
+        hand: 'BOTH',
+        steps: [
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'B4', 'D5'], undefined, 'I: G'),
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'C5'], undefined, 'IV: C'),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'F#4', 'D5'], undefined, 'V: D (F♯)'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'B4'], undefined, 'I (3rd)'),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'A4'], undefined, 'V (5th)'),
+          step('G3', 'BOTH', 5, 2, undefined, ['G3', 'G4'], undefined, 'I (Root)'),
+        ],
+      },
+      {
+        id: 'l73_key_f',
+        label: 'Key 2 (F Major, +4th): I–IV–V–I (F–B♭–C–F)',
+        hand: 'BOTH',
+        steps: [
+          step('F3', 'BOTH', 5, 1, undefined, ['F3', 'A4', 'C5'], undefined, 'I: F'),
+          step('A#3', 'BOTH', 4, 1, undefined, ['A#3', 'A#4'], undefined, 'IV: B♭'),
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'C5'], undefined, 'V: C'),
+          step('F3', 'BOTH', 5, 1, undefined, ['F3', 'A4'], undefined, 'I (3rd)'),
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'G4'], undefined, 'V (5th)'),
+          step('F3', 'BOTH', 5, 2, undefined, ['F3', 'F4'], undefined, 'I (Root)'),
+        ],
+      },
+      {
+        id: 'l73_key_d',
+        label: 'Key 3 (D Major, +2nd): I–IV–V–I (D–G–A–D)',
+        hand: 'BOTH',
+        steps: [
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'F#4', 'A4'], undefined, 'I: D'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'G4', 'B4'], undefined, 'IV: G'),
+          step('A3', 'BOTH', 5, 1, undefined, ['A3', 'A4', 'C#5'], undefined, 'V: A (C♯)'),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'F#4'], undefined, 'I (3rd)'),
+          step('A3', 'BOTH', 5, 1, undefined, ['A3', 'E4'], undefined, 'V (5th)'),
+          step('D3', 'BOTH', 5, 2, undefined, ['D3', 'D4'], undefined, 'I (Root)'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 74,
+    lessonId: 'pk_74',
+    shortTitle: 'Memorization',
+    title: 'Memorization Techniques',
+    xpReward: 2750,
+    mainObjective: 'Combine Aural, Visual, Kinesthetic, and Analytical memory and master restarting cleanly from multiple score entry points.',
+    shortInstruction: 'Blend 4 memory layers: Aural (ear), Visual (score), Kinesthetic (hand shape), Analytical (I–vi–ii–V) across section entry points.',
+    visualFocus: 'memorization_techniques',
+    practiceSequence: [
+      step('E4', 'BOTH', 2, 1, 'Entry A (m.1): I Cmaj7', ['C3', 'B3', 'E4'], undefined, 'Entry A: I'),
+      step('G4', 'RH', 4, 1, 'Aural Contour'),
+      step('E4', 'BOTH', 2, 1, 'vi: Am7 Shape', ['A3', 'G4', 'E4'], undefined, 'Entry A: vi'),
+      step('F4', 'BOTH', 3, 1, 'Entry B (m.5): ii Dm7', ['D3', 'C4', 'F4'], undefined, 'Entry B: ii'),
+      step('B4', 'BOTH', 5, 1, 'V7 Resolution', ['G3', 'F4', 'B4'], undefined, 'Entry B: V7'),
+      step('E4', 'BOTH', 2, 2, 'Memory Lock I', ['C3', 'G3', 'E4', 'B4'], undefined, 'Resolve I'),
+    ],
+    variants: [
+      {
+        id: 'l74_entry_a',
+        label: 'Entry Point A (Measures 1–4): I → vi',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 2, 1, undefined, ['C3', 'B3', 'E4'], undefined, 'I: Cmaj7'),
+          step('G4', 'RH', 4, 1),
+          step('E4', 'BOTH', 2, 1, undefined, ['A3', 'G4', 'E4'], undefined, 'vi: Am7'),
+          step('C5', 'RH', 5, 2),
+        ],
+      },
+      {
+        id: 'l74_entry_b',
+        label: 'Entry Point B (Measures 5–8): ii → V7 → I',
+        hand: 'BOTH',
+        steps: [
+          step('F4', 'BOTH', 3, 1, undefined, ['D3', 'C4', 'F4'], undefined, 'ii: Dm7'),
+          step('A4', 'RH', 5, 1),
+          step('B4', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'V7: G7'),
+          step('E4', 'BOTH', 2, 2, undefined, ['C3', 'G3', 'E4', 'B4'], undefined, 'I: Cmaj7'),
+        ],
+      },
+      {
+        id: 'l74_rh_alone',
+        label: 'Hands Separate — Right Hand Aural Recall',
+        hand: 'RH',
+        steps: [
+          step('E4', 'RH', 2),
+          step('G4', 'RH', 4),
+          step('C5', 'RH', 5),
+          step('F4', 'RH', 2),
+          step('A4', 'RH', 4),
+          step('B4', 'RH', 5),
+          step('E4', 'RH', 2, 2),
+        ],
+      },
+      {
+        id: 'l74_lh_alone',
+        label: 'Hands Separate — Left Hand Analytical Roots (I–vi–ii–V–I)',
+        hand: 'LH',
+        steps: [
+          step('C3', 'LH', 5, 1, undefined, ['C3', 'B3'], undefined, 'I: Cmaj7'),
+          step('A3', 'LH', 5, 1, undefined, ['A3', 'G4'], undefined, 'vi: Am7'),
+          step('D3', 'LH', 5, 1, undefined, ['D3', 'C4'], undefined, 'ii: Dm7'),
+          step('G3', 'LH', 5, 1, undefined, ['G3', 'F4'], undefined, 'V7: G7'),
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'B3'], undefined, 'I: Cmaj7'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 75,
+    lessonId: 'pk_75',
+    shortTitle: 'Accompaniment',
+    title: 'Collaborative Accompaniment',
+    xpReward: 2800,
+    mainObjective: 'Support a soloist gracefully by following breath phrasing, balancing soft accompaniment touch, and recovering smoothly.',
+    shortInstruction: 'Keep accompaniment gentle (p) under the soloist, breathe between phrases, and adapt flexibly to timing shifts.',
+    visualFocus: 'collaborative_accompaniment',
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    practiceSequence: [
+      step('C3', 'BOTH', 5, 1, 'Soft Entry (p)', ['C3', 'E4', 'B4'], undefined, 'Soft Intro (p)', 0.3),
+      step('A3', 'BOTH', 5, 1, 'Supportive Pad', ['A3', 'E4', 'G4'], undefined, 'Am7 Support', 0.36),
+      step('F3', 'BOTH', 5, 1, 'Soloist Breath Pause', ['F3', 'E4', 'A4'], undefined, 'Fmaj7 Breath', 0.44),
+      step('G3', 'BOTH', 5, 1, 'Tempo Recovery Cue', ['G3', 'F4', 'B4'], undefined, 'G7 Cue', 0.5),
+      step('C3', 'BOTH', 5, 2, 'Shared Ending (p)', ['C3', 'G3', 'E4', 'B4'], undefined, 'Cmaj7 (p)', 0.28),
+    ],
+    variants: [
+      {
+        id: 'l75_support_pulse',
+        label: 'Section 1: Balanced Supportive Chords (Stay Under Soloist)',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E4', 'B4'], undefined, 'Cmaj7 (p)', 0.3),
+          step('A3', 'BOTH', 5, 1, undefined, ['A3', 'E4', 'G4'], undefined, 'Am7 (p)', 0.34),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'C4', 'F4'], undefined, 'Dm7 (p)', 0.36),
+          step('G3', 'BOTH', 5, 2, undefined, ['G3', 'F4', 'B4'], undefined, 'G7 (p)', 0.38),
+        ],
+      },
+      {
+        id: 'l75_breath_recovery',
+        label: 'Section 2: Soloist Breath Pause & Timing Recovery',
+        hand: 'BOTH',
+        steps: [
+          step('F3', 'BOTH', 5, 2, undefined, ['F3', 'E4', 'A4'], undefined, 'Wait for Breath', 0.42),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'F4', 'C5'], undefined, 'Catch Pulse', 0.48),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'Steady Cue', 0.52),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'B4'], undefined, 'Finish Together', 0.3),
+        ],
+      },
+      {
+        id: 'l75_full_accompaniment',
+        label: 'Complete Collaborative Accompaniment Run-Through',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E4', 'B4'], undefined, 'Intro', 0.3),
+          step('A3', 'BOTH', 5, 1, undefined, ['A3', 'E4', 'G4'], undefined, 'Verse', 0.36),
+          step('F3', 'BOTH', 5, 1, undefined, ['F3', 'E4', 'A4'], undefined, 'Breath', 0.44),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'Turnaround', 0.5),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'B4'], undefined, 'Resolve (p)', 0.28),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 76,
+    lessonId: 'pk_76',
+    shortTitle: 'Keyboard Leading',
+    title: 'Conducting from the Keyboard',
+    xpReward: 2850,
+    mainObjective: 'Lead ensemble timing from the piano by keeping a clear left-hand pulse, preparing entrance cues cleanly, and keeping voicings manageable.',
+    shortInstruction: 'Establish a crisp LH beat, highlight ensemble cue bars, and keep your piano voicings clean so timing stays rock steady.',
+    visualFocus: 'conducting_keyboard',
+    hasMetronomeToggle: true,
+    defaultBpm: 72,
+    practiceSequence: [
+      step('C3', 'LH', 5, 1, 'Prep Beat: Set Tempo'),
+      step('E4', 'BOTH', 2, 1, 'Cue 1: Ensemble Entry', ['C3', 'G3', 'E4'], undefined, 'Cue 1 Entry'),
+      step('F3', 'BOTH', 5, 1, 'Section B Shift', ['F3', 'C4', 'A4'], undefined, 'Section B'),
+      step('G3', 'BOTH', 5, 1, 'Cue 2: Cadence Hold', ['G3', 'F4', 'B4'], undefined, 'Cue 2 Cadence'),
+      step('C3', 'BOTH', 5, 2, 'Cue 3: Clean Cutoff', ['C3', 'G3', 'E4', 'C5'], undefined, 'Final Cutoff'),
+    ],
+    variants: [
+      {
+        id: 'l76_lh_beat',
+        label: 'Left Hand Beat Foundation (Lead Tempo Steadily)',
+        hand: 'LH',
+        steps: [
+          step('C3', 'LH', 5, 1, undefined, undefined, undefined, 'Beat 1: C3'),
+          step('G3', 'LH', 2, 1, undefined, undefined, undefined, 'Beat 2: G3'),
+          step('F3', 'LH', 3, 1, undefined, undefined, undefined, 'Beat 3: F3'),
+          step('G3', 'LH', 2, 1, undefined, undefined, undefined, 'Beat 4: G3'),
+          step('C3', 'LH', 5, 2, undefined, undefined, undefined, 'Downbeat Cue'),
+        ],
+      },
+      {
+        id: 'l76_ensemble_cues',
+        label: 'Ensemble Score Cues: Prep → Entry → Cadence → Cutoff',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'LH', 5, 1, undefined, undefined, undefined, 'Prep Bar: C3'),
+          step('E4', 'BOTH', 2, 1, undefined, ['C3', 'G3', 'E4'], undefined, 'Cue 1: Entry'),
+          step('F3', 'BOTH', 5, 1, undefined, ['F3', 'C4', 'A4'], undefined, 'Bar 5 Shift'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'Cue 2: Cadence'),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'C5'], undefined, 'Cue 3: Cutoff'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 77,
+    lessonId: 'pk_77',
+    shortTitle: 'Session Skills',
+    title: 'Session and Rehearsal Skills',
+    xpReward: 2900,
+    mainObjective: 'Learn an unfamiliar arrangement rapidly using a lead sheet: chart form, key, tempo, chord symbols, intro, and clean ending.',
+    shortInstruction: 'Rehearsal Chart · Key: C Major · 84 BPM · Read symbols quickly: Intro → A (Cmaj7–Am7) → B (Dm7–G7) → Outro.',
+    visualFocus: 'session_rehearsal',
+    hasMetronomeToggle: true,
+    defaultBpm: 84,
+    practiceSequence: [
+      step('G3', 'BOTH', 5, 1, 'Intro Setup (4 Bars)', ['G3', 'F4', 'B4'], undefined, 'Intro G7sus/G7'),
+      step('C3', 'BOTH', 5, 1, 'A: Cmaj7', ['C3', 'E4', 'G4', 'B4'], undefined, 'Cmaj7'),
+      step('A3', 'BOTH', 5, 1, 'A: Am7', ['A3', 'G4', 'C5'], undefined, 'Am7'),
+      step('D3', 'BOTH', 5, 1, 'B: Dm7', ['D3', 'F4', 'A4', 'C5'], undefined, 'Dm7'),
+      step('G3', 'BOTH', 5, 1, 'B: G7', ['G3', 'F4', 'B4', 'D5'], undefined, 'G7'),
+      step('C3', 'BOTH', 5, 2, 'Marked Outro', ['C3', 'G3', 'E4', 'D5'], undefined, 'Outro Cmaj9'),
+    ],
+    variants: [
+      {
+        id: 'l77_chart_scan',
+        label: 'Stage 1: Quick Lead-Sheet Chart Scan (Intro → A → B → Outro)',
+        hand: 'BOTH',
+        steps: [
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'Intro'),
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E4', 'G4', 'B4'], undefined, 'A: Cmaj7'),
+          step('A3', 'BOTH', 5, 1, undefined, ['A3', 'G4', 'C5'], undefined, 'A: Am7'),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'F4', 'A4', 'C5'], undefined, 'B: Dm7'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4', 'D5'], undefined, 'B: G7'),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'D5'], undefined, 'Outro Cmaj9'),
+        ],
+      },
+      {
+        id: 'l77_rehearsal_take',
+        label: 'Stage 2: Same-Day Rehearsal Take (Consistent Groove)',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'B3', 'E4'], undefined, 'Cmaj7'),
+          step('F3', 'BOTH', 5, 1, undefined, ['F3', 'E4', 'A4'], undefined, 'Fmaj7'),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'C4', 'F4'], undefined, 'Dm7'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'G7'),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'B4'], undefined, 'Clean Ending'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 78,
+    lessonId: 'pk_78',
+    shortTitle: 'Stage Readiness',
+    title: 'Performance Anxiety and Preparation',
+    xpReward: 2950,
+    mainObjective: 'Build calm stage poise through breathing reset, uninterrupted performance run-throughs, recovery entry points, and recording review.',
+    shortInstruction: 'Breathe slowly, run a full piece cleanly without stopping on slips, and use Take Recording to review your phrasing.',
+    visualFocus: 'performance_preparation',
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    hasRecordingReview: true,
+    practiceSequence: [
+      step('E4', 'BOTH', 2, 2, 'Slow Breath & Opening (p)', ['C3', 'B3', 'E4'], undefined, 'Calm Entry (p)', 0.34),
+      step('G4', 'BOTH', 4, 1, 'Flowing Theme', ['A3', 'E4', 'G4'], undefined, 'Am7 Flow', 0.54),
+      step('F4', 'BOTH', 3, 1, 'Expressive Shape', ['F3', 'E4', 'A4'], undefined, 'Fmaj7 Peak', 0.7),
+      step('D4', 'BOTH', 2, 1, 'Recovery Anchor Point', ['G3', 'F4', 'B4'], undefined, 'G7 Anchor', 0.58),
+      step('E4', 'BOTH', 2, 2, 'Confident Release (p)', ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9 Finish', 0.32),
+    ],
+    variants: [
+      {
+        id: 'l78_uninterrupted',
+        label: 'Uninterrupted Performance Run-Through (Keep Flowing)',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 2, 2, undefined, ['C3', 'B3', 'E4'], undefined, 'Opening (p)', 0.34),
+          step('G4', 'BOTH', 4, 1, undefined, ['A3', 'E4', 'G4'], undefined, 'Phrase 2', 0.54),
+          step('F4', 'BOTH', 3, 1, undefined, ['F3', 'E4', 'A4'], undefined, 'Lift (mf)', 0.7),
+          step('D4', 'BOTH', 2, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'Cadence', 0.58),
+          step('E4', 'BOTH', 2, 2, undefined, ['C3', 'G3', 'E4', 'D5'], undefined, 'Calm Ending', 0.32),
+        ],
+      },
+      {
+        id: 'l78_recovery_drill',
+        label: 'Slip Recovery Anchor Point (Restart Mid-Form)',
+        hand: 'BOTH',
+        steps: [
+          step('F4', 'BOTH', 3, 1, undefined, ['F3', 'E4', 'A4'], undefined, 'Anchor: Fmaj7', 0.6),
+          step('D4', 'BOTH', 2, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'Turnaround G7', 0.54),
+          step('E4', 'BOTH', 2, 2, undefined, ['C3', 'G3', 'E4', 'D5'], undefined, 'Clean Resolve', 0.32),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 79,
+    lessonId: 'pk_79',
+    shortTitle: 'Recital Prep',
+    title: 'Recital and Concert Preparation',
+    xpReward: 3000,
+    mainObjective: 'Plan a multi-stage recital preparation timeline, sequence a balanced concert programme, and rehearse a complete run-through.',
+    shortInstruction: 'Sequence your 3-piece recital programme (Opening Etude · Lyrical Ballad · Closing Showcase) and practise a full run-through.',
+    visualFocus: 'recital_preparation',
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    hasRecordingReview: true,
+    practiceSequence: [
+      step('C3', 'BOTH', 5, 1, 'Piece I: Opening Etude', ['C3', 'E4', 'G4', 'B4'], undefined, 'Programme I', 0.45),
+      step('A#3', 'BOTH', 5, 1, 'Piece II: Ballad Contrast', ['A#3', 'D4', 'G#4', 'C5'], undefined, 'Programme II', 0.6),
+      step('D3', 'BOTH', 5, 1, 'Quartal Climax', ['D3', 'E4', 'A4', 'D5'], undefined, 'Climax (f)', 0.85),
+      step('G3', 'BOTH', 5, 1, 'Closing Cadence', ['G3', 'F4', 'B4', 'E5'], undefined, 'G13 Finish', 0.72),
+      step('C3', 'BOTH', 5, 2, 'Recital Bow Resolve (p)', ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9 Close', 0.34),
+    ],
+    variants: [
+      {
+        id: 'l79_piece1',
+        label: 'Piece 1: Opening Classical/Harmonic Etude',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E4', 'G4', 'B4'], undefined, 'Theme', 0.45),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'F4', 'A4', 'C5'], undefined, 'Step', 0.56),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4', 'D5'], undefined, 'Dominant', 0.68),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'E4', 'G4', 'B4'], undefined, 'Resolve', 0.4),
+        ],
+      },
+      {
+        id: 'l79_piece2',
+        label: 'Piece 2: Expressive Solo Ballad (Pedal & Rubato)',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 2, 2, undefined, ['C3', 'B3', 'E4'], undefined, 'Intro (p)', 0.34),
+          step('A#3', 'BOTH', 5, 1, undefined, ['A#3', 'D4', 'G#4', 'C5'], undefined, 'Borrowed B♭9', 0.62),
+          step('E4', 'BOTH', 2, 2, undefined, ['C3', 'G3', 'E4', 'D5'], undefined, 'Taper (p)', 0.32),
+        ],
+      },
+      {
+        id: 'l79_full_recital',
+        label: 'Full Programme Run-Through (Pieces I → II → III)',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E4', 'G4', 'B4'], undefined, 'Opening', 0.45),
+          step('A#3', 'BOTH', 5, 1, undefined, ['A#3', 'D4', 'G#4', 'C5'], undefined, 'Ballad', 0.6),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'E4', 'A4', 'D5'], undefined, 'Finale Peak', 0.85),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4', 'E5'], undefined, 'G13', 0.72),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'D5'], undefined, 'Recital Close', 0.34),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 80,
+    lessonId: 'pk_80',
+    shortTitle: 'Working Musician',
+    title: 'The Working Musician',
+    xpReward: 3500,
+    mainObjective: 'Complete the 80-lesson acoustic piano journey with a final showcase, progress reflection, healthy habits, and a six-month learning plan.',
+    shortInstruction: 'Final Milestone: Choose your ongoing growth goals, record & review if desired, and deliver your 80-lesson capstone.',
+    visualFocus: 'working_musician',
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    hasMetronomeToggle: true,
+    hasRecordingReview: true,
+    defaultBpm: 78,
+    practiceSequence: [
+      step('C3', 'BOTH', 5, 1, 'Foundation: Sight & Touch', ['C3', 'B3', 'E4', 'G4'], undefined, 'Cmaj7', 0.4),
+      step('C#3', 'BOTH', 4, 1, 'Gospel / Reharm Depth', ['C#3', 'E4', 'G4', 'A#4'], undefined, 'C♯dim7', 0.64),
+      step('D3', 'BOTH', 5, 1, 'Quartal Clarity', ['D3', 'E4', 'A4', 'D5'], undefined, 'Dm11', 0.76),
+      step('G3', 'BOTH', 5, 1, 'Drop-2 & Expression (f)', ['G3', 'F4', 'B4', 'E5'], undefined, 'G13', 0.88),
+      step('C3', 'BOTH', 5, 2, '80-Lesson Finale (p)', ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Cmaj9 Capstone', 0.34),
+    ],
+    variants: [
+      {
+        id: 'l80_showcase',
+        label: 'Part I: 80-Lesson Capstone Presentation (Harmony, Groove & Dynamics)',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'B3', 'E4', 'G4'], undefined, 'Opening', 0.4),
+          step('C#3', 'BOTH', 4, 1, undefined, ['C#3', 'E4', 'G4', 'A#4'], undefined, 'Chromatic Lift', 0.64),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'E4', 'A4', 'D5'], undefined, 'Quartal', 0.76),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4', 'E5'], undefined, 'Peak G13', 0.88),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Finale Cmaj9', 0.34),
+        ],
+      },
+      {
+        id: 'l80_accompaniment',
+        label: 'Part II: Collaborative Lead & Comping Polish',
+        hand: 'BOTH',
+        steps: [
+          step('A3', 'BOTH', 5, 1, undefined, ['A3', 'G4', 'C5'], undefined, 'Am7', 0.42),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'C4', 'F4'], undefined, 'Dm7', 0.5),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'G7 Cue', 0.58),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'E4', 'B4'], undefined, 'Cmaj7', 0.36),
+        ],
+      },
+      {
+        id: 'l80_six_month_improv',
+        label: 'Part III: Personal Acoustic Statement (Piano Only)',
+        hand: 'BOTH',
+        freeNotes: [
+          'C3', 'D3', 'F3', 'G3', 'A3', 'A#3',
+          'C4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'A4', 'A#4', 'B4', 'C5', 'D5', 'E5',
+        ],
+        requiredTapCount: 16,
+        steps: [
+          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'E4', 'B4']),
+          step('E4', 'RH', 2, 1),
+          step('G4', 'RH', 3, 1),
+          step('B4', 'RH', 4, 1),
+          step('D5', 'RH', 5, 1),
+          step('E5', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E5']),
         ],
       },
     ],

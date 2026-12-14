@@ -1293,6 +1293,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   const n60 = sortedLessonNodes.find((n) => n.lessonNumber === 60);
                   const n61 = sortedLessonNodes.find((n) => n.lessonNumber === 61);
                   const n70 = sortedLessonNodes.find((n) => n.lessonNumber === 70);
+                  const n71 = sortedLessonNodes.find((n) => n.lessonNumber === 71);
+                  const n80 = sortedLessonNodes.find((n) => n.lessonNumber === 80);
                   const beginnerTopPct =
                     n10 && n11 ? ((n10.y + n11.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage2TopPct =
@@ -1305,8 +1307,10 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                     n50 && n51 ? ((n50.y + n51.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage6TopPct =
                     n60 && n61 ? ((n60.y + n61.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage7TopPct = n70
-                    ? (Math.max(40, n70.y - 78) / layout.totalHeight) * 100
+                  const stage7TopPct =
+                    n70 && n71 ? ((n70.y + n71.y) / 2 / layout.totalHeight) * 100 : null;
+                  const stage8TopPct = n80
+                    ? (Math.max(40, n80.y - 78) / layout.totalHeight) * 100
                     : null;
                   return (
                     <>
@@ -1454,6 +1458,27 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                           </div>
                           <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
                             Reharmonization, Backdoor/Extended Dominants, Pedal Points, Polychords, Composition &amp; Performance
+                          </p>
+                        </div>
+                      )}
+                      {stage8TopPct !== null && (
+                        <div
+                          data-testid="piano-musicianship-banner"
+                          style={{
+                            top: `${stage8TopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(19,11,58,0.97) 0%, rgba(168,63,115,0.94) 50%, rgba(246,215,129,0.96) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[395px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_32px_rgba(246,215,129,0.72),0_12px_30px_rgba(32,12,68,0.62)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>🎼</span>
+                            <span>PROFESSIONAL MUSICIANSHIP – Lessons 71–80</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                            Sight-Reading, Score Reduction, Transposition, Memory, Accompaniment, Recital &amp; Working Musician
                           </p>
                         </div>
                       )}

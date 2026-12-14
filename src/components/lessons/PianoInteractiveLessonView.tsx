@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Interactive Acoustic Piano Experience (Lessons 1–70)
+ * Interactive Acoustic Piano Experience (Lessons 1–80)
  *
  * Features:
  * - Reuses the exact SharedPianoKeyboard from Practice/Songs (zero duplicate keyboard)
@@ -10,7 +10,7 @@
  * - Authentic natural acoustic piano sound only (zero electronic voices/arranger controls)
  * - Audio-only mic pitch verification + direct key tap feedback (green correct / red incorrect)
  * - Audio-only detection (no webcam stream, video element, or computer-vision landmarks)
- * - Previous / Next navigation across Lessons 1–70 + persistent progress saving
+ * - Previous / Next navigation across Lessons 1–80 + persistent progress saving
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -102,6 +102,8 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const [metronomeOn, setMetronomeOn] = useState(false);
   const [pedalDown, setPedalDown] = useState(false);
   const [improvCount, setImprovCount] = useState(0);
+  const [isRecordingTake, setIsRecordingTake] = useState(false);
+  const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
   const [tappedKey, setTappedKey] = useState<string | null>(null);
   const [correctKey, setCorrectKey] = useState<string | null>(null);
   const [incorrectKey, setIncorrectKey] = useState<string | null>(null);
@@ -136,9 +138,15 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       pitches.forEach((p, idx) => {
         if (!seen.has(p)) {
           seen.add(p);
+          const preferFlat =
+            Boolean(step.displayPitch?.includes('♭')) ||
+            Boolean(activeVariant?.label.includes('♭')) ||
+            Boolean(step.label?.includes('dim'));
           const displayPitch =
             pitches.length === 1 && step.displayPitch
               ? step.displayPitch
+              : preferFlat
+              ? p.replace('A#', 'B♭').replace('D#', 'E♭').replace('G#', 'A♭').replace('#', '♯')
               : p.replace('#', '♯');
           const keyHand: 'RH' | 'LH' =
             step.hand === 'BOTH' ? (p.endsWith('3') ? 'LH' : 'RH') : step.hand;
@@ -147,7 +155,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       });
     }
     return list;
-  }, [activeSequence, lesson.lessonNumber]);
+  }, [activeSequence, activeVariant?.label, lesson.lessonNumber]);
 
   const currentHand = activeVariant?.hand || targetStep?.hand || 'RH';
   const handLabel =
@@ -208,6 +216,11 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     setMetronomeOn(false);
     setPedalDown(false);
     setImprovCount(0);
+    setIsRecordingTake(false);
+    setRecordedAudioUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
     setTappedKey(null);
     setCorrectKey(null);
     setIncorrectKey(null);
@@ -262,6 +275,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       if (feedbackFlashTimerRef.current) window.clearTimeout(feedbackFlashTimerRef.current);
       vibexAudio.stopMetronome();
       vibexAudio.stopPitchTracking();
+      void vibexAudio.stopSessionRecording();
     };
   }, []);
 
@@ -648,8 +662,57 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
               {micActive ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               <span>{micActive ? 'Stop Practice' : 'Start Practice'}</span>
             </button>
+            {lesson.hasRecordingReview && (
+              <button
+                type="button"
+                data-testid="piano-record-take-btn"
+                onClick={async () => {
+                  if (isRecordingTake) {
+                    const url = await vibexAudio.stopSessionRecording();
+                    setIsRecordingTake(false);
+                    if (url) {
+                      setRecordedAudioUrl((prev) => {
+                        if (prev) URL.revokeObjectURL(prev);
+                        return url;
+                      });
+                      showToast('Take recorded — listen back below.', 'success');
+                    }
+                    return;
+                  }
+                  const ok = await vibexAudio.startPitchTracking();
+                  if (!ok || !vibexAudio.startSessionRecording()) {
+                    showToast('Audio recording unavailable on this device.', 'correction');
+                    return;
+                  }
+                  setIsRecordingTake(true);
+                  showToast('Recording audio take...', 'neutral');
+                }}
+                className={`px-3 py-2 rounded-2xl text-xs font-black border cursor-pointer ${
+                  isRecordingTake
+                    ? 'bg-[#F4607B] text-white border-white animate-pulse'
+                    : 'bg-white/10 text-purple-100 border-white/25 hover:bg-white/20'
+                }`}
+              >
+                {isRecordingTake ? 'Stop Take' : 'Record Take'}
+              </button>
+            )}
           </div>
         </div>
+
+        {recordedAudioUrl && (
+          <div
+            data-testid="piano-recording-review"
+            className="flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-2xl bg-[#1D124B]/80 border border-[#A48BFF]/40"
+          >
+            <span className="text-[11px] font-black text-[#FEF08A]">Self-Review Take:</span>
+            <audio
+              controls
+              src={recordedAudioUrl}
+              data-testid="piano-recorded-playback"
+              className="h-8 w-full sm:w-[280px] max-w-full"
+            />
+          </div>
+        )}
 
         {/* Clean Practice Pattern Variants (RH/LH, Blocked/Arpeggio, Studies) */}
         {lesson.variants && lesson.variants.length > 0 && (
@@ -685,6 +748,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           activePitch={targetStep?.pitch || null}
           activeBeat={activeBeat}
           activeHand={currentHand}
+          practicalDone={practicalDone}
         />
 
         {/* Crossing Hint when applicable */}

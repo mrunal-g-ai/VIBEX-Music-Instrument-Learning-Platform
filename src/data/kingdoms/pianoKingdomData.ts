@@ -260,14 +260,40 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       regionNumber: 18,
       id: 'piano_region_18',
       name: 'Elysian Grand Piano Pantheon',
-      subtitle: 'Ensemble Arranging & Artistic Performance Mastery',
-      description: 'Score clear ensemble roles on solo piano and deliver your complete 70-lesson acoustic performance mastery showcase.',
+      subtitle: 'Arranging, Performance Identity, Sight-Reading & Scores',
+      description: 'Score clear ensemble roles, deliver your artistic showcase, scan unseen scores rapidly, and reduce four-part music cleanly.',
+      icon: '📜',
+      accentColor: '#6792E0',
+      bossTitle: 'Score Architect: Four-Part Reduction & Pattern Sight-Reading',
+      bossSkill: 'Ensemble Reduction & Pattern-Based Sight-Reading',
+      targetY: 72,
+      lessonIds: ['pk_69', 'pk_70', 'pk_71', 'pk_72'],
+    },
+    {
+      regionNumber: 19,
+      id: 'piano_region_19',
+      name: 'Collaborative Concert Salon',
+      subtitle: 'Transposition, Memory Layers, Accompaniment & Keyboard Leading',
+      description: 'Transpose fluently across keys, anchor multi-layered memory, support soloists sensitively, and lead ensembles from the piano.',
+      icon: '🤝',
+      accentColor: '#DE85B9',
+      bossTitle: 'Collaborative Laureate: Transposition, Memory & Ensemble Leading',
+      bossSkill: 'Functional Roman-Numeral Transposition & Ensemble Cue Precision',
+      targetY: 60,
+      lessonIds: ['pk_73', 'pk_74', 'pk_75', 'pk_76'],
+    },
+    {
+      regionNumber: 20,
+      id: 'piano_region_20',
+      name: 'Aurelia Working Musician Crown',
+      subtitle: 'Session Craft, Stage Poise, Recital Prep & Lifelong Musicianship',
+      description: 'Chart unfamiliar music cleanly, master stage readiness, organize concert programmes, and chart your long-term musical path.',
       icon: '👑',
       accentColor: '#F9C30C',
-      bossTitle: 'Piano Kingdom Grand Laureate: 70-Lesson Mastery & Artistic Identity',
-      bossSkill: 'Complete Acoustic Artistry, Arrangement & Signature Repertoire',
+      bossTitle: 'Aurelia Grand Finale: 80-Lesson Acoustic Piano Milestone',
+      bossSkill: 'Complete Sight-Reading, Rehearsal, Recital & Musical Identity',
       targetY: 50,
-      lessonIds: ['pk_69', 'pk_70'],
+      lessonIds: ['pk_77', 'pk_78', 'pk_79', 'pk_80'],
     },
   ],
   lessons: [
@@ -3872,7 +3898,6 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       durationMinutes: 30,
       xpReward: 2500,
       isBoss: true,
-      isFinalPerformance: true,
       bossTitle: 'Piano Kingdom Grand Laureate: 70-Lesson Mastery & Artistic Identity',
       concept: 'Artistic maturity unites every element of the 70-lesson acoustic piano journey into your own unmistakable musical voice',
       mentorDialogue:
@@ -3904,9 +3929,523 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
         independentPractice:
           'Deliver your full original concert presentation from start to finish cleanly.',
         shortAssessment:
-          'Piano Kingdom Mastery Finale: Perform your 70-lesson mastery showcase cleanly.',
+          'Piano Kingdom Mastery Showcase: Perform your 70-lesson mastery showcase cleanly.',
         completionCriteria:
           'Complete Lesson 70 mastery performance accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_71',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 71,
+      regionNumber: 18,
+      regionName: 'Elysian Grand Piano Pantheon',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Advanced Sight-Reading',
+      subtitle: 'Key & Meter Scanning · Pattern Reading · Never Stopping Pulse',
+      durationMinutes: 25,
+      xpReward: 2600,
+      isBoss: false,
+      concept: 'Fluent sight-reading reads intervals, chord shapes, and rhythmic patterns one measure ahead while keeping steady pulse',
+      mentorDialogue:
+        'Scan the key signature (F♯ in G Major!) and meter before placing your hands — then keep your eyes moving ahead and never stop the beat!',
+      practiceTarget: 'Sight-read pattern studies in G Major (4/4) and F Major (3/4) with uninterrupted pulse',
+      targetBpm: 72,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Sight-read unfamiliar piano music by grouping notes into harmonic shapes and rhythms without halting on mistakes.',
+        stepByStepExplanation: [
+          'Inspect key signature (G Major 1♯, F Major 1♭), meter (4/4 or 3/4), and tempo first.',
+          'Spot broken chord shapes and stepwise sequences rather than spelling single notes.',
+          'Keep your eyes looking half a measure ahead of your fingers.',
+          'Maintain steady metronome time from beat 1 through the final bar.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs Pattern 1 (G Major 4/4), Pattern 2 (F Major 3/4), and Two-Hand Flow steadily.',
+        practicalExercise:
+          'Practise G Major Broken Triad Scan, F Major 3/4 Waltz Pattern, and Two-Hand Sight-Read Flow.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Stopping and restarting mid-measure to fix a slipped finger.',
+            correction: 'Keep the next downbeat intact and stay connected to the rhythmic flow.',
+          },
+        ],
+        guidedPractice:
+          'Trace F♯4 and B♭4 mentally during the bar before they arrive.',
+        independentPractice:
+          'Sight-read a fresh page daily at a slow tempo without pausing.',
+        shortAssessment:
+          'Perform unseen pattern studies cleanly from start to finish.',
+        completionCriteria:
+          'Complete Lesson 71 sight-reading accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_72',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 72,
+      regionNumber: 18,
+      regionName: 'Elysian Grand Piano Pantheon',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Score Reading and Reduction',
+      subtitle: 'Multi-Staff Interpretation: Reduce 4-Part Score to Clean Two Hands',
+      durationMinutes: 26,
+      xpReward: 2650,
+      isBoss: true,
+      bossTitle: 'Score Architect: Four-Part Reduction & Pattern Sight-Reading',
+      concept: 'Score reduction extracts bass roots and top soprano melody first, then weaves essential inner chord tones cleanly between both hands',
+      mentorDialogue:
+        'Don’t freeze when facing four voices! Anchor Bass and Soprano outer lines first, uncover the harmony, and simplify busy inner notes cleanly!',
+      practiceTarget: 'Isolate Bass + Soprano, simplify inner chords, and play a clean two-hand score reduction',
+      targetBpm: 70,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Reduce a four-part Soprano–Alto–Tenor–Bass progression (C–G/B–Am–F–G7–C) into a balanced two-hand piano accompaniment.',
+        stepByStepExplanation: [
+          'Isolate Bass line and top Soprano melody outer voices first.',
+          'Identify the underlying harmonic progression: I – V6 (G/B) – vi – IV – V7 – I.',
+          'Reduce inner Alto/Tenor harmonies to simple playable chord tones.',
+          'Combine both hands cleanly with singing melody and grounded bass.',
+        ],
+        instrumentDemonstration:
+          'Vibe isolates outer voices, extracts inner harmonies, and performs the complete 2-hand reduction.',
+        practicalExercise:
+          'Complete Step 1 (Outer Voices), Step 2 (Inner Harmonies), and Step 3 (Playable Reduction).',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Trying to play every crowded inner passing note simultaneously.',
+            correction: 'Keep Soprano and Bass intact and omit redundant octave doublings.',
+          },
+        ],
+        guidedPractice:
+          'Notice how clearly V6 (B3 bass) drives motion between C and Am.',
+        independentPractice:
+          'Reduce short choral lines straight onto acoustic piano cleanly.',
+        shortAssessment:
+          'Boss Check: Reduce a four-part score cleanly to two playable piano hands.',
+        completionCriteria:
+          'Complete Lesson 72 score reduction accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_73',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 73,
+      regionNumber: 19,
+      regionName: 'Collaborative Concert Salon',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Transposition',
+      subtitle: 'Roman Numerals (I–IV–V–I) Across C Major, G Major, F Major & D Major',
+      durationMinutes: 26,
+      xpReward: 2700,
+      isBoss: false,
+      concept: 'Hearing Roman numeral harmonic function and scale degrees lets pianists move melodies and chords effortlessly into any key',
+      mentorDialogue:
+        'Stop memorizing isolated letters! Think "3rd of I → Root of IV → 5th of V" and transpose that melody straight into G, F, and D Major!',
+      practiceTarget: 'Transpose a C-major melody and I–IV–V–I progression into three different keys',
+      targetBpm: 74,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Transpose an original C-major melody and I–IV–V–I chord progression accurately into G Major, F Major, and D Major.',
+        stepByStepExplanation: [
+          'Analyze Original (C Major): I (C) → IV (F) → V (G) → I.',
+          'Transpose up a 5th to G Major (F♯): G → C → D → G.',
+          'Transpose up a 4th to F Major (B♭): F → B♭ → C → F.',
+          'Transpose up a 2nd to D Major (F♯, C♯): D → G → A → D.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs the original C-major phrase followed by accurate transpositions in G, F, and D Major.',
+        practicalExercise:
+          'Complete Original C Major and all three transposed keys (G Major, F Major, D Major).',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Forgetting accidentals required in the new key (such as B♭ in F Major or F♯/C♯ in D Major).',
+            correction: 'Say the new key signature’s sharps or flats aloud before touching beat 1.',
+          },
+        ],
+        guidedPractice:
+          'Match scale degree numbers ("3–4–5–3–2–1") across every key variant.',
+        independentPractice:
+          'Adapt key height smoothly to fit a vocalist’s comfortable range.',
+        shortAssessment:
+          'Transpose the melody and chords accurately across three new keys.',
+        completionCriteria:
+          'Complete Lesson 73 transposition accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_74',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 74,
+      regionNumber: 19,
+      regionName: 'Collaborative Concert Salon',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Memorization Techniques',
+      subtitle: 'Aural · Visual · Kinesthetic · Analytical Memory & Multiple Entry Points',
+      durationMinutes: 26,
+      xpReward: 2750,
+      isBoss: false,
+      concept: 'Reliable performance memory integrates aural recall, visual score structure, kinesthetic hand shapes, and harmonic analysis with entry anchors',
+      mentorDialogue:
+        'Never rely on finger autopilot alone! Pair ear, visual form, hand shape, and I–vi–ii–V analysis so you can start seamlessly at any entry point!',
+      practiceTarget: 'Memorize sections hands-separately and restart cleanly from Entry Point A and Entry Point B',
+      targetBpm: 72,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Combine Aural, Visual, Kinesthetic, and Analytical memory across isolated phrase sections and multiple restart anchors.',
+        stepByStepExplanation: [
+          'Isolate Entry Point A (Measures 1–4: I → vi) hands together.',
+          'Jump straight to Entry Point B (Measures 5–8: ii → V7 → I) without starting from measure 1.',
+          'Test Right Hand Aural Recall alone without visual labels.',
+          'Confirm Left Hand Analytical Roots alone (I–vi–ii–V–I).',
+        ],
+        instrumentDemonstration:
+          'Vibe performs Entry Point A, Entry Point B, and hands-separate memory checks.',
+        practicalExercise:
+          'Practise Entry Point A, Entry Point B, RH Aural Recall, and LH Analytical Roots.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Always restarting from measure 1 whenever practicing.',
+            correction: 'Drill jumping directly into Entry Point B calmly from silence.',
+          },
+        ],
+        guidedPractice:
+          'Name the chord function (I, vi, ii, V7) quietly while playing LH roots alone.',
+        independentPractice:
+          'Connect all sections sequentially using at least three memory layers.',
+        shortAssessment:
+          'Memorize and restart accurately from multiple structural entry points.',
+        completionCriteria:
+          'Complete Lesson 74 memorization techniques accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_75',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 75,
+      regionNumber: 19,
+      regionName: 'Collaborative Concert Salon',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Collaborative Accompaniment',
+      subtitle: 'Support Soloist Phrasing · Breath Flexibility · Dynamic Balance',
+      durationMinutes: 26,
+      xpReward: 2800,
+      isBoss: false,
+      concept: 'Great accompaniment cushions the soloist with soft dynamic balance, follows breathing pauses, and catches timing shifts smoothly',
+      mentorDialogue:
+        'Listen deeper than your own hands! Cushion your soloist gently in piano (p), pause for breath cues, and catch any sudden rubato shift gracefully!',
+      practiceTarget: 'Perform soft supportive accompaniment with breath pauses and tempo recovery',
+      targetBpm: 70,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Perform balanced collaborative piano accompaniment following breath phrasing, flexible tempo stability, and recovery cues.',
+        stepByStepExplanation: [
+          'Keep accompaniment balance gentle (p) beneath an imagined vocal or instrumental melody.',
+          'Listen closely at phrase ends for breath space before entering the next downbeat.',
+          'Hold steady pulse while flexing calmly with expressive rubato pauses.',
+          'Recover cleanly onto the next bar’s downbeat if a soloist shifts timing.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs Section 1 soft accompaniment, Section 2 breath recovery, and full run-through.',
+        practicalExercise:
+          'Complete Balanced Chords, Breath Pause Recovery, and Complete Accompaniment Run-Through.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Overpowering a soloist with thick low-register bass octaves.',
+            correction: 'Keep left-hand bass light and voice mid-range chords warmly.',
+          },
+        ],
+        guidedPractice:
+          'Use Soft (p) dynamics and subtle sustain pedal to float cleanly under soloists.',
+        independentPractice:
+          'Practise catching a phrase one bar early or late without breaking poise.',
+        shortAssessment:
+          'Perform a balanced, supportive collaborative accompaniment pass.',
+        completionCriteria:
+          'Complete Lesson 75 collaborative accompaniment accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_76',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 76,
+      regionNumber: 19,
+      regionName: 'Collaborative Concert Salon',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Conducting from the Keyboard',
+      subtitle: 'Clear Left-Hand Pulse · Entrance Cues · Manageable Voicings',
+      durationMinutes: 26,
+      xpReward: 2850,
+      isBoss: true,
+      bossTitle: 'Collaborative Laureate: Transposition, Memory & Ensemble Leading',
+      concept: 'Leading an ensemble from the keyboard relies on unmistakable LH pulse definition, clean entrance preparation, and uncluttered piano parts',
+      mentorDialogue:
+        'Set a crystal-clear preparatory beat in your left hand, mark every ensemble entrance cue on your score, and keep your voicings streamlined!',
+      practiceTarget: 'Establish clear LH beat timing and align piano parts through simulated ensemble cues',
+      targetBpm: 72,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Lead ensemble timing from the acoustic piano using clear beat placement, preparatory cues, and uncluttered two-hand voicings.',
+        stepByStepExplanation: [
+          'Establish an unmistakable preparatory pulse with your left hand.',
+          'Prepare Cue 1 (Ensemble Entry) cleanly on beat 1.',
+          'Keep inner voicings transparent so you can track every section transition.',
+          'Signal Cue 2 (Cadence Hold) and Cue 3 (Final Cutoff) through clear musical timing.',
+        ],
+        instrumentDemonstration:
+          'Vibe demonstrates LH Beat Foundation followed by aligned Ensemble Score Cues.',
+        practicalExercise:
+          'Practise LH Beat Foundation and Ensemble Score Cues with the acoustic metronome.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Overcomplicating RH fills right over a vital ensemble entrance beat.',
+            correction: 'Strip your piano part down to clean shell chords during every cue bar.',
+          },
+        ],
+        guidedPractice:
+          'Count the prep bar decisively before playing Cue 1.',
+        independentPractice:
+          'Track timing steadily from opening prep bar through final cutoff.',
+        shortAssessment:
+          'Boss Check: Lead ensemble timing cleanly through every entrance and cadence cue.',
+        completionCriteria:
+          'Complete Lesson 76 keyboard leading accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_77',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 77,
+      regionNumber: 20,
+      regionName: 'Aurelia Working Musician Crown',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Session and Rehearsal Skills',
+      subtitle: 'Rapid Lead-Sheet Charting: Key · Tempo · Chord Symbols · Form',
+      durationMinutes: 26,
+      xpReward: 2900,
+      isBoss: false,
+      concept: 'Professional rehearsal fluency charts form, key, feel, intro, transitions, and endings rapidly from concise lead-sheet chord symbols',
+      mentorDialogue:
+        'Rehearsal clock is ticking! Scan key (C), tempo (84 BPM), Intro, A/B sections, and Outro on your lead sheet, then lock into the group feel!',
+      practiceTarget: 'Analyze an unfamiliar lead sheet and perform a clean rehearsal pass',
+      targetBpm: 84,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Identify key, tempo, chord symbols, and structure rapidly on a lead sheet and execute a cohesive same-day rehearsal performance.',
+        stepByStepExplanation: [
+          'Check Key (C Major), Tempo (84 BPM), and Form (Intro → A → B → Outro) immediately.',
+          'Note chord symbols without full dense notation: Cmaj7, Am7, Dm7, G7.',
+          'Mark the 4-bar Intro setup and clean Cmaj9 Outro ending clearly.',
+          'Run the complete chart smoothly on acoustic piano with consistent tempo.',
+        ],
+        instrumentDemonstration:
+          'Vibe scans the Quick Lead-Sheet Chart then delivers the Same-Day Rehearsal Take.',
+        practicalExercise:
+          'Complete Quick Lead-Sheet Chart Scan and Same-Day Rehearsal Take.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Starting without verifying intro length, tempo, and final chord ending.',
+            correction: 'Always map Intro and Outro anchors first before counting off.',
+          },
+        ],
+        guidedPractice:
+          'Keep chord symbols crisp and uncluttered across beats 1 through 4.',
+        independentPractice:
+          'Lock cleanly onto the 84 BPM acoustic metronome.',
+        shortAssessment:
+          'Learn and perform an unfamiliar lead sheet accurately in simulated rehearsal.',
+        completionCriteria:
+          'Complete Lesson 77 session & rehearsal skills accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_78',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 78,
+      regionNumber: 20,
+      regionName: 'Aurelia Working Musician Crown',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Performance Anxiety and Preparation',
+      subtitle: 'Breathing Reset · Uninterrupted Run-Through · Slip Recovery & Audio Review',
+      durationMinutes: 28,
+      xpReward: 2950,
+      isBoss: false,
+      concept: 'Practical stage preparation builds confidence through calm pre-performance breathing, simulated uninterrupted takes, and honest recording review',
+      mentorDialogue:
+        'Slow breath in, relax your shoulders, and focus completely on your sound! Record a full uninterrupted run-through and listen back calmly!',
+      practiceTarget: 'Deliver an uninterrupted performance take, practise mid-form slip recovery, and review your recording',
+      targetBpm: 72,
+      passingAccuracy: 89,
+      pedagogy: {
+        learningObjective:
+          'Apply practical performance preparation: pre-play breathing calm, uninterrupted piece run-throughs, anchor recovery, and self-recording review.',
+        stepByStepExplanation: [
+          'Take two slow breaths before sounding the opening Cmaj7 chord.',
+          'Perform the full sequence without pausing if a minor slip occurs.',
+          'Practise jumping cleanly into your mid-form Slip Recovery Anchor (Fmaj7 → G7).',
+          'Use Record Take and play back your recording to review phrasing & timing.',
+        ],
+        instrumentDemonstration:
+          'Vibe demonstrates calm uninterrupted flow followed by clean slip recovery.',
+        practicalExercise:
+          'Practise Uninterrupted Performance Run-Through, Slip Recovery Anchor, and optional Record Take playback.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Stopping abruptly on stage after touching an unintended neighbor key.',
+            correction: 'Keep forward rhythmic motion unbroken and resolve cleanly into the next bar anchor.',
+          },
+        ],
+        guidedPractice:
+          'Use Soft (p) opening balance to settle nerves immediately.',
+        independentPractice:
+          'Perform once straight through as if an audience is listening quietly.',
+        shortAssessment:
+          'Complete an uninterrupted run-through and self-review take.',
+        completionCriteria:
+          'Complete Lesson 78 performance preparation accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_79',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 79,
+      regionNumber: 20,
+      regionName: 'Aurelia Working Musician Crown',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Recital and Concert Preparation',
+      subtitle: 'Stage-by-Stage Timeline (3 Months → Concert Week) & Full Programme Run',
+      durationMinutes: 28,
+      xpReward: 3000,
+      isBoss: false,
+      concept: 'Concert poise grows backwards from performance day across repertoire selection, memorization, full run-throughs, consolidation, and rest',
+      mentorDialogue:
+        'Great recitals aren’t rushed! Sequence your opening etude, contrast ballad, and closing showcase across the 3-month preparation timeline!',
+      practiceTarget: 'Sequence your concert programme and perform a full uninterrupted recital run-through with recording review',
+      targetBpm: 74,
+      passingAccuracy: 89,
+      pedagogy: {
+        learningObjective:
+          'Structure multi-stage recital preparation from repertoire selection through full programme run-throughs and audio self-review.',
+        stepByStepExplanation: [
+          'Plan backwards: 3 months (notes), 2 months (memory & tempo), 1 month (full run-throughs), 2 weeks (lock), Final week (mental rehearsal & rest).',
+          'Rehearse Piece 1 (Opening Harmonic Etude) calmly.',
+          'Contrast smoothly with Piece 2 (Expressive Solo Ballad with pedal & rubato).',
+          'Complete the Full Programme Run-Through straight through and review your recording.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs Piece 1, Piece 2, and the cohesive Full Programme Run-Through.',
+        practicalExercise:
+          'Practise Piece 1, Piece 2, and the Full Programme Run-Through with Record Take review.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Practicing each piece only in isolation without rehearsing transitions.',
+            correction: 'Run Pieces I, II, and III consecutively while pacing breath and energy.',
+          },
+        ],
+        guidedPractice:
+          'Verify clean pedal resets between contrasting programme styles.',
+        independentPractice:
+          'Complete three full programme run-throughs ahead of recital day.',
+        shortAssessment:
+          'Execute a full sequential concert programme run-through cleanly.',
+        completionCriteria:
+          'Complete Lesson 79 recital preparation accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_80',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 80,
+      regionNumber: 20,
+      regionName: 'Aurelia Working Musician Crown',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'The Working Musician',
+      subtitle: '80-Lesson Final Milestone · Recording Archive, Healthy Habits & Six-Month Plan',
+      durationMinutes: 30,
+      xpReward: 3500,
+      isBoss: true,
+      isFinalPerformance: true,
+      bossTitle: 'Aurelia Grand Finale: 80-Lesson Acoustic Piano Milestone',
+      concept: 'Sustaining lifelong musicianship balances varied repertoire, collaboration, teaching fundamentals, healthy hand/hearing care, and clear goals',
+      mentorDialogue:
+        'Congratulations on reaching Lesson 80! Review your 80-lesson growth, set your six-month musical roadmap, and perform your final acoustic showcase!',
+      practiceTarget: 'Review your progress, set ongoing six-month goals, record if desired, and deliver your final capstone',
+      targetBpm: 78,
+      passingAccuracy: 90,
+      pedagogy: {
+        learningObjective:
+          'Consolidate all 80 acoustic piano lessons through a final showcase, healthy practice habits, six-month skill goals, and recording review.',
+        stepByStepExplanation: [
+          'Review your completed Piano Kingdom progress and select ongoing skill goals for the next six months.',
+          'Protect hands and hearing with relaxed posture and sensible practice breaks.',
+          'Perform Part I (80-Lesson Capstone) and Part II (Collaborative Polish).',
+          'Close with Part III (Personal Acoustic Statement) and optional recording self-review.',
+        ],
+        instrumentDemonstration:
+          'Vibe celebrates your 80-lesson dedication and performs the final acoustic showcase.',
+        practicalExercise:
+          'Complete Part I (Capstone), Part II (Accompaniment Polish), and Part III (Personal Acoustic Statement).',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Playing marathon tense practice sessions without breaks or self-listening.',
+            correction: 'Keep sessions focused, protect hands and ears, and record regularly.',
+          },
+        ],
+        guidedPractice:
+          'Pick two six-month growth pillars (e.g., Sight-Reading & Accompaniment) right below.',
+        independentPractice:
+          'Perform with relaxed breathing, expressive touch, and lifelong curiosity.',
+        shortAssessment:
+          '80-Lesson Final Milestone: Deliver your acoustic piano finale cleanly.',
+        completionCriteria:
+          'Complete Lesson 80 finale accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -3955,51 +4494,63 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
     // Region 9 · Royal Concert Conservatory (Act III)
     33: { x: 455, y: 520, landmarkNear: 'conservatoryColonnade' },
     34: { x: 350, y: 420 },
-    35: { x: 225, y: 350 },
-    36: { x: 300, y: 310, isBoss: true, landmarkNear: 'conservatoryColonnade' },
+    35: { x: 225, y: 360 },
+    36: { x: 300, y: 330, isBoss: true, landmarkNear: 'conservatoryColonnade' },
     // Region 10 · Grand Recital Hall (Act III)
-    37: { x: 410, y: 295 },
-    38: { x: 450, y: 285 },
-    39: { x: 340, y: 275 },
-    40: { x: 230, y: 265, isBoss: true, landmarkNear: 'royalConcertHall' },
+    37: { x: 410, y: 315 },
+    38: { x: 450, y: 305 },
+    39: { x: 340, y: 295 },
+    40: { x: 230, y: 285, isBoss: true, landmarkNear: 'royalConcertHall' },
     // Region 11 · Harmonic Sky Spire (Act III)
-    41: { x: 190, y: 255 },
-    42: { x: 280, y: 245 },
-    43: { x: 400, y: 235 },
-    44: { x: 455, y: 225, isBoss: true },
+    41: { x: 190, y: 275 },
+    42: { x: 280, y: 265 },
+    43: { x: 400, y: 255 },
+    44: { x: 455, y: 245, isBoss: true },
     // Region 12 · Gospel & Jazz Pavilion (Act III)
-    45: { x: 375, y: 215 },
-    46: { x: 250, y: 205 },
-    47: { x: 195, y: 195 },
-    48: { x: 285, y: 185, isBoss: true },
+    45: { x: 375, y: 235 },
+    46: { x: 250, y: 225 },
+    47: { x: 195, y: 215 },
+    48: { x: 285, y: 205, isBoss: true },
     // Region 13 · Celestial Soloist Crown (Act III)
-    49: { x: 390, y: 175 },
-    50: { x: 450, y: 166, isBoss: true },
-    51: { x: 380, y: 158 },
-    52: { x: 260, y: 150, isBoss: true },
+    49: { x: 390, y: 195 },
+    50: { x: 450, y: 186, isBoss: true },
+    51: { x: 380, y: 178 },
+    52: { x: 260, y: 170, isBoss: true },
     // Region 14 · Jazz Mastery Sanctuary (Act III)
-    53: { x: 190, y: 142 },
-    54: { x: 265, y: 134 },
-    55: { x: 390, y: 126 },
-    56: { x: 455, y: 118, isBoss: true },
+    53: { x: 190, y: 162 },
+    54: { x: 265, y: 154 },
+    55: { x: 390, y: 146 },
+    56: { x: 455, y: 138, isBoss: true },
     // Region 15 · Pinnacle Concert Summit (Act III)
-    57: { x: 375, y: 110 },
-    58: { x: 250, y: 102 },
-    59: { x: 210, y: 95 },
-    60: { x: 320, y: 88, isBoss: true },
+    57: { x: 375, y: 130 },
+    58: { x: 250, y: 122 },
+    59: { x: 210, y: 115 },
+    60: { x: 320, y: 108, isBoss: true },
     // Region 16 · Prism Harmony Observatory (Act III)
-    61: { x: 425, y: 82 },
-    62: { x: 450, y: 76 },
-    63: { x: 335, y: 71 },
-    64: { x: 220, y: 66, isBoss: true },
+    61: { x: 425, y: 102 },
+    62: { x: 450, y: 96 },
+    63: { x: 335, y: 91 },
+    64: { x: 220, y: 86, isBoss: true },
     // Region 17 · Master Improviser Amphitheatre (Act III)
-    65: { x: 195, y: 62 },
-    66: { x: 285, y: 58 },
-    67: { x: 405, y: 55 },
-    68: { x: 450, y: 53, isBoss: true },
+    65: { x: 195, y: 82 },
+    66: { x: 285, y: 78 },
+    67: { x: 405, y: 74 },
+    68: { x: 450, y: 71, isBoss: true },
     // Region 18 · Elysian Grand Piano Pantheon (Act III)
-    69: { x: 370, y: 51 },
-    70: { x: 315, y: 50, isBoss: true, landmarkNear: 'royalConcertHall' },
+    69: { x: 370, y: 68 },
+    70: { x: 255, y: 65, isBoss: true },
+    71: { x: 205, y: 62 },
+    72: { x: 295, y: 59, isBoss: true },
+    // Region 19 · Collaborative Concert Salon (Act III)
+    73: { x: 405, y: 57 },
+    74: { x: 450, y: 55 },
+    75: { x: 345, y: 53 },
+    76: { x: 235, y: 52, isBoss: true },
+    // Region 20 · Aurelia Working Musician Crown (Act III)
+    77: { x: 195, y: 51 },
+    78: { x: 270, y: 50 },
+    79: { x: 375, y: 50 },
+    80: { x: 320, y: 50, isBoss: true, landmarkNear: 'royalConcertHall' },
   },
   nodeStyle: {
     shape: 'piano_key',

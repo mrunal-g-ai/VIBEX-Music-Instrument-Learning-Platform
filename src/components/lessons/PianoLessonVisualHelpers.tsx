@@ -6,14 +6,16 @@
  * Zero electronic keyboard presets, zero quizzes, zero decorative clutter.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { PianoBeginnerLesson } from '../../data/pianoBeginnerLessons';
+import { UnifiedKingdomProgressService } from '../../services/unifiedKingdomProgressService';
 
 interface PianoLessonVisualHelpersProps {
   lesson: PianoBeginnerLesson;
   activePitch: string | null;
   activeBeat: number;
   activeHand: 'RH' | 'LH' | 'BOTH';
+  practicalDone?: boolean;
 }
 
 const STAFF_NOTES: Array<{ pitch: string; label: string; cy: number; hasLedger?: boolean }> = [
@@ -29,7 +31,12 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
   activePitch,
   activeBeat,
   activeHand,
+  practicalDone,
 }) => {
+  const [sixMonthGoals, setSixMonthGoals] = useState<string[]>([
+    'Sight-Reading',
+    'Accompaniment',
+  ]);
   if (lesson.visualFocus === 'black_key_groups') {
     return (
       <div
@@ -1137,6 +1144,213 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
         <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/65 text-[#FEF08A]">
           Mastery Showcase: Reharmonization · Pedal Point · Polychords · Two-Hand Motif &amp; Identity
         </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'advanced_sight_reading') {
+    return (
+      <div
+        data-testid="piano-visual-sight-reading"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Key: G Major (1♯ F♯) · Meters: 4/4 &amp; 3/4
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Scan Patterns Ahead · Never Stop Pulse
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'score_reduction') {
+    return (
+      <div
+        data-testid="piano-visual-score-reduction"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#594EAD]/70 border border-[#A48BFF]/60 text-white">
+          4-Part Score (S · A · T · B)
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          C – G/B – Am – F – G7 – C → 2-Hand Piano
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'transposition') {
+    return (
+      <div
+        data-testid="piano-visual-transposition"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Functions: I → IV → V → I
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Keys: C Major · G Major · F Major · D Major
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'memorization_techniques') {
+    return (
+      <div
+        data-testid="piano-visual-memorization"
+        className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-black"
+      >
+        {['Aural (Ear)', 'Visual (Score)', 'Kinesthetic (Shapes)', 'Analytical (I–vi–ii–V)'].map(
+          (layer) => (
+            <span
+              key={layer}
+              className="px-2.5 py-0.5 rounded-full bg-[#1A1044]/85 border border-[#A48BFF]/45 text-purple-100"
+            >
+              {layer}
+            </span>
+          )
+        )}
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'collaborative_accompaniment') {
+    return (
+      <div
+        data-testid="piano-visual-accompaniment"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#78C681]/55 text-[#BBF7D0]">
+          Support Soloist · Follow Breath Phrasing · Keep Volume Below Melody · Catch Timing Smoothly
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'conducting_keyboard') {
+    return (
+      <div
+        data-testid="piano-visual-conducting"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          Prep Beat → Cue 1 Entry → Cue 2 Cadence → Cue 3 Cutoff
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Clear LH Pulse
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'session_rehearsal') {
+    return (
+      <div
+        data-testid="piano-visual-session"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#1A1044]/85 border border-[#A48BFF]/50 text-purple-100">
+          Lead Sheet: Key C · 84 BPM · Intro → A (Cmaj7–Am7) → B (Dm7–G7) → Outro
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'performance_preparation') {
+    return (
+      <div
+        data-testid="piano-visual-stage-prep"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#C4B5FD]/45 text-purple-100">
+          Slow Breath Reset · Uninterrupted Run-Through · Mid-Form Slip Recovery · Audio Self-Review
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'recital_preparation') {
+    return (
+      <div
+        data-testid="piano-visual-recital"
+        className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-black"
+      >
+        {[
+          '3 Months: Repertoire & Notes',
+          '2 Months: Memory & Tempo',
+          '1 Month: Full Run-Throughs',
+          '2 Weeks: Consolidate',
+          'Final Week: Mental Rehearsal & Rest',
+        ].map((step) => (
+          <span
+            key={step}
+            className="px-2 py-0.5 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/45 text-[#FEF08A]"
+          >
+            {step}
+          </span>
+        ))}
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'working_musician') {
+    const pianoStats = UnifiedKingdomProgressService.getInstance().getInstrumentStats('keyboard');
+    const goalOptions = [
+      'Sight-Reading',
+      'Accompaniment',
+      'Repertoire & Memory',
+      'Improvisation',
+      'Original Arranging',
+    ];
+    const toggleGoal = (goal: string) => {
+      setSixMonthGoals((prev) =>
+        prev.includes(goal) ? prev.filter((g) => g !== goal) : [...prev, goal]
+      );
+    };
+
+    return (
+      <div
+        data-testid="piano-visual-working-musician"
+        className="flex flex-col items-center gap-2 text-[11px] font-black"
+      >
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
+          <span
+            data-testid="piano-80-progress-summary"
+            className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/65 text-[#FEF08A]"
+          >
+            Journey Progress: {pianoStats.completedCount} / 80 Completed · {pianoStats.totalStars} ★
+          </span>
+          {practicalDone && (
+            <span
+              data-testid="piano-80-completion-milestone"
+              className="px-3 py-1 rounded-full bg-[#78C681]/25 border border-[#78C681]/70 text-[#BBF7D0]"
+            >
+              🎉 80-Lesson Acoustic Piano Milestone Reached!
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-1">
+          <span className="text-[10px] text-purple-200 mr-1">6-Month Focus:</span>
+          {goalOptions.map((goal) => {
+            const active = sixMonthGoals.includes(goal);
+            return (
+              <button
+                key={goal}
+                type="button"
+                onClick={() => toggleGoal(goal)}
+                className={`px-2 py-0.5 rounded-full text-[10px] font-black border cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-[#78C681]/30 border-[#78C681] text-[#BBF7D0]'
+                    : 'bg-white/10 border-white/20 text-purple-200 hover:bg-white/20'
+                }`}
+              >
+                {active ? `✓ ${goal}` : goal}
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   }
