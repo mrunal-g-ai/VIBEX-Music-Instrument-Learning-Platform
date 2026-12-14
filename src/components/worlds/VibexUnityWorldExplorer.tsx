@@ -300,8 +300,12 @@ interface SculptedLessonPlatformProps {
 const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo(
   ({ node, isCurrentActive, isSelected, isShaking, onSelect }) => {
     const isPiano = node.lesson.instrument === 'keyboard';
+    const isBansuriCreativeMastery =
+      node.lesson.instrument === 'bansuri' && node.lessonNumber >= 71;
+    const isLesson80Finale =
+      node.lesson.instrument === 'bansuri' && node.lessonNumber === 80;
     const isBansuriProfessional =
-      node.lesson.instrument === 'bansuri' && node.lessonNumber >= 61;
+      node.lesson.instrument === 'bansuri' && node.lessonNumber >= 61 && node.lessonNumber <= 70;
     const isLesson70Palace =
       node.lesson.instrument === 'bansuri' && node.lessonNumber === 70;
     const isBansuriSpecialised =
@@ -417,6 +421,19 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
             ? '0 0 42px rgba(253,224,71,0.95), 0 0 26px rgba(244,96,123,0.8), 0 14px 30px rgba(20,8,48,0.78), inset 0 2px 7px rgba(255,255,255,0.92)'
             : '0 0 30px rgba(246,215,129,0.58), 0 0 18px rgba(244,96,123,0.55), 0 10px 24px rgba(20,8,48,0.68), inset 0 2px 5px rgba(255,255,255,0.78)',
         }
+      : isBansuriCreativeMastery
+      ? {
+          background: isLesson80Finale
+            ? 'linear-gradient(155deg, #FEF08A 0%, #2DD4BF 26%, #F4607B 56%, #7C3AED 82%, #2E1065 100%)'
+            : 'linear-gradient(155deg, #3B0764 0%, #7C3AED 36%, #2DD4BF 70%, #F4607B 100%)',
+          borderTop: '3px solid #FEF08A',
+          borderLeft: '2.5px solid #99F6E4',
+          borderRight: '2.5px solid #FDA4AF',
+          borderBottom: isLesson80Finale ? '10px solid #B45309' : '8px solid #3B0764',
+          boxShadow: isLesson80Finale
+            ? '0 0 48px rgba(253,224,71,0.98), 0 0 28px rgba(45,212,191,0.82), 0 14px 32px rgba(20,8,48,0.82), inset 0 2px 7px rgba(255,255,255,0.94)'
+            : '0 0 32px rgba(45,212,191,0.55), 0 0 20px rgba(244,96,123,0.55), 0 10px 24px rgba(20,8,48,0.68), inset 0 2px 5px rgba(255,255,255,0.8)',
+        }
       : {
           background: 'linear-gradient(160deg, #C8BCEF 0%, #A99BD6 44%, #7A6BB6 100%)',
           borderTop: '2.5px solid rgba(238, 232, 255, 0.9)',
@@ -454,11 +471,13 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           <div
             data-map-empty-node="true"
             className={`relative rounded-[50%] flex items-center justify-center transition-transform duration-200 ${
-              isLesson70Palace
-                ? 'w-[76px] h-[68px] sm:w-[82px] sm:h-[74px]'
+              isLesson80Finale
+                ? 'w-[78px] h-[70px] sm:w-[86px] sm:h-[76px]'
+                : isLesson70Palace
+                ? 'w-[74px] h-[66px] sm:w-[80px] sm:h-[72px]'
                 : isLesson60Crown
                 ? 'w-[72px] h-[64px] sm:w-[76px] sm:h-[68px]'
-                : isBansuriProfessional || isBansuriSpecialised || isBansuriMastery
+                : isBansuriCreativeMastery || isBansuriProfessional || isBansuriSpecialised || isBansuriMastery
                 ? 'w-[66px] h-[58px] sm:w-[70px] sm:h-[62px]'
                 : isBansuriAdvanced
                 ? 'w-[62px] h-[54px] sm:w-[66px] sm:h-[58px]'
@@ -523,6 +542,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const [previewNode, setPreviewNode] = useState<ResolvedMapLessonNode | null>(null);
   const [activeLessonNode, setActiveLessonNode] = useState<ResolvedMapLessonNode | null>(null);
   const [showProfessionalAchievementModal, setShowProfessionalAchievementModal] = useState(false);
+  const [showIndependentMusicianModal, setShowIndependentMusicianModal] = useState(false);
   const [statusToast, setStatusToast] = useState<string | null>(null);
   const [shakingLessonId, setShakingLessonId] = useState<string | null>(null);
   const [zoom, setZoom] = useState<number>(1.0);
@@ -640,9 +660,9 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const roadSummitFadeStartY = Math.max(0, layout.summitPoint.y - 8);
   const roadSummitFadeEndY = Math.min(layout.topHeadroom - 18, layout.summitPoint.y + 84);
 
-  // Node windowing when totalLessons > 80 for smooth 60fps 100+ lesson scalability
+  // Node windowing when totalLessons > 84 for smooth 60fps 100+ lesson scalability
   const renderedLessonNodes = useMemo(() => {
-    if (sortedLessonNodes.length <= 80) {
+    if (sortedLessonNodes.length <= 84) {
       return sortedLessonNodes;
     }
     const overscan = 900;
@@ -865,6 +885,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     setPreviewNode(null);
     setActiveLessonNode(null);
     setShowProfessionalAchievementModal(false);
+    setShowIndependentMusicianModal(false);
   }, [activeInstrument]);
 
   const handleOpenLesson = useCallback(
@@ -914,6 +935,9 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     window.dispatchEvent(new Event('vibex:progress-updated'));
     if (activeInstrument === 'bansuri' && lessonId === 'bb_70') {
       setShowProfessionalAchievementModal(true);
+    }
+    if (activeInstrument === 'bansuri' && lessonId === 'bb_80') {
+      setShowIndependentMusicianModal(true);
     }
     showToast(
       `Lesson Completed! +${result.stars} ★${
@@ -1237,6 +1261,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   const n60 = sortedLessonNodes.find((n) => n.lessonNumber === 60);
                   const n61 = sortedLessonNodes.find((n) => n.lessonNumber === 61);
                   const n70 = sortedLessonNodes.find((n) => n.lessonNumber === 70);
+                  const n71 = sortedLessonNodes.find((n) => n.lessonNumber === 71);
+                  const n80 = sortedLessonNodes.find((n) => n.lessonNumber === 80);
                   const interTopPct =
                     n20 && n21 ? ((n20.y + n21.y) / 2 / layout.totalHeight) * 100 : null;
                   const advTopPct =
@@ -1247,11 +1273,16 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                     n50 && n51 ? ((n50.y + n51.y) / 2 / layout.totalHeight) * 100 : null;
                   const profTopPct =
                     n60 && n61 ? ((n60.y + n61.y) / 2 / layout.totalHeight) * 100 : null;
+                  const creativeTopPct =
+                    n70 && n71 ? ((n70.y + n71.y) / 2 / layout.totalHeight) * 100 : null;
                   const palaceTopPct = n70
-                    ? (Math.max(70, n70.y - 68) / layout.totalHeight) * 100
+                    ? (Math.max(70, n70.y - 44) / layout.totalHeight) * 100
                     : null;
-                  const summitCrownPct = n70
-                    ? (Math.max(46, n70.y - 165) / layout.totalHeight) * 100
+                  const independentStagePct = n80
+                    ? (Math.max(66, n80.y - 68) / layout.totalHeight) * 100
+                    : null;
+                  const summitCrownPct = n80
+                    ? (Math.max(42, n80.y - 168) / layout.totalHeight) * 100
                     : null;
                   const bansuriStats = progressService.current.getInstrumentStats('bansuri');
                   const completedCount = sortedLessonNodes.filter((n) => n.status === 'completed').length;
@@ -1262,9 +1293,12 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                     sortedLessonNodes.slice(0, 60).length >= 60 &&
                     sortedLessonNodes.slice(0, 60).every((n) => n.status === 'completed');
                   const all70Complete =
-                    sortedLessonNodes.length >= 70 &&
+                    sortedLessonNodes.slice(0, 70).length >= 70 &&
+                    sortedLessonNodes.slice(0, 70).every((n) => n.status === 'completed');
+                  const all80Complete =
+                    sortedLessonNodes.length >= 80 &&
                     sortedLessonNodes.every((n) => n.status === 'completed');
-                  const lesson70Completed = n70?.status === 'completed';
+                  const lesson80Completed = n80?.status === 'completed';
                   return (
                     <>
                       {interTopPct !== null && (
@@ -1397,6 +1431,39 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                           <p className="text-[10px] sm:text-[11px] font-bold text-purple-50 mt-0.5 drop-shadow">
                             ♪ Master Rare Ragas, Advanced Techniques, Performance and Teaching ♫
                           </p>
+                          {all70Complete && (
+                            <div
+                              data-testid="bansuri-professional-artist-achievement"
+                              className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#78C681] border border-white text-white text-[11px] font-black shadow-lg animate-pulse"
+                            >
+                              <span>🏆</span>
+                              <span>
+                                VIBEX – PROFESSIONAL BANSURI ARTIST · 70/70 Complete · {bansuriStats.totalXp} XP
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      {creativeTopPct !== null && (
+                        <div
+                          data-testid="bansuri-creative-mastery-banner"
+                          style={{
+                            top: `${creativeTopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(46,16,101,0.98) 0%, rgba(124,58,237,0.95) 32%, rgba(45,212,191,0.92) 68%, rgba(244,96,123,0.95) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[20] w-[94%] max-w-[480px] px-5 py-4 rounded-3xl border-2 border-[#FEF08A] text-center shadow-[0_0_52px_rgba(45,212,191,0.72),0_0_32px_rgba(246,215,129,0.75),0_18px_42px_rgba(18,6,44,0.82)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>🪷</span>
+                            <span>PROFESSIONAL ARTIST & CREATIVE MASTERY – Lessons 71–80</span>
+                            <span>🎙️</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-white mt-0.5 drop-shadow">
+                            ♪ Compose, Improvise, Record, Perform and Teach ♫
+                          </p>
                         </div>
                       )}
                       {palaceTopPct !== null && n70 && (
@@ -1407,51 +1474,78 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                             top: `${palaceTopPct}%`,
                             left: `${n70.xPct}%`,
                             transform: 'translate(-50%, -50%)',
-                            background:
-                              'radial-gradient(circle at 50% 45%, rgba(246,215,129,0.28) 0%, rgba(124,58,237,0.34) 48%, rgba(46,16,101,0) 76%)',
                           }}
-                          className="pointer-events-none absolute z-[12] w-[260px] sm:w-[320px] h-[140px] flex flex-col items-center justify-start pt-2 select-none"
+                          className="pointer-events-none absolute z-[12] px-3 py-1 rounded-full bg-[#2E1065]/88 border border-[#F6D781]/75 shadow-[0_0_18px_rgba(246,215,129,0.5)] select-none"
                         >
-                          <div className="flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#2E1065]/90 border border-[#F6D781]/80 shadow-[0_0_24px_rgba(246,215,129,0.6)]">
+                          <span className="text-[10px] font-black tracking-wide text-[#FEF08A]">
+                            🏛️ ROYAL CONCERT PALACE
+                          </span>
+                        </div>
+                      )}
+                      {independentStagePct !== null && n80 && (
+                        <div
+                          data-testid="bansuri-independent-stage"
+                          aria-hidden="true"
+                          style={{
+                            top: `${independentStagePct}%`,
+                            left: `${n80.xPct}%`,
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'radial-gradient(circle at 50% 45%, rgba(253,224,71,0.34) 0%, rgba(45,212,191,0.28) 46%, rgba(46,16,101,0) 76%)',
+                          }}
+                          className="pointer-events-none absolute z-[12] w-[280px] sm:w-[340px] h-[145px] flex flex-col items-center justify-start pt-1.5 select-none"
+                        >
+                          <div className="flex items-center gap-2 px-4 py-1 rounded-full bg-[#2E1065]/92 border-2 border-[#FEF08A]/85 shadow-[0_0_28px_rgba(253,224,71,0.75)]">
                             <span className="text-sm">🪷</span>
                             <span className="text-[10px] sm:text-[11px] font-black tracking-wide text-[#FEF08A]">
-                              ROYAL CONCERT PALACE
+                              GRAND INDEPENDENT STAGE
                             </span>
-                            <span className="text-sm">🏛️</span>
+                            <span className="text-sm">👑</span>
                           </div>
-                          <div className="mt-1 flex items-center gap-3 text-xs text-purple-100/90">
-                            <span>🌊 Lotus Cascades</span>
+                          <div className="mt-1 flex items-center gap-2.5 text-xs text-teal-100/95">
+                            <span>♪ Compose</span>
                             <span>•</span>
-                            <span>🪈 Stage 70 Summit</span>
+                            <span>🎙️ Record</span>
+                            <span>•</span>
+                            <span>♫ Perform</span>
                           </div>
                         </div>
                       )}
-                      {(all70Complete || lesson70Completed) && summitCrownPct !== null && (
+                      {(all80Complete || lesson80Completed) && summitCrownPct !== null && (
                         <div
-                          data-testid="bansuri-professional-artist-achievement"
+                          data-testid="bansuri-independent-musician-achievement"
                           style={{
                             top: `${summitCrownPct}%`,
                             left: '50%',
                             transform: 'translate(-50%, -50%)',
                             background:
-                              'linear-gradient(135deg, rgba(46,16,101,0.97) 0%, rgba(124,58,237,0.95) 40%, rgba(244,96,123,0.92) 72%, rgba(246,215,129,0.98) 100%)',
+                              'linear-gradient(135deg, rgba(46,16,101,0.98) 0%, rgba(124,58,237,0.95) 35%, rgba(45,212,191,0.9) 68%, rgba(246,215,129,0.98) 100%)',
                           }}
-                          className="pointer-events-auto absolute z-[27] w-[94%] max-w-[490px] px-4 py-3 rounded-3xl border-2 border-[#FEF08A] text-center shadow-[0_0_52px_rgba(246,215,129,0.95)]"
+                          className="pointer-events-auto absolute z-[27] w-[95%] max-w-[520px] px-4 py-3 rounded-3xl border-2 border-[#FEF08A] text-center shadow-[0_0_56px_rgba(246,215,129,0.95)]"
                         >
                           <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-black text-[#FEF08A] drop-shadow animate-pulse">
                             <span>🏆</span>
-                            <span>VIBEX – PROFESSIONAL BANSURI ARTIST</span>
+                            <span>VIBEX – INDEPENDENT MUSICIAN</span>
                             <span>👑</span>
                           </div>
                           <p className="text-[11px] font-extrabold text-white mt-0.5">
-                            {completedCount}/70 Lessons Completed · {bansuriStats.totalXp} Total XP
+                            {completedCount}/80 Lessons Completed · {bansuriStats.totalXp} Total XP
                           </p>
-                          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold">
-                            <span className="px-2 py-0.5 rounded-full bg-[#78C681]/90 text-white border border-white/60">
-                              ✓ Professional Performance Achievement
+                          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-[#2DD4BF] text-[#0B2F2B]">
+                              ✓ Original Composition
                             </span>
-                            <span className="px-2 py-0.5 rounded-full bg-[#F6D781] text-[#2E1065] border border-white/70">
-                              ✓ Teaching Methodology Achievement
+                            <span className="px-2 py-0.5 rounded-full bg-[#F4607B] text-white">
+                              ✓ Studio Recording
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-[#78C681] text-white">
+                              ✓ Ensemble Performance
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-[#A855F7] text-white">
+                              ✓ Teaching Practicum
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-[#F6D781] text-[#2E1065]">
+                              ✓ Final Recital
                             </span>
                           </div>
                           <div className="mt-2 flex flex-wrap items-center justify-center gap-1">
@@ -1462,6 +1556,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                               { label: '41–50 Mastery', num: 41 },
                               { label: '51–60 Spec.', num: 51 },
                               { label: '61–70 Prof.', num: 61 },
+                              { label: '71–80 Artist', num: 71 },
                             ].map((st) => (
                               <button
                                 key={st.num}
@@ -1901,6 +1996,107 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                 className="mt-4 w-full py-2.5 rounded-2xl bg-[#F6D781] hover:bg-[#FEF08A] text-[#2E1065] font-black text-xs sm:text-sm shadow-lg cursor-pointer"
               >
                 Continue Exploring Bansuri Bay
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ═══════════════════════════════════════════════════════════════
+          VIBEX – INDEPENDENT MUSICIAN GOLDEN COMPLETION CELEBRATION (80/80)
+         ═══════════════════════════════════════════════════════════════ */}
+      {showIndependentMusicianModal && activeInstrument === 'bansuri' && (() => {
+        const stats = progressService.current.getInstrumentStats('bansuri');
+        const completedTotal = sortedLessonNodes.filter((n) => n.status === 'completed').length;
+        return (
+          <div
+            data-testid="bansuri-independent-musician-modal"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#160834]/85 backdrop-blur-md animate-in fade-in duration-300"
+            onClick={() => setShowIndependentMusicianModal(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="VIBEX – INDEPENDENT MUSICIAN"
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-xl rounded-[30px] p-5 sm:p-7 text-center border-2 border-[#FEF08A] shadow-[0_0_72px_rgba(246,215,129,0.95),0_20px_54px_rgba(18,6,44,0.88)] max-h-[92dvh] overflow-y-auto"
+              style={{
+                background:
+                  'linear-gradient(155deg, #2E1065 0%, #594EAD 38%, #2DD4BF 70%, #F6D781 100%)',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setShowIndependentMusicianModal(false)}
+                aria-label="Close celebration"
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <div className="mx-auto mb-3 w-16 h-16 rounded-full bg-[#F6D781] text-[#2E1065] flex items-center justify-center text-3xl shadow-[0_0_36px_rgba(253,224,71,0.98)] animate-bounce">
+                👑
+              </div>
+              <h2 className="text-lg sm:text-xl font-black text-[#FEF08A] tracking-wide drop-shadow">
+                VIBEX – INDEPENDENT MUSICIAN
+              </h2>
+              <p className="text-xs sm:text-sm font-bold text-white mt-1">
+                {completedTotal}/80 Lessons Completed · {stats.totalXp} Total XP Earned
+              </p>
+
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-left text-xs">
+                <div className="rounded-2xl bg-[#1E104E]/75 border border-[#2DD4BF]/60 p-2.5 text-white font-bold">
+                  🎼 Original Composition Achievement
+                </div>
+                <div className="rounded-2xl bg-[#1E104E]/75 border border-[#F4607B]/60 p-2.5 text-white font-bold">
+                  🎙️ Recording Achievement
+                </div>
+                <div className="rounded-2xl bg-[#1E104E]/75 border border-[#78C681]/60 p-2.5 text-white font-bold">
+                  🥁 Ensemble Performance Achievement
+                </div>
+                <div className="rounded-2xl bg-[#1E104E]/75 border border-[#A855F7]/60 p-2.5 text-white font-bold">
+                  🎓 Teaching Practicum Achievement
+                </div>
+                <div className="sm:col-span-2 rounded-2xl bg-[#1E104E]/80 border border-[#FEF08A]/80 p-2.5 text-[#FEF08A] font-black text-center">
+                  🏆 Final Recital Achievement — 7-Stage Bansuri Bay Laureate
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-2xl bg-[#1E104E]/75 border border-white/20 p-3">
+                <div className="text-[11px] font-black text-purple-100 mb-2">
+                  Complete 7-Stage Journey Overview (Revisit Any Stage)
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  {[
+                    { label: '1–20 Beginner', num: 1 },
+                    { label: '21–30 Interm.', num: 21 },
+                    { label: '31–40 Adv.', num: 31 },
+                    { label: '41–50 Mastery', num: 41 },
+                    { label: '51–60 Spec.', num: 51 },
+                    { label: '61–70 Prof.', num: 61 },
+                    { label: '71–80 Artist', num: 71 },
+                  ].map((st) => (
+                    <button
+                      key={st.num}
+                      type="button"
+                      onClick={() => {
+                        setShowIndependentMusicianModal(false);
+                        const target = sortedLessonNodes.find((n) => n.lessonNumber === st.num);
+                        if (target) handleOpenLesson(target);
+                      }}
+                      className="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold border border-white/25 cursor-pointer"
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowIndependentMusicianModal(false)}
+                className="mt-4 w-full py-2.5 rounded-2xl bg-[#F6D781] hover:bg-[#FEF08A] text-[#2E1065] font-black text-xs sm:text-sm shadow-lg cursor-pointer"
+              >
+                Celebrate & Continue Exploring
               </button>
             </div>
           </div>

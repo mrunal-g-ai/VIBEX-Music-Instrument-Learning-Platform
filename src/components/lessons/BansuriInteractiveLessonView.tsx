@@ -11,7 +11,7 @@
  * - Listen / Replay demo, Start Practice (live YIN audio pitch detection), optional Check Posture camera
  */
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, Mic, MicOff, Play, Volume2 } from 'lucide-react';
 import {
   ALL_BANSURI_LESSONS,
@@ -21,6 +21,7 @@ import {
 } from '../../data/bansuriBeginnerLessons';
 import { VibexAudioEngine } from '../../services/audioEngine';
 import { AdventureLessonShell } from './AdventureLessonShell';
+import { BansuriCreativeMasteryStudios } from './BansuriCreativeMasteryStudios';
 
 const vibexAudio = VibexAudioEngine.getInstance();
 
@@ -94,6 +95,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   const [tanpuraOn, setTanpuraOn] = useState(false);
   const [concertPhase, setConcertPhase] = useState<'alap' | 'jor' | 'jhala' | 'bandish' | 'tihai'>('alap');
   const [reviewedTeachSteps, setReviewedTeachSteps] = useState<number[]>([0]);
+  const [customSwarasOverride, setCustomSwarasOverride] = useState<BansuriSwaraStep[] | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -105,6 +107,9 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   const pitchScale = lessonNumber === 67 && fluteSize === 'e_bass' ? 0.62996 : 1;
 
   const activeTargetSwaras: BansuriSwaraStep[] = useMemo(() => {
+    if (customSwarasOverride && customSwarasOverride.length > 0) {
+      return customSwarasOverride;
+    }
     if (lessonNumber === 66) {
       if (taanPattern === '5note') {
         return [
@@ -152,7 +157,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       }
     }
     return lesson.targetSwaras;
-  }, [lesson.targetSwaras, lessonNumber, taanPattern, gharanaStyle, concertPhase]);
+  }, [lesson.targetSwaras, lessonNumber, taanPattern, gharanaStyle, concertPhase, customSwarasOverride]);
 
   const activeSwara = activeTargetSwaras[stepIdx] || activeTargetSwaras[0];
 
@@ -189,6 +194,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     setPracticePassed(false);
     setToast(null);
     setTanpuraOn(false);
+    setCustomSwarasOverride(null);
     vibexAudio.stopTanpuraDrone();
     completedFiredRef.current = false;
   }, [lessonNumber]);
@@ -215,17 +221,24 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     };
   }, []);
 
-  const showToast = (message: string, tone: ToastTone) => {
-    setToast({ message, tone });
-  };
+  const handleChangeSequence = useCallback((steps: BansuriSwaraStep[]) => {
+    setCustomSwarasOverride(steps);
+    setStepIdx(0);
+  }, []);
 
-  const handlePlayDemo = () => {
+  const showToast = useCallback((message: string, tone: ToastTone) => {
+    setToast({ message, tone });
+  }, []);
+
+  const playCustomSequence = (sequence: BansuriSwaraStep[], customStepDelayMs?: number) => {
     if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
+    if (!sequence || sequence.length === 0) return;
     setIsPlayingDemo(true);
     let idx = 0;
 
     const stepDelayMs =
-      lessonNumber === 66
+      customStepDelayMs ??
+      (lessonNumber === 66
         ? Math.max(180, Math.round(620 / taanSpeed))
         : lessonNumber === 68
         ? gharanaStyle === 'maihar'
@@ -247,24 +260,25 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
         ? 1450
         : lesson.mode === 'meend'
         ? 1250
-        : 1050;
+        : 1050);
 
     const playNext = () => {
-      if (idx >= activeTargetSwaras.length) {
+      if (idx >= sequence.length) {
         setIsPlayingDemo(false);
         setStepIdx(0);
         return;
       }
       setStepIdx(idx);
-      const sw = activeTargetSwaras[idx];
+      const sw = sequence[idx];
       vibexAudio.playInstrumentNote(
         'bansuri',
         sw.freq * pitchScale,
         Math.min(1800, Math.max(220, stepDelayMs * 0.9))
       );
       const nextDelay =
-        lesson.mode === 'vilambit_drut'
-          ? idx < Math.floor(activeTargetSwaras.length / 2)
+        customStepDelayMs ??
+        (lesson.mode === 'vilambit_drut'
+          ? idx < Math.floor(sequence.length / 2)
             ? 1250
             : 440
           : lesson.mode === 'concert' ||
@@ -273,12 +287,16 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
           ? lessonNumber === 69 && concertPhase === 'alap'
             ? 1100
             : 600
-          : stepDelayMs;
+          : stepDelayMs);
       idx += 1;
       demoTimerRef.current = window.setTimeout(playNext, nextDelay);
     };
 
     playNext();
+  };
+
+  const handlePlayDemo = () => {
+    playCustomSequence(activeTargetSwaras);
   };
 
   const handleTogglePractice = async () => {
@@ -615,6 +633,15 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
               );
             })}
           </div>
+        )}
+
+        {lessonNumber >= 74 && (
+          <BansuriCreativeMasteryStudios
+            lessonNumber={lessonNumber}
+            onChangeSequence={handleChangeSequence}
+            onToast={showToast}
+            onPlayCustomSequence={playCustomSequence}
+          />
         )}
 
         {/* Centerpiece: Falling Swar Tiles + Glowing Hit Line + 6-Hole Bamboo Bansuri */}

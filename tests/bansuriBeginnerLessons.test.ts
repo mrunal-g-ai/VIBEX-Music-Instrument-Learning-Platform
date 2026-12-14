@@ -6,6 +6,7 @@ import {
   ALL_BANSURI_LESSONS,
   BANSURI_ADVANCED_LESSONS,
   BANSURI_BEGINNER_LESSONS,
+  BANSURI_CREATIVE_MASTERY_LESSONS,
   BANSURI_INTERMEDIATE_LESSONS,
   BANSURI_MASTERY_LESSONS,
   BANSURI_PROFESSIONAL_LESSONS,
@@ -13,6 +14,10 @@ import {
   getBansuriBeginnerLesson,
 } from '../src/data/bansuriBeginnerLessons.ts';
 import { BANSURI_BAY_CONFIG } from '../src/data/kingdoms/bansuriBayData.ts';
+import {
+  CREATIVE_RAGA_PALETTES,
+  resolveSwarStep,
+} from '../src/services/bansuriCreativeStudioStorage.ts';
 
 test('Bansuri Beginner Curriculum defines all 20 lessons in exact sequence', () => {
   assert.equal(BANSURI_BEGINNER_LESSONS.length, 20);
@@ -70,14 +75,15 @@ test('Bansuri Beginner Lessons 4, 6, 7, and 9 use validated 6-hole fingerings in
   );
 });
 
-test('Bansuri Bay extends cleanly across all 70 lessons: Beginner 1-20, Intermediate 21-30, Advanced 31-40, Mastery 41-50, Specialised Mastery 51-60, Professional Performance 61-70', () => {
-  assert.equal(ALL_BANSURI_LESSONS.length, 70);
+test('Bansuri Bay extends cleanly across all 80 lessons: Beginner 1-20, Intermediate 21-30, Advanced 31-40, Mastery 41-50, Specialised Mastery 51-60, Professional Performance 61-70, Creative Mastery 71-80', () => {
+  assert.equal(ALL_BANSURI_LESSONS.length, 80);
   assert.equal(BANSURI_INTERMEDIATE_LESSONS.length, 10);
   assert.equal(BANSURI_ADVANCED_LESSONS.length, 10);
   assert.equal(BANSURI_MASTERY_LESSONS.length, 10);
   assert.equal(BANSURI_SPECIALISED_LESSONS.length, 10);
   assert.equal(BANSURI_PROFESSIONAL_LESSONS.length, 10);
-  assert.equal(BANSURI_BAY_CONFIG.lessons.length, 70);
+  assert.equal(BANSURI_CREATIVE_MASTERY_LESSONS.length, 10);
+  assert.equal(BANSURI_BAY_CONFIG.lessons.length, 80);
 
   assert.deepEqual(
     BANSURI_INTERMEDIATE_LESSONS.map((l) => l.title),
@@ -241,8 +247,38 @@ test('Bansuri Bay extends cleanly across all 70 lessons: Beginner 1-20, Intermed
     assert.ok(jaunpuri.targetSwaras.some((s) => s.swara === sw), `Jaunpuri must include ${sw}`);
   }
 
-  // Shuddha Ma preserves half-hole [0.5, 0, 0, 0, 0, 0] across all stages (1-70)
-  for (const num of [21, 23, 27, 29, 30, 31, 32, 37, 38, 40, 41, 45, 46, 47, 48, 49, 50, 51, 54, 56, 57, 58, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70]) {
+  assert.deepEqual(
+    BANSURI_CREATIVE_MASTERY_LESSONS.map((l) => l.title),
+    [
+      'Raga Shahana',
+      'Raga Shankara',
+      'Raga Tilak Kamod',
+      'Composition Creation',
+      'Advanced Improvisation',
+      'Studio Recording & Microphone Technique',
+      'Bansuri Care & Maintenance',
+      'Accompaniment & Ensemble Playing',
+      'Teaching Practicum',
+      'Professional Portfolio & Final Recital',
+    ]
+  );
+
+  // Raga Shahana (71): Kanada curves using komal Ga♭ & komal Ni♭
+  const shahana = getBansuriBeginnerLesson(71);
+  assert.ok(shahana.targetSwaras.some((s) => s.swara === 'Ga♭'));
+  assert.ok(shahana.targetSwaras.some((s) => s.swara === 'Ni♭'));
+
+  // Raga Shankara (72): omits Ma, emphasizes Pa–Sa
+  const shankara = getBansuriBeginnerLesson(72);
+  assert.ok(shankara.targetSwaras.some((s) => s.swara === 'Pa'));
+  assert.ok(!shankara.targetSwaras.some((s) => s.swara === 'Ma'));
+
+  // Raga palettes resolve half-hole Ma cleanly
+  assert.deepEqual(resolveSwarStep('Ma').holes, [0.5, 0, 0, 0, 0, 0]);
+  assert.ok(CREATIVE_RAGA_PALETTES.Desh.includes('Ma'));
+
+  // Shuddha Ma preserves half-hole [0.5, 0, 0, 0, 0, 0] across all stages (1-80)
+  for (const num of [21, 23, 27, 29, 30, 31, 32, 37, 38, 40, 41, 45, 46, 47, 48, 49, 50, 51, 54, 56, 57, 58, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 73, 74, 75, 76, 77, 78, 79, 80]) {
     const les = getBansuriBeginnerLesson(num);
     const ma = les.targetSwaras.find((s) => s.swara === 'Ma');
     assert.ok(ma, `Lesson ${num} must preserve Shuddha Ma`);
