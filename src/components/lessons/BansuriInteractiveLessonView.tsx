@@ -49,14 +49,19 @@ interface SwaraTheme {
 const SWARA_COLORS: Record<string, SwaraTheme> = {
   Open: { bg: '#C4B5FD', text: '#1E104E', border: '#EDE9FE', glow: 'rgba(196,181,253,0.6)', laneX: 47.47 },
   Sa: { bg: '#F6D781', text: '#3B2500', border: '#FEF08A', glow: 'rgba(246,215,129,0.75)', laneX: 62.0 },
-  "Sa'": { bg: '#F59E0B', text: '#2D1600', border: '#FDE68A', glow: 'rgba(245,158,11,0.75)', laneX: 62.0 },
+  'Re♭': { bg: '#7DD3FC', text: '#0C2D48', border: '#E0F2FE', glow: 'rgba(125,211,252,0.75)', laneX: 54.7 },
   Re: { bg: '#38BDF8', text: '#FFFFFF', border: '#BAE6FD', glow: 'rgba(56,189,248,0.75)', laneX: 54.7 },
+  'Ga♭': { bg: '#FB7185', text: '#FFFFFF', border: '#FFE4E6', glow: 'rgba(251,113,133,0.75)', laneX: 47.47 },
   Ga: { bg: '#F4607B', text: '#FFFFFF', border: '#FECDD3', glow: 'rgba(244,96,123,0.75)', laneX: 47.47 },
   Ma: { bg: '#FB923C', text: '#FFFFFF', border: '#FED7AA', glow: 'rgba(251,146,60,0.75)', laneX: 47.47 },
   'Ma♯': { bg: '#F43F5E', text: '#FFFFFF', border: '#FFE4E6', glow: 'rgba(244,63,94,0.85)', laneX: 47.47 },
   Pa: { bg: '#2DD4BF', text: '#0B2F2B', border: '#99F6E4', glow: 'rgba(45,212,191,0.75)', laneX: 83.78 },
+  'Dha♭': { bg: '#C084FC', text: '#FFFFFF', border: '#F3E8FF', glow: 'rgba(192,132,252,0.75)', laneX: 76.54 },
   Dha: { bg: '#A855F7', text: '#FFFFFF', border: '#E9D5FF', glow: 'rgba(168,85,247,0.75)', laneX: 76.54 },
+  'Ni♭': { bg: '#60A5FA', text: '#FFFFFF', border: '#DBEAFE', glow: 'rgba(96,165,250,0.75)', laneX: 69.3 },
   Ni: { bg: '#3B82F6', text: '#FFFFFF', border: '#BFDBFE', glow: 'rgba(59,130,246,0.75)', laneX: 69.3 },
+  "Sa'": { bg: '#F59E0B', text: '#2D1600', border: '#FDE68A', glow: 'rgba(245,158,11,0.75)', laneX: 62.0 },
+  "Re'": { bg: '#0EA5E9', text: '#FFFFFF', border: '#BAE6FD', glow: 'rgba(14,165,233,0.75)', laneX: 54.7 },
 };
 
 function getSwaraStyle(swara: string): SwaraTheme {
@@ -158,7 +163,13 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
         ? 380
         : lesson.mode === 'jhala'
         ? 340
-        : lesson.mode === 'alap'
+        : lesson.mode === 'layakari'
+        ? 460
+        : lesson.mode === 'tihai'
+        ? 520
+        : lesson.mode === 'jor'
+        ? 680
+        : lesson.mode === 'alap' || lesson.mode === 'andolan'
         ? 1450
         : lesson.mode === 'meend'
         ? 1250
@@ -439,13 +450,17 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
                     data-state={isClosed ? 'closed' : 'open'}
                     style={{ left: `${xPct}%` }}
                     className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 transition-all ${
-                      lesson.mode === 'meend' ? 'duration-700' : 'duration-200'
+                      lesson.mode === 'meend' || lesson.mode === 'andolan'
+                        ? 'duration-700'
+                        : 'duration-200'
                     } ${
                       isClosed
                         ? practicePassed
                           ? 'bg-[#78C681] border-white shadow-[0_0_16px_#78C681]'
                           : `bg-[#2DD4BF] border-white shadow-[0_0_16px_#2DD4BF] ${
-                              lesson.mode === 'gamak' ? 'animate-pulse' : ''
+                              lesson.mode === 'gamak' || lesson.mode === 'andolan'
+                                ? 'animate-pulse'
+                                : ''
                             }`
                         : 'bg-[#2A170D]/90 border-white/40'
                     }`}

@@ -300,7 +300,9 @@ interface SculptedLessonPlatformProps {
 const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo(
   ({ node, isCurrentActive, isSelected, isShaking, onSelect }) => {
     const isPiano = node.lesson.instrument === 'keyboard';
-    const isBansuriIntermediate = node.lesson.instrument === 'bansuri' && node.lessonNumber >= 21;
+    const isBansuriAdvanced = node.lesson.instrument === 'bansuri' && node.lessonNumber >= 31;
+    const isBansuriIntermediate =
+      node.lesson.instrument === 'bansuri' && node.lessonNumber >= 21 && node.lessonNumber <= 30;
     const isCompleted = node.status === 'completed';
     const isInProgress = node.status === 'in_progress';
     const isLocked = isPiano ? false : node.status === 'locked';
@@ -361,6 +363,16 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           boxShadow:
             '0 0 16px rgba(246,215,129,0.42), 0 7px 16px rgba(28,18,64,0.48), inset 0 2px 4px rgba(255,255,255,0.6)',
         }
+      : isBansuriAdvanced
+      ? {
+          background: 'linear-gradient(155deg, #594EAD 0%, #9333EA 45%, #F4607B 82%, #F6D781 100%)',
+          borderTop: '3px solid #FEF08A',
+          borderLeft: '2.5px solid #FDE68A',
+          borderRight: '2.5px solid #FF8FA3',
+          borderBottom: '8px solid #3B1F7A',
+          boxShadow:
+            '0 0 22px rgba(246,215,129,0.55), 0 0 12px rgba(168,85,247,0.6), 0 8px 18px rgba(24,10,58,0.55), inset 0 2px 5px rgba(255,255,255,0.68)',
+        }
       : {
           background: 'linear-gradient(160deg, #C8BCEF 0%, #A99BD6 44%, #7A6BB6 100%)',
           borderTop: '2.5px solid rgba(238, 232, 255, 0.9)',
@@ -397,7 +409,11 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           {/* Clean Visually Empty 3D Glossy Circular Bubble */}
           <div
             data-map-empty-node="true"
-            className={`relative rounded-[50%] flex items-center justify-center transition-transform duration-200 w-[54px] h-[48px] sm:w-[58px] sm:h-[52px] ${
+            className={`relative rounded-[50%] flex items-center justify-center transition-transform duration-200 ${
+              isBansuriAdvanced
+                ? 'w-[62px] h-[54px] sm:w-[66px] sm:h-[58px]'
+                : 'w-[54px] h-[48px] sm:w-[58px] sm:h-[52px]'
+            } ${
               isSelected
                 ? 'scale-110 -translate-y-0.5'
                 : 'group-hover:scale-105 group-hover:-translate-y-0.5 group-active:scale-95 group-active:translate-y-0.5'
@@ -1167,29 +1183,59 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                 (() => {
                   const n20 = sortedLessonNodes.find((n) => n.lessonNumber === 20);
                   const n21 = sortedLessonNodes.find((n) => n.lessonNumber === 21);
-                  if (!n20 || !n21) return null;
-                  const bannerTopPct = ((n20.y + n21.y) / 2 / layout.totalHeight) * 100;
+                  const n30 = sortedLessonNodes.find((n) => n.lessonNumber === 30);
+                  const n31 = sortedLessonNodes.find((n) => n.lessonNumber === 31);
+                  const interTopPct =
+                    n20 && n21 ? ((n20.y + n21.y) / 2 / layout.totalHeight) * 100 : null;
+                  const advTopPct =
+                    n30 && n31 ? ((n30.y + n31.y) / 2 / layout.totalHeight) * 100 : null;
                   return (
-                    <div
-                      data-testid="bansuri-intermediate-banner"
-                      style={{
-                        top: `${bannerTopPct}%`,
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                        background:
-                          'linear-gradient(135deg, rgba(89,78,173,0.95) 0%, rgba(147,51,234,0.92) 52%, rgba(246,215,129,0.94) 100%)',
-                      }}
-                      className="pointer-events-none absolute z-[18] w-[88%] max-w-[360px] px-4 py-2.5 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_28px_rgba(246,215,129,0.55),0_12px_28px_rgba(32,12,68,0.55)] backdrop-blur-md"
-                    >
-                      <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                        <span>🪷</span>
-                        <span>INTERMEDIATE STAGE – Lessons 21–30</span>
-                        <span>🌸</span>
-                      </div>
-                      <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                        ♪ Explore Ragas, Ornaments and Complete Compositions ♫
-                      </p>
-                    </div>
+                    <>
+                      {interTopPct !== null && (
+                        <div
+                          data-testid="bansuri-intermediate-banner"
+                          style={{
+                            top: `${interTopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(89,78,173,0.95) 0%, rgba(147,51,234,0.92) 52%, rgba(246,215,129,0.94) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[360px] px-4 py-2.5 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_28px_rgba(246,215,129,0.55),0_12px_28px_rgba(32,12,68,0.55)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>🪷</span>
+                            <span>INTERMEDIATE STAGE – Lessons 21–30</span>
+                            <span>🌸</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                            ♪ Explore Ragas, Ornaments and Complete Compositions ♫
+                          </p>
+                        </div>
+                      )}
+                      {advTopPct !== null && (
+                        <div
+                          data-testid="bansuri-advanced-banner"
+                          style={{
+                            top: `${advTopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(46,22,108,0.96) 0%, rgba(147,51,234,0.94) 45%, rgba(244,96,123,0.92) 78%, rgba(246,215,129,0.95) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[18] w-[90%] max-w-[390px] px-5 py-3 rounded-3xl border-2 border-[#FEF08A] text-center shadow-[0_0_34px_rgba(246,215,129,0.68),0_14px_32px_rgba(32,12,68,0.65)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>🌺</span>
+                            <span>ADVANCED STAGE – LESSONS 31–40</span>
+                            <span>🪷</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                            ♪ Master Advanced Ragas, Expression and Performance ♫
+                          </p>
+                        </div>
+                      )}
+                    </>
                   );
                 })()}
               {renderedLessonNodes.map((node) => {
