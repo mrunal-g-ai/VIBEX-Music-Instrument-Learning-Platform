@@ -292,8 +292,47 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       accentColor: '#F9C30C',
       bossTitle: 'Aurelia Grand Finale: 80-Lesson Acoustic Piano Milestone',
       bossSkill: 'Complete Sight-Reading, Rehearsal, Recital & Musical Identity',
-      targetY: 50,
+      targetY: 95,
       lessonIds: ['pk_77', 'pk_78', 'pk_79', 'pk_80'],
+    },
+    {
+      regionNumber: 21,
+      id: 'piano_region_21',
+      name: 'Lyric Interpretation Sanctuary',
+      subtitle: 'Score Markings, Voicing, Rubato & Pedal Refinement',
+      description: 'Sculpt musical scores with intentional interpretation, singing melody voicing, controlled rubato, and refined syncopated pedaling.',
+      icon: '🎨',
+      accentColor: '#6792E0',
+      bossTitle: 'Interpretive Artist: Voicing, Phrasing & Refined Pedaling',
+      bossSkill: 'Cantabile Melody Projection & Clean Syncopated Pedaling',
+      targetY: 75,
+      lessonIds: ['pk_81', 'pk_82', 'pk_83', 'pk_84'],
+    },
+    {
+      regionNumber: 22,
+      id: 'piano_region_22',
+      name: 'Historical Conservatory & Studio',
+      subtitle: 'Period Styles, Ornaments, Studio Recording & Teaching Craft',
+      description: 'Distinguish Baroque, Classical, and Romantic touch, add clean ornaments, critique studio takes, and guide beginners thoughtfully.',
+      icon: '🎙️',
+      accentColor: '#DE85B9',
+      bossTitle: 'Studio & Pedagogy Laureate: Style, Ornamentation & Teaching',
+      bossSkill: 'Stylistic Ornamentation, Critical Recording Review & Coaching',
+      targetY: 60,
+      lessonIds: ['pk_85', 'pk_86', 'pk_87', 'pk_88'],
+    },
+    {
+      regionNumber: 23,
+      id: 'piano_region_23',
+      name: 'Grand Artistry & Legacy Summit',
+      subtitle: 'Professional Portfolio Craft & Sustainable Musical Career',
+      description: 'Author your authentic portfolio and craft a balanced twelve-month artistic career roadmap culminating 90 acoustic piano lessons.',
+      icon: '🏆',
+      accentColor: '#F9C30C',
+      bossTitle: 'Piano Kingdom Grand Artist: 90-Lesson Artistry & Craft Finale',
+      bossSkill: 'Authentic Portfolio Presentation & Lifelong Musical Longevity',
+      targetY: 50,
+      lessonIds: ['pk_89', 'pk_90'],
     },
   ],
   lessons: [
@@ -4411,7 +4450,6 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       durationMinutes: 30,
       xpReward: 3500,
       isBoss: true,
-      isFinalPerformance: true,
       bossTitle: 'Aurelia Grand Finale: 80-Lesson Acoustic Piano Milestone',
       concept: 'Sustaining lifelong musicianship balances varied repertoire, collaboration, teaching fundamentals, healthy hand/hearing care, and clear goals',
       mentorDialogue:
@@ -4443,9 +4481,523 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
         independentPractice:
           'Perform with relaxed breathing, expressive touch, and lifelong curiosity.',
         shortAssessment:
-          '80-Lesson Final Milestone: Deliver your acoustic piano finale cleanly.',
+          '80-Lesson Milestone: Deliver your acoustic piano showcase cleanly.',
         completionCriteria:
-          'Complete Lesson 80 finale accurately.',
+          'Complete Lesson 80 showcase accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_81',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 81,
+      regionNumber: 21,
+      regionName: 'Lyric Interpretation Sanctuary',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Score Interpretation',
+      subtitle: 'Tempo · Dynamics · Slurs · Voice Hierarchy & One-Page Plan',
+      durationMinutes: 26,
+      xpReward: 3600,
+      isBoss: false,
+      concept: 'True score interpretation unites faithful reading of tempo, dynamic, slur, and pedal markings with thoughtful personal choices',
+      mentorDialogue:
+        'Look closely at what the score asks — slurs, p, crescendo, and pedal — then decide consciously which voice leads every phrase!',
+      practiceTarget: 'Read all score markings accurately and build an interpretive plan on keyboard',
+      targetBpm: 70,
+      passingAccuracy: 89,
+      pedagogy: {
+        learningObjective:
+          'Analyze score markings cleanly and map a one-page interpretation plan covering tempo, dynamics, voicing, and phrasing.',
+        stepByStepExplanation: [
+          'Examine tempo, dynamics (p, cresc., f), slurs, and sustain pedal markings first.',
+          'Divide the melody cleanly into balanced musical phrases.',
+          'Choose whether the top soprano melody or warm tenor inner voice leads.',
+          'Shape both interpretations intentionally without losing structural clarity.',
+        ],
+        instrumentDemonstration:
+          'Vibe contrasts faithful score-reading phrasing with an alternate inner-tenor interpretation.',
+        practicalExercise:
+          'Complete Score Reading and Alternate Inner Voice Choice with Dynamics & Pedal.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Ignoring slurs, rests, and dynamic markings until after memorizing notes.',
+            correction: 'Shape articulation and dynamic contour right from your very first read.',
+          },
+        ],
+        guidedPractice:
+          'Select your interpretation plan priorities cleanly below before playing.',
+        independentPractice:
+          'Compare two distinct dynamic arcs over the same harmony.',
+        shortAssessment:
+          'Present a clear interpretive plan and phrase shaping on acoustic piano.',
+        completionCriteria:
+          'Complete Lesson 81 score interpretation accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_82',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 82,
+      regionNumber: 21,
+      regionName: 'Lyric Interpretation Sanctuary',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Voicing and Balance',
+      subtitle: 'Priority Order: Melody → Bass → Inner Voices',
+      durationMinutes: 26,
+      xpReward: 3650,
+      isBoss: false,
+      concept: 'Refined acoustic piano voicing projects the singing top melody cleanly above grounded bass and feather-light inner accompaniment',
+      mentorDialogue:
+        'Sink gently into your top melody finger while keeping bass warm and inner accompaniment light — hear that single line glow above full chords!',
+      practiceTarget: 'Play a chordal passage with clear singing top melody projection',
+      targetBpm: 72,
+      passingAccuracy: 89,
+      pedagogy: {
+        learningObjective:
+          'Control finger-weight balance across dense chords so Melody leads clearly above Bass and Inner Voices.',
+        stepByStepExplanation: [
+          'Sound only the top melody notes cleanly first to train your ear.',
+          'Add quiet left-hand bass roots beneath the melody.',
+          'Place inner chord tones lightly (whisper weight) so melody stays crisp.',
+          'Hold priority strictly: Melody 1st → Bass 2nd → Inner Voices 3rd.',
+        ],
+        instrumentDemonstration:
+          'Vibe projects the top pinky line cleanly above multi-note harmonies.',
+        practicalExercise:
+          'Practise the Chordal Top-Projection Passage and RH Pinky Weight Drill.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Striking thumb and middle inner chord notes as loudly as the top melody.',
+            correction: 'Drop slightly more natural arm weight toward finger 4–5 while releasing thumb weight.',
+          },
+        ],
+        guidedPractice:
+          'Play RH inner thumb notes feather-light while pinky melody rings clear.',
+        independentPractice:
+          'Listen closely to sustain resonance without muddy middle voices.',
+        shortAssessment:
+          'Perform a chordal passage with clearly projected top melody.',
+        completionCriteria:
+          'Complete Lesson 82 voicing & balance accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_83',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 83,
+      regionNumber: 21,
+      regionName: 'Lyric Interpretation Sanctuary',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Phrasing and Rubato',
+      subtitle: 'Start → Build Toward Peak → Relax · Expressive Timing & Pulse Return',
+      durationMinutes: 26,
+      xpReward: 3700,
+      isBoss: false,
+      concept: 'Natural phrasing breathes like spoken sentences while tasteful rubato stretches timing subtly before returning seamlessly to pulse',
+      mentorDialogue:
+        'Shape every phrase with an unmistakable peak, stretch the top note lightly with rubato, and glide right back onto the beat!',
+      practiceTarget: 'Shape two contrasting musical phrases with subtle rubato and steady pulse return',
+      targetBpm: 68,
+      passingAccuracy: 89,
+      pedagogy: {
+        learningObjective:
+          'Perform two shaped phrases exhibiting calm beginning, peak arrival, cadence relaxation, and controlled rubato.',
+        stepByStepExplanation: [
+          'Identify beginning, peak (highest tension), and relaxed cadence in Phrase 1.',
+          'Lean lightly toward the peak note without losing overall harmonic pulse.',
+          'Shape Phrase 2 to peak even warmer on B4 before resolving cleanly to C5.',
+          'Test steady-pulse playback with metronome on vs. subtle rubato off.',
+        ],
+        instrumentDemonstration:
+          'Vibe demonstrates Phrase 1 and Phrase 2 arcs with subtle timing elasticity.',
+        practicalExercise:
+          'Practise Phrase 1 Arc and Phrase 2 Arc comparing metronome pulse against rubato.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Dropping tempo permanently without ever returning to the beat.',
+            correction: 'Think of rubato as borrowing time briefly and repaying it smoothly before the cadence.',
+          },
+        ],
+        guidedPractice:
+          'Taper final phrase notes gently lighter than their penultimate bar.',
+        independentPractice:
+          'Speak both phrases like two balanced sentences in tone and timing.',
+        shortAssessment:
+          'Play two clearly shaped phrases with controlled rubato.',
+        completionCriteria:
+          'Complete Lesson 83 phrasing & rubato accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_84',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 84,
+      regionNumber: 21,
+      regionName: 'Lyric Interpretation Sanctuary',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Pedaling Refinement',
+      subtitle: 'Syncopated Pedal · Half Pedal · Flutter Pedal · Finger Pedal',
+      durationMinutes: 28,
+      xpReward: 3750,
+      isBoss: true,
+      bossTitle: 'Interpretive Artist: Voicing, Phrasing & Refined Pedaling',
+      concept: 'Refined damper control uses syncopated pedal shifts right after key attack, partial depth awareness, finger sustain, and clean cadence lifts',
+      mentorDialogue:
+        'Great pedaling listens carefully! Refresh syncopated pedal right after new harmonies sound, hold bass notes with fingers when needed, and lift cleanly at cadences!',
+      practiceTarget: 'Study syncopated, half, flutter, and finger pedaling over a Romantic-style passage',
+      targetBpm: 66,
+      passingAccuracy: 89,
+      pedagogy: {
+        learningObjective:
+          'Apply syncopated and finger-pedal awareness cleanly across Romantic chord shifts and clear cadences cleanly.',
+        stepByStepExplanation: [
+          'Sound Cmaj7 cleanly first, then engage sustain right after the attack (syncopated pedal).',
+          'Understand half pedal (partial damping for shimmer) and flutter pedal (rapid clarity shifts).',
+          'Practise finger pedaling: hold bass notes physically with LH while RH chords stay transparent.',
+          'Lift pedal cleanly on final cadence release so chords never smear.',
+        ],
+        instrumentDemonstration:
+          'Vibe demonstrates syncopated chord sustain, finger-held bass, and clear cadence releases.',
+        practicalExercise:
+          'Complete Syncopated Pedal Drill and Finger Pedal Study cleanly.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Depressing sustain pedal before the new bass key strikes, trapping old harmony.',
+            correction: 'Strike key cleanly first, lift old pedal simultaneously, then re-press slightly after.',
+          },
+        ],
+        guidedPractice:
+          'Notice how finger pedaling creates natural resonance even without full sustain pedal.',
+        independentPractice:
+          'Combine clean ear monitoring with deliberate cadence lifts.',
+        shortAssessment:
+          'Boss Check: Demonstrate Romantic passage clarity with syncopated & finger pedal timing.',
+        completionCriteria:
+          'Complete Lesson 84 pedaling refinement accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_85',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 85,
+      regionNumber: 22,
+      regionName: 'Historical Conservatory & Studio',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Historical Performance Practice',
+      subtitle: 'Baroque · Classical · Romantic · Modern Stylistic Conventions',
+      durationMinutes: 28,
+      xpReward: 3800,
+      isBoss: false,
+      concept: 'Every historical era asks for distinct touch, articulation, dynamic range, and sustain philosophy rooted in its instruments and aesthetic',
+      mentorDialogue:
+        'Don’t play Bach like Chopin! Shape Baroque crispness without pedal, Classical clean poise, and Romantic singing warmth distinctly!',
+      practiceTarget: 'Contrast period studies across Baroque, Classical, and Romantic acoustic styles',
+      targetBpm: 74,
+      passingAccuracy: 89,
+      pedagogy: {
+        learningObjective:
+          'Identify historical period aesthetics and play contrasting studies with period-appropriate articulation, dynamics, and sustain.',
+        stepByStepExplanation: [
+          'Baroque: crisp clear finger articulation, terraced dynamics, minimal sustain pedal.',
+          'Classical: balanced singing phrasing, transparent Alberti/choral texture, restrained rubato.',
+          'Romantic: expressive wide dynamics, generous syncopated pedal, cantabile phrasing.',
+          'Modern: crisp rhythmic precision, varied acoustic touch, and clear accent placement.',
+        ],
+        instrumentDemonstration:
+          'Vibe contrasts detached Baroque, poised Classical, and expressive Romantic studies.',
+        practicalExercise:
+          'Perform Baroque, Classical, and Romantic period studies with matching touch & pedal toggles.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Blurring Baroque counterpoint under heavy Romantic sustain pedal.',
+            correction: 'Keep Sustain Pedal Up during Baroque detached finger articulation.',
+          },
+        ],
+        guidedPractice:
+          'Switch between Baroque (Pedal Up) and Romantic (Pedal Down + Dynamics) to hear period contrast.',
+        independentPractice:
+          'Always match articulation weight to the piece’s historical era.',
+        shortAssessment:
+          'Perform two contrasting historical-period pieces with fitting style.',
+        completionCriteria:
+          'Complete Lesson 85 historical performance practice accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_86',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 86,
+      regionNumber: 22,
+      regionName: 'Historical Conservatory & Studio',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Ornamentation',
+      subtitle: 'Trill (tr) · Mordent · Turn (S-Shape) · Appoggiatura',
+      durationMinutes: 28,
+      xpReward: 3850,
+      isBoss: false,
+      concept: 'Ornaments decorate Baroque and Classical melodies gracefully when practised slowly with even finger balance before tempo acceleration',
+      mentorDialogue:
+        'Practise every trill, mordent, turn, and leaning appoggiatura slowly and evenly first — crisp clarity always beats rushed tension!',
+      practiceTarget: 'Execute trills, mordents, turns, and appoggiaturas cleanly and ornament a Classical phrase',
+      targetBpm: 72,
+      passingAccuracy: 89,
+      pedagogy: {
+        learningObjective:
+          'Read and execute trill, mordent, turn, and appoggiatura ornamentations cleanly within stylistically appropriate melodic phrasing.',
+        stepByStepExplanation: [
+          'Trill (tr): alternate cleanly with the upper neighbor note.',
+          'Mordent: quick Crisp snap to neighbor note and immediate return.',
+          'Turn: upper → main → lower → main smooth decorative arc.',
+          'Appoggiatura: expressive leaning dissonance resolving gently onto the main tone.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs isolated ornaments slowly before playing a Classical melody with ornamentation.',
+        practicalExercise:
+          'Practise Trill & Mordent, Turn & Appoggiatura, and Classical Melody Context.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Tightening wrist fingers trying to speed up trills abruptly.',
+            correction: 'Stay light on keys with steady rhythmic subdivision before increasing speed.',
+          },
+        ],
+        guidedPractice:
+          'Listen closely to rhythmic clarity on every note inside the turn (D–C–B–C).',
+        independentPractice:
+          'Place tasteful cadence trills gently ahead of Classical final resolutions.',
+        shortAssessment:
+          'Perform crisp stylistic ornaments inside a Classical phrase.',
+        completionCriteria:
+          'Complete Lesson 86 ornamentation accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_87',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 87,
+      regionNumber: 22,
+      regionName: 'Historical Conservatory & Studio',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Studio Recording',
+      subtitle: 'Short Takes · Click Reference · Compare Multiple Takes & Select Best',
+      durationMinutes: 28,
+      xpReward: 3900,
+      isBoss: false,
+      concept: 'Studio discipline records focused short passes against clear pulse, critiques timing/balance/pedal noise honestly, and chooses a reference take',
+      mentorDialogue:
+        'Record two or three short takes right here! Compare playback critically for balance, timing, and clean pedal lift, then crown your preferred take!',
+      practiceTarget: 'Record multiple short takes, compare playback critically, and select a preferred reference take',
+      targetBpm: 74,
+      passingAccuracy: 89,
+      pedagogy: {
+        learningObjective:
+          'Record focused short piano takes with optional metronome click, evaluate balance/timing/pedal clarity, and choose a preferred reference take.',
+        stepByStepExplanation: [
+          'Prepare one clean short section before pressing Record Take.',
+          'Use Metronome click where rhythmic precision is critical.',
+          'Record 2–3 short takes and listen back carefully for balance and pedal noise.',
+          'Mark your preferred take clearly in the self-review panel below.',
+        ],
+        instrumentDemonstration:
+          'Vibe demonstrates calm section pacing for studio takes and clean final cadence decay.',
+        practicalExercise:
+          'Practise Short Recording Take & Polish Pass, and record multiple takes to compare.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Trying to force one marathon perfect take instead of fixing isolated phrases.',
+            correction: 'Focus on crisp short takes and evaluate timing, balance, and expression one item at a time.',
+          },
+        ],
+        guidedPractice:
+          'Check off Timing, Balance, and Pedal Clarity while comparing each recorded take.',
+        independentPractice:
+          'Archive your cleanest reference performance take.',
+        shortAssessment:
+          'Complete studio recording comparison and choose your best take.',
+        completionCriteria:
+          'Complete Lesson 87 studio recording accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_88',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 88,
+      regionNumber: 22,
+      regionName: 'Historical Conservatory & Studio',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Teaching Fundamentals',
+      subtitle: 'Diagnose Root Cause · Step-by-Step Coaching · Warm-Up + Piece + Concept',
+      durationMinutes: 28,
+      xpReward: 3950,
+      isBoss: true,
+      bossTitle: 'Studio & Pedagogy Laureate: Style, Ornamentation & Teaching',
+      concept: 'Effective piano pedagogy diagnoses why errors happen, breaks concepts into small steps, and links reading, ear, and technique warmly',
+      mentorDialogue:
+        'Teaching deepens your own artistry! Spot the true cause behind a beginner’s stiffness, choose supportive coaching, and model a simple three-part lesson!',
+      practiceTarget: 'Diagnose a beginner scenario and demonstrate warm-up, piece, and one new concept cleanly',
+      targetBpm: 72,
+      passingAccuracy: 89,
+      pedagogy: {
+        learningObjective:
+          'Identify root technical causes behind beginner challenges and structure a warm, progressive beginner lesson (Warm-Up, Piece, One New Concept).',
+        stepByStepExplanation: [
+          'Diagnose root cause: flat fingers and rushed pulse often come from low wrist posture.',
+          'Break correction into one calm, actionable step at a time.',
+          'Model Step 1 Warm-Up (rounded 5-finger hand shape).',
+          'Connect Step 2 Beginner Piece cleanly to Step 3 New Concept (LH C–G fifth).',
+        ],
+        instrumentDemonstration:
+          'Vibe models warm-up posture, clear beginner pulse, and adding one simple LH fifth.',
+        practicalExercise:
+          'Solve the Teaching Scenario check below and play Warm-Up, Beginner Piece, and New Concept.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Overloading a beginner with five simultaneous corrections at once.',
+            correction: 'Address one encouraging adjustment (relaxed dome hand shape) before introducing a new note.',
+          },
+        ],
+        guidedPractice:
+          'Play each step slowly so a beginner student could mirror your wrist poise.',
+        independentPractice:
+          'Explain why your hand moves calmly in plain, encouraging language.',
+        shortAssessment:
+          'Boss Check: Diagnose the beginner mistake and demonstrate all three lesson stages cleanly.',
+        completionCriteria:
+          'Complete Lesson 88 teaching fundamentals accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_89',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 89,
+      regionNumber: 23,
+      regionName: 'Grand Artistry & Legacy Summit',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Building a Professional Portfolio',
+      subtitle: 'Learner-Authored Bio · Specialties · Repertoire List & Demo Take',
+      durationMinutes: 28,
+      xpReward: 4000,
+      isBoss: false,
+      concept: 'A clear pianist portfolio presents your authentic bio, chosen specialties, honest repertoire list, and clean demo take in one concise page',
+      mentorDialogue:
+        'Keep every word real and personal! Draft your own concise bio, highlight your genuine repertoire and specialty, and attach your own recorded demo clip!',
+      practiceTarget: 'Draft your learner-authored portfolio details and record a clean demo showcase take',
+      targetBpm: 74,
+      passingAccuracy: 90,
+      pedagogy: {
+        learningObjective:
+          'Author an authentic, concise pianist portfolio combining personal bio, chosen specialties, repertoire list, and audio demo.',
+        stepByStepExplanation: [
+          'Choose your primary specialty (e.g., Accompaniment, Classical, Jazz, Teaching, Session).',
+          'Write a concise, genuine bio summarizing your real musical path.',
+          'List verified repertoire pieces you actually play confidently.',
+          'Record a polished demo take and preview your one-page portfolio layout.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs an expressive acoustic demo showcase clip suitable for a portfolio.',
+        practicalExercise:
+          'Complete your editable Portfolio Draft below and play the Demo Showcase Take.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Exaggerating repertoire or writing generic long biographies.',
+            correction: 'Keep bio concise, list pieces you play reliably today, and link an honest clean recording.',
+          },
+        ],
+        guidedPractice:
+          'Customize the portfolio fields below with your authentic choices.',
+        independentPractice:
+          'Keep your demo clip clear, warm, and rhythmically grounded.',
+        shortAssessment:
+          'Assemble an authentic one-page portfolio with clean demo playback.',
+        completionCriteria:
+          'Complete Lesson 89 portfolio craft accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_90',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 90,
+      regionNumber: 23,
+      regionName: 'Grand Artistry & Legacy Summit',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Sustaining a Musical Career',
+      subtitle: '90-Lesson Finale · Twelve-Month Growth & Rest Plan · Artistic Curiosity',
+      durationMinutes: 30,
+      xpReward: 4500,
+      isBoss: true,
+      isFinalPerformance: true,
+      bossTitle: 'Piano Kingdom Grand Artist: 90-Lesson Artistry & Craft Finale',
+      concept: 'Lifelong musical craft thrives on balanced repertoire, diversified creative work, community connection, hand/hearing health, and deliberate rest',
+      mentorDialogue:
+        'Bravo on reaching Lesson 90! Celebrate your 90-lesson acoustic piano journey, shape your 12-month growth and rest roadmap, and perform your artistic encore!',
+      practiceTarget: 'Review your 90-lesson journey, shape your 12-month career & rest plan, and perform the artistic finale',
+      targetBpm: 76,
+      passingAccuracy: 90,
+      pedagogy: {
+        learningObjective:
+          'Integrate all 90 acoustic piano lessons into a sustainable 12-month artistic development plan balancing repertoire, skills, work, and rest.',
+        stepByStepExplanation: [
+          'Review your completed 90-lesson progress summary.',
+          'Balance your 12-month roadmap across repertoire, skills, diversified activities, and deliberate rest.',
+          'Protect hands, wrists, and hearing through mindful breaks and ergonomics.',
+          'Deliver your three-part artistry finale with fearless personal expression.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs Part I (Artistry Showcase), Part II (Polychord Concert Closing), and Part III (Artistic Encore).',
+        practicalExercise:
+          'Configure your 12-month roadmap below and perform your 90-lesson finale.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Neglecting physical rest and balanced pacing after reaching milestones.',
+            correction: 'Schedule rest days and musical curiosity just as intentionally as technique.',
+          },
+        ],
+        guidedPractice:
+          'Select your 12-month growth pillars including Rest & Ergonomics.',
+        independentPractice:
+          'Perform with relaxed breathing, singing voicing, and lifelong joy.',
+        shortAssessment:
+          '90-Lesson Grand Finale: Perform your artistry showcase cleanly.',
+        completionCriteria:
+          'Complete Lesson 90 artistry finale accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -4538,19 +5090,32 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
     68: { x: 450, y: 71, isBoss: true },
     // Region 18 · Elysian Grand Piano Pantheon (Act III)
     69: { x: 370, y: 68 },
-    70: { x: 255, y: 65, isBoss: true },
-    71: { x: 205, y: 62 },
-    72: { x: 295, y: 59, isBoss: true },
+    70: { x: 255, y: 66, isBoss: true },
+    71: { x: 205, y: 64 },
+    72: { x: 295, y: 62, isBoss: true },
     // Region 19 · Collaborative Concert Salon (Act III)
-    73: { x: 405, y: 57 },
-    74: { x: 450, y: 55 },
-    75: { x: 345, y: 53 },
-    76: { x: 235, y: 52, isBoss: true },
+    73: { x: 405, y: 60 },
+    74: { x: 450, y: 58 },
+    75: { x: 345, y: 57 },
+    76: { x: 235, y: 56, isBoss: true },
     // Region 20 · Aurelia Working Musician Crown (Act III)
-    77: { x: 195, y: 51 },
-    78: { x: 270, y: 50 },
-    79: { x: 375, y: 50 },
-    80: { x: 320, y: 50, isBoss: true, landmarkNear: 'royalConcertHall' },
+    77: { x: 195, y: 55 },
+    78: { x: 270, y: 54 },
+    79: { x: 375, y: 53 },
+    80: { x: 445, y: 52, isBoss: true },
+    // Region 21 · Lyric Interpretation Sanctuary (Act III)
+    81: { x: 410, y: 52 },
+    82: { x: 310, y: 51 },
+    83: { x: 215, y: 51 },
+    84: { x: 190, y: 51, isBoss: true },
+    // Region 22 · Historical Conservatory & Studio (Act III)
+    85: { x: 265, y: 50 },
+    86: { x: 380, y: 50 },
+    87: { x: 450, y: 50 },
+    88: { x: 390, y: 50, isBoss: true },
+    // Region 23 · Grand Artistry & Legacy Summit (Act III)
+    89: { x: 270, y: 50 },
+    90: { x: 320, y: 50, isBoss: true, landmarkNear: 'royalConcertHall' },
   },
   nodeStyle: {
     shape: 'piano_key',

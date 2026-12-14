@@ -1295,6 +1295,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   const n70 = sortedLessonNodes.find((n) => n.lessonNumber === 70);
                   const n71 = sortedLessonNodes.find((n) => n.lessonNumber === 71);
                   const n80 = sortedLessonNodes.find((n) => n.lessonNumber === 80);
+                  const n81 = sortedLessonNodes.find((n) => n.lessonNumber === 81);
+                  const n90 = sortedLessonNodes.find((n) => n.lessonNumber === 90);
                   const beginnerTopPct =
                     n10 && n11 ? ((n10.y + n11.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage2TopPct =
@@ -1309,8 +1311,10 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                     n60 && n61 ? ((n60.y + n61.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage7TopPct =
                     n70 && n71 ? ((n70.y + n71.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage8TopPct = n80
-                    ? (Math.max(40, n80.y - 78) / layout.totalHeight) * 100
+                  const stage8TopPct =
+                    n80 && n81 ? ((n80.y + n81.y) / 2 / layout.totalHeight) * 100 : null;
+                  const stage9TopPct = n90
+                    ? (Math.max(40, n90.y - 78) / layout.totalHeight) * 100
                     : null;
                   return (
                     <>
@@ -1479,6 +1483,27 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                           </div>
                           <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
                             Sight-Reading, Score Reduction, Transposition, Memory, Accompaniment, Recital &amp; Working Musician
+                          </p>
+                        </div>
+                      )}
+                      {stage9TopPct !== null && (
+                        <div
+                          data-testid="piano-artistry-banner"
+                          style={{
+                            top: `${stage9TopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(16,9,52,0.98) 0%, rgba(103,146,224,0.95) 50%, rgba(246,215,129,0.97) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[405px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_34px_rgba(246,215,129,0.78),0_12px_30px_rgba(32,12,68,0.64)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>👑</span>
+                            <span>ARTISTRY &amp; PROFESSIONAL CRAFT – Lessons 81–90</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                            Interpretation, Voicing, Rubato, Pedaling, Ornaments, Recording, Teaching &amp; Career Longevity
                           </p>
                         </div>
                       )}

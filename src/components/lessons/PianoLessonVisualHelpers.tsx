@@ -37,6 +37,17 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
     'Sight-Reading',
     'Accompaniment',
   ]);
+  const [interpretationFocus, setInterpretationFocus] = useState<'Melody Lead' | 'Inner Voice'>(
+    'Melody Lead'
+  );
+  const [teachingDiagnosis, setTeachingDiagnosis] = useState<string>('Low Wrist Posture');
+  const [portfolioBio, setPortfolioBio] = useState('');
+  const [portfolioSpecialty, setPortfolioSpecialty] = useState('Collaborative Accompaniment');
+  const [portfolioRepertoire, setPortfolioRepertoire] = useState('');
+  const [twelveMonthGoals, setTwelveMonthGoals] = useState<string[]>([
+    'New Repertoire',
+    'Scheduled Rest & Hand Health',
+  ]);
   if (lesson.visualFocus === 'black_key_groups') {
     return (
       <div
@@ -1320,7 +1331,7 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
             data-testid="piano-80-progress-summary"
             className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/65 text-[#FEF08A]"
           >
-            Journey Progress: {pianoStats.completedCount} / 80 Completed · {pianoStats.totalStars} ★
+            Journey Progress: {pianoStats.completedCount} / {pianoStats.totalCount} Completed · {pianoStats.totalStars} ★
           </span>
           {practicalDone && (
             <span
@@ -1347,6 +1358,288 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
                 }`}
               >
                 {active ? `✓ ${goal}` : goal}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'score_interpretation') {
+    return (
+      <div
+        data-testid="piano-visual-interpretation"
+        className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#1A1044]/85 border border-[#C4B5FD]/45 text-purple-100">
+          Markings: p · Slur · Cresc. → f · Sustain Pedal
+        </span>
+        {(['Melody Lead', 'Inner Voice'] as const).map((choice) => (
+          <button
+            key={choice}
+            type="button"
+            onClick={() => setInterpretationFocus(choice)}
+            className={`px-2.5 py-1 rounded-full text-[10px] font-black border cursor-pointer ${
+              interpretationFocus === choice
+                ? 'bg-[#F6D781] text-[#1E104E] border-white'
+                : 'bg-white/10 text-purple-200 border-white/20'
+            }`}
+          >
+            Lead Plan: {choice}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'voicing_balance') {
+    return (
+      <div
+        data-testid="piano-visual-voicing-balance"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/25 border border-[#F4607B]/65 text-[#FECDD3]">
+          1. Melody (Brightest)
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          2. Bass (Grounded)
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-white/12 border border-white/25 text-purple-100">
+          3. Inner Voices (Feather Light)
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'phrasing_rubato') {
+    return (
+      <div
+        data-testid="piano-visual-phrasing-rubato"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/55 text-[#FEF08A]">
+          Phrase Curve: Start Calm → Build Toward Peak → Stretch Gently → Return to Pulse
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'pedaling_refinement') {
+    return (
+      <div
+        data-testid="piano-visual-pedaling"
+        className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-black"
+      >
+        {[
+          'Syncopated: Change After Attack',
+          'Half Pedal: Partial Clarity',
+          'Flutter: Rapid Shimmer',
+          'Finger Pedal: Hold Keys Directly',
+        ].map((tech) => (
+          <span
+            key={tech}
+            className="px-2.5 py-0.5 rounded-full bg-[#1A1044]/85 border border-[#A48BFF]/45 text-purple-100"
+          >
+            {tech}
+          </span>
+        ))}
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'historical_performance') {
+    return (
+      <div
+        data-testid="piano-visual-historical"
+        className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-black"
+      >
+        {[
+          'Baroque: Crisp · Minimal Pedal',
+          'Classical: Balanced · Clean',
+          'Romantic: Expressive · Rich Pedal',
+          'Modern: Precision · Varied Touch',
+        ].map((period) => (
+          <span
+            key={period}
+            className="px-2.5 py-0.5 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/45 text-[#FEF08A]"
+          >
+            {period}
+          </span>
+        ))}
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'ornamentation') {
+    return (
+      <div
+        data-testid="piano-visual-ornamentation"
+        className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-black"
+      >
+        <span className="px-2.5 py-0.5 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          tr · Trill
+        </span>
+        <span className="px-2.5 py-0.5 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          ∿ · Mordent
+        </span>
+        <span className="px-2.5 py-0.5 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          ∽ · Turn
+        </span>
+        <span className="px-2.5 py-0.5 rounded-full bg-[#78C681]/20 border border-[#78C681]/60 text-[#BBF7D0]">
+          ♪ · Appoggiatura (Leaning Note)
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'studio_recording') {
+    return (
+      <div
+        data-testid="piano-visual-studio"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#A48BFF]/50 text-purple-100">
+          Short Takes · Optional Metronome Click · Compare Timing, Balance &amp; Pedal Noise
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'teaching_fundamentals') {
+    const diagnoses = ['Low Wrist Posture', 'Rushed Tempo Counting', 'Skipping Sight-Reading Scan'];
+    return (
+      <div
+        data-testid="piano-visual-teaching"
+        className="flex flex-col items-center gap-1.5 text-[10px] sm:text-[11px] font-black"
+      >
+        <span className="px-3 py-0.5 rounded-full bg-[#1A1044]/85 border border-[#C4B5FD]/45 text-purple-100">
+          Scenario: Beginner plays stiff flat fingers — Choose Root Cause &amp; Supportive Step:
+        </span>
+        <div className="flex flex-wrap items-center justify-center gap-1">
+          {diagnoses.map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => setTeachingDiagnosis(d)}
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border cursor-pointer ${
+                teachingDiagnosis === d
+                  ? 'bg-[#78C681]/30 border-[#78C681] text-[#BBF7D0]'
+                  : 'bg-white/10 border-white/20 text-purple-200'
+              }`}
+            >
+              {teachingDiagnosis === d ? `✓ ${d}` : d}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'professional_portfolio') {
+    const specialties = [
+      'Collaborative Accompaniment',
+      'Classical Performance',
+      'Jazz Performance',
+      'Music Teaching',
+      'Session Work',
+    ];
+    return (
+      <div
+        data-testid="piano-visual-portfolio"
+        className="w-full max-w-2xl mx-auto flex flex-col gap-1.5 p-2.5 rounded-2xl bg-[#1A1044]/80 border border-[#A48BFF]/40 text-[11px]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-black text-[#FEF08A]">
+            One-Page Portfolio Draft (Learner-Supplied Only)
+          </span>
+          <select
+            aria-label="Musical Specialty"
+            value={portfolioSpecialty}
+            onChange={(e) => setPortfolioSpecialty(e.target.value)}
+            className="px-2 py-0.5 rounded-xl bg-[#120A30] border border-white/20 text-purple-100 text-[10px] font-bold"
+          >
+            {specialties.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          <input
+            type="text"
+            value={portfolioBio}
+            onChange={(e) => setPortfolioBio(e.target.value)}
+            placeholder="Write your concise musical bio..."
+            aria-label="Musical Biography"
+            className="px-2.5 py-1 rounded-xl bg-[#120A30]/90 border border-white/20 text-white placeholder:text-purple-300/60 text-[11px]"
+          />
+          <input
+            type="text"
+            value={portfolioRepertoire}
+            onChange={(e) => setPortfolioRepertoire(e.target.value)}
+            placeholder="List pieces in your current repertoire..."
+            aria-label="Repertoire List"
+            className="px-2.5 py-1 rounded-xl bg-[#120A30]/90 border border-white/20 text-white placeholder:text-purple-300/60 text-[11px]"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'sustaining_career') {
+    const pianoStats = UnifiedKingdomProgressService.getInstance().getInstrumentStats('keyboard');
+    const careerPillars = [
+      'New Repertoire',
+      'Teaching & Accompaniment',
+      'Recording & Arranging',
+      'Hand & Hearing Care',
+      'Scheduled Rest & Hand Health',
+    ];
+    const toggleCareerPillar = (pillar: string) => {
+      setTwelveMonthGoals((prev) =>
+        prev.includes(pillar) ? prev.filter((p) => p !== pillar) : [...prev, pillar]
+      );
+    };
+
+    return (
+      <div
+        data-testid="piano-visual-career"
+        className="flex flex-col items-center gap-2 text-[11px] font-black"
+      >
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
+          <span
+            data-testid="piano-90-progress-summary"
+            className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/65 text-[#FEF08A]"
+          >
+            90-Lesson Journey: {pianoStats.completedCount} / 90 Completed · {pianoStats.totalStars} ★
+          </span>
+          {practicalDone && (
+            <span
+              data-testid="piano-90-completion-milestone"
+              className="px-3 py-1 rounded-full bg-[#78C681]/25 border border-[#78C681]/70 text-[#BBF7D0]"
+            >
+              🎉 Artistry &amp; Professional Craft Complete!
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-1">
+          <span className="text-[10px] text-purple-200 mr-1">12-Month Plan:</span>
+          {careerPillars.map((pillar) => {
+            const active = twelveMonthGoals.includes(pillar);
+            return (
+              <button
+                key={pillar}
+                type="button"
+                onClick={() => toggleCareerPillar(pillar)}
+                className={`px-2 py-0.5 rounded-full text-[10px] font-black border cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-[#78C681]/30 border-[#78C681] text-[#BBF7D0]'
+                    : 'bg-white/10 border-white/20 text-purple-200 hover:bg-white/20'
+                }`}
+              >
+                {active ? `✓ ${pillar}` : pillar}
               </button>
             );
           })}

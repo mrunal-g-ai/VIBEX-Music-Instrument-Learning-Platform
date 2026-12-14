@@ -92,11 +92,21 @@ const EXPECTED_TITLES = [
   'Performance Anxiety and Preparation',
   'Recital and Concert Preparation',
   'The Working Musician',
+  'Score Interpretation',
+  'Voicing and Balance',
+  'Phrasing and Rubato',
+  'Pedaling Refinement',
+  'Historical Performance Practice',
+  'Ornamentation',
+  'Studio Recording',
+  'Teaching Fundamentals',
+  'Building a Professional Portfolio',
+  'Sustaining a Musical Career',
 ];
 
-test('Acoustic Piano course defines all 80 sequential lessons synced with Piano Kingdom', () => {
-  assert.equal(PIANO_BEGINNER_LESSONS.length, 80);
-  assert.equal(PIANO_KINGDOM_CONFIG.lessons.length, 80);
+test('Acoustic Piano course defines all 90 sequential lessons synced with Piano Kingdom', () => {
+  assert.equal(PIANO_BEGINNER_LESSONS.length, 90);
+  assert.equal(PIANO_KINGDOM_CONFIG.lessons.length, 90);
 
   EXPECTED_TITLES.forEach((expectedTitle, idx) => {
     const lessonNumber = idx + 1;
@@ -376,7 +386,53 @@ test('Lessons 71–80 implement professional musicianship, transposition, score 
   assert.equal(l80.hasMetronomeToggle, true);
 });
 
-test('PianoInteractiveLessonView renders clean acoustic UI across L31–L80', () => {
+test('Lessons 81–90 implement artistry, pedaling, ornaments, studio takes, teaching & portfolio without electronic features', () => {
+  const l81 = getPianoBeginnerLesson(81);
+  assert.equal(l81.visualFocus, 'score_interpretation');
+  assert.equal(l81.hasDynamicsToggle, true);
+  assert.equal(l81.hasPedalToggle, true);
+
+  const l82 = getPianoBeginnerLesson(82);
+  assert.equal(l82.visualFocus, 'voicing_balance');
+  assert.equal(l82.hasDynamicsToggle, true);
+
+  const l83 = getPianoBeginnerLesson(83);
+  assert.equal(l83.visualFocus, 'phrasing_rubato');
+  assert.equal(l83.hasMetronomeToggle, true);
+
+  const l84 = getPianoBeginnerLesson(84);
+  assert.equal(l84.visualFocus, 'pedaling_refinement');
+  assert.equal(l84.hasPedalToggle, true);
+
+  const l85 = getPianoBeginnerLesson(85);
+  assert.equal(l85.visualFocus, 'historical_performance');
+  assert.equal(l85.variants?.length, 3);
+
+  const l86 = getPianoBeginnerLesson(86);
+  assert.equal(l86.visualFocus, 'ornamentation');
+  assert.equal(l86.variants?.length, 3);
+
+  const l87 = getPianoBeginnerLesson(87);
+  assert.equal(l87.visualFocus, 'studio_recording');
+  assert.equal(l87.hasRecordingReview, true);
+
+  const l88 = getPianoBeginnerLesson(88);
+  assert.equal(l88.visualFocus, 'teaching_fundamentals');
+  assert.equal(l88.variants?.length, 3);
+
+  const l89 = getPianoBeginnerLesson(89);
+  assert.equal(l89.visualFocus, 'professional_portfolio');
+  assert.equal(l89.hasRecordingReview, true);
+
+  const l90 = getPianoBeginnerLesson(90);
+  assert.equal(l90.visualFocus, 'sustaining_career');
+  assert.equal(l90.hasRecordingReview, true);
+  assert.equal(l90.hasDynamicsToggle, true);
+  assert.equal(l90.hasPedalToggle, true);
+  assert.equal(l90.hasMetronomeToggle, true);
+});
+
+test('PianoInteractiveLessonView renders clean acoustic UI across L31–L90', () => {
   const cases: Array<{ lessonNumber: number; expectedMatch: RegExp }> = [
     { lessonNumber: 31, expectedMatch: /piano-visual-diminished/ },
     { lessonNumber: 32, expectedMatch: /piano-visual-augmented/ },
@@ -428,6 +484,16 @@ test('PianoInteractiveLessonView renders clean acoustic UI across L31–L80', ()
     { lessonNumber: 78, expectedMatch: /piano-visual-stage-prep/ },
     { lessonNumber: 79, expectedMatch: /piano-visual-recital/ },
     { lessonNumber: 80, expectedMatch: /piano-visual-working-musician/ },
+    { lessonNumber: 81, expectedMatch: /piano-visual-interpretation/ },
+    { lessonNumber: 82, expectedMatch: /piano-visual-voicing-balance/ },
+    { lessonNumber: 83, expectedMatch: /piano-visual-phrasing-rubato/ },
+    { lessonNumber: 84, expectedMatch: /piano-visual-pedaling/ },
+    { lessonNumber: 85, expectedMatch: /piano-visual-historical/ },
+    { lessonNumber: 86, expectedMatch: /piano-visual-ornamentation/ },
+    { lessonNumber: 87, expectedMatch: /piano-visual-studio/ },
+    { lessonNumber: 88, expectedMatch: /piano-visual-teaching/ },
+    { lessonNumber: 89, expectedMatch: /piano-visual-portfolio/ },
+    { lessonNumber: 90, expectedMatch: /piano-visual-career/ },
   ];
 
   for (const c of cases) {
@@ -444,12 +510,15 @@ test('PianoInteractiveLessonView renders clean acoustic UI across L31–L80', ()
 
     assert.match(html, c.expectedMatch, `Lesson ${c.lessonNumber} missing expected element`);
     assert.match(html, /piano-lesson-keyboard/);
-    assert.match(html, /Lesson \d+ of 80/);
-    if (c.lessonNumber >= 78) {
+    assert.match(html, /Lesson \d+ of 90/);
+    if (c.lessonNumber >= 78 && c.lessonNumber <= 80) {
       assert.match(html, /piano-record-take-btn/);
     }
-    if (c.lessonNumber === 80) {
-      assert.match(html, /piano-80-progress-summary/);
+    if (c.lessonNumber === 87 || c.lessonNumber === 89 || c.lessonNumber === 90) {
+      assert.match(html, /piano-record-take-btn/);
+    }
+    if (c.lessonNumber === 90) {
+      assert.match(html, /piano-90-progress-summary/);
     }
     assert.doesNotMatch(html, /piano-lesson-completed-banner|Revisit or advance|min\/day/i);
     assert.doesNotMatch(html, /<video/i);

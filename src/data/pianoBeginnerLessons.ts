@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Complete 80-Lesson Acoustic Piano Curriculum (Beginner -> Working Musician)
+ * Complete 90-Lesson Acoustic Piano Curriculum (Beginner -> Artistry & Professional Craft)
  * Audio-only detection & finger-number guidance (strictly zero camera usage,
  * zero electronic keyboard voices/arranger controls, and natural acoustic piano sound only).
  */
@@ -111,7 +111,17 @@ export type PianoVisualFocus =
   | 'session_rehearsal'
   | 'performance_preparation'
   | 'recital_preparation'
-  | 'working_musician';
+  | 'working_musician'
+  | 'score_interpretation'
+  | 'voicing_balance'
+  | 'phrasing_rubato'
+  | 'pedaling_refinement'
+  | 'historical_performance'
+  | 'ornamentation'
+  | 'studio_recording'
+  | 'teaching_fundamentals'
+  | 'professional_portfolio'
+  | 'sustaining_career';
 
 export interface PianoBeginnerLesson {
   lessonNumber: number;
@@ -4075,6 +4085,510 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
           step('E4', 'RH', 2, 1),
           step('G4', 'RH', 3, 1),
           step('B4', 'RH', 4, 1),
+          step('D5', 'RH', 5, 1),
+          step('E5', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E5']),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 81,
+    lessonId: 'pk_81',
+    shortTitle: 'Interpretation',
+    title: 'Score Interpretation',
+    xpReward: 3600,
+    mainObjective: 'Read all score markings (tempo, dynamics, articulation, slurs, pedal), trace phrase boundaries, and plan interpretive choices.',
+    shortInstruction: 'Examine written markings (p, slur, cresc., f, pedal), identify who leads each phrase, and shape your interpretation plan.',
+    visualFocus: 'score_interpretation',
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    practiceSequence: [
+      step('E4', 'BOTH', 2, 1, 'Phrase 1 Start (p, slur)', ['C3', 'G3', 'E4'], undefined, 'Cmaj (p, slur)', 0.34),
+      step('G4', 'RH', 3, 1, 'Legato Arch', undefined, undefined, 'G4 (legato)', 0.46),
+      step('A4', 'BOTH', 4, 1, 'Crescendo Peak (f)', ['F3', 'C4', 'A4'], undefined, 'Fmaj (f)', 0.8),
+      step('G4', 'RH', 3, 1, 'Taper Down', undefined, undefined, 'G4 (dim.)', 0.52),
+      step('E4', 'BOTH', 2, 2, 'Pedal Cadence Resolve', ['C3', 'G3', 'E4', 'B4'], undefined, 'Cmaj7 (p)', 0.32),
+    ],
+    variants: [
+      {
+        id: 'l81_score_markings',
+        label: 'Score Reading: p Slur → Cresc. Peak → Pedal Cadence',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 2, 1, undefined, ['C3', 'G3', 'E4'], undefined, 'Cmaj (p)', 0.34),
+          step('G4', 'RH', 3, 1, undefined, undefined, undefined, 'G4 (slur)', 0.46),
+          step('A4', 'BOTH', 4, 1, undefined, ['F3', 'C4', 'A4'], undefined, 'Peak (f)', 0.8),
+          step('G4', 'RH', 3, 1, undefined, undefined, undefined, 'Taper', 0.52),
+          step('E4', 'BOTH', 2, 2, undefined, ['C3', 'G3', 'E4', 'B4'], undefined, 'Cadence (p)', 0.32),
+        ],
+      },
+      {
+        id: 'l81_inner_contrast',
+        label: 'Alternate Choice: Tenor Inner Voice Highlight',
+        hand: 'BOTH',
+        steps: [
+          step('G3', 'LH', 1, 1, undefined, ['C3', 'G3', 'E4'], undefined, 'Tenor G3 Lead', 0.58),
+          step('A3', 'LH', 1, 1, undefined, ['F3', 'A3', 'C4'], undefined, 'Tenor A3', 0.66),
+          step('B3', 'LH', 1, 1, undefined, ['G3', 'B3', 'D4'], undefined, 'Tenor B3', 0.74),
+          step('C4', 'BOTH', 1, 2, undefined, ['C3', 'C4', 'E4'], undefined, 'Resolve (p)', 0.36),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 82,
+    lessonId: 'pk_82',
+    shortTitle: 'Voicing & Balance',
+    title: 'Voicing and Balance',
+    xpReward: 3650,
+    mainObjective: 'Project the top melody clearly above bass and inner chord voices using balanced finger weight.',
+    shortInstruction: 'Priority: Melody (1st) → Bass (2nd) → Inner Voices (3rd). Sink gently into upper fingers while keeping chords transparent.',
+    visualFocus: 'voicing_balance',
+    hasDynamicsToggle: true,
+    practiceSequence: [
+      step('E4', 'BOTH', 3, 1, 'Project Top E4', ['C3', 'G3', 'C4', 'E4'], undefined, 'C Chord (Top E4)', 0.72),
+      step('G4', 'BOTH', 4, 1, 'Project Top G4', ['E3', 'B3', 'E4', 'G4'], undefined, 'Em Chord (Top G4)', 0.78),
+      step('A4', 'BOTH', 5, 1, 'Project Top A4 (Peak)', ['F3', 'C4', 'F4', 'A4'], undefined, 'F Chord (Top A4)', 0.88),
+      step('G4', 'BOTH', 4, 1, 'Balance G7', ['G3', 'D4', 'F4', 'G4'], undefined, 'G7 (Top G4)', 0.66),
+      step('C5', 'BOTH', 5, 2, 'Singing C5 Resolve', ['C3', 'G3', 'E4', 'C5'], undefined, 'C (Top C5)', 0.6),
+    ],
+    variants: [
+      {
+        id: 'l82_melody_lead',
+        label: 'Chordal Passage: Sing Top Pinky Line Above Accompanying Notes',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 3, 1, undefined, ['C3', 'G3', 'C4', 'E4'], undefined, 'Top E4', 0.72),
+          step('G4', 'BOTH', 4, 1, undefined, ['E3', 'B3', 'E4', 'G4'], undefined, 'Top G4', 0.78),
+          step('A4', 'BOTH', 5, 1, undefined, ['F3', 'C4', 'F4', 'A4'], undefined, 'Top A4', 0.88),
+          step('G4', 'BOTH', 4, 1, undefined, ['G3', 'D4', 'F4', 'G4'], undefined, 'Top G4', 0.66),
+          step('C5', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'C5'], undefined, 'Top C5', 0.6),
+        ],
+      },
+      {
+        id: 'l82_rh_voicing',
+        label: 'Right Hand Chordal Weight Drill (Pinky Leads Thumb & Middle)',
+        hand: 'RH',
+        steps: [
+          step('G4', 'RH', 5, 1, undefined, ['C4', 'E4', 'G4'], undefined, 'G4 Top'),
+          step('A4', 'RH', 5, 1, undefined, ['C4', 'F4', 'A4'], undefined, 'A4 Top'),
+          step('B4', 'RH', 5, 1, undefined, ['D4', 'G4', 'B4'], undefined, 'B4 Top'),
+          step('C5', 'RH', 5, 2, undefined, ['E4', 'G4', 'C5'], undefined, 'C5 Top'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 83,
+    lessonId: 'pk_83',
+    shortTitle: 'Phrasing & Rubato',
+    title: 'Phrasing and Rubato',
+    xpReward: 3700,
+    mainObjective: 'Shape two balanced musical phrases (start, rise to peak, gentle end) using controlled rubato returning cleanly to pulse.',
+    shortInstruction: 'Phrase Arc: Start calmly → Build toward melodic peak → Relax at cadence, returning naturally to the underlying beat.',
+    visualFocus: 'phrasing_rubato',
+    hasMetronomeToggle: true,
+    hasPedalToggle: true,
+    defaultBpm: 68,
+    practiceSequence: [
+      step('E4', 'BOTH', 2, 1, 'Phrase 1 Start', ['C3', 'B3', 'E4'], undefined, 'Start (p)', 0.34),
+      step('G4', 'RH', 3, 1, 'Phrase 1 Rise', undefined, undefined, 'Rise', 0.56),
+      step('A4', 'BOTH', 4, 1, 'Phrase 1 Peak (mf)', ['F3', 'C4', 'A4'], undefined, 'Peak A4', 0.78),
+      step('G4', 'RH', 3, 2, 'Phrase 1 Relax', undefined, undefined, 'Relax', 0.42),
+      step('F4', 'BOTH', 2, 1, 'Phrase 2 Start', ['D3', 'C4', 'F4'], undefined, 'Start 2', 0.46),
+      step('B4', 'RH', 4, 1, 'Phrase 2 Peak', undefined, undefined, 'Peak B4', 0.82),
+      step('C5', 'BOTH', 5, 2, 'Return to Pulse Resolve', ['C3', 'G3', 'E4', 'C5'], undefined, 'Resolve (p)', 0.36),
+    ],
+    variants: [
+      {
+        id: 'l83_phrase1',
+        label: 'Phrase 1 Arc: Start Softly → Peak on A4 → Relax',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 2, 1, undefined, ['C3', 'B3', 'E4'], undefined, 'Start (p)', 0.34),
+          step('G4', 'RH', 3, 1, undefined, undefined, undefined, 'Build', 0.56),
+          step('A4', 'BOTH', 4, 1, undefined, ['F3', 'C4', 'A4'], undefined, 'Peak A4', 0.78),
+          step('G4', 'RH', 3, 2, undefined, undefined, undefined, 'Relax', 0.4),
+        ],
+      },
+      {
+        id: 'l83_phrase2',
+        label: 'Phrase 2 Arc: Steady Pulse Return → Singing Peak → Resolve',
+        hand: 'BOTH',
+        steps: [
+          step('F4', 'BOTH', 2, 1, undefined, ['D3', 'C4', 'F4'], undefined, 'Dm7 Start', 0.46),
+          step('A4', 'RH', 3, 1, undefined, undefined, undefined, 'Lean Rubato', 0.66),
+          step('B4', 'BOTH', 4, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'G7 Peak', 0.82),
+          step('C5', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'C5'], undefined, 'Gentle Close', 0.34),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 84,
+    lessonId: 'pk_84',
+    shortTitle: 'Pedal Refinement',
+    title: 'Pedaling Refinement',
+    xpReward: 3750,
+    mainObjective: 'Master syncopated pedaling, finger pedaling, and clear cadence releases across Romantic chord changes without blurring.',
+    shortInstruction: 'Change pedal immediately after sounding new harmonies (syncopated pedal) and clear cleanly at cadences.',
+    visualFocus: 'pedaling_refinement',
+    hasPedalToggle: true,
+    practiceSequence: [
+      step('C3', 'BOTH', 5, 2, '1. Sound Cmaj7, Then Pedal', ['C3', 'G3', 'E4', 'B4'], undefined, 'Cmaj7 (Pedal)', 0.45),
+      step('A3', 'BOTH', 5, 2, '2. Syncopated Shift → Am9', ['A3', 'E4', 'B4', 'C5'], undefined, 'Am9 (Clear+Down)', 0.58),
+      step('F3', 'BOTH', 5, 2, '3. Half-Pedal Color → Fmaj9', ['F3', 'C4', 'A4', 'G4'], undefined, 'Fmaj9 (Half Depth)', 0.68),
+      step('G3', 'BOTH', 5, 2, '4. Cadence Preparation G13', ['G3', 'F4', 'B4', 'E5'], undefined, 'G13', 0.62),
+      step('C3', 'BOTH', 5, 2, '5. Full Pedal Lift & Resolve', ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9 Clean', 0.34),
+    ],
+    variants: [
+      {
+        id: 'l84_syncopated',
+        label: 'Syncopated Pedal Drill: Press Right After New Chord',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'B4'], undefined, 'Cmaj7', 0.45),
+          step('A3', 'BOTH', 5, 2, undefined, ['A3', 'E4', 'B4', 'C5'], undefined, 'Am9', 0.58),
+          step('F3', 'BOTH', 5, 2, undefined, ['F3', 'C4', 'A4', 'G4'], undefined, 'Fmaj9', 0.68),
+          step('G3', 'BOTH', 5, 2, undefined, ['G3', 'F4', 'B4', 'E5'], undefined, 'G13', 0.62),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9', 0.34),
+        ],
+      },
+      {
+        id: 'l84_finger_pedal',
+        label: 'Finger Pedal Study: Hold Bass Notes with Fingers Only',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'E4'], undefined, 'Hold C3 Finger'),
+          step('G4', 'RH', 3, 1),
+          step('B4', 'RH', 5, 1),
+          step('F3', 'LH', 3, 2, undefined, ['F3', 'A4'], undefined, 'Hold F3 Finger'),
+          step('C5', 'RH', 5, 2),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 85,
+    lessonId: 'pk_85',
+    shortTitle: 'Historical Style',
+    title: 'Historical Performance Practice',
+    xpReward: 3800,
+    mainObjective: 'Apply contrasting period conventions across Baroque crisp articulation, Classical clarity, and Romantic singing expression.',
+    shortInstruction: 'Match style to period: Baroque (crisp touch, minimal pedal), Classical (clean balance), Romantic (cantabile & rich pedal).',
+    visualFocus: 'historical_performance',
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    practiceSequence: [
+      step('C4', 'BOTH', 1, 1, 'Baroque: Crisp Terraced', ['C3', 'E4'], undefined, 'Baroque Motif', 0.66),
+      step('D4', 'RH', 2, 1, 'Clear Finger Articulation'),
+      step('E4', 'RH', 3, 1),
+      step('G4', 'BOTH', 5, 1, 'Classical: Balanced Cadence', ['G3', 'D4', 'G4'], undefined, 'Classical Cadence', 0.54),
+      step('F4', 'BOTH', 2, 1, 'Romantic: Singing Pedal', ['F3', 'C4', 'A4', 'F4'], undefined, 'Romantic Sweep', 0.78),
+      step('E4', 'BOTH', 3, 2, 'Gentle Style Close', ['C3', 'G3', 'E4', 'C5'], undefined, 'Resolve', 0.38),
+    ],
+    variants: [
+      {
+        id: 'l85_baroque',
+        label: 'Period 1 — Baroque Study: Detached Clear Articulation (No Pedal)',
+        hand: 'BOTH',
+        steps: [
+          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4'], undefined, 'Baroque C'),
+          step('E4', 'RH', 3, 1),
+          step('G4', 'RH', 5, 1),
+          step('F4', 'BOTH', 4, 1, undefined, ['G3', 'F4']),
+          step('D4', 'RH', 2, 1),
+          step('E4', 'BOTH', 3, 2, undefined, ['C3', 'E4']),
+        ],
+      },
+      {
+        id: 'l85_classical',
+        label: 'Period 2 — Classical Study: Balanced Texture & Restrained Touch',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 3, 1, undefined, ['C3', 'G3', 'E4'], undefined, 'Classical I'),
+          step('F4', 'RH', 4, 1),
+          step('D4', 'BOTH', 2, 1, undefined, ['G3', 'B3', 'D4'], undefined, 'Classical V'),
+          step('C4', 'BOTH', 1, 2, undefined, ['C3', 'G3', 'C4']),
+        ],
+      },
+      {
+        id: 'l85_romantic',
+        label: 'Period 3 — Romantic Study: Expressive Singing Line & Rich Harmony',
+        hand: 'BOTH',
+        steps: [
+          step('G4', 'BOTH', 3, 2, undefined, ['C3', 'B3', 'G4'], undefined, 'Cantabile (p)', 0.36),
+          step('A4', 'BOTH', 4, 1, undefined, ['F3', 'C4', 'A4'], undefined, 'Sweep (f)', 0.84),
+          step('B4', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'Yearn', 0.72),
+          step('E4', 'BOTH', 2, 2, undefined, ['C3', 'G3', 'E4', 'D5'], undefined, 'Warm Fade (p)', 0.32),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 86,
+    lessonId: 'pk_86',
+    shortTitle: 'Ornamentation',
+    title: 'Ornamentation',
+    xpReward: 3850,
+    mainObjective: 'Execute trills, mordents, turns, and appoggiaturas cleanly in Baroque and Classical contexts slowly first then at tempo.',
+    shortInstruction: 'Ornaments decorate melody gently: Trill (tr), Mordent, Turn, and Appoggiatura. Practice evenly before accelerating.',
+    visualFocus: 'ornamentation',
+    practiceSequence: [
+      step('E4', 'RH', 2, 0.5, 'Trill (tr): E4'),
+      step('F4', 'RH', 3, 0.5, 'F4'),
+      step('E4', 'RH', 2, 0.5, 'E4'),
+      step('F4', 'RH', 3, 0.5, 'F4'),
+      step('E4', 'RH', 2, 1, 'Main E4'),
+      step('G4', 'RH', 3, 0.5, 'Mordent: G4'),
+      step('A4', 'RH', 4, 0.5, 'A4'),
+      step('G4', 'RH', 3, 1, 'Return G4'),
+    ],
+    variants: [
+      {
+        id: 'l86_trill_mordent',
+        label: 'Trill (tr: E–F–E–F–E) & Upper Mordent (G–A–G)',
+        hand: 'RH',
+        steps: [
+          step('E4', 'RH', 2, 0.5, undefined, undefined, undefined, 'tr: E4'),
+          step('F4', 'RH', 3, 0.5),
+          step('E4', 'RH', 2, 0.5),
+          step('F4', 'RH', 3, 0.5),
+          step('E4', 'RH', 2, 1),
+          step('G4', 'RH', 3, 0.5, undefined, undefined, undefined, 'Mordent: G4'),
+          step('A4', 'RH', 4, 0.5),
+          step('G4', 'RH', 3, 1),
+        ],
+      },
+      {
+        id: 'l86_turn_appogg',
+        label: 'Turn (D–C–B–C) & Appoggiatura Leaning Note (F4 → E4)',
+        hand: 'RH',
+        steps: [
+          step('D4', 'RH', 3, 0.5, undefined, undefined, undefined, 'Turn: Upper D4'),
+          step('C4', 'RH', 2, 0.5, undefined, undefined, undefined, 'Main C4'),
+          step('B3', 'RH', 1, 0.5, undefined, undefined, undefined, 'Lower B3'),
+          step('C4', 'RH', 2, 1, undefined, undefined, undefined, 'Main C4'),
+          step('F4', 'RH', 4, 1, undefined, undefined, undefined, 'Appogg. F4'),
+          step('E4', 'RH', 3, 2, undefined, undefined, undefined, 'Resolve E4'),
+        ],
+      },
+      {
+        id: 'l86_melody_context',
+        label: 'Classical Melody with Stylistic Ornaments (Both Hands)',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 2, 1, undefined, ['C3', 'E4'], undefined, 'm.1: C + E4'),
+          step('F4', 'RH', 3, 0.5, undefined, undefined, undefined, 'Trill Upper'),
+          step('E4', 'RH', 2, 0.5),
+          step('D4', 'BOTH', 2, 1, undefined, ['G3', 'D4'], undefined, 'Turn Cadence'),
+          step('C4', 'BOTH', 1, 2, undefined, ['C3', 'C4'], undefined, 'Resolve'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 87,
+    lessonId: 'pk_87',
+    shortTitle: 'Studio Recording',
+    title: 'Studio Recording',
+    xpReward: 3900,
+    mainObjective: 'Record focused short takes against optional metronome pulse, compare takes honestly, and choose a balanced reference performance.',
+    shortInstruction: 'Record short takes cleanly with Record Take, compare multiple takes below for timing & pedal clarity, and select your best take.',
+    visualFocus: 'studio_recording',
+    hasMetronomeToggle: true,
+    hasPedalToggle: true,
+    hasRecordingReview: true,
+    defaultBpm: 74,
+    practiceSequence: [
+      step('C3', 'BOTH', 5, 1, 'Take Section A', ['C3', 'B3', 'E4'], undefined, 'Take Intro'),
+      step('A3', 'BOTH', 5, 1, 'Clean Touch Am7', ['A3', 'E4', 'G4'], undefined, 'Am7'),
+      step('F3', 'BOTH', 5, 1, 'Balanced Peak Fmaj7', ['F3', 'E4', 'A4'], undefined, 'Fmaj7'),
+      step('G3', 'BOTH', 5, 1, 'Controlled Release G7', ['G3', 'F4', 'B4'], undefined, 'G7'),
+      step('C3', 'BOTH', 5, 2, 'Clean Final Decay', ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9 Archive'),
+    ],
+    variants: [
+      {
+        id: 'l87_take_short',
+        label: 'Short Recording Take (Focus on Timing & Balance)',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'B3', 'E4'], undefined, 'Cmaj7'),
+          step('A3', 'BOTH', 5, 1, undefined, ['A3', 'E4', 'G4'], undefined, 'Am7'),
+          step('F3', 'BOTH', 5, 1, undefined, ['F3', 'E4', 'A4'], undefined, 'Fmaj7'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'G7'),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9'),
+        ],
+      },
+      {
+        id: 'l87_polish_ending',
+        label: 'Take Polish Pass (Pedal Clarity at Cadence)',
+        hand: 'BOTH',
+        steps: [
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'C4', 'F4'], undefined, 'Dm7'),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'G7'),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'B4'], undefined, 'Silent Lift End'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 88,
+    lessonId: 'pk_88',
+    shortTitle: 'Teaching Craft',
+    title: 'Teaching Fundamentals',
+    xpReward: 3950,
+    mainObjective: 'Diagnose root technical causes behind beginner mistakes and design a simple warm-up, piece, and new-concept teaching plan.',
+    shortInstruction: 'Teach clearly in steps: diagnose why tension occurs, then demonstrate a warm-up, beginner piece, and one clear new concept.',
+    visualFocus: 'teaching_fundamentals',
+    practiceSequence: [
+      step('C4', 'RH', 1, 1, '1. Warm-Up: Thumb C4'),
+      step('D4', 'RH', 2, 1, 'Relaxed Knuckle D4'),
+      step('E4', 'RH', 3, 1, 'Even Touch E4'),
+      step('F4', 'RH', 4, 1, 'Supported F4'),
+      step('G4', 'RH', 5, 1, 'Rounded G4'),
+      step('C3', 'BOTH', 5, 2, '2. Concept: Simple C–G Fifth', ['C3', 'G3', 'E4'], undefined, 'C–G Fifth + E4'),
+    ],
+    variants: [
+      {
+        id: 'l88_warmup',
+        label: 'Part 1 · Beginner Warm-Up: Rounded Five-Finger Hand Shape',
+        hand: 'RH',
+        steps: [
+          step('C4', 'RH', 1),
+          step('D4', 'RH', 2),
+          step('E4', 'RH', 3),
+          step('F4', 'RH', 4),
+          step('G4', 'RH', 5, 2),
+        ],
+      },
+      {
+        id: 'l88_beginner_piece',
+        label: 'Part 2 · Guided Beginner Piece (Steady Quarter Notes)',
+        hand: 'RH',
+        steps: [
+          step('E4', 'RH', 3),
+          step('D4', 'RH', 2),
+          step('C4', 'RH', 1),
+          step('D4', 'RH', 2),
+          step('E4', 'RH', 3),
+          step('E4', 'RH', 3, 2),
+        ],
+      },
+      {
+        id: 'l88_new_concept',
+        label: 'Part 3 · One New Concept: Left Hand C–G Fifth Accompaniment',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'LH', 5, 2, undefined, ['C3', 'G3'], undefined, 'LH C–G Fifth'),
+          step('E4', 'BOTH', 3, 1, undefined, ['C3', 'G3', 'E4'], undefined, 'Add RH E4'),
+          step('D4', 'RH', 2, 1),
+          step('C4', 'BOTH', 1, 2, undefined, ['C3', 'G3', 'C4'], undefined, 'Resolve Together'),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 89,
+    lessonId: 'pk_89',
+    shortTitle: 'Portfolio Craft',
+    title: 'Building a Professional Portfolio',
+    xpReward: 4000,
+    mainObjective: 'Assemble a concise learner-authored one-page portfolio with musical biography, specialties, repertoire list, and recording link.',
+    shortInstruction: 'Author your own concise bio, specialty focus, and repertoire notes below (never fabricated) and polish a showcase demo take.',
+    visualFocus: 'professional_portfolio',
+    hasRecordingReview: true,
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    practiceSequence: [
+      step('C3', 'BOTH', 5, 1, 'Demo Take Opening', ['C3', 'B3', 'E4', 'D5'], undefined, 'Cmaj9 Showcase', 0.42),
+      step('D3', 'BOTH', 5, 1, 'Quartal Repertoire Sample', ['D3', 'E4', 'A4', 'D5'], undefined, 'Dm11 Quartal', 0.64),
+      step('G3', 'BOTH', 5, 1, 'Drop-2 Dominant Peak', ['G3', 'F4', 'B4', 'E5'], undefined, 'G13 Drop 2', 0.8),
+      step('C3', 'BOTH', 5, 2, 'Clean Portfolio Closing', ['C3', 'G3', 'E4', 'B4'], undefined, 'Cmaj7 Close', 0.36),
+    ],
+    variants: [
+      {
+        id: 'l89_demo_take',
+        label: 'Demo Showcase Recording (Expressive Touch & Clarity)',
+        hand: 'BOTH',
+        steps: [
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'B3', 'E4', 'D5'], undefined, 'Cmaj9', 0.42),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'E4', 'A4', 'D5'], undefined, 'Dm11', 0.64),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4', 'E5'], undefined, 'G13', 0.8),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'B4'], undefined, 'Cmaj7', 0.36),
+        ],
+      },
+      {
+        id: 'l89_accompaniment_clip',
+        label: 'Accompaniment & Ensemble Demo Clip',
+        hand: 'BOTH',
+        steps: [
+          step('F3', 'BOTH', 5, 1, undefined, ['F3', 'E4', 'A4'], undefined, 'Fmaj7 Support', 0.44),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'G7 Cue', 0.56),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'E4', 'B4'], undefined, 'Cmaj7', 0.36),
+        ],
+      },
+    ],
+  },
+  {
+    lessonNumber: 90,
+    lessonId: 'pk_90',
+    shortTitle: 'Career Longevity',
+    title: 'Sustaining a Musical Career',
+    xpReward: 4500,
+    mainObjective: 'Review your 90-lesson acoustic piano journey, design a realistic 12-month growth & rest plan, and deliver your artistic finale.',
+    shortInstruction: 'Plan sustainable 12-month growth across repertoire, diversified craft, hand/hearing health, deliberate rest, and final performance.',
+    visualFocus: 'sustaining_career',
+    hasDynamicsToggle: true,
+    hasPedalToggle: true,
+    hasMetronomeToggle: true,
+    hasRecordingReview: true,
+    defaultBpm: 76,
+    practiceSequence: [
+      step('E4', 'BOTH', 3, 1, 'Act I · Voicing & Balance (p)', ['C3', 'G3', 'C4', 'E4'], undefined, 'Voiced Cmaj (p)', 0.38),
+      step('A4', 'BOTH', 4, 1, 'Act II · Rubato Phrase Peak', ['F3', 'C4', 'A4'], undefined, 'Rubato Fmaj7', 0.68),
+      step('C#3', 'BOTH', 4, 1, 'Act III · Gospel & Reharm Lift', ['C#3', 'E4', 'G4', 'A#4'], undefined, 'C♯dim7 Lift', 0.78),
+      step('C3', 'BOTH', 5, 1, 'Polychord D/C Climax (f)', ['C3', 'E3', 'G3', 'D4', 'F#4', 'A4'], undefined, 'D/C Peak (f)', 0.88),
+      step('E4', 'BOTH', 2, 2, 'Artistry Finale Resolve (p)', ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Cmaj9 Finale', 0.32),
+    ],
+    variants: [
+      {
+        id: 'l90_artistry_finale',
+        label: 'Part I: Artistry Showcase (Voicing, Rubato & Refined Pedal)',
+        hand: 'BOTH',
+        steps: [
+          step('E4', 'BOTH', 3, 1, undefined, ['C3', 'G3', 'C4', 'E4'], undefined, 'Voicing (p)', 0.38),
+          step('A4', 'BOTH', 4, 1, undefined, ['F3', 'C4', 'A4'], undefined, 'Phrase Peak', 0.68),
+          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'C4', 'F4'], undefined, 'Sync. Pedal Dm7', 0.6),
+          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4', 'E5'], undefined, 'G13', 0.76),
+          step('E4', 'BOTH', 2, 2, undefined, ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Calm Resolve (p)', 0.32),
+        ],
+      },
+      {
+        id: 'l90_career_craft',
+        label: 'Part II: Polychord & Reharmonized Concert Closing',
+        hand: 'BOTH',
+        steps: [
+          step('C#3', 'BOTH', 4, 1, undefined, ['C#3', 'E4', 'G4', 'A#4'], undefined, 'C♯dim7', 0.72),
+          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E3', 'G3', 'D4', 'F#4', 'A4'], undefined, 'D/C Polychord', 0.86),
+          step('A#3', 'BOTH', 5, 1, undefined, ['A#3', 'D4', 'G#4', 'C5'], undefined, 'B♭9 Backdoor', 0.7),
+          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Cmaj9 Finale', 0.34),
+        ],
+      },
+      {
+        id: 'l90_free_expression',
+        label: 'Part III: Personal Artistic Encore (Piano Only)',
+        hand: 'BOTH',
+        freeNotes: [
+          'C3', 'D3', 'F3', 'G3', 'A3', 'A#3',
+          'C4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'A4', 'A#4', 'B4', 'C5', 'D5', 'E5',
+        ],
+        requiredTapCount: 16,
+        steps: [
+          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'E4', 'B4']),
+          step('E4', 'RH', 2, 1),
+          step('G4', 'RH', 3, 1),
+          step('A4', 'RH', 4, 1),
           step('D5', 'RH', 5, 1),
           step('E5', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E5']),
         ],

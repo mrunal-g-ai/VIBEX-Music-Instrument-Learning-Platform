@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Interactive Acoustic Piano Experience (Lessons 1–80)
+ * Interactive Acoustic Piano Experience (Lessons 1–90)
  *
  * Features:
  * - Reuses the exact SharedPianoKeyboard from Practice/Songs (zero duplicate keyboard)
@@ -10,7 +10,7 @@
  * - Authentic natural acoustic piano sound only (zero electronic voices/arranger controls)
  * - Audio-only mic pitch verification + direct key tap feedback (green correct / red incorrect)
  * - Audio-only detection (no webcam stream, video element, or computer-vision landmarks)
- * - Previous / Next navigation across Lessons 1–80 + persistent progress saving
+ * - Previous / Next navigation across Lessons 1–90 + persistent progress saving
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -103,7 +103,8 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const [pedalDown, setPedalDown] = useState(false);
   const [improvCount, setImprovCount] = useState(0);
   const [isRecordingTake, setIsRecordingTake] = useState(false);
-  const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
+  const [recordedTakes, setRecordedTakes] = useState<Array<{ id: number; url: string; label: string }>>([]);
+  const [preferredTakeId, setPreferredTakeId] = useState<number | null>(null);
   const [tappedKey, setTappedKey] = useState<string | null>(null);
   const [correctKey, setCorrectKey] = useState<string | null>(null);
   const [incorrectKey, setIncorrectKey] = useState<string | null>(null);
@@ -217,9 +218,10 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     setPedalDown(false);
     setImprovCount(0);
     setIsRecordingTake(false);
-    setRecordedAudioUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
+    setPreferredTakeId(null);
+    setRecordedTakes((prev) => {
+      prev.forEach((t) => URL.revokeObjectURL(t.url));
+      return [];
     });
     setTappedKey(null);
     setCorrectKey(null);
@@ -331,6 +333,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       const isStaccato =
         activeVariant?.id === 'l13_staccato' ||
         activeVariant?.id === 'l59_rh_staccato' ||
+        activeVariant?.id === 'l85_baroque' ||
         lesson.visualFocus === 'funk_rb_piano';
       const dur = isStaccato ? 180 : pedalDown ? Math.max(1100, st.beats * 750) : Math.max(380, st.beats * 440);
       for (const p of pitches) {
@@ -365,6 +368,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     const isStaccato =
       activeVariant?.id === 'l13_staccato' ||
       activeVariant?.id === 'l59_rh_staccato' ||
+      activeVariant?.id === 'l85_baroque' ||
       lesson.visualFocus === 'funk_rb_piano';
     const dur = isStaccato ? 190 : pedalDown ? 1700 : 650;
     vibexAudio.playInstrumentNote(
@@ -671,11 +675,15 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
                     const url = await vibexAudio.stopSessionRecording();
                     setIsRecordingTake(false);
                     if (url) {
-                      setRecordedAudioUrl((prev) => {
-                        if (prev) URL.revokeObjectURL(prev);
-                        return url;
+                      const nextId = Date.now();
+                      setRecordedTakes((prev) => {
+                        const trimmed = prev.length >= 3 ? prev.slice(1) : prev;
+                        if (prev.length >= 3) URL.revokeObjectURL(prev[0].url);
+                        const num = prev.length + 1;
+                        return [...trimmed, { id: nextId, url, label: `Take ${num}` }];
                       });
-                      showToast('Take recorded — listen back below.', 'success');
+                      setPreferredTakeId(nextId);
+                      showToast('Take recorded — listen back & compare below.', 'success');
                     }
                     return;
                   }
@@ -699,20 +707,45 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           </div>
         </div>
 
-        {recordedAudioUrl && (
-          <div
-            data-testid="piano-recording-review"
-            className="flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-2xl bg-[#1D124B]/80 border border-[#A48BFF]/40"
-          >
-            <span className="text-[11px] font-black text-[#FEF08A]">Self-Review Take:</span>
-            <audio
-              controls
-              src={recordedAudioUrl}
-              data-testid="piano-recorded-playback"
-              className="h-8 w-full sm:w-[280px] max-w-full"
-            />
-          </div>
-        )}
+        {recordedTakes.length > 0 && (() => {
+          const activeTake =
+            recordedTakes.find((t) => t.id === preferredTakeId) ||
+            recordedTakes[recordedTakes.length - 1];
+          return (
+            <div
+              data-testid="piano-recording-review"
+              className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-2xl bg-[#1D124B]/80 border border-[#A48BFF]/40"
+            >
+              <span className="text-[11px] font-black text-[#FEF08A]">
+                Self-Review ({activeTake.label}):
+              </span>
+              {recordedTakes.length > 1 && (
+                <div className="flex flex-wrap items-center gap-1">
+                  {recordedTakes.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setPreferredTakeId(t.id)}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-black border cursor-pointer ${
+                        activeTake.id === t.id
+                          ? 'bg-[#78C681] text-[#112A15] border-white'
+                          : 'bg-white/10 text-purple-200 border-white/20'
+                      }`}
+                    >
+                      {activeTake.id === t.id ? `★ ${t.label}` : t.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <audio
+                controls
+                src={activeTake.url}
+                data-testid="piano-recorded-playback"
+                className="h-8 w-full sm:w-[280px] max-w-full"
+              />
+            </div>
+          );
+        })()}
 
         {/* Clean Practice Pattern Variants (RH/LH, Blocked/Arpeggio, Studies) */}
         {lesson.variants && lesson.variants.length > 0 && (
