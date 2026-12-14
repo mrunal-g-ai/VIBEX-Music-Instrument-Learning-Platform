@@ -343,5 +343,171 @@ export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> =
     );
   }
 
+  if (lesson.visualFocus === 'chord_inversions') {
+    return (
+      <div
+        data-testid="piano-visual-inversions"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Root: C–E–G
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          1st Inv: E–G–C
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          2nd Inv: G–C–E
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'voice_leading') {
+    return (
+      <div
+        data-testid="piano-visual-voice-leading"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#A48BFF]/45 text-purple-100">
+          C (G–C–E) → F (A–C–F) → G (G–B–D) → C
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#78C681]/20 border border-[#78C681]/60 text-[#BBF7D0]">
+          Shared tones stay in place
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'c_major_arpeggio') {
+    return (
+      <div
+        data-testid="piano-visual-c-arpeggio"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/50 text-[#FEF08A]">
+          C – E – G – C
+        </span>
+        <span className="px-3 py-1 rounded-full bg-white/12 border border-white/25 text-white">
+          {activeHand === 'LH' ? 'LH: 5–3–2–1' : activeHand === 'BOTH' ? 'LH 5–3–2–1 · RH 1–2–3–5' : 'RH: 1–2–3–5'}
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'major_scales_sharps_flats') {
+    return (
+      <div
+        data-testid="piano-visual-more-scales"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          D Major: F♯, C♯
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          F Major: B♭
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          B♭ Major: B♭, E♭
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'seventh_chords') {
+    return (
+      <div
+        data-testid="piano-visual-sevenths"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          C7: C–E–G–B♭
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          G7: G–B–D–F
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          Dm7: D–F–A–C
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'ii_v_i_progression') {
+    return (
+      <div
+        data-testid="piano-visual-ii-v-i"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#A48BFF]/45 text-[#FEF08A]">
+          ii (Dm7) → V (G7) → I (Cmaj7)
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-white/12 border border-white/25 text-purple-100">
+          Practise in C, F &amp; G Major
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'sustain_pedal') {
+    return (
+      <div
+        data-testid="piano-visual-pedal"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-2.5 py-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/60 text-[#BAE6FD]">
+          1. Play Chord
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#78C681]/20 border border-[#78C681]/60 text-[#BBF7D0]">
+          2. Press Sustain Pedal
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-[#F4607B]/20 border border-[#F4607B]/60 text-[#FECDD3]">
+          3. Lift &amp; Re-Press on Next Chord
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'dynamics_expression') {
+    return (
+      <div
+        data-testid="piano-visual-dynamics-arc"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#F6D781]/50 text-[#FEF08A]">
+          p (Soft) &nbsp;&lt;&nbsp; cresc. &nbsp;f (Loud) &nbsp;&gt;&nbsp; dim. &nbsp;p
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'ear_improvisation') {
+    return (
+      <div
+        data-testid="piano-visual-ear-improv"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#FEF08A]">
+          Five-Note Scale: C · D · E · G · A
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-white/12 border border-white/25 text-purple-100">
+          Quarter (♩) &amp; Eighth (♪♪) Phrases
+        </span>
+      </div>
+    );
+  }
+
+  if (lesson.visualFocus === 'intermediate_technique') {
+    return (
+      <div
+        data-testid="piano-visual-intermediate"
+        className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black"
+      >
+        <span className="px-3 py-1 rounded-full bg-[#1A1044]/85 border border-[#C4B5FD]/45 text-purple-100">
+          Inversions · Arpeggios · G7 → C · Sustain Pedal · p &lt; f &gt; p
+        </span>
+      </div>
+    );
+  }
+
   return null;
 };

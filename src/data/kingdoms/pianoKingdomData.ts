@@ -1235,48 +1235,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Introduction to Basic Chords',
-      subtitle: 'Major Triads: Root, Third & Fifth (C Major & G Major)',
+      title: 'Chord Inversions',
+      subtitle: 'C Major Root (C–E–G), 1st Inv (E–G–C) & 2nd Inv (G–C–E)',
       durationMinutes: 15,
-      xpReward: 100,
+      xpReward: 440,
       isBoss: false,
-      concept: 'C-E-G triad shape played simultaneously with fingers 5-3-1 or 1-3-5',
+      concept: 'Inversions rearrange chord notes without changing chord name to reduce hand jumps',
       mentorDialogue:
-        'We have reached Grand Piano Castle! Now we play three harmonious notes together to make chords.',
-      practiceTarget: 'C Major and G Major triad voicings',
-      targetBpm: 60,
+        'Rearranging C–E–G into E–G–C and G–C–E keeps your left hand smooth and effortless!',
+      practiceTarget: 'Play C major in all three positions with the left hand',
+      targetBpm: 68,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Construct and play root-position Major triads (C Major = C-E-G, G Major = G-B-D) cleanly with simultaneous 3-note balance in both hands.',
+          'Play C major in root position (C–E–G), 1st inversion (E–G–C), and 2nd inversion (G–C–E) smoothly with the left hand.',
         stepByStepExplanation: [
-          'Understand triad architecture: a Major triad stacks a Root, a Major 3rd (4 half steps up), and a Perfect 5th (7 half steps up) — on white keys, "play-skip-play-skip-play".',
-          'Form C Major (C-E-G) using RH 1-3-5 and LH 5-3-1, resting fingers 2 and 4 gently above the untouched keys without curling them tightly under.',
-          'Drop arm weight straight down so all three notes ring together as one rich unified bell rather than a rolled arpeggio.',
-          'Shift the exact same physical hand shape up to G-B-D to produce G Major, feeling identical finger spacing.',
+          'Play C major root position: C–E–G.',
+          'Move bottom C up an octave to form 1st inversion: E–G–C.',
+          'Move E up an octave to form 2nd inversion: G–C–E.',
+          'Notice how keeping inversions close reduces unnecessary hand jumps.',
         ],
         instrumentDemonstration:
-          'Vibe strikes root-position C Major (C3-E3-G3) and G Major (G3-B3-D4) first broken (arpeggiated) to check every pitch, then blocked simultaneously.',
+          'Vibe performs C major in Root, 1st Inversion, and 2nd Inversion.',
         practicalExercise:
-          'Play 4 whole-note blocked C Major triads, 4 broken C-E-G-E patterns, then 4 blocked G Major triads in both left and right hands at 60 BPM.',
+          'Play C major Root, 1st Inversion, and 2nd Inversion cleanly with the left hand.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Accidentally striking D or F because fingers 2 and 4 droop down onto the keys.',
-            correction: 'Keep fingers 1, 3, and 5 firmly arched while letting relaxed fingers 2 and 4 hover lightly above the keytops.',
-          },
-          {
-            mistake: 'Rolling the three chord notes one after another instead of landing simultaneously.',
-            correction: 'Touch all three key surfaces silently first, then release arm weight downward in one decisive breath.',
+            mistake: 'Confusing finger spacing between 1st and 2nd inversions.',
+            correction: 'Use LH 5–3–1 on root/1st and 5–2–1 on 2nd inversion where C sits cleanly in the middle.',
           },
         ],
         guidedPractice:
-          'Alternate blocked C Major and G Major whole-note chords with Vibe for 8 measures at 60 BPM.',
+          'Cycle C Root -> 1st Inv -> 2nd Inv -> Root calmly.',
         independentPractice:
-          'Build and play C Major, F Major (F-A-C), and G Major (G-B-D) triads in the left hand, checking that all three pitches sound simultaneously.',
+          'Practice each inversion four beats per position with relaxed wrists.',
         shortAssessment:
-          'Perform 8 prompted C Major and G Major blocked triads cleanly across both hands with zero unintended neighbor notes.',
+          'Play all three C major positions accurately.',
         completionCriteria:
-          'Achieve at least 80% simultaneous chord-voicing and pitch accuracy at 60 BPM.',
+          'Complete C major inversions accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1290,47 +1286,43 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Basic Chord Practice',
-      subtitle: 'Left-Hand Harmonic Accompaniment Patterns',
+      title: 'Smooth Chord Changes',
+      subtitle: 'Voice Leading Across C → F → G → C With Minimal Movement',
       durationMinutes: 16,
-      xpReward: 110,
+      xpReward: 450,
       isBoss: false,
-      concept: 'Switching smoothly between C Major, F Major, and G Major chords',
-      mentorDialogue: 'Keep your wrist flexible as your hand shifts between C and G chords!',
-      practiceTarget: 'Left-hand chord progression I-IV-V (C-F-G)',
-      targetBpm: 60,
+      concept: 'Keep shared tones anchored while shifting only the moving chord notes',
+      mentorDialogue: 'Leave shared notes in place so your hand glides effortlessly through C–F–G–C!',
+      practiceTarget: 'Change between C, F, G, and C with minimal hand movement',
+      targetBpm: 68,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Transition smoothly through the primary I–IV–V–I (C–F–G–C) left-hand chord progression in steady rhythm using efficient close-position hand movement.',
+          'Connect C → F → G → C smoothly using closest chord inversions and shared-tone voice leading.',
         stepByStepExplanation: [
-          'Map the three primary chords of C Major in the left hand: I = C Major (C3-E3-G3), IV = F Major (C3-F3-A3 or root F2-A2-C3), and V = G Major (B2-D3-G3 or root G2-B2-D3).',
-          'Notice common anchor tones: C3 stays shared between C Major and close-position F Major; G3 stays shared between C Major and close-position G Major.',
-          'Practice a relaxed wrist arc lift on beat 4 so your left hand arrives over the next chord shape right on beat 1 with zero panic.',
-          'Play both sustained whole-note chords and rhythmic half-note pulse accompaniment patterns softly beneath an imaginary singer.',
+          'Start on C (G3–C4–E4) or C4–E4–G4.',
+          'Keep shared note C4 anchored while moving the remaining two fingers onto F (A3–C4–F4 or C4–F4–A4).',
+          'Step smoothly to G (G3–B3–D4 or B3–D4–G4) and return cleanly to C.',
+          'Observe which finger stays still during each transition.',
         ],
         instrumentDemonstration:
-          'Vibe plays an 8-measure I–IV–V–I progression (C -> F -> G -> C) using smooth left-hand transitions and soft accompaniment balance.',
+          'Vibe demonstrates minimal-motion voice leading through C → F → G → C.',
         practicalExercise:
-          'Play two full 4-bar loops of | C (4 beats) | F (4 beats) | G (4 beats) | C (4 beats) | in whole notes, then repeat in steady half-note pulses at 60 BPM.',
+          'Play both Left-Hand and Right-Hand voice-led C → F → G → C progressions.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Waiting until beat 1 arrives before moving the left hand, causing late chord changes.',
-            correction: 'Begin releasing and gliding the hand smoothly on the "and" of beat 4 so all fingers land on beat 1.',
-          },
-          {
-            mistake: 'Pounding left-hand bass chords too heavily so they overpower the treble register.',
-            correction: 'Keep the left hand closer to the keytops and aim for a warm, supportive mezzo-piano cushion.',
+            mistake: 'Jumping back to root position on every chord.',
+            correction: 'Anchor the common note and shift only the remaining fingers.',
           },
         ],
         guidedPractice:
-          'Accompany Vibe’s treble flute melody with steady left-hand C–F–G–C chords for 12 measures at 60 BPM.',
+          'Cycle C → F → G → C smoothly with minimal wrist travel.',
         independentPractice:
-          'Loop C–F–G–C ten times without stopping the metronome, eyes glancing down only briefly during the beat-4 shift.',
+          'Check that common tones stay relaxed and anchored.',
         shortAssessment:
-          'Perform an uninterrupted 8-measure I–IV–V–I left-hand progression with on-time beat-1 chord arrivals.',
+          'Play smooth C → F → G → C voice leading without jumping.',
         completionCriteria:
-          'Complete the C–F–G–C left-hand progression with at least 80% chord accuracy and beat-1 timing at 60 BPM.',
+          'Complete the voice-leading progression accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1344,48 +1336,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'Combining Melody and Chords',
-      subtitle: 'Two-Hand Coordination: RH Melody with LH Harmony',
-      durationMinutes: 20,
-      xpReward: 130,
+      title: 'Arpeggios',
+      subtitle: 'One-Octave C Major Arpeggio (C–E–G–C · 1–2–3–5)',
+      durationMinutes: 18,
+      xpReward: 460,
       isBoss: false,
-      concept: 'Independent hand control: right hand plays melody while left hand holds root chords',
+      concept: 'Playing broken chord tones C–E–G–C smoothly one octave with flexible wrist rotation',
       mentorDialogue:
-        'The magic moment: your left hand creates the rich foundation while your right hand sings!',
-      practiceTarget: 'Hands-together recital study with C and G chords',
-      targetBpm: 65,
+        'Roll smoothly across C–E–G–C using 1–2–3–5 in the right hand and 5–3–2–1 in the left!',
+      practiceTarget: 'Play a one-octave C major arpeggio with each hand and together',
+      targetBpm: 72,
       passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Coordinate a singing right-hand melody simultaneously with sustained left-hand harmonic chords while balancing melody brighter than accompaniment.',
+          'Perform a one-octave C major arpeggio (C–E–G–C ascending & descending) cleanly with each hand and together.',
         stepByStepExplanation: [
-          'Map exact vertical alignment points first: circle every beat 1 where the left-hand chord strikes simultaneously with a right-hand melody note.',
-          'Hold the left-hand C Major or G Major chord smoothly for the entire measure while the right hand continues stepping freely through quarter notes.',
-          'Practice dynamic hand separation: lean slightly more arm weight into the right-hand melody (mf) while keeping left-hand harmony light (mp).',
-          'Rehearse 2-measure chunks hands-together slowly at 52 BPM before stitching the entire 8-bar etude together at 65 BPM.',
+          'Right hand fingering: 1 on C4, 2 on E4, 3 on G4, 5 on C5.',
+          'Left hand fingering: 5 on C3, 3 on E3, 2 on G3, 1 on C4.',
+          'Let your wrist glide slightly horizontally instead of stretching wide.',
+          'Practise each hand separately, then combine slowly an octave apart.',
         ],
         instrumentDemonstration:
-          'Vibe performs an 8-measure hands-together etude at 65 BPM, highlighting the left-hand C and G harmonic shifts beneath the singing right-hand line.',
+          'Vibe performs one-octave C major arpeggios cleanly RH, LH, and hands together.',
         practicalExercise:
-          'Play bars 1–8 hands-together: LH holds whole-note C Major (bars 1, 3, 5, 7, 8) and G Major (bars 2, 4, 6) while RH plays the melody cleanly.',
+          'Complete Right Hand, Left Hand, and Both Hands arpeggio variants.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Accidentally lifting the left-hand chord every time the right hand moves to beat 2.',
-            correction: 'Keep left-hand fingers anchored gently into the keybed through beats 2, 3, and 4 while only the right hand walks.',
-          },
-          {
-            mistake: 'Playing both hands at identical loud volume so the melody gets buried in muddy bass.',
-            correction: 'Play the left-hand chords almost whisper-soft ("ghost touch") while letting the right hand sing clearly above.',
+            mistake: 'Pinning finger 1 to C while reaching C5.',
+            correction: 'Release earlier keys smoothly as the arm glides forward.',
           },
         ],
         guidedPractice:
-          'Practice bars 1–4 and bars 5–8 separately with Vibe’s vertical beat-alignment guide, then unite all 8 bars at 65 BPM.',
+          'Play C–E–G–C–G–E–C smoothly at steady tempo.',
         independentPractice:
-          'Run the 8-bar hands-together arrangement 4 times consecutively at 65 BPM, listening specifically for melody-over-chord balance.',
+          'Keep wrist supple across the octave leap.',
         shortAssessment:
-          'Perform the complete 8-measure hands-together melody + chord arrangement without hesitating on barline shifts.',
+          'Perform a clean one-octave C major arpeggio.',
         completionCriteria:
-          'Achieve at least 80% bimanual pitch, sustain, and synchronization accuracy at 65 BPM.',
+          'Complete the C major arpeggio exercise accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1399,56 +1387,51 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 2,
       actName: 'Act II · Intermediate',
       difficulty: 'intermediate',
-      title: 'First Piano Performance',
-      subtitle: 'Grand Concert Recital with Complete Dynamic Expression',
-      durationMinutes: 25,
-      xpReward: 250,
+      title: 'More Major Scales',
+      subtitle: 'D Major (F♯, C♯), F Major (B♭) & B♭ Major (B♭, E♭)',
+      durationMinutes: 20,
+      xpReward: 480,
       isBoss: true,
-      bossTitle: 'Grand Sovereign: Full Recital Showcase',
-      concept:
-        'Complete musical performance combining phrasing, dynamics, steady tempo, and two-hand balance',
+      bossTitle: 'Grand Sovereign: Major Scales & Key Signatures',
+      concept: 'Fluent major scales across D (2 sharps), F (1 flat), and B♭ (2 flats)',
       mentorDialogue:
-        'The Grand Sovereign performance! Play your Act II milestone recital on the royal piano terrace with poise and musicality!',
-      practiceTarget: 'Full performance recital evaluation',
-      targetBpm: 76,
-      passingAccuracy: 90,
+        'Grand Sovereign challenge! Play D, F, and B♭ major scales evenly with confident sharps and flats!',
+      practiceTarget: 'Play D, F, and B♭ major scales slowly and evenly',
+      targetBpm: 72,
+      passingAccuracy: 85,
       pedagogy: {
         learningObjective:
-          'Deliver a complete, memorized or fluently read 16-measure two-hand recital piece demonstrating steady tempo, clean chord changes, dynamic contrast, and poised endings.',
+          'Play one-octave D major (F♯, C♯), F major (B♭), and B♭ major (B♭, E♭) scales with accurate fingerings.',
         stepByStepExplanation: [
-          'Take two silent bars of mental count-in at 76 BPM to visualize the opening hand positions and dynamic plan before playing note one.',
-          'Perform the A section with warm mezzo-forte singing tone, balancing left-hand C, F, and G chords gently beneath the right-hand melody.',
-          'Create musical contrast on the repeat or B section: drop to expressive piano (p), then build a confident crescendo toward the final cadence.',
-          'Hold the final chord for its full resonant decay and lift both wrists gracefully together before lowering hands to your lap.',
+          'D Major uses F♯ and C♯ (RH 1–2–3–1–2–3–4–5).',
+          'F Major uses B♭ (RH passes thumb under finger 4: 1–2–3–4–1–2–3–4).',
+          'B♭ Major uses B♭ and E♭ (RH 3–1–2–3–1–2–3–4).',
+          'Practise each scale slowly and evenly before raising tempo.',
         ],
         instrumentDemonstration:
-          'Vibe performs the full 16-measure Grand Piano Castle Recital at 76 BPM with complete dynamic shaping from opening breath to final resonance.',
+          'Vibe plays D major, F major, and B♭ major clearly one octave.',
         practicalExercise:
-          'Stage Dress Rehearsal: Perform all 16 measures from start to finish without stopping, including deliberate dynamic shading (mf -> p -> crescendo -> f).',
+          'Practice all three major scale variants smoothly.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Starting faster than 76 BPM out of performance excitement and stumbling mid-piece.',
-            correction: 'Silently hear the hardest rhythmic bar (measure 4 dotted cadence) in your mind before beginning so your opening tempo is sustainable.',
-          },
-          {
-            mistake: 'Snatching hands abruptly off the final chord as soon as the last note is struck.',
-            correction: 'Count all 4 beats of the final whole note and float the wrists upward smoothly to give the recital a polished concert finish.',
+            mistake: 'Using C-major thumb-under on F major.',
+            correction: 'On F major RH, pass thumb under finger 4 after B♭ onto C4.',
           },
         ],
         guidedPractice:
-          'Run one tempo-check rehearsal at 70 BPM with Vibe, followed by a full concert performance run at 76 BPM.',
+          'Work calmly through D, F, and B♭ major.',
         independentPractice:
-          'Perform the full piece twice straight through without stopping for corrections, evaluating your own phrasing and hand balance after each run.',
+          'Notice how each key shape sits naturally under the hand.',
         shortAssessment:
-          'Act II Capstone / Grand Sovereign Boss: Complete uninterrupted 16-measure hands-together recital performance at 76 BPM.',
+          'Perform D, F, and B♭ major one octave.',
         completionCriteria:
-          'Pass the Grand Sovereign Act II Boss with at least 90% accuracy at 76 BPM to unlock Act III · Advanced.',
+          'Pass D, F, and B♭ major scale drills.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
 
     // =========================================================================
-    // ACT III · ADVANCED (Lessons 25–36 · Regions 7–9)
+    // ACT III · INTERMEDIATE MASTERY (Lessons 25–30) & ADVANCED (31–36)
     // =========================================================================
     {
       id: 'pk_25',
@@ -1460,48 +1443,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Damper Sustain Pedal Mechanics & Syncopated Legato Pedaling',
-      subtitle: 'Ear-Guided Pedal Clearing on Every Harmonic Change',
+      title: 'Seventh Chords',
+      subtitle: 'Four-Note Harmony: C7, G7 & Dm7 Resolution',
       durationMinutes: 18,
-      xpReward: 150,
+      xpReward: 490,
       isBoss: false,
-      concept: 'Syncopated (overlapping) damper pedaling: fingers down first, foot up-down immediately after',
+      concept: 'Adding the seventh creates tension that resolves cleanly home (C → G7 → C)',
       mentorDialogue:
-        'Welcome to Act III on the Romantic Terrace! The sustain pedal is the soul of the piano — use your ears, not just your foot!',
-      practiceTarget: 'Syncopated legato pedal changes across C–Am–F–G chord progression',
-      targetBpm: 66,
+        'Adding a fourth note creates rich seventh-chord color — hear how strongly G7 resolves back to C!',
+      practiceTarget: 'Play C–G7–C and explore C7, G7, and Dm7',
+      targetBpm: 72,
       passingAccuracy: 82,
       pedagogy: {
         learningObjective:
-          'Execute silent, blur-free syncopated (overlapping) damper pedaling so consecutive chords connect seamlessly with zero harmonic muddiness.',
+          'Build four-note seventh chords (C7 = C–E–G–B♭, G7 = G–B–D–F, Dm7 = D–F–A–C) and hear G7 → C resolution.',
         stepByStepExplanation: [
-          'Plant your right heel firmly on the floor directly in front of the rightmost damper pedal and rest the ball of your foot in constant contact with the brass tongue.',
-          'Practice the core syncopated coordination ("Play -> Up -> Down"): depress chord 1 and press pedal down; strike chord 2 while holding the keys, lift the pedal cleanly on the attack to clear chord 1, then press the pedal smoothly back down before lifting your hands.',
-          'Listen intently for two audio faults: "gaps" (lifting the pedal too early before chord 2 strikes) and "smears" (failing to lift fully to the top of the pedal travel before pressing down).',
-          'Apply syncopated pedaling across a four-chord progression (C -> Am -> F -> G -> C) so every transition blooms cleanly like a string orchestra.',
+          'Add a seventh above the triad: C7 (C–E–G–B♭), G7 (G–B–D–F), Dm7 (D–F–A–C).',
+          'Notice how F inside G7 creates pull back down to E inside C major.',
+          'Strike C → G7 → C cleanly and listen to the tension and resolution.',
+          'Explore all three seventh chords in the second variant.',
         ],
         instrumentDemonstration:
-          'Vibe plays C–Am–F–G–C with an animated foot-pedal timeline showing the exact millisecond up-down clearing motion right after each beat-1 attack.',
+          'Vibe performs C → G7 → C followed by C7, G7, and Dm7 voicings.',
         practicalExercise:
-          'Play 8 measures of whole-note chords (C, Am, F, G) using slow syncopated pedaling at 66 BPM, counting "1 (play-up) & (down) 2 - 3 - 4" aloud.',
+          'Play C–G7–C and C7–G7–Dm7 cleanly.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Lifting and pressing the pedal AT THE SAME TIME as the hands instead of just after, causing dry gaps between chords.',
-            correction: 'Keep the keys held down while your foot executes a crisp up-down reset just after beat 1 ("Hands down, foot up-down").',
-          },
-          {
-            mistake: 'Floating the right heel in the air, causing loud mechanical pedal thumps and ankle fatigue.',
-            correction: 'Keep the right heel anchored on the floor like a hinge and pivot silently from the ankle.',
+            mistake: 'Playing B natural instead of B♭ in C7.',
+            correction: 'C7 uses lowered B♭; Cmaj7 uses natural B.',
           },
         ],
         guidedPractice:
-          'Follow Vibe’s real-time pedal-depth indicator across 8 bars of C–Am–F–G at 60 BPM, then 66 BPM.',
+          'Listen closely as G7 resolves home to C.',
         independentPractice:
-          'Practice single-note legato scales using ONLY finger 3 connected solely by syncopated pedal changes so your ear learns exact clearing timing.',
+          'Keep fingers curved so all four notes speak evenly.',
         shortAssessment:
-          'Perform an 8-measure Romantic chord hymn with clean syncopated pedaling and zero blurred harmony overlaps.',
+          'Play C–G7–C and C7/G7/Dm7 chords accurately.',
         completionCriteria:
-          'Achieve at least 82% chord and pedal-change synchronization accuracy at 66 BPM.',
+          'Complete the seventh chords drill accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1515,48 +1494,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Chord Inversions & Smooth Voice Leading (Root, 1st & 2nd Inversions)',
-      subtitle: 'Minimal-Motion Harmonic Connections Across Keyboard Voicings',
+      title: 'The ii–V–I Progression',
+      subtitle: 'Dm7 → G7 → Cmaj7 Across Keys of C, F & G Major',
       durationMinutes: 18,
-      xpReward: 160,
+      xpReward: 510,
       isBoss: false,
-      concept: 'Triad inversions (root, 1st, 2nd) and common-tone voice leading',
+      concept: 'The core ii–V–I cadence moving smoothly across C, F, and G major',
       mentorDialogue:
-        'Why leap across the whole keyboard when a single finger shift transforms one chord smoothly into the next?',
-      practiceTarget: 'Cycle C, F, and G triads through root, 1st, and 2nd inversions with voice-led progressions',
+        'The ii–V–I progression (Dm7 → G7 → Cmaj7) flows naturally in every major key — try it in C, F, and G!',
+      practiceTarget: 'Play a smooth ii–V–I progression in at least two keys',
       targetBpm: 72,
       passingAccuracy: 82,
       pedagogy: {
         learningObjective:
-          'Play root, 1st, and 2nd inversions of Major and Minor triads fluidly and connect I–IV–V–I progressions using minimal-motion voice leading.',
+          'Play ii–V–I seventh-chord progressions cleanly across C (Dm7–G7–Cmaj7), F (Gm7–C7–Fmaj7), and G (Am7–D7–Gmaj7).',
         stepByStepExplanation: [
-          'Invert C Major by moving the bottom note up an octave: Root (C-E-G, RH 1-3-5), 1st Inversion (E-G-C, RH 1-2-5), and 2nd Inversion (G-C-E, RH 1-3-5).',
-          'Observe the wider interval (a 4th) inside each inversion: top two notes in 1st inversion (G-C), bottom two notes in 2nd inversion (G-C), guiding automatic fingering.',
-          'Connect a voice-led cadence without jumping: C Root (C-E-G) -> F 2nd Inv (C-F-A) -> G 1st Inv (B-D-G) -> C Root (C-E-G).',
-          'Practice both blocked and arpeggiated inversions in left hand (LH 5-3-1, 5-3-1, 5-2-1) so harmonic transitions stay effortless and silky.',
+          'In C major: ii is Dm7 (D–F–A–C), V is G7 (G–B–D–F), I is Cmaj7 (C–E–G–B).',
+          'Transpose the relationship into F major: Gm7 → C7 → Fmaj7.',
+          'Transpose into G major: Am7 → D7 → Gmaj7.',
+          'Hear the smooth voice resolution into the final major-seventh tonic chord.',
         ],
         instrumentDemonstration:
-          'Vibe compares a clunky root-jumping C–F–G–C against a velvety voice-led progression where C remains anchored and upper voices move by single steps.',
+          'Vibe performs ii–V–I cleanly in C, F, and G major.',
         practicalExercise:
-          'Play the C Major Inversion Climb (Root -> 1st -> 2nd -> Root octave up and back down) in both hands, followed by 4 bars of voice-led I–vi–IV–V–I at 72 BPM.',
+          'Practice ii–V–I across at least two key variants.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Using finger 3 instead of finger 2 on the middle note of RH 1st inversion (E-G-C), straining the hand.',
-            correction: 'Use RH 1-2-5 on 1st inversion (where the 4th sits on top) and LH 5-2-1 on 2nd inversion (where the 4th sits on bottom).',
-          },
-          {
-            mistake: 'Losing track of which chord is sounding when the root is no longer the lowest note.',
-            correction: 'Always spot the top note of the 4th interval inside any triad inversion — that note is the true chord root.',
+            mistake: 'Forgetting key accidentals in F (B♭) or G (F♯).',
+            correction: 'Double check B♭ inside Gm7/C7 and F♯ inside D7/Gmaj7.',
           },
         ],
         guidedPractice:
-          'Follow Vibe’s color-coded voice-leading pathways connecting C -> Am(1st) -> F(2nd) -> G(1st) -> C at 72 BPM.',
+          'Move calmly from ii to V to I in C, F, and G.',
         independentPractice:
-          'Run Root–1st–2nd inversions in C Major, G Major, and F Major for 5 minutes until every fingering feels automatic.',
+          'Pause briefly between chords to listen to the seventh resolution.',
         shortAssessment:
-          'Execute an 8-measure voice-led progression (I–vi–IV–V–I) in close-position inversions with zero awkward hand leaps.',
+          'Play ii–V–I smoothly in at least two keys.',
         completionCriteria:
-          'Achieve at least 82% inversion pitch, fingering, and voice-leading continuity accuracy at 72 BPM.',
+          'Complete ii–V–I progressions accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1570,48 +1545,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Flowing Two-Octave Arpeggios & Wrist Rotation',
-      subtitle: 'Seamless Thumb Crossings Across C, G & A Minor Arpeggios',
+      title: 'Sustain Pedal Technique',
+      subtitle: 'Clean Damper Pedal Changes on Every Harmony Change',
       durationMinutes: 20,
-      xpReward: 170,
+      xpReward: 520,
       isBoss: false,
-      concept: 'Circular wrist alignment and lateral arm glide for smooth two-octave arpeggios',
+      concept: 'Play chord first, press damper pedal immediately after, lift & re-press at chord change',
       mentorDialogue:
-        'Let your arm glide like silk across two full octaves — rotate the wrist rather than stretching your fingers to breaking point!',
-      practiceTarget: 'Two-octave C Major and A Minor arpeggios ascending and descending',
-      targetBpm: 76,
+        'Press the sustain pedal right after playing the chord, and clear it cleanly on every harmony change so notes never smear!',
+      practiceTarget: 'Play C–Am–F–G–C with clear sustain pedal changes',
+      targetBpm: 68,
       passingAccuracy: 82,
       pedagogy: {
         learningObjective:
-          'Perform fluid, even two-octave broken chord arpeggios (C Major, A Minor, F Major, G Major) using lateral forearm travel and relaxed wrist rotation.',
+          'Understand acoustic damper sustain pedal mechanics and clear pedal cleanly whenever harmony changes.',
         stepByStepExplanation: [
-          'Use standard two-octave arpeggio fingering: RH ascending 1-2-3-1-2-3-5 (C4-E4-G4-C5-E5-G5-C6); LH ascending 5-4-2-1-4-2-1 (C2-E2-G2-C3-E3-G3-C4).',
-          'Instead of splaying fingers wide across the octave, release each key as the next sounds and glide the whole arm laterally behind each active finger.',
-          'Use a subtle clockwise wrist rotation on the RH ascent to guide thumb 1 smoothly under finger 3 from G4 to C5 without a harsh thump.',
-          'Practice in grouped harmonic blocks first (C-E-G together, then C5-E5-G5 together) to train spatial keyboard distance before breaking them into flowing triplets.',
+          'Strike the chord cleanly first, then press the damper pedal smoothly.',
+          'Lift and re-press the pedal right as the next chord arrives.',
+          'Never hold the pedal blindly across changing harmonies — that creates muddy sound.',
+          'Test Pedal Down vs Pedal Up through C–Am–F–G–C.',
         ],
         instrumentDemonstration:
-          'Vibe performs lush two-octave C Major and A Minor arpeggios with subtle damper pedal shimmer, tracing the smooth elliptical wrist motion.',
+          'Vibe plays C–Am–F–G–C showing how clean pedal clears keep resonance clear.',
         practicalExercise:
-          'Play two-octave arpeggios in C Major and A Minor (hands separate first, then alternating hand-over-hand) in even triplet eighth notes at 76 BPM.',
+          'Toggle Sustain Pedal Down and play C–Am–F–G–C cleanly.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Trying to keep finger 1 glued to C4 while reaching G4 with finger 3, locking up the palm.',
-            correction: 'Let go of C4 once E4 plays; travel horizontally with the forearm so the hand stays compact and tension-free.',
-          },
-          {
-            mistake: 'Creating a rhythmic hiccup right before the octave thumb-under crossing (G4 -> C5).',
-            correction: 'Practice the 2-note pivot G4(3) -> C5(1) smoothly at slow speed, letting the wrist lean gently right.',
+            mistake: 'Holding the pedal down continuously across all chords.',
+            correction: 'Reset the pedal cleanly at every harmonic change.',
           },
         ],
         guidedPractice:
-          'Shadow Vibe’s flowing harp-like arpeggio etude cycling C Major -> A Minor -> F Major -> G Major at 76 BPM.',
+          'Cycle C → Am → F → G → C with deliberate pedal clears.',
         independentPractice:
-          'Run 4 sets of two-octave C Major and A Minor arpeggios hands separately with a metronome, focusing on pearly evenness across octave crossings.',
+          'Listen closely for blurred chords when clearing late.',
         shortAssessment:
-          'Perform two uninterrupted ascending-and-descending two-octave arpeggios (C Major and A Minor) with steady pulse and zero gaps.',
+          'Play the chord progression with clean pedal changes.',
         completionCriteria:
-          'Achieve at least 82% pitch accuracy and smooth rhythmic flow across two-octave arpeggios at 76 BPM.',
+          'Complete the sustain pedal chord sequence accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1625,49 +1596,45 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Expressive Romantic Phrasing & Dynamic Voicing',
-      subtitle: 'Cantabile Melody Projection, Rubato Breath & Nocturne Balance',
+      title: 'Playing Dynamics and Expression',
+      subtitle: 'Piano (p), Forte (f), Crescendo (<) & Diminuendo (>)',
       durationMinutes: 22,
-      xpReward: 220,
+      xpReward: 540,
       isBoss: true,
-      bossTitle: 'Romantic Virtuoso: Expressive Phrasing & Dynamic Voicing',
-      concept: 'Singing top-voice projection, tapered phrase endings, and layered accompaniment voicing',
+      bossTitle: 'Romantic Virtuoso: Dynamics & Expression',
+      concept: 'Gradual crescendo swells and diminuendo tapers controlled by relaxed finger weight',
       mentorDialogue:
-        'Romantic Terrace Boss! Make the melody float like a solo violin above warm pedaled arpeggios — every phrase must breathe!',
-      practiceTarget: '16-measure Romantic Nocturne study with pedaling and dynamic voicing',
+        'Romantic Boss! Shape every phrase from whisper-soft piano (p) through warm forte (f) and back cleanly!',
+      practiceTarget: 'Play a phrased study with p, crescendo, f, and diminuendo',
       targetBpm: 72,
-      passingAccuracy: 88,
+      passingAccuracy: 85,
       pedagogy: {
         learningObjective:
-          'Shape a 16-measure Romantic-era Nocturne study integrating syncopated damper pedaling, flowing left-hand arpeggiated harmony, cantabile right-hand melody voicing, and gentle dynamic swells.',
+          'Control piano (p), forte (f), crescendo (<), and diminuendo (>) smoothly through finger weight and wrist balance.',
         stepByStepExplanation: [
-          'Map the peak note (climactic apex) of every 4-bar phrase and plan a smooth crescendo rising toward it followed by a gentle decrescendo taper.',
-          'Practice "voicing separation": play the right-hand top melody notes with deep, slow keybed arm-weight (mf/f) while the left-hand rolling arpeggios whisper (p).',
-          'Introduce tasteful rubato breath — subtly stretching the apex of a phrase by a hair and gently returning to pulse without losing structural meter.',
-          'Clear the damper pedal cleanly at every harmonic change and whenever melody notes move stepwise in the middle register.',
+          'Begin gently at piano (p) with relaxed fingertips.',
+          'Gradually increase arm weight (crescendo <) toward the phrase peak at G4 forte (f).',
+          'Taper weight smoothly back (diminuendo >) into the final piano resolution.',
+          'Keep both chords and melody balanced throughout.',
         ],
         instrumentDemonstration:
-          'Vibe performs the 16-bar Romantic Terrace Nocturne showing dynamic wave envelopes, pedal release points, and singing top-finger voicing.',
+          'Vibe performs the p < f > p dynamic wave smoothly across both hands.',
         practicalExercise:
-          'Romantic Virtuoso Study: Rehearse RH melody alone singing the phrase arcs, add hushed LH arpeggios with syncopated pedal, then perform all 16 measures expressively at 72 BPM.',
+          'Play the dynamic expression study listening for clear soft-to-loud-to-soft shading.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Allowing the left-hand arpeggio thumb note to poke out louder than the right-hand melody.',
-            correction: 'Keep the left thumb feather-light on the surface of the key and drop weighted arm tone exclusively into the singing right-hand melody.',
-          },
-          {
-            mistake: 'Playing the final note of a phrase louder than the climax note ("chopping the phrase tail").',
-            correction: 'Imagine exhaling softly on the final resolution note with an upward floating wrist release.',
+            mistake: 'Jumping suddenly from very soft to harsh banging.',
+            correction: 'Increase arm weight steadily step by step on each rising note.',
           },
         ],
         guidedPractice:
-          'Play along with Vibe’s Romantic Nocturne phrasing overlay, matching dynamic crescendos and pedal-clearing checkpoints.',
+          'Shape p → crescendo → f → diminuendo smoothly.',
         independentPractice:
-          'Practice "ghosting" the left hand silently on the keytops while playing the right-hand melody full voice, then let the left hand sound at 30% volume.',
+          'Repeat once softly (p) and once with wide dynamic swell.',
         shortAssessment:
-          'Romantic Virtuoso Boss Check: Perform the complete 16-bar Nocturne study with accurate pedaling, voice balance, and dynamic phrasing.',
+          'Perform the expressive dynamics exercise cleanly.',
         completionCriteria:
-          'Pass the Romantic Virtuoso Boss with at least 88% pitch, pedaling, and phrasing accuracy at 72 BPM.',
+          'Pass Romantic Virtuoso dynamics assessment.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1681,48 +1648,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Relative Minor Scales (A, E & D Harmonic/Melodic Minor)',
-      subtitle: 'Raised Leading Tones, Minor Color & Two-Hand Scale Fluency',
+      title: 'Playing by Ear and Improvising',
+      subtitle: 'Pentatonic Patterns (C–D–E–G–A) · Quarter & Eighth Phrases',
       durationMinutes: 18,
-      xpReward: 170,
+      xpReward: 560,
       isBoss: false,
-      concept: 'Natural, harmonic (raised 7th), and melodic (raised 6th & 7th ascending) minor scales',
+      concept: 'Listening, echoing simple patterns, and creating short original C–D–E–G–A melodies on piano',
       mentorDialogue:
-        'Enter Counterpoint Citadel! Minor keys unlock drama and mystery — hear how raising the 7th note creates magnetic pull home!',
-      practiceTarget: 'A Minor, E Minor, and D Minor harmonic & melodic scales',
+        'C, D, E, G, and A always blend smoothly together! Listen carefully, echo simple shapes, and invent your own 8-note phrase.',
+      practiceTarget: 'Echo a short pattern and create an original 8-note C–D–E–G–A melody',
       targetBpm: 76,
-      passingAccuracy: 82,
+      passingAccuracy: 80,
       pedagogy: {
         learningObjective:
-          'Distinguish and perform Natural, Harmonic, and Melodic forms of A Minor, E Minor, and D Minor scales with accurate accidentals and standard scale fingerings.',
+          'Listen for pitch contour across C, D, E, G, and A and improvise simple quarter-note and eighth-note phrases on acoustic piano.',
         stepByStepExplanation: [
-          'Find any relative minor by stepping down 3 half-steps from its Major parent: C Major -> A Minor (0 sharps/flats), G Major -> E Minor (F#), F Major -> D Minor (Bb).',
-          'Create Harmonic Minor by raising the 7th scale degree by a half-step (G# in A minor, D# in E minor, C# in D minor), listening to the exotic augmented-2nd leap between 6 and 7.',
-          'Create Melodic Minor by raising BOTH the 6th and 7th degrees ascending (F#-G# in A minor) for smooth singing motion, then lowering them back to natural minor descending (G-F).',
-          'Apply clean standard fingering (RH 1-2-3-1-2-3-4-5; LH 5-4-3-2-1-3-2-1) while keeping curved fingertips centered on the raised black keys.',
+          'Explore the five notes C–D–E–G–A on the right hand.',
+          'First echo the C–D–E–G–A–G–E–C motif by ear.',
+          'Switch to Create Your Own Melody and invent an 8-note phrase mixing quarter and eighth rhythms.',
+          'Leave brief breathing space at the end of each short phrase.',
         ],
         instrumentDemonstration:
-          'Vibe compares A Natural, A Harmonic (G#), and A Melodic (F#-G# up / G-F down) side by side, then plays E and D Harmonic Minor cadences.',
+          'Vibe plays clean piano-only C–D–E–G–A motifs with natural phrase rests.',
         practicalExercise:
-          'Play A Harmonic Minor, E Harmonic Minor (F#, D#), and D Harmonic Minor (Bb, C#) ascending and descending, then perform A Melodic Minor cleanly at 76 BPM.',
+          'Complete the Ear Echo motif and invent an 8-note melody in Create Your Own Melody mode.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Forgetting to revert raised 6th and 7th notes back to natural when descending Melodic Minor.',
-            correction: 'Say the rule aloud before playing: "Raised going up, natural coming down!"',
-          },
-          {
-            mistake: 'Jerking the wrist awkwardly when moving from a white key up to a raised black key (like F to G# or Bb to C#).',
-            correction: 'Position the hand slightly deeper toward the black-key zone throughout the scale so fingers reach G# and C# without lunging.',
+            mistake: 'Playing non-stop without clear phrase endings.',
+            correction: 'Pause on C4 or G4 to let each musical idea settle naturally.',
           },
         ],
         guidedPractice:
-          'Run Vibe’s three-key minor rotation (A minor -> E minor -> D minor) hands separately at 70 BPM, then 76 BPM.',
+          'Play C–D–E–G–A patterns by ear, then improvise freely.',
         independentPractice:
-          'Follow each minor scale immediately with its minor tonic–dominant–tonic cadence (i – V – i) to hear why Harmonic Minor drives harmony.',
+          'Sing your short motif aloud before playing it back on the keys.',
         shortAssessment:
-          'Perform A Harmonic Minor, A Melodic Minor, E Harmonic Minor, and D Harmonic Minor without accidental errors.',
+          'Create and play a short original C–D–E–G–A piano melody.',
         completionCriteria:
-          'Achieve at least 82% pitch, accidental, and rhythmic evenness accuracy at 76 BPM.',
+          'Complete ear echo and 8-note improvisation cleanly.',
         mediaStatus: 'interactive_synth_demo',
       },
     },
@@ -1736,48 +1699,44 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       actNumber: 3,
       actName: 'Act III · Advanced',
       difficulty: 'advanced',
-      title: 'Left-Hand Alberti Bass & Waltz Accompaniment Patterns',
-      subtitle: 'Classical Wrist-Rotation Patterns & 3/4 Oom-Pah-Pah Stride',
-      durationMinutes: 18,
-      xpReward: 175,
+      title: 'Intermediate Piano Technique',
+      subtitle: 'Inversions, Arpeggios, 7th Chords, Pedal & Expressive Dynamics',
+      durationMinutes: 20,
+      xpReward: 600,
       isBoss: false,
-      concept: 'Low-High-Middle-High Alberti bass (5-1-3-1) and 3/4 waltz bass-chord leaps',
+      concept: 'Uniting close LH harmony, arpeggios, seventh-chord tension, sustain pedal & dynamic expression',
       mentorDialogue:
-        'Mozart loved Alberti bass, and Chopin loved the waltz! Let gentle forearm rotation keep your left hand gliding effortlessly.',
-      practiceTarget: 'Classical Alberti bass etude and 3/4 waltz accompaniment hands together',
-      targetBpm: 84,
-      passingAccuracy: 82,
+        'Bring together inversions, flowing arpeggios, G7 → C resolution, clean pedal, and expressive dynamics in one complete intermediate etude!',
+      practiceTarget: 'Complete the intermediate two-hand technique etude cleanly',
+      targetBpm: 76,
+      passingAccuracy: 85,
       pedagogy: {
         learningObjective:
-          'Execute crisp, effortless left-hand Alberti bass (low-high-middle-high) and poised 3/4 waltz stride accompaniments underneath independent right-hand melodies.',
+          'Combine chord inversions, arpeggios, seventh-chord resolution (G7 → C), damper pedal, and expressive dynamics in one structured piece.',
         stepByStepExplanation: [
-          'Build the classic Alberti bass pattern on C Major: C3(5) - G3(1) - E3(3) - G3(1) in steady eighth notes, turning the forearm gently like turning a doorknob instead of hammering with isolated fingers.',
-          'Keep Alberti bass hushed (p) with light thumb touch so the repeated top note G3 never thumps aggressively.',
-          'Master the 3/4 Waltz ("Boom-Chik-Chik"): strike the low root bass on beat 1 with finger 5, then glide smoothly up to the light middle-register chord on beats 2 and 3 (lightly detached).',
-          'Layer a lyrical Mozart-style melody in the right hand over both patterns while keeping the left hand on relaxed rhythmic autopilot.',
+          'Open softly (p) with C arpeggio over LH C root harmony and pedal.',
+          'Build smoothly through close F inversion toward the bright C5 peak.',
+          'Sound G7 tension and resolve cleanly home to C major with calm pedal clear.',
+          'Keep both hands balanced and relaxed throughout.',
         ],
         instrumentDemonstration:
-          'Vibe demonstrates a Mozart Sonata-style Alberti accompaniment in C Major followed by a graceful 3/4 Chopin-inspired A Minor waltz pattern.',
+          'Vibe performs the full intermediate acoustic etude combining every technique from Lessons 21–29.',
         practicalExercise:
-          'Play 4 measures of hands-together Alberti bass (C -> G7 -> C) in 4/4, then 4 measures of 3/4 Waltz accompaniment (Am -> Dm -> E7 -> Am) at 84 BPM.',
+          'Perform all 8 steps of the two-hand intermediate etude with sustain pedal and dynamics.',
         commonMistakesAndCorrections: [
           {
-            mistake: 'Playing Alberti bass with a stiff motionless forearm, causing rapid left-hand cramping.',
-            correction: 'Roll the forearm smoothly left-to-right between pinky and thumb so rotation does 80% of the work.',
-          },
-          {
-            mistake: 'Stomping beats 2 and 3 of the 3/4 waltz heavily instead of letting beat 1 carry the downbeat weight.',
-            correction: 'Think "DOWN - light - light": sink gently into beat 1 and bounce off beats 2 and 3 with feather-light chords.',
+            mistake: 'Letting the sustain pedal blur G7 into the final C resolution.',
+            correction: 'Lift and re-press the pedal cleanly right as C4 + C3 lands.',
           },
         ],
         guidedPractice:
-          'Lock in your left hand alone with Vibe’s accompaniment trainer for 8 bars, then bring in the right-hand melody smoothly.',
+          'Practise slowly hands together from opening arpeggio through G7 → C cadence.',
         independentPractice:
-          'Practice the 3/4 waltz leap (bass note to chord) eyes-closed on beat 1->2 so your hand learns the exact keyboard leap distance.',
+          'Refine dynamic rise and clean pedal resets on each harmony shift.',
         shortAssessment:
-          'Perform an 8-measure Classical accompaniment showcase alternating 4 bars of Alberti bass and 4 bars of 3/4 waltz hands together.',
+          'Perform the complete intermediate piano exercise accurately.',
         completionCriteria:
-          'Achieve at least 82% rhythmic evenness, hand balance, and note accuracy at 84 BPM.',
+          'Complete Lesson 30 intermediate etude accurately.',
         mediaStatus: 'interactive_synth_demo',
       },
     },

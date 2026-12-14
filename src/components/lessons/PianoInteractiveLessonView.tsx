@@ -67,6 +67,8 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const [activeBeat, setActiveBeat] = useState(1);
   const [dynamicLevel, setDynamicLevel] = useState<'soft' | 'loud'>('soft');
   const [metronomeOn, setMetronomeOn] = useState(false);
+  const [pedalDown, setPedalDown] = useState(false);
+  const [improvCount, setImprovCount] = useState(0);
   const [tappedKey, setTappedKey] = useState<string | null>(null);
   const [correctKey, setCorrectKey] = useState<string | null>(null);
   const [incorrectKey, setIncorrectKey] = useState<string | null>(null);
@@ -93,18 +95,28 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 
   const requiredKeys = useMemo(() => {
     const seen = new Set<string>();
-    const list: Array<{ pitch: string; hand: 'RH' | 'LH' | 'BOTH'; finger: number }> = [];
+    const list: Array<{ pitch: string; displayPitch: string; hand: 'RH' | 'LH' | 'BOTH'; finger: number }> = [];
     for (const step of activeSequence) {
       const pitches = step.chordNotes && step.chordNotes.length > 0 ? step.chordNotes : [step.pitch];
-      for (const p of pitches) {
+      pitches.forEach((p, idx) => {
         if (!seen.has(p)) {
           seen.add(p);
-          list.push({ pitch: p, hand: step.hand, finger: step.finger });
+          const displayPitch =
+            pitches.length === 1 && step.displayPitch
+              ? step.displayPitch
+              : p.replace('#', '♯');
+          const finger =
+            pitches.length === 4
+              ? (step.hand === 'LH' ? [5, 3, 2, 1] : [1, 2, 3, 5])[idx] ?? step.finger
+              : pitches.length === 3
+              ? (step.hand === 'LH' ? (lesson.lessonNumber === 9 ? [5, 3, 2] : [5, 3, 1]) : [1, 3, 5])[idx] ?? step.finger
+              : step.finger;
+          list.push({ pitch: p, displayPitch, hand: step.hand, finger });
         }
-      }
+      });
     }
     return list;
-  }, [activeSequence]);
+  }, [activeSequence, lesson.lessonNumber]);
 
   const currentHand = activeVariant?.hand || targetStep?.hand || 'RH';
   const handLabel =
@@ -134,8 +146,11 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 
     targetList.forEach((p, i) => {
       const matchStep = activeSequence.find((s) => s.pitch === p) || targetStep;
+      const chordLen = targetStep.chordNotes?.length ?? 0;
       const fingerForNote =
-        targetStep.chordNotes && targetStep.chordNotes.length === 3
+        chordLen === 4
+          ? (matchStep.hand === 'LH' ? [5, 3, 2, 1] : [1, 2, 3, 5])[i] ?? matchStep.finger
+          : chordLen === 3
           ? matchStep.hand === 'LH'
             ? (lesson.lessonNumber === 9 ? [5, 3, 2] : [5, 3, 1])[i] ?? matchStep.finger
             : [1, 3, 5][i] ?? matchStep.finger
@@ -164,6 +179,8 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     setActiveBeat(1);
     setDynamicLevel('soft');
     setMetronomeOn(false);
+    setPedalDown(false);
+    setImprovCount(0);
     setTappedKey(null);
     setCorrectKey(null);
     setIncorrectKey(null);
@@ -242,7 +259,10 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     }, 450);
   };
 
-  const getPlaybackVelocity = (): number => {
+  const getPlaybackVelocity = (stepOverride?: PianoKeyNoteStep): number => {
+    if (typeof stepOverride?.velocity === 'number') {
+      return stepOverride.velocity;
+    }
     if (lesson.hasDynamicsToggle) {
       return dynamicLevel === 'soft' ? 0.28 : 0.92;
     }
@@ -268,14 +288,14 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       const pitches = st.chordNotes && st.chordNotes.length > 0 ? st.chordNotes : [st.pitch];
       setDemoNotes(pitches);
       const isStaccato = activeVariant?.id === 'l13_staccato';
-      const dur = isStaccato ? 180 : Math.max(380, st.beats * 440);
+      const dur = isStaccato ? 180 : pedalDown ? Math.max(1100, st.beats * 750) : Math.max(380, st.beats * 440);
       for (const p of pitches) {
         const info = PIANO_NOTE_FREQ[p];
         vibexAudio.playInstrumentNote(
           'keyboard',
           info ? info.freq : st.freq,
           dur,
-          getPlaybackVelocity()
+          getPlaybackVelocity(st)
         );
       }
       idx += 1;
@@ -299,11 +319,12 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const handleKeyTap = (note: string) => {
     const info = PIANO_NOTE_FREQ[note];
     const isStaccato = activeVariant?.id === 'l13_staccato';
+    const dur = isStaccato ? 190 : pedalDown ? 1700 : 650;
     vibexAudio.playInstrumentNote(
       'keyboard',
       info ? info.freq : 261.63,
-      isStaccato ? 190 : 650,
-      getPlaybackVelocity()
+      dur,
+      getPlaybackVelocity(targetStep)
     );
 
     setTappedKey(note);
@@ -311,6 +332,25 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     tapTimerRef.current = window.setTimeout(() => setTappedKey(null), 260);
 
     if (practicalDone) return;
+
+    if (activeVariant?.freePentatonic) {
+      const pentatonicNotes = new Set(['C4', 'D4', 'E4', 'G4', 'A4']);
+      if (pentatonicNotes.has(note)) {
+        flashKeyFeedback('correct', note);
+        const nextCount = improvCount + 1;
+        setImprovCount(nextCount);
+        if (nextCount >= 8) {
+          setPracticalDone(true);
+          showToast('Great playing!', 'success');
+        } else {
+          showToast(`Nice! (${nextCount}/8 notes)`, 'success');
+        }
+      } else {
+        flashKeyFeedback('incorrect', note);
+        showToast('Use C, D, E, G, or A.', 'correction');
+      }
+      return;
+    }
 
     const acceptedPitches =
       targetStep.chordNotes && targetStep.chordNotes.length > 0
@@ -437,7 +477,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
                           : 'bg-[#78C681]/25 text-[#A7F3D0] border border-[#78C681]/50'
                       }`}
                     >
-                      {k.pitch} ({k.finger})
+                      {k.displayPitch} ({k.finger})
                     </span>
                   </React.Fragment>
                 );
@@ -500,6 +540,21 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
               </button>
             )}
 
+            {lesson.hasPedalToggle && (
+              <button
+                type="button"
+                data-testid="piano-pedal-btn"
+                onClick={() => setPedalDown((p) => !p)}
+                className={`px-3 py-2 rounded-2xl text-xs font-black border cursor-pointer ${
+                  pedalDown
+                    ? 'bg-[#F6D781] text-[#1E104E] border-white'
+                    : 'bg-white/10 text-purple-100 border-white/25 hover:bg-white/20'
+                }`}
+              >
+                {pedalDown ? 'Sustain Pedal Down' : 'Sustain Pedal Up'}
+              </button>
+            )}
+
             <button
               type="button"
               data-testid="piano-demo-btn"
@@ -538,6 +593,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
                 onClick={() => {
                   setVariantIdx(idx);
                   setSeqIdx(0);
+                  setImprovCount(0);
                   setPracticalDone(false);
                 }}
                 className={`px-3 py-1 rounded-full text-xs font-extrabold border cursor-pointer transition-colors ${
