@@ -84,7 +84,7 @@ export const SongCard: React.FC<SongCardProps> = ({
           <div className="mt-2 flex items-center gap-2">
             <div className="h-1.5 flex-1 rounded-full bg-[#594EAD]/12 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#F4607B] to-[#594EAD]"
+                className="h-full rounded-full bg-gradient-to-r from-[#F4607B] to-[#F99E85]"
                 style={{ width: `${Math.min(100, progressPct)}%` }}
               />
             </div>
