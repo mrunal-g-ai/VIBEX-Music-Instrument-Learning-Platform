@@ -86,13 +86,13 @@ export const ViolinVisualizer: React.FC<ViolinVisualizerProps> = ({
       <div className="relative w-full bg-[#111116] rounded-lg border-2 border-[#232029] p-4 overflow-x-auto select-none shadow-inner">
         <div className="relative min-w-[540px] h-32 flex flex-col justify-between py-1">
           {/* Tape Intonation Marks */}
-          <div className="absolute inset-0 pointer-events-none flex">
+          <div className="absolute left-10 right-0 inset-y-0 pointer-events-none flex">
             {FINGER_POSITIONS.map((pos) => (
               <div
                 key={`tape-${pos.finger}`}
-                className="flex-1 border-r border-[#E889A5]/25 relative flex flex-col justify-end pb-1"
+                className="flex-1 border-r border-[#E889A5]/25 relative flex flex-col justify-end pb-0"
               >
-                <span className="text-[9px] font-mono text-[#E889A5]/60 pl-1">
+                <span className="text-[9px] font-mono text-[#E889A5]/60 pl-1 translate-y-3">
                   {pos.finger === 0 ? 'Nut (Open)' : `Tape ${pos.finger}`}
                 </span>
               </div>

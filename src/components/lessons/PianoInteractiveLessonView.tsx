@@ -55,6 +55,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const [practicalDone, setPracticalDone] = useState(false);
   const [micActive, setMicActive] = useState(false);
   const [isDemoPlaying, setIsDemoPlaying] = useState(false);
+  const [demoPitch, setDemoPitch] = useState<string | null>(null);
   const [tappedKey, setTappedKey] = useState<string | null>(null);
   const [toast, setToast] = useState<{ msg: string; tone: 'success' | 'correction' | 'neutral' } | null>(null);
 
@@ -95,22 +96,28 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     return map;
   }, [requiredKeys]);
 
-  // Map of the currently expected target key (bright cyan/blue active glow)
+  // Map of the currently expected target key (bright cyan/blue active glow) or demo key
   const activeKeys = useMemo(() => {
     const map = new Map<string, PianoKeyHighlight>();
-    if (!practicalDone && targetStep) {
-      map.set(targetStep.pitch, {
-        rhFinger: targetStep.hand === 'RH' || targetStep.hand === 'BOTH' ? targetStep.finger : undefined,
-        lhFinger: targetStep.hand === 'LH' || targetStep.hand === 'BOTH' ? targetStep.finger : undefined,
+    const highlightPitch = demoPitch || (!practicalDone ? targetStep?.pitch : null);
+    if (highlightPitch) {
+      const matchStep =
+        lesson.practiceSequence.find((s) => s.pitch === highlightPitch) || targetStep;
+      map.set(highlightPitch, {
+        rhFinger:
+          matchStep.hand === 'RH' || matchStep.hand === 'BOTH' ? matchStep.finger : undefined,
+        lhFinger:
+          matchStep.hand === 'LH' || matchStep.hand === 'BOTH' ? matchStep.finger : undefined,
       });
     }
     return map;
-  }, [practicalDone, targetStep]);
+  }, [demoPitch, practicalDone, targetStep, lesson.practiceSequence]);
 
   useEffect(() => {
     setSeqIdx(0);
     setPracticalDone(false);
     setIsDemoPlaying(false);
+    setDemoPitch(null);
     setTappedKey(null);
     setToast(null);
   }, [activeNum]);
@@ -135,6 +142,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     if (isDemoPlaying) {
       if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
       setIsDemoPlaying(false);
+      setDemoPitch(null);
       return;
     }
     setIsDemoPlaying(true);
@@ -142,9 +150,11 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
     const playNext = () => {
       if (idx >= lesson.practiceSequence.length) {
         setIsDemoPlaying(false);
+        setDemoPitch(null);
         return;
       }
       const st = lesson.practiceSequence[idx];
+      setDemoPitch(st.pitch);
       vibexAudio.playInstrumentNote('keyboard', st.freq, Math.max(350, st.beats * 480), 0.75);
       idx += 1;
       demoTimerRef.current = window.setTimeout(playNext, Math.max(420, st.beats * 520));

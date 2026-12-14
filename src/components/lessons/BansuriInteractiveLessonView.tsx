@@ -2,29 +2,17 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Dedicated Interactive Bansuri Lesson Screen (Lessons 1–10)
+ * Magical Interactive Bansuri Lesson Screen (Lessons 1–20)
  *
- * Distraction-free, responsive layout with:
- * - Large interactive 6-hole bamboo Bansuri demonstration
- * - Concise instruction & objective card
- * - Real-time microphone pitch/duration analysis + optional camera posture/hand check
- * - Compact side feedback toast (non-blocking)
- * - Previous / Next / Play Demo / Replay Demo / Start Practice controls
+ * Focuses on:
+ * - Colorful Swar Guide (Sa=Golden, Re=Sky Blue, Ga=Pink, Ma=Orange, Pa=Turquoise, Dha=Purple, Ni=Royal Blue)
+ * - Falling Swar lanes & tiles directly above the 6-hole bamboo flute (half-width orange tile for Ma)
+ * - Realistic 6-hole Bansuri with animated hole coverage & half-hole Ma convention
+ * - Listen / Replay demo, Start Practice (live YIN audio pitch detection), optional Check Posture camera
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  Camera,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Mic,
-  MicOff,
-  Play,
-  RotateCcw,
-  Volume2,
-} from 'lucide-react';
+import { Camera, Mic, MicOff, Play, RotateCcw, Volume2 } from 'lucide-react';
 import {
   BANSURI_BEGINNER_LESSONS,
   getBansuriBeginnerLesson,
@@ -49,6 +37,30 @@ type ToastTone = 'success' | 'correction' | 'neutral';
 interface FeedbackToast {
   message: string;
   tone: ToastTone;
+}
+
+interface SwaraTheme {
+  bg: string;
+  text: string;
+  border: string;
+  glow: string;
+  laneX: number; // aligned over the 6 flute holes (percent)
+}
+
+const SWARA_COLORS: Record<string, SwaraTheme> = {
+  Open: { bg: '#C4B5FD', text: '#1E104E', border: '#EDE9FE', glow: 'rgba(196,181,253,0.6)', laneX: 47.47 },
+  Sa: { bg: '#F6D781', text: '#3B2500', border: '#FEF08A', glow: 'rgba(246,215,129,0.75)', laneX: 62.0 },
+  "Sa'": { bg: '#F59E0B', text: '#2D1600', border: '#FDE68A', glow: 'rgba(245,158,11,0.75)', laneX: 62.0 },
+  Re: { bg: '#38BDF8', text: '#FFFFFF', border: '#BAE6FD', glow: 'rgba(56,189,248,0.75)', laneX: 54.7 },
+  Ga: { bg: '#F4607B', text: '#FFFFFF', border: '#FECDD3', glow: 'rgba(244,96,123,0.75)', laneX: 47.47 },
+  Ma: { bg: '#FB923C', text: '#FFFFFF', border: '#FED7AA', glow: 'rgba(251,146,60,0.75)', laneX: 47.47 },
+  Pa: { bg: '#2DD4BF', text: '#0B2F2B', border: '#99F6E4', glow: 'rgba(45,212,191,0.75)', laneX: 83.78 },
+  Dha: { bg: '#A855F7', text: '#FFFFFF', border: '#E9D5FF', glow: 'rgba(168,85,247,0.75)', laneX: 76.54 },
+  Ni: { bg: '#3B82F6', text: '#FFFFFF', border: '#BFDBFE', glow: 'rgba(59,130,246,0.75)', laneX: 69.3 },
+};
+
+function getSwaraStyle(swara: string): SwaraTheme {
+  return SWARA_COLORS[swara] || SWARA_COLORS.Sa;
 }
 
 export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonViewProps> = ({
@@ -85,6 +97,31 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
 
   const activeSwara = lesson.targetSwaras[stepIdx] || lesson.targetSwaras[0];
 
+  // Unique Swaras for the Colorful Swar Guide (relevant to this lesson only)
+  const uniqueSwaras = useMemo(() => {
+    const seen = new Set<string>();
+    const list: typeof lesson.targetSwaras = [];
+    for (const sw of lesson.targetSwaras) {
+      if (!seen.has(sw.swara)) {
+        seen.add(sw.swara);
+        list.push(sw);
+      }
+    }
+    return list;
+  }, [lesson]);
+
+  // Visible window of upcoming Swar tiles above the flute (current + next 3)
+  const fallingTiles = useMemo(() => {
+    return lesson.targetSwaras.slice(stepIdx, stepIdx + 4).map((sw, offset) => ({
+      sw,
+      offset,
+      globalIndex: stepIdx + offset,
+      theme: getSwaraStyle(sw.swara),
+      isLong: Math.max(sw.durationSec, lesson.targetDurationSec) >= 3,
+      isMa: sw.swara === 'Ma',
+    }));
+  }, [lesson.targetSwaras, lesson.targetDurationSec, stepIdx]);
+
   useEffect(() => {
     setStepIdx(0);
     setIsPlayingDemo(false);
@@ -92,7 +129,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     setHoldProgressSec(0);
     setPracticePassed(false);
     setToast(null);
-  }, [lessonNumber]);
+  }, [activeNum]);
 
   useEffect(() => {
     return () => {
@@ -124,7 +161,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       const sw = lesson.targetSwaras[idx];
       vibexAudio.playInstrumentNote('bansuri', sw.freq, Math.min(1800, sw.durationSec * 700));
       idx += 1;
-      demoTimerRef.current = window.setTimeout(playNext, 1100);
+      demoTimerRef.current = window.setTimeout(playNext, 1050);
     };
 
     playNext();
@@ -147,7 +184,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     if (lesson.requiresMic) {
       const ok = await vibexAudio.startPitchTracking();
       if (!ok) {
-        showToast('Microphone unavailable. Please allow mic access to practice.', 'neutral');
+        showToast('Microphone unavailable. Please allow mic access to verify notes.', 'neutral');
         setIsPracticing(false);
         return;
       }
@@ -166,22 +203,20 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
             const next = prev + 0.2;
             if (next >= lesson.targetDurationSec) {
               setPracticePassed(true);
-              showToast(`Excellent! Clear ${activeSwara.swara} detected.`, 'success');
+              showToast(`Excellent! Correct Swar ${activeSwara.swara}.`, 'success');
             } else {
-              showToast('Good! Hold the note a little longer.', 'success');
+              showToast('Hold the note a little longer.', 'success');
             }
             return next;
           });
         } else if (cents < -45) {
-          showToast('Your pitch is slightly low. Adjust your airflow.', 'correction');
+          showToast('Adjust your finger seal and airflow.', 'correction');
         } else {
-          showToast('Your pitch is slightly high. Relax your embouchure.', 'correction');
+          showToast('Try blowing more gently.', 'correction');
         }
       }, 200);
     } else {
-      // Posture-only lesson (Lesson 1)
-      showToast('Great! Keep your shoulders relaxed and flute angled slightly down.', 'success');
-      setPracticePassed(true);
+      showToast('Posture ready! Keep shoulders relaxed and flute gently angled.', 'neutral');
     }
   };
 
@@ -203,28 +238,11 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       }
       showToast('Camera active. Keep your hands and flute visible.', 'neutral');
     } catch {
-      showToast('Unable to assess finger position — camera permission denied.', 'neutral');
+      showToast('Unable to verify posture — camera permission denied.', 'neutral');
     }
   };
 
-  const learningPanel = (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <span className="px-2.5 py-0.5 rounded-full bg-[#A48BFF]/25 text-purple-100 text-[11px] font-extrabold">
-          Focus: {activeSwara.swara} ({activeSwara.pitch})
-        </span>
-        <button
-          type="button"
-          onClick={handlePlayDemo}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#5A9AD6] text-white text-xs font-bold cursor-pointer"
-        >
-          <Play className="w-3.5 h-3.5" />
-          <span>{isPlayingDemo ? 'Playing...' : 'See It'}</span>
-        </button>
-      </div>
-      <p className="text-xs sm:text-sm text-purple-100/90 leading-relaxed">{lesson.currentInstruction}</p>
-    </div>
-  );
+  const activeTheme = getSwaraStyle(activeSwara.swara);
 
   return (
     <AdventureLessonShell
@@ -233,7 +251,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       totalLessons={BANSURI_BEGINNER_LESSONS.length}
       lessonTitle={lesson.title}
       lessonIntro={lesson.shortExplanation}
-      reminderText={lesson.objective}
+      xpReward={100 + lesson.lessonNumber * 10}
       canComplete={practicePassed}
       onBackToMap={onBackToMap}
       onPrevLesson={() => handleSelectLesson(Math.max(1, lesson.lessonNumber - 1))}
@@ -244,46 +262,144 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       aiFeedbackMessage={toast?.message || null}
       aiFeedbackTone={toast?.tone || 'neutral'}
       micActive={isPracticing}
-      learningPanel={learningPanel}
     >
-      <div data-testid="bansuri-interactive-lesson" className="flex flex-col gap-3">
-        {/* Main Learning Area: Large Interactive 6-Hole Bansuri */}
-        <div className="rounded-2xl bg-[#1D124B]/60 border border-[#A48BFF]/30 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="px-3 py-1 rounded-full bg-[#5A9AD6]/15 text-[#594EAD] text-xs font-extrabold">
-              Focus: {activeSwara.swara} ({activeSwara.pitch})
-            </span>
-            {lesson.requiresCamera && (
-              <button
-                type="button"
-                data-testid="bansuri-lesson-camera-btn"
-                onClick={handleToggleCamera}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                  cameraActive
-                    ? 'bg-[#78C681] text-white border-[#78C681]'
-                    : 'bg-[#F6D781]/50 text-[#594EAD] border-[#594EAD]/20 hover:bg-[#F6D781]'
-                }`}
-              >
-                <Camera className="w-3.5 h-3.5" />
-                {cameraActive ? 'Camera On' : 'Check Posture'}
-              </button>
-            )}
+      <div data-testid="bansuri-interactive-lesson" className="flex flex-col gap-3.5">
+        {/* Top Bar: Colorful Swar Guide + Camera Posture Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {/* Colorful Swar Guide (only Swaras used in this lesson) */}
+          <div data-testid="bansuri-swar-guide" className="flex flex-wrap items-center gap-1.5">
+            {uniqueSwaras.map((sw) => {
+              const st = getSwaraStyle(sw.swara);
+              const isActive = activeSwara.swara === sw.swara;
+              return (
+                <button
+                  key={sw.swara}
+                  type="button"
+                  onClick={() => {
+                    const targetIdx = lesson.targetSwaras.findIndex((x) => x.swara === sw.swara);
+                    if (targetIdx >= 0) setStepIdx(targetIdx);
+                    vibexAudio.playInstrumentNote('bansuri', sw.freq, 750);
+                  }}
+                  style={{
+                    backgroundColor: st.bg,
+                    color: st.text,
+                    borderColor: st.border,
+                    boxShadow: isActive ? `0 0 18px ${st.glow}` : undefined,
+                  }}
+                  className={`px-3.5 py-1 rounded-full border-2 text-xs font-black transition-transform cursor-pointer ${
+                    isActive ? 'scale-110 ring-2 ring-white' : 'opacity-85 hover:opacity-100'
+                  }`}
+                >
+                  {sw.swara}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Optional Posture Camera Button */}
+          {lesson.requiresCamera && (
+            <button
+              type="button"
+              data-testid="bansuri-lesson-camera-btn"
+              onClick={handleToggleCamera}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-colors cursor-pointer ${
+                cameraActive
+                  ? 'bg-[#78C681] text-white border-[#DCFCE7]'
+                  : 'bg-white/15 hover:bg-white/25 text-white border-white/25'
+              }`}
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>{cameraActive ? 'Camera On' : 'Check Posture'}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Centerpiece: Falling Swar Tiles + Glowing Hit Line + 6-Hole Bamboo Bansuri */}
+        <div className="relative rounded-3xl bg-[#150C38]/85 border border-[#A48BFF]/35 p-3 sm:p-4 overflow-hidden shadow-inner">
+          {/* Falling Swar Lanes & Upcoming Tiles */}
+          <div className="relative w-full max-w-[740px] mx-auto h-28 sm:h-32 overflow-hidden">
+            {/* Vertical Translucent Hole Lanes */}
+            {FLUTE_HOLE_X_PCT.map((xPct, i) => (
+              <div
+                key={`lane-${i}`}
+                style={{ left: `${xPct}%` }}
+                className="absolute inset-y-0 -translate-x-1/2 w-8 sm:w-10 bg-white/[0.04] border-x border-white/[0.06]"
+              />
+            ))}
+
+            {/* Active Lane Highlight Beam */}
+            <div
+              style={{
+                left: `${activeTheme.laneX}%`,
+                background: `linear-gradient(to top, ${activeTheme.glow}, transparent)`,
+              }}
+              className="absolute inset-y-0 -translate-x-1/2 w-10 sm:w-12 opacity-40 transition-all duration-300"
+            />
+
+            {/* Falling Swar Tiles (Ma strictly uses half-width orange tile rule) */}
+            {fallingTiles.map(({ sw, offset, globalIndex, theme: tileTheme, isLong, isMa }) => {
+              const bottomPct = offset * 24 + 4;
+              const tileHeight = isLong && offset === 0 ? 46 : 30;
+              return (
+                <div
+                  key={`${sw.swara}-${globalIndex}`}
+                  style={{
+                    left: `${tileTheme.laneX}%`,
+                    bottom: `${bottomPct}%`,
+                    height: `${tileHeight}px`,
+                  }}
+                  className="absolute -translate-x-1/2 w-10 sm:w-11 flex items-center justify-start transition-all duration-300"
+                >
+                  {isMa ? (
+                    /* Global Bansuri Ma Rule: strictly left 50% orange tile, right half absent */
+                    <div
+                      data-testid="bansuri-lesson-ma-half-tile"
+                      style={{
+                        backgroundColor: tileTheme.bg,
+                        color: tileTheme.text,
+                        boxShadow: offset === 0 ? `0 0 18px ${tileTheme.glow}` : undefined,
+                      }}
+                      className="w-1/2 h-full rounded-l-full flex items-center justify-center text-[11px] font-black overflow-hidden"
+                    >
+                      Ma
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        backgroundColor: tileTheme.bg,
+                        color: tileTheme.text,
+                        borderColor: tileTheme.border,
+                        boxShadow: offset === 0 ? `0 0 18px ${tileTheme.glow}` : undefined,
+                      }}
+                      className={`w-full h-full rounded-full border-2 flex items-center justify-center text-xs font-black ${
+                        offset === 0 && isLong ? 'animate-pulse' : ''
+                      }`}
+                    >
+                      {sw.swara}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {/* Bright Horizontal Hit Line */}
+            <div className="absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_12px_#38BDF8]" />
           </div>
 
           {/* Interactive 6-Hole Bamboo Bansuri */}
-          <div className="relative w-full py-6 flex items-center justify-center">
+          <div className="relative w-full py-3 flex items-center justify-center">
             <div className="relative w-full max-w-[740px] aspect-[5/1] flex items-center justify-center">
               <img
                 src="/assets/instruments/bansuri-3d.png"
                 alt="6-Hole Bamboo Bansuri"
-                className="w-full h-full object-contain drop-shadow-[0_12px_24px_rgba(89,78,173,0.22)]"
+                className="w-full h-full object-contain drop-shadow-[0_12px_28px_rgba(56,189,248,0.28)] transition-transform duration-300"
               />
 
-              {/* Blowing Hole Focus Indicator for Lesson 2 */}
+              {/* Blowing Hole Focus Indicator for Embouchure Lesson */}
               {lesson.mode === 'embouchure' && (
                 <div
                   style={{ left: '16.5%' }}
-                  className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full border-2 border-[#5A9AD6] bg-[#5A9AD6]/25 animate-pulse"
+                  className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full border-2 border-[#38BDF8] bg-[#38BDF8]/30 animate-pulse"
                 />
               )}
 
@@ -300,9 +416,9 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
                       data-testid={`lesson-hole-${holeIdx}`}
                       data-state="half"
                       style={{ left: `${xPct}%` }}
-                      className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-[#5A9AD6] overflow-hidden flex items-stretch transition-all duration-200"
+                      className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-[#38BDF8] overflow-hidden flex items-stretch shadow-[0_0_14px_rgba(56,189,248,0.75)] transition-all duration-200"
                     >
-                      <span className="w-1/2 h-full bg-[#5A9AD6]" />
+                      <span className="w-1/2 h-full bg-[#38BDF8]" />
                       <span className="w-[1.5px] h-full bg-white shrink-0" />
                       <span className="flex-1 h-full bg-[#2A170D]" />
                     </div>
@@ -318,8 +434,8 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
                     className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 transition-all duration-200 ${
                       isClosed
                         ? practicePassed
-                          ? 'bg-[#78C681] border-white shadow-[0_0_14px_#78C681]'
-                          : 'bg-[#5A9AD6] border-white shadow-[0_0_14px_#5A9AD6]'
+                          ? 'bg-[#78C681] border-white shadow-[0_0_16px_#78C681]'
+                          : 'bg-[#2DD4BF] border-white shadow-[0_0_16px_#2DD4BF]'
                         : 'bg-[#2A170D]/90 border-white/40'
                     }`}
                   />
@@ -328,155 +444,72 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
             </div>
           </div>
 
-          {/* Swara Sequence Chips (for multi-note lessons) */}
-          {lesson.targetSwaras.length > 1 && (
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
-              {lesson.targetSwaras.map((sw, i) => (
-                <button
-                  key={`${sw.swara}-${i}`}
-                  type="button"
-                  onClick={() => {
-                    setStepIdx(i);
-                    vibexAudio.playInstrumentNote('bansuri', sw.freq, 700);
-                  }}
-                  className={`px-2.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                    i === stepIdx
-                      ? 'bg-[#F4607B] text-white'
-                      : 'bg-[#F6D781]/60 text-[#594EAD] hover:bg-[#F6D781]'
-                  }`}
-                >
-                  {sw.swara}
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Optional Camera Preview & Hold Progress */}
+          {(cameraActive || (isPracticing && lesson.requiresMic)) && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+              {isPracticing && lesson.requiresMic && (
+                <div className="flex-1 min-w-[200px] space-y-1">
+                  <div className="flex justify-between text-xs font-bold text-purple-100">
+                    <span>Hold {activeSwara.swara}</span>
+                    <span>
+                      {Math.min(lesson.targetDurationSec, holdProgressSec).toFixed(1)}s /{' '}
+                      {lesson.targetDurationSec}s
+                    </span>
+                  </div>
+                  <div className="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-[#2DD4BF] to-[#78C681] transition-all duration-200"
+                      style={{
+                        width: `${Math.min(100, (holdProgressSec / lesson.targetDurationSec) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
 
-          {/* Duration Progress Bar for Long Tones / Practice */}
-          {isPracticing && lesson.requiresMic && (
-            <div className="w-full space-y-1">
-              <div className="flex justify-between text-xs font-bold">
-                <span>Sustain Progress</span>
-                <span>
-                  {Math.min(lesson.targetDurationSec, holdProgressSec).toFixed(1)}s / {lesson.targetDurationSec}s
-                </span>
-              </div>
-              <div className="w-full h-2.5 rounded-full bg-[#594EAD]/15 overflow-hidden">
-                <div
-                  className="h-full bg-[#78C681] transition-all duration-200"
-                  style={{
-                    width: `${Math.min(100, (holdProgressSec / lesson.targetDurationSec) * 100)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Optional Compact Camera Preview */}
-          {cameraActive && (
-            <div className="w-40 h-28 rounded-2xl overflow-hidden border-2 border-[#594EAD]/25 self-end bg-black">
-              <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
+              {cameraActive && (
+                <div className="w-36 h-24 rounded-2xl overflow-hidden border-2 border-[#38BDF8]/60 bg-black shrink-0">
+                  <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
+                </div>
+              )}
             </div>
           )}
         </div>
 
-        {/* Instruction & Controls Area */}
-        <div className="flex flex-col gap-3">
-          <div className="clay-card bg-white/95 border border-[#594EAD]/15 p-4 sm:p-5 flex flex-col gap-3">
-            <h1 className="text-xl font-black text-[#594EAD]">{lesson.title}</h1>
-            <p className="text-sm text-[#594EAD]/85 leading-relaxed">{lesson.shortExplanation}</p>
-            <div className="p-3 rounded-2xl bg-[#F6D781]/55 border border-[#594EAD]/15 text-xs font-semibold text-[#594EAD]">
-              {lesson.currentInstruction}
-            </div>
-            <div className="text-xs font-bold text-[#594EAD]/90">
-              Goal: <span className="font-semibold">{lesson.objective}</span>
-            </div>
-          </div>
-
-          {/* Learning Controls */}
-          <div className="clay-card bg-white/95 border border-[#594EAD]/15 p-4 flex flex-col gap-2.5">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handlePlayDemo}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-[#5A9AD6] text-white font-bold text-xs sm:text-sm hover:opacity-95 cursor-pointer"
-              >
-                {isPlayingDemo ? <Volume2 className="w-4 h-4 animate-pulse" /> : <Play className="w-4 h-4" />}
-                {isPlayingDemo ? 'Playing...' : 'Play Demo'}
-              </button>
-              <button
-                type="button"
-                onClick={handlePlayDemo}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-[#F99E85] text-white font-bold text-xs sm:text-sm hover:opacity-95 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" />
-                Replay
-              </button>
-            </div>
-
+        {/* Simple Lesson Action Bar: Listen / Replay / Start Practice */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              data-testid="bansuri-start-practice-btn"
-              onClick={handleTogglePractice}
-              className={`w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-extrabold text-sm transition-colors cursor-pointer ${
-                isPracticing
-                  ? 'bg-[#78C681] text-white'
-                  : 'bg-[#F4607B] text-white hover:opacity-95'
-              }`}
+              onClick={handlePlayDemo}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-b from-[#38BDF8] to-[#0284C7] text-white font-extrabold text-xs sm:text-sm shadow-md cursor-pointer"
             >
-              {isPracticing ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-              {isPracticing ? 'Stop Practice' : 'Start Practice'}
+              {isPlayingDemo ? <Volume2 className="w-4 h-4 animate-pulse" /> : <Play className="w-4 h-4" />}
+              <span>{isPlayingDemo ? 'Listening...' : 'Listen'}</span>
             </button>
-
-            {practicePassed && (
-              <button
-                type="button"
-                data-testid="bansuri-complete-lesson-btn"
-                onClick={() => onCompleteLesson(lessonId, 95)}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-[#78C681] text-white font-extrabold text-sm cursor-pointer"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                Complete Lesson
-              </button>
-            )}
-
-            <div className="flex items-center justify-between gap-2 pt-1">
-              <button
-                type="button"
-                disabled={lesson.lessonNumber <= 1}
-                onClick={() => onSelectLessonNumber?.(lesson.lessonNumber - 1)}
-                className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#F6D781]/60 text-[#594EAD] font-bold text-xs disabled:opacity-40 cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                Previous
-              </button>
-              <button
-                type="button"
-                disabled={lesson.lessonNumber >= BANSURI_BEGINNER_LESSONS.length}
-                onClick={() => onSelectLessonNumber?.(lesson.lessonNumber + 1)}
-                className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#F6D781]/60 text-[#594EAD] font-bold text-xs disabled:opacity-40 cursor-pointer"
-              >
-                Next
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handlePlayDemo}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs sm:text-sm cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>Replay</span>
+            </button>
           </div>
 
-          {/* Small Side Feedback Toast */}
-          {toast && (
-            <div
-              data-testid="bansuri-lesson-toast"
-              className={`px-3.5 py-2.5 rounded-2xl border text-xs font-bold flex items-center gap-2 shadow-md transition-all duration-200 ${
-                toast.tone === 'success'
-                  ? 'bg-[#78C681] text-white border-[#78C681]'
-                  : toast.tone === 'correction'
-                  ? 'bg-[#F4607B] text-white border-[#F4607B]'
-                  : 'bg-white text-[#594EAD] border-[#594EAD]/25'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{toast.message}</span>
-            </div>
-          )}
+          <button
+            type="button"
+            data-testid="bansuri-start-practice-btn"
+            onClick={handleTogglePractice}
+            className={`inline-flex items-center gap-2 px-5 py-2 rounded-2xl font-black text-xs sm:text-sm shadow-md transition-colors cursor-pointer ${
+              isPracticing
+                ? 'bg-[#78C681] text-white'
+                : 'bg-gradient-to-b from-[#FF758F] to-[#E64866] text-white'
+            }`}
+          >
+            {isPracticing ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            <span>{isPracticing ? 'Stop Practice' : 'Start Practice'}</span>
+          </button>
         </div>
       </div>
     </AdventureLessonShell>
