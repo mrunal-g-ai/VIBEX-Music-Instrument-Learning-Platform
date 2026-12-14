@@ -300,7 +300,12 @@ interface SculptedLessonPlatformProps {
 const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo(
   ({ node, isCurrentActive, isSelected, isShaking, onSelect }) => {
     const isPiano = node.lesson.instrument === 'keyboard';
-    const isBansuriSpecialised = node.lesson.instrument === 'bansuri' && node.lessonNumber >= 51;
+    const isBansuriProfessional =
+      node.lesson.instrument === 'bansuri' && node.lessonNumber >= 61;
+    const isLesson70Palace =
+      node.lesson.instrument === 'bansuri' && node.lessonNumber === 70;
+    const isBansuriSpecialised =
+      node.lesson.instrument === 'bansuri' && node.lessonNumber >= 51 && node.lessonNumber <= 60;
     const isLesson60Crown = node.lesson.instrument === 'bansuri' && node.lessonNumber === 60;
     const isBansuriMastery =
       node.lesson.instrument === 'bansuri' && node.lessonNumber >= 41 && node.lessonNumber <= 50;
@@ -399,6 +404,19 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
             ? '0 0 36px rgba(253,224,71,0.9), 0 0 20px rgba(244,96,123,0.75), 0 12px 26px rgba(20,8,48,0.72), inset 0 2px 6px rgba(255,255,255,0.85)'
             : '0 0 28px rgba(236,72,153,0.55), 0 0 18px rgba(246,215,129,0.5), 0 10px 22px rgba(20,8,48,0.65), inset 0 2px 5px rgba(255,255,255,0.75)',
         }
+      : isBansuriProfessional
+      ? {
+          background: isLesson70Palace
+            ? 'linear-gradient(155deg, #FEF08A 0%, #F6D781 24%, #F4607B 56%, #6D28D9 84%, #2E1065 100%)'
+            : 'linear-gradient(155deg, #2E1065 0%, #6D28D9 38%, #F4607B 74%, #F6D781 100%)',
+          borderTop: '3px solid #FEF08A',
+          borderLeft: '2.5px solid #FDE68A',
+          borderRight: '2.5px solid #FDA4AF',
+          borderBottom: isLesson70Palace ? '10px solid #B45309' : '8px solid #3B0764',
+          boxShadow: isLesson70Palace
+            ? '0 0 42px rgba(253,224,71,0.95), 0 0 26px rgba(244,96,123,0.8), 0 14px 30px rgba(20,8,48,0.78), inset 0 2px 7px rgba(255,255,255,0.92)'
+            : '0 0 30px rgba(246,215,129,0.58), 0 0 18px rgba(244,96,123,0.55), 0 10px 24px rgba(20,8,48,0.68), inset 0 2px 5px rgba(255,255,255,0.78)',
+        }
       : {
           background: 'linear-gradient(160deg, #C8BCEF 0%, #A99BD6 44%, #7A6BB6 100%)',
           borderTop: '2.5px solid rgba(238, 232, 255, 0.9)',
@@ -436,9 +454,11 @@ const SculptedLessonPlatform: React.FC<SculptedLessonPlatformProps> = React.memo
           <div
             data-map-empty-node="true"
             className={`relative rounded-[50%] flex items-center justify-center transition-transform duration-200 ${
-              isLesson60Crown
+              isLesson70Palace
+                ? 'w-[76px] h-[68px] sm:w-[82px] sm:h-[74px]'
+                : isLesson60Crown
                 ? 'w-[72px] h-[64px] sm:w-[76px] sm:h-[68px]'
-                : isBansuriSpecialised || isBansuriMastery
+                : isBansuriProfessional || isBansuriSpecialised || isBansuriMastery
                 ? 'w-[66px] h-[58px] sm:w-[70px] sm:h-[62px]'
                 : isBansuriAdvanced
                 ? 'w-[62px] h-[54px] sm:w-[66px] sm:h-[58px]'
@@ -502,6 +522,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const [progressTick, setProgressTick] = useState(0);
   const [previewNode, setPreviewNode] = useState<ResolvedMapLessonNode | null>(null);
   const [activeLessonNode, setActiveLessonNode] = useState<ResolvedMapLessonNode | null>(null);
+  const [showProfessionalAchievementModal, setShowProfessionalAchievementModal] = useState(false);
   const [statusToast, setStatusToast] = useState<string | null>(null);
   const [shakingLessonId, setShakingLessonId] = useState<string | null>(null);
   const [zoom, setZoom] = useState<number>(1.0);
@@ -619,9 +640,9 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   const roadSummitFadeStartY = Math.max(0, layout.summitPoint.y - 8);
   const roadSummitFadeEndY = Math.min(layout.topHeadroom - 18, layout.summitPoint.y + 84);
 
-  // Node windowing when totalLessons > 64 for smooth 60fps 100+ lesson scalability
+  // Node windowing when totalLessons > 80 for smooth 60fps 100+ lesson scalability
   const renderedLessonNodes = useMemo(() => {
-    if (sortedLessonNodes.length <= 64) {
+    if (sortedLessonNodes.length <= 80) {
       return sortedLessonNodes;
     }
     const overscan = 900;
@@ -843,6 +864,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
   useEffect(() => {
     setPreviewNode(null);
     setActiveLessonNode(null);
+    setShowProfessionalAchievementModal(false);
   }, [activeInstrument]);
 
   const handleOpenLesson = useCallback(
@@ -890,6 +912,9 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
     setActiveLessonNode(null);
     setProgressTick((t) => t + 1);
     window.dispatchEvent(new Event('vibex:progress-updated'));
+    if (activeInstrument === 'bansuri' && lessonId === 'bb_70') {
+      setShowProfessionalAchievementModal(true);
+    }
     showToast(
       `Lesson Completed! +${result.stars} ★${
         result.unlockedNextLessonId ? ' · Next Lesson Unlocked!' : ''
@@ -1210,6 +1235,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   const n50 = sortedLessonNodes.find((n) => n.lessonNumber === 50);
                   const n51 = sortedLessonNodes.find((n) => n.lessonNumber === 51);
                   const n60 = sortedLessonNodes.find((n) => n.lessonNumber === 60);
+                  const n61 = sortedLessonNodes.find((n) => n.lessonNumber === 61);
+                  const n70 = sortedLessonNodes.find((n) => n.lessonNumber === 70);
                   const interTopPct =
                     n20 && n21 ? ((n20.y + n21.y) / 2 / layout.totalHeight) * 100 : null;
                   const advTopPct =
@@ -1218,16 +1245,26 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                     n40 && n41 ? ((n40.y + n41.y) / 2 / layout.totalHeight) * 100 : null;
                   const specTopPct =
                     n50 && n51 ? ((n50.y + n51.y) / 2 / layout.totalHeight) * 100 : null;
-                  const summitCrownPct = n60
-                    ? (Math.max(52, n60.y - 95) / layout.totalHeight) * 100
+                  const profTopPct =
+                    n60 && n61 ? ((n60.y + n61.y) / 2 / layout.totalHeight) * 100 : null;
+                  const palaceTopPct = n70
+                    ? (Math.max(70, n70.y - 68) / layout.totalHeight) * 100
+                    : null;
+                  const summitCrownPct = n70
+                    ? (Math.max(46, n70.y - 165) / layout.totalHeight) * 100
                     : null;
                   const bansuriStats = progressService.current.getInstrumentStats('bansuri');
+                  const completedCount = sortedLessonNodes.filter((n) => n.status === 'completed').length;
                   const all50Complete =
                     sortedLessonNodes.slice(0, 50).length >= 50 &&
                     sortedLessonNodes.slice(0, 50).every((n) => n.status === 'completed');
                   const all60Complete =
-                    sortedLessonNodes.length >= 60 &&
+                    sortedLessonNodes.slice(0, 60).length >= 60 &&
+                    sortedLessonNodes.slice(0, 60).every((n) => n.status === 'completed');
+                  const all70Complete =
+                    sortedLessonNodes.length >= 70 &&
                     sortedLessonNodes.every((n) => n.status === 'completed');
+                  const lesson70Completed = n70?.status === 'completed';
                   return (
                     <>
                       {interTopPct !== null && (
@@ -1327,28 +1364,118 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                           <p className="text-[10px] sm:text-[11px] font-bold text-purple-100 mt-0.5 drop-shadow">
                             ♪ Explore Rare Ragas, Classical Styles and Your Own Musical Identity ♫
                           </p>
+                          {all60Complete && (
+                            <div
+                              data-testid="bansuri-grand-master-badge"
+                              className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#78C681] border border-white text-white text-[11px] font-black shadow-lg animate-pulse"
+                            >
+                              <span>🏆</span>
+                              <span>
+                                Bansuri Grand Master · 60/60 Complete · {bansuriStats.totalXp} XP
+                              </span>
+                            </div>
+                          )}
                         </div>
                       )}
-                      {all60Complete && summitCrownPct !== null && (
+                      {profTopPct !== null && (
                         <div
-                          data-testid="bansuri-grand-master-badge"
+                          data-testid="bansuri-professional-banner"
+                          style={{
+                            top: `${profTopPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'linear-gradient(135deg, rgba(32,8,78,0.98) 0%, rgba(109,40,217,0.96) 35%, rgba(244,96,123,0.95) 70%, rgba(246,215,129,0.97) 100%)',
+                          }}
+                          className="pointer-events-none absolute z-[20] w-[92%] max-w-[460px] px-5 py-4 rounded-3xl border-2 border-[#FEF08A] text-center shadow-[0_0_48px_rgba(246,215,129,0.82),0_0_30px_rgba(244,96,123,0.72),0_18px_40px_rgba(18,6,44,0.8)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-black tracking-wide text-[#FEF08A] drop-shadow">
+                            <span>🏛️</span>
+                            <span>PROFESSIONAL PERFORMANCE – Lessons 61–70</span>
+                            <span>👑</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-purple-50 mt-0.5 drop-shadow">
+                            ♪ Master Rare Ragas, Advanced Techniques, Performance and Teaching ♫
+                          </p>
+                        </div>
+                      )}
+                      {palaceTopPct !== null && n70 && (
+                        <div
+                          data-testid="bansuri-professional-palace"
+                          aria-hidden="true"
+                          style={{
+                            top: `${palaceTopPct}%`,
+                            left: `${n70.xPct}%`,
+                            transform: 'translate(-50%, -50%)',
+                            background:
+                              'radial-gradient(circle at 50% 45%, rgba(246,215,129,0.28) 0%, rgba(124,58,237,0.34) 48%, rgba(46,16,101,0) 76%)',
+                          }}
+                          className="pointer-events-none absolute z-[12] w-[260px] sm:w-[320px] h-[140px] flex flex-col items-center justify-start pt-2 select-none"
+                        >
+                          <div className="flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#2E1065]/90 border border-[#F6D781]/80 shadow-[0_0_24px_rgba(246,215,129,0.6)]">
+                            <span className="text-sm">🪷</span>
+                            <span className="text-[10px] sm:text-[11px] font-black tracking-wide text-[#FEF08A]">
+                              ROYAL CONCERT PALACE
+                            </span>
+                            <span className="text-sm">🏛️</span>
+                          </div>
+                          <div className="mt-1 flex items-center gap-3 text-xs text-purple-100/90">
+                            <span>🌊 Lotus Cascades</span>
+                            <span>•</span>
+                            <span>🪈 Stage 70 Summit</span>
+                          </div>
+                        </div>
+                      )}
+                      {(all70Complete || lesson70Completed) && summitCrownPct !== null && (
+                        <div
+                          data-testid="bansuri-professional-artist-achievement"
                           style={{
                             top: `${summitCrownPct}%`,
                             left: '50%',
                             transform: 'translate(-50%, -50%)',
                             background:
-                              'linear-gradient(135deg, rgba(89,78,173,0.98) 0%, rgba(120,198,129,0.95) 48%, rgba(246,215,129,0.98) 100%)',
+                              'linear-gradient(135deg, rgba(46,16,101,0.97) 0%, rgba(124,58,237,0.95) 40%, rgba(244,96,123,0.92) 72%, rgba(246,215,129,0.98) 100%)',
                           }}
-                          className="pointer-events-none absolute z-[26] w-[92%] max-w-[440px] px-5 py-3 rounded-3xl border-2 border-white text-center shadow-[0_0_48px_rgba(246,215,129,0.9)] animate-pulse"
+                          className="pointer-events-auto absolute z-[27] w-[94%] max-w-[490px] px-4 py-3 rounded-3xl border-2 border-[#FEF08A] text-center shadow-[0_0_52px_rgba(246,215,129,0.95)]"
                         >
-                          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-black text-white drop-shadow">
+                          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-black text-[#FEF08A] drop-shadow animate-pulse">
                             <span>🏆</span>
-                            <span>Bansuri Grand Master Achievement</span>
+                            <span>VIBEX – PROFESSIONAL BANSURI ARTIST</span>
                             <span>👑</span>
                           </div>
-                          <p className="text-[11px] font-extrabold text-[#1E104E] mt-0.5">
-                            60/60 Lessons Completed · {bansuriStats.totalXp} XP · Raga Repertoire Unlocked
+                          <p className="text-[11px] font-extrabold text-white mt-0.5">
+                            {completedCount}/70 Lessons Completed · {bansuriStats.totalXp} Total XP
                           </p>
+                          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-[#78C681]/90 text-white border border-white/60">
+                              ✓ Professional Performance Achievement
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-[#F6D781] text-[#2E1065] border border-white/70">
+                              ✓ Teaching Methodology Achievement
+                            </span>
+                          </div>
+                          <div className="mt-2 flex flex-wrap items-center justify-center gap-1">
+                            {[
+                              { label: '1–20 Beginner', num: 1 },
+                              { label: '21–30 Interm.', num: 21 },
+                              { label: '31–40 Adv.', num: 31 },
+                              { label: '41–50 Mastery', num: 41 },
+                              { label: '51–60 Spec.', num: 51 },
+                              { label: '61–70 Prof.', num: 61 },
+                            ].map((st) => (
+                              <button
+                                key={st.num}
+                                type="button"
+                                onClick={() => {
+                                  const target = sortedLessonNodes.find((n) => n.lessonNumber === st.num);
+                                  if (target) scrollToLessonNode(target, 'smooth');
+                                }}
+                                className="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/30 text-[10px] font-bold text-white border border-white/25 cursor-pointer"
+                              >
+                                {st.label}
+                              </button>
+                            ))}
+                          </div>
                         </div>
                       )}
                     </>
@@ -1679,6 +1806,106 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
           </div>
         </div>
       )}
+      {/* ═══════════════════════════════════════════════════════════════
+          VIBEX – PROFESSIONAL BANSURI ARTIST GOLDEN COMPLETION CELEBRATION
+         ═══════════════════════════════════════════════════════════════ */}
+      {showProfessionalAchievementModal && activeInstrument === 'bansuri' && (() => {
+        const stats = progressService.current.getInstrumentStats('bansuri');
+        const completedTotal = sortedLessonNodes.filter((n) => n.status === 'completed').length;
+        return (
+          <div
+            data-testid="bansuri-professional-artist-modal"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#160834]/80 backdrop-blur-md animate-in fade-in duration-300"
+            onClick={() => setShowProfessionalAchievementModal(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="VIBEX – PROFESSIONAL BANSURI ARTIST"
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-lg rounded-[30px] p-5 sm:p-7 text-center border-2 border-[#FEF08A] shadow-[0_0_64px_rgba(246,215,129,0.92),0_20px_50px_rgba(18,6,44,0.85)]"
+              style={{
+                background:
+                  'linear-gradient(155deg, #2E1065 0%, #594EAD 46%, #A83F73 82%, #F6D781 100%)',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setShowProfessionalAchievementModal(false)}
+                aria-label="Close celebration"
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <div className="mx-auto mb-3 w-16 h-16 rounded-full bg-[#F6D781] text-[#2E1065] flex items-center justify-center text-3xl shadow-[0_0_32px_rgba(253,224,71,0.95)] animate-bounce">
+                👑
+              </div>
+              <h2 className="text-lg sm:text-xl font-black text-[#FEF08A] tracking-wide drop-shadow">
+                VIBEX – PROFESSIONAL BANSURI ARTIST
+              </h2>
+              <p className="text-xs sm:text-sm font-bold text-purple-100 mt-1">
+                {completedTotal}/70 Lessons Completed · {stats.totalXp} Total XP Earned
+              </p>
+
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
+                <div className="rounded-2xl bg-white/15 border border-[#FEF08A]/50 p-3">
+                  <div className="text-xs font-black text-[#FEF08A]">
+                    🏆 Professional Performance Achievement
+                  </div>
+                  <p className="text-[11px] text-purple-100 mt-0.5">
+                    Rare Ragas, Multi-Flute Command & Concert Stagecraft
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white/15 border border-[#78C681]/60 p-3">
+                  <div className="text-xs font-black text-[#BDF5C4]">
+                    🎓 Teaching Methodology Achievement
+                  </div>
+                  <p className="text-[11px] text-purple-100 mt-0.5">
+                    Complete Pedagogical Breakdown & Mastery Review
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-2xl bg-[#1E104E]/75 border border-white/20 p-3">
+                <div className="text-[11px] font-black text-purple-100 mb-2">
+                  Complete 6-Stage Learning Journey Overview (Revisit Any Stage)
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                  {[
+                    { label: '1–20 Beginner', num: 1 },
+                    { label: '21–30 Intermediate', num: 21 },
+                    { label: '31–40 Advanced', num: 31 },
+                    { label: '41–50 Mastery', num: 41 },
+                    { label: '51–60 Specialised', num: 51 },
+                    { label: '61–70 Professional', num: 61 },
+                  ].map((st) => (
+                    <button
+                      key={st.num}
+                      type="button"
+                      onClick={() => {
+                        setShowProfessionalAchievementModal(false);
+                        const target = sortedLessonNodes.find((n) => n.lessonNumber === st.num);
+                        if (target) handleOpenLesson(target);
+                      }}
+                      className="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold border border-white/25 cursor-pointer"
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowProfessionalAchievementModal(false)}
+                className="mt-4 w-full py-2.5 rounded-2xl bg-[#F6D781] hover:bg-[#FEF08A] text-[#2E1065] font-black text-xs sm:text-sm shadow-lg cursor-pointer"
+              >
+                Continue Exploring Bansuri Bay
+              </button>
+            </div>
+          </div>
+        );
+      })()}
     </section>
   );
 };

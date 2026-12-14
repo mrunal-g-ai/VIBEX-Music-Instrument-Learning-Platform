@@ -15,6 +15,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, Mic, MicOff, Play, Volume2 } from 'lucide-react';
 import {
   ALL_BANSURI_LESSONS,
+  BANSURI_SWARA_STEPS,
+  BansuriSwaraStep,
   getBansuriBeginnerLesson,
 } from '../../data/bansuriBeginnerLessons';
 import { VibexAudioEngine } from '../../services/audioEngine';
@@ -84,6 +86,15 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   const [practicePassed, setPracticePassed] = useState(false);
   const [toast, setToast] = useState<FeedbackToast | null>(null);
 
+  // Professional Performance Stage (Lessons 66–70) compact interactive controls
+  const [taanPattern, setTaanPattern] = useState<'5note' | '6note' | '7note'>('5note');
+  const [taanSpeed, setTaanSpeed] = useState<1 | 2 | 4>(1);
+  const [fluteSize, setFluteSize] = useState<'c_medium' | 'e_bass'>('c_medium');
+  const [gharanaStyle, setGharanaStyle] = useState<'maihar' | 'benares'>('maihar');
+  const [tanpuraOn, setTanpuraOn] = useState(false);
+  const [concertPhase, setConcertPhase] = useState<'alap' | 'jor' | 'jhala' | 'bandish' | 'tihai'>('alap');
+  const [reviewedTeachSteps, setReviewedTeachSteps] = useState<number[]>([0]);
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const demoTimerRef = useRef<number | null>(null);
@@ -91,24 +102,76 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
   const completeNavTimerRef = useRef<number | null>(null);
   const completedFiredRef = useRef(false);
 
-  const activeSwara = lesson.targetSwaras[stepIdx] || lesson.targetSwaras[0];
+  const pitchScale = lessonNumber === 67 && fluteSize === 'e_bass' ? 0.62996 : 1;
+
+  const activeTargetSwaras: BansuriSwaraStep[] = useMemo(() => {
+    if (lessonNumber === 66) {
+      if (taanPattern === '5note') {
+        return [
+          BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Re,
+          BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Ma,
+          BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Sa,
+        ];
+      }
+      if (taanPattern === '6note') {
+        return [
+          BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Ma,
+          BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Ni,
+          BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Ga,
+          BANSURI_SWARA_STEPS.Sa,
+        ];
+      }
+      return lesson.targetSwaras;
+    }
+    if (lessonNumber === 68) {
+      if (gharanaStyle === 'benares') {
+        return [
+          BANSURI_SWARA_STEPS.Ni, BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Ga,
+          BANSURI_SWARA_STEPS.TiMa, BANSURI_SWARA_STEPS.Dha, BANSURI_SWARA_STEPS.Pa,
+          BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Re,
+          BANSURI_SWARA_STEPS.Sa,
+        ];
+      }
+      return lesson.targetSwaras;
+    }
+    if (lessonNumber === 69) {
+      if (concertPhase === 'alap') {
+        return [BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Pa];
+      }
+      if (concertPhase === 'jor') {
+        return [BANSURI_SWARA_STEPS.Sa, BANSURI_SWARA_STEPS.Re, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Dha];
+      }
+      if (concertPhase === 'jhala') {
+        return [BANSURI_SWARA_STEPS["Sa'"], BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS["Sa'"], BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS["Sa'"]];
+      }
+      if (concertPhase === 'tihai') {
+        return [
+          BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Sa,
+          BANSURI_SWARA_STEPS.Pa, BANSURI_SWARA_STEPS.Ma, BANSURI_SWARA_STEPS.Ga, BANSURI_SWARA_STEPS.Sa,
+        ];
+      }
+    }
+    return lesson.targetSwaras;
+  }, [lesson.targetSwaras, lessonNumber, taanPattern, gharanaStyle, concertPhase]);
+
+  const activeSwara = activeTargetSwaras[stepIdx] || activeTargetSwaras[0];
 
   // Unique Swaras for the Colorful Swar Guide (relevant to this lesson only)
   const uniqueSwaras = useMemo(() => {
     const seen = new Set<string>();
-    const list: typeof lesson.targetSwaras = [];
-    for (const sw of lesson.targetSwaras) {
+    const list: typeof activeTargetSwaras = [];
+    for (const sw of activeTargetSwaras) {
       if (!seen.has(sw.swara)) {
         seen.add(sw.swara);
         list.push(sw);
       }
     }
     return list;
-  }, [lesson]);
+  }, [activeTargetSwaras]);
 
   // Visible window of upcoming Swar tiles above the flute (current + next 3)
   const fallingTiles = useMemo(() => {
-    return lesson.targetSwaras.slice(stepIdx, stepIdx + 4).map((sw, offset) => ({
+    return activeTargetSwaras.slice(stepIdx, stepIdx + 4).map((sw, offset) => ({
       sw,
       offset,
       globalIndex: stepIdx + offset,
@@ -116,7 +179,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       isLong: Math.max(sw.durationSec, lesson.targetDurationSec) >= 3,
       isMa: sw.swara === 'Ma',
     }));
-  }, [lesson.targetSwaras, lesson.targetDurationSec, stepIdx]);
+  }, [activeTargetSwaras, lesson.targetDurationSec, stepIdx]);
 
   useEffect(() => {
     setStepIdx(0);
@@ -125,6 +188,8 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     setHoldProgressSec(0);
     setPracticePassed(false);
     setToast(null);
+    setTanpuraOn(false);
+    vibexAudio.stopTanpuraDrone();
     completedFiredRef.current = false;
   }, [lessonNumber]);
 
@@ -145,6 +210,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
       }
+      vibexAudio.stopTanpuraDrone();
       vibexAudio.stopPitchTracking();
     };
   }, []);
@@ -159,7 +225,15 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
     let idx = 0;
 
     const stepDelayMs =
-      lesson.mode === 'taan'
+      lessonNumber === 66
+        ? Math.max(180, Math.round(620 / taanSpeed))
+        : lessonNumber === 68
+        ? gharanaStyle === 'maihar'
+          ? 560
+          : 1120
+        : lessonNumber === 69 && concertPhase === 'jhala'
+        ? 340
+        : lesson.mode === 'taan'
         ? 380
         : lesson.mode === 'jhala'
         ? 340
@@ -176,23 +250,29 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
         : 1050;
 
     const playNext = () => {
-      if (idx >= lesson.targetSwaras.length) {
+      if (idx >= activeTargetSwaras.length) {
         setIsPlayingDemo(false);
         setStepIdx(0);
         return;
       }
       setStepIdx(idx);
-      const sw = lesson.targetSwaras[idx];
-      vibexAudio.playInstrumentNote('bansuri', sw.freq, Math.min(1800, sw.durationSec * 700));
+      const sw = activeTargetSwaras[idx];
+      vibexAudio.playInstrumentNote(
+        'bansuri',
+        sw.freq * pitchScale,
+        Math.min(1800, Math.max(220, stepDelayMs * 0.9))
+      );
       const nextDelay =
         lesson.mode === 'vilambit_drut'
-          ? idx < Math.floor(lesson.targetSwaras.length / 2)
+          ? idx < Math.floor(activeTargetSwaras.length / 2)
             ? 1250
             : 440
           : lesson.mode === 'concert' ||
             lesson.mode === 'improvisation' ||
             lesson.mode === 'mastery'
-          ? 600
+          ? lessonNumber === 69 && concertPhase === 'alap'
+            ? 1100
+            : 600
           : stepDelayMs;
       idx += 1;
       demoTimerRef.current = window.setTimeout(playNext, nextDelay);
@@ -230,7 +310,7 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
         if (!result.frequency || result.clarity < 0.6) {
           return;
         }
-        const targetFreq = activeSwara.freq;
+        const targetFreq = activeSwara.freq * pitchScale;
         const cents = 1200 * Math.log2(result.frequency / targetFreq);
         if (Math.abs(cents) <= 45) {
           setHoldProgressSec((prev) => {
@@ -304,9 +384,9 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
                   key={sw.swara}
                   type="button"
                   onClick={() => {
-                    const targetIdx = lesson.targetSwaras.findIndex((x) => x.swara === sw.swara);
+                    const targetIdx = activeTargetSwaras.findIndex((x) => x.swara === sw.swara);
                     if (targetIdx >= 0) setStepIdx(targetIdx);
-                    vibexAudio.playInstrumentNote('bansuri', sw.freq, 750);
+                    vibexAudio.playInstrumentNote('bansuri', sw.freq * pitchScale, 750);
                   }}
                   style={{
                     backgroundColor: st.bg,
@@ -341,6 +421,201 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
             </button>
           )}
         </div>
+
+        {/* Compact Lesson-Specific Professional Interactive Controls (Lessons 66–70) */}
+        {lessonNumber === 66 && (
+          <div data-testid="bansuri-taan-trainer" className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {([
+                { id: '5note', label: '5-Note Vakra' },
+                { id: '6note', label: '6-Note Skip' },
+                { id: '7note', label: '7-Note Teentaal' },
+              ] as const).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setTaanPattern(p.id);
+                    setStepIdx(0);
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-extrabold border cursor-pointer transition-colors ${
+                    taanPattern === p.id
+                      ? 'bg-[#F4607B] text-white border-[#FECDD3]'
+                      : 'bg-white/10 text-purple-100 border-white/20 hover:bg-white/20'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5">
+              {([
+                { spd: 1, label: '1× Vilambit' },
+                { spd: 2, label: '2× Dugun' },
+                { spd: 4, label: '4× Chaugun' },
+              ] as const).map((s) => (
+                <button
+                  key={s.spd}
+                  type="button"
+                  onClick={() => setTaanSpeed(s.spd)}
+                  className={`px-2.5 py-1 rounded-full text-xs font-black border cursor-pointer ${
+                    taanSpeed === s.spd
+                      ? 'bg-[#F6D781] text-[#2E1065] border-white'
+                      : 'bg-white/10 text-purple-100 border-white/20'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {lessonNumber === 67 && (
+          <div data-testid="bansuri-size-comparison" className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setFluteSize('c_medium');
+                  showToast('C Natural Medium (~49 cm): focused lip aperture & crisp middle register.', 'neutral');
+                }}
+                className={`px-3 py-1 rounded-full text-xs font-extrabold border cursor-pointer ${
+                  fluteSize === 'c_medium'
+                    ? 'bg-[#38BDF8] text-white border-white'
+                    : 'bg-white/10 text-purple-100 border-white/20'
+                }`}
+              >
+                C Medium (Sa = C4 · Compact)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFluteSize('e_bass');
+                  showToast('E Bass (~76 cm): wider breath column & relaxed embouchure for deep register.', 'neutral');
+                }}
+                className={`px-3 py-1 rounded-full text-xs font-extrabold border cursor-pointer ${
+                  fluteSize === 'e_bass'
+                    ? 'bg-[#F6D781] text-[#2E1065] border-white'
+                    : 'bg-white/10 text-purple-100 border-white/20'
+                }`}
+              >
+                E Bass (Sa = E3 · Deep Bass)
+              </button>
+            </div>
+          </div>
+        )}
+
+        {lessonNumber === 68 && (
+          <div data-testid="bansuri-gharana-comparison" className="flex flex-wrap items-center gap-2 px-1">
+            <button
+              type="button"
+              onClick={() => {
+                setGharanaStyle('maihar');
+                setStepIdx(0);
+                showToast('Maihar Gharana: crisp tantrakari phrasing, rhythmic precision & clean taans.', 'neutral');
+              }}
+              className={`px-3 py-1 rounded-full text-xs font-extrabold border cursor-pointer ${
+                gharanaStyle === 'maihar'
+                  ? 'bg-[#A855F7] text-white border-[#F6D781]'
+                  : 'bg-white/10 text-purple-100 border-white/20'
+              }`}
+            >
+              Maihar Style (Tantrakari)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setGharanaStyle('benares');
+                setStepIdx(0);
+                showToast('Benares Gharana: lyrical gayaki-ang meend, kan & vocal ornament flow.', 'neutral');
+              }}
+              className={`px-3 py-1 rounded-full text-xs font-extrabold border cursor-pointer ${
+                gharanaStyle === 'benares'
+                  ? 'bg-[#F4607B] text-white border-[#FEF08A]'
+                  : 'bg-white/10 text-purple-100 border-white/20'
+              }`}
+            >
+              Benares Style (Gayaki)
+            </button>
+          </div>
+        )}
+
+        {lessonNumber === 69 && (
+          <div data-testid="bansuri-concert-simulator" className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['alap', 'jor', 'jhala', 'bandish', 'tihai'] as const).map((phase) => (
+                <button
+                  key={phase}
+                  type="button"
+                  onClick={() => {
+                    setConcertPhase(phase);
+                    setStepIdx(0);
+                  }}
+                  className={`px-2.5 py-1 rounded-full text-xs font-extrabold capitalize border cursor-pointer ${
+                    concertPhase === phase
+                      ? 'bg-[#F6D781] text-[#2E1065] border-white'
+                      : 'bg-white/10 text-purple-100 border-white/20'
+                  }`}
+                >
+                  {phase}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (tanpuraOn) {
+                  vibexAudio.stopTanpuraDrone();
+                  setTanpuraOn(false);
+                } else {
+                  vibexAudio.startTanpuraDrone('C4');
+                  setTanpuraOn(true);
+                  showToast('Tanpura drone (Sa–Pa) active. Keep continuous breath flow.', 'neutral');
+                }
+              }}
+              className={`px-3 py-1 rounded-full text-xs font-black border cursor-pointer ${
+                tanpuraOn
+                  ? 'bg-[#78C681] text-white border-white'
+                  : 'bg-white/10 text-purple-100 border-white/20'
+              }`}
+            >
+              {tanpuraOn ? 'Tanpura On' : 'Tanpura Drone'}
+            </button>
+          </div>
+        )}
+
+        {lessonNumber === 70 && (
+          <div data-testid="bansuri-teaching-studio" className="flex flex-wrap items-center gap-1.5 px-1">
+            {[
+              { step: 0, label: '1. Posture & Breath', note: 'Teach relaxed spine, flat finger pads & slow belly breathing first.' },
+              { step: 1, label: '2. First Sa & Seals', note: 'Ensure airtight pad seals on holes 1–3 before introducing faster notes.' },
+              { step: 2, label: '3. Alap & Meend', note: 'Break smooth glides down into single adjacent-hole slides.' },
+              { step: 3, label: '4. Taans & Ornaments', note: 'Build 5-note vakra clarity slowly before doubling tempo.' },
+            ].map((item) => {
+              const checked = reviewedTeachSteps.includes(item.step);
+              return (
+                <button
+                  key={item.step}
+                  type="button"
+                  onClick={() => {
+                    setReviewedTeachSteps((prev) =>
+                      prev.includes(item.step) ? prev : [...prev, item.step]
+                    );
+                    showToast(item.note, 'neutral');
+                  }}
+                  className={`px-2.5 py-1 rounded-full text-xs font-extrabold border cursor-pointer ${
+                    checked
+                      ? 'bg-[#78C681] text-white border-white/80'
+                      : 'bg-white/10 text-purple-100 border-white/20'
+                  }`}
+                >
+                  {checked ? '✓ ' : ''}{item.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Centerpiece: Falling Swar Tiles + Glowing Hit Line + 6-Hole Bamboo Bansuri */}
         <div className="relative rounded-3xl bg-[#150C38]/85 border border-[#A48BFF]/35 p-3 sm:p-4 overflow-hidden shadow-inner">
@@ -416,7 +691,13 @@ export const BansuriInteractiveLessonView: React.FC<BansuriInteractiveLessonView
 
           {/* Interactive 6-Hole Bamboo Bansuri */}
           <div className="relative w-full py-3 flex items-center justify-center">
-            <div className="relative w-full max-w-[740px] aspect-[5/1] flex items-center justify-center">
+            <div
+              className={`relative w-full aspect-[5/1] flex items-center justify-center transition-all duration-300 ${
+                lessonNumber === 67 && fluteSize === 'c_medium'
+                  ? 'max-w-[540px]'
+                  : 'max-w-[740px]'
+              }`}
+            >
               <img
                 src="/assets/instruments/bansuri-3d.png"
                 alt="6-Hole Bamboo Bansuri"
