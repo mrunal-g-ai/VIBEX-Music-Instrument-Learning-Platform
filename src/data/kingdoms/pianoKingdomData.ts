@@ -334,6 +334,45 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
       targetY: 50,
       lessonIds: ['pk_89', 'pk_90'],
     },
+    {
+      regionNumber: 24,
+      id: 'piano_region_24',
+      name: 'Contemporary & Cross-Arts Stage',
+      subtitle: 'Extended Techniques, Complex Rhythm, Cross-Arts & Media Scoring',
+      description: 'Explore inside-the-piano notation safely, navigate shifting meters and tuplets, collaborate across arts, and score for visual media.',
+      icon: '🎭',
+      accentColor: '#6792E0',
+      bossTitle: 'Contemporary Innovator: Complex Rhythm & Cross-Arts Scoring',
+      bossSkill: 'Shifting Meters, Tuplets, Safe Extended Notation & Media Timing',
+      targetY: 44,
+      lessonIds: ['pk_91', 'pk_92', 'pk_93', 'pk_94'],
+    },
+    {
+      regionNumber: 25,
+      id: 'piano_region_25',
+      name: 'Studio, Audience & Career Atelier',
+      subtitle: 'Production Signal Chain, Business, Audience & Portfolio Career',
+      description: 'Master the acoustic piano recording signal chain, publishing basics, 3-month audience planning, and portfolio career design.',
+      icon: '🎚️',
+      accentColor: '#DE85B9',
+      bossTitle: 'Independent Musician Strategist: Production & Portfolio Plan',
+      bossSkill: 'Studio Signal Chain, Budget Planning & Multi-Stream Career Clarity',
+      targetY: 36,
+      lessonIds: ['pk_95', 'pk_96', 'pk_97', 'pk_98'],
+    },
+    {
+      regionNumber: 26,
+      id: 'piano_region_26',
+      name: '100-Lesson Artistic Mastery Summit',
+      subtitle: 'The Capstone Project & Lifelong Musical Growth',
+      description: 'Curate your 20–30 minute multi-period capstone programme and author a 1-year and 5-year musical vision to crown 100 piano lessons.',
+      icon: '👑',
+      accentColor: '#F9C30C',
+      bossTitle: '100-Lesson Piano Artistic Mastery Capstone Finale',
+      bossSkill: 'Independent Repertoire Curation, Performance Poise & Lifelong Vision',
+      targetY: 28,
+      lessonIds: ['pk_99', 'pk_100'],
+    },
   ],
   lessons: [
     // =========================================================================
@@ -5001,6 +5040,523 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
         mediaStatus: 'interactive_synth_demo',
       },
     },
+    // =========================================================================
+    // CAPSTONE STAGE · CONTEMPORARY ARTISTRY & MASTERY (Lessons 91–100)
+    // =========================================================================
+    {
+      id: 'pk_91',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 91,
+      regionNumber: 24,
+      regionName: 'Contemporary & Cross-Arts Stage',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Extended Piano Techniques',
+      subtitle: 'Harmonics · Pizzicato · Prepared Notation · Cluster Chords · Safety',
+      durationMinutes: 25,
+      xpReward: 4600,
+      isBoss: false,
+      concept: 'Contemporary scores extend acoustic piano timbres through harmonics, pizzicato, preparation notation, and key clusters under strict safety rules',
+      mentorDialogue:
+        'Explore contemporary sound colours safely! Learn how harmonics, pizzicato, prepared piano, and clusters look in scores—while always protecting acoustic instruments.',
+      practiceTarget: 'Identify extended techniques from notation/sound and play conventional cluster voicings on the keys',
+      targetBpm: 72,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Recognize notation, musical purpose, and acoustic sound differences for harmonics, pizzicato, prepared piano, cluster chords, and inside-the-piano playing with strict instrument safety.',
+        stepByStepExplanation: [
+          'Inspect diamond harmonic symbols, pizzicato markings, and forearm/key cluster notation.',
+          'Understand why physical string techniques require instrument authorization, supervision, and composer guidance.',
+          'Listen to acoustic preview cues contrasting open resonance with sharp cluster sonorities.',
+          'Play conventional cluster chords cleanly on the virtual keyboard.',
+        ],
+        instrumentDemonstration:
+          'Vibe introduces extended notation markings safely alongside clean keyboard clusters.',
+        practicalExercise:
+          'Complete the extended-technique identification check and perform the C–D–E and C–C♯–D cluster exercises.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Attempting physical string preparation without owner permission or qualified guidance.',
+            correction: 'Never place objects inside an acoustic piano without explicit authorization and supervision.',
+          },
+        ],
+        guidedPractice:
+          'Explore all five technique examples and perform the diatonic/chromatic clusters cleanly.',
+        independentPractice:
+          'Study contemporary composer legends carefully before rehearsing any extended piece.',
+        shortAssessment:
+          'Identify two extended techniques accurately and execute clean key clusters.',
+        completionCriteria:
+          'Complete Lesson 91 safely and accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_92',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 92,
+      regionNumber: 24,
+      regionName: 'Contemporary & Cross-Arts Stage',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Complex Rhythm and Contemporary Notation',
+      subtitle: 'Shifting Meters (3/4 → 5/8 → 4/4) · Triplet Tuplets · Graphic Notation',
+      durationMinutes: 26,
+      xpReward: 4700,
+      isBoss: true,
+      bossTitle: 'Contemporary Rhythm Summit: Shifting Meters & Tuplets',
+      concept: 'Subdividing down to the smallest shared pulse locks complex changing meters (3/4, 5/8) and tuplets smoothly into one natural flow',
+      mentorDialogue:
+        'Shifting meters like 5/8 feel effortless once you count the steady 3+2 eighth-note pulse against your metronome click!',
+      practiceTarget: 'Perform a contemporary passage across 3/4, 5/8, and a 4/4 triplet with steady subdivision',
+      targetBpm: 84,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Count subdivisions accurately across changing meters (3/4, 5/8) and tuplet groupings (3:2 triplets), and interpret irrational and graphic notation concepts.',
+        stepByStepExplanation: [
+          'Keep the eighth-note subdivision steady when shifting from 3/4 to 5/8 (grouped 3+2).',
+          'Feel the 3-note triplet evenly inside 2 beats in 4/4 time.',
+          'Turn on the Metronome toggle to lock subdivisions without rushing.',
+          'Read graphic density cues calmly as expressive contour shapes.',
+        ],
+        instrumentDemonstration:
+          'Vibe plays the 3/4 → 5/8 → 4/4 triplet passage cleanly against the beat click.',
+        practicalExercise:
+          'Follow the animated meter/tuplet score with Metronome On and play all 12 rhythmic steps cleanly.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Compressing the 2-eighth group at the end of 5/8 bars.',
+            correction: 'Keep every eighth note strictly equal and count "1-2-3, 1-2".',
+          },
+        ],
+        guidedPractice:
+          'Play slowly with Metronome On through the meter transitions and triplet.',
+        independentPractice:
+          'Tap the subdivisions on keys before adding full speed.',
+        shortAssessment:
+          'Execute two meter changes and one triplet tuplet accurately.',
+        completionCriteria:
+          'Complete Lesson 92 rhythmic exercise with steady pulse.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_93',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 93,
+      regionNumber: 24,
+      regionName: 'Contemporary & Cross-Arts Stage',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Cross-Arts Collaboration',
+      subtitle: 'Visual & Dramatic Cues · Entrances · Breath Pauses · Open Space',
+      durationMinutes: 25,
+      xpReward: 4800,
+      isBoss: false,
+      concept: 'Collaborating with dancers, actors, and visual artists balances strict technical cue discipline with responsive artistic space',
+      mentorDialogue:
+        'Watch each stage cue—when lighting shifts or movement pauses, let your piano breathe seamlessly with your collaborator!',
+      practiceTarget: 'Coordinate acoustic piano entrances, pauses, and transitions alongside visual stage cues',
+      targetBpm: 72,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Interpret visual and dramatic cues accurately, leave room for responsive improvisation, and coordinate entrances, pauses, and transitions cleanly.',
+        stepByStepExplanation: [
+          'Follow the 4-cue stage storyboard (Entrance, Breath Pause, Lighting Shift, Curtain Fade).',
+          'Identify musical entrances vs deliberate silent gaps cleanly.',
+          'Perform the accompanying acoustic piano motif timed smoothly to each stage moment.',
+          'Leave elastic rubato space where dramatic pacing breathes.',
+        ],
+        instrumentDemonstration:
+          'Vibe demonstrates the piano miniature synchronized with visual stage cue cards.',
+        practicalExercise:
+          'Complete the cue-identification check and perform the four-cue collaborative sequence.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Filling every silence with dense notes during dramatic pauses.',
+            correction: 'Honour open silence and let lighting or spoken movement speak.',
+          },
+        ],
+        guidedPractice:
+          'Track each glowing stage cue as you step through Cmaj7 → Am7 → Fmaj → Cmaj9.',
+        independentPractice:
+          'Practise cue transitions without looking down constantly.',
+        shortAssessment:
+          'Match visual cues accurately and perform the collaborative piano part.',
+        completionCriteria:
+          'Complete Lesson 93 cross-arts cues accurately.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_94',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 94,
+      regionNumber: 24,
+      regionName: 'Contemporary & Cross-Arts Stage',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Arranging for Media',
+      subtitle: '60-Second Scene Arc · Emotional Pacing · Stems & Clarity Under Dialogue',
+      durationMinutes: 28,
+      xpReward: 4900,
+      isBoss: false,
+      concept: 'Media music shapes fixed timings cleanly with distinct opening, build, climax, and space for dialogue or alternate stems',
+      mentorDialogue:
+        'Score a focused 60-second scene! Keep middle registers clear for dialogue and build your harmonic arc calmly from 0:00 to 1:00.',
+      practiceTarget: 'Design a 60-second beginning-build-ending piano arc for a visual scene and play its harmonic sequence',
+      targetBpm: 74,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Match scene mood across a fixed 60-second timeline with clear beginning, rising build, climax, resolution, and dialogue-safe arrangement clarity.',
+        stepByStepExplanation: [
+          'Choose the emotional mood for the 60-second scene prompt.',
+          'Assign musical notes across 0:00 Intro, 0:20 Build, and 0:45 Resolution.',
+          'Compare Solo Piano stem clarity against Under-Dialogue sparse voicings.',
+          'Perform and preview the Am9 → Fmaj7 → Dm9 → Am9 dramatic arc on keys.',
+        ],
+        instrumentDemonstration:
+          'Vibe previews the 60-second scene harmonic arc using acoustic piano chords.',
+        practicalExercise:
+          'Configure your 60-second scene cue notes, preview the acoustic cue, and perform all four progression chords.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Crowding mid-range chords during spoken dialogue.',
+            correction: 'Thin inner notes so spoken voices remain completely intelligible.',
+          },
+        ],
+        guidedPractice:
+          'Play each timed hit cleanly across Intro, Rising Build, Peak, and Fade.',
+        independentPractice:
+          'Compare dense full stems against delicate sparse alternate takes.',
+        shortAssessment:
+          'Build a structured 60-second piano cue plan and perform its chords.',
+        completionCriteria:
+          'Complete Lesson 94 media arrangement cleanly.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_95',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 95,
+      regionNumber: 25,
+      regionName: 'Studio, Audience & Career Atelier',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Music Production Basics',
+      subtitle: 'Signal Chain · Clean Recording Levels · Take Review & Export Standards',
+      durationMinutes: 28,
+      xpReward: 5000,
+      isBoss: false,
+      concept: 'Reliable acoustic piano recording depends on proper signal flow, clean headroom without clipping, critical take comparison, and clean exports',
+      mentorDialogue:
+        'Inspect each link in the recording signal chain, spot gain-staging pitfalls early, and capture real reference takes right here with Record Take!',
+      practiceTarget: 'Master the 5-stage recording signal chain, record & compare takes, and play a balanced reference phrase',
+      targetBpm: 74,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Explain the 5-stage piano production signal chain (Mic -> Preamp/Interface -> DAW -> Plug-ins -> Mix/Export), diagnose common issues, and review live takes.',
+        stepByStepExplanation: [
+          'Inspect each signal chain stage and optimal microphone distance & headroom.',
+          'Solve common clipping and room-mud troubleshooting scenarios.',
+          'Use Record Take below to capture and compare clean acoustic takes.',
+          'Perform the 4-chord balance check cleanly.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs a balanced 4-chord acoustic test pass for headroom checking.',
+        practicalExercise:
+          'Explore all signal-chain stages, answer the production check, record a short take, and play the test chords.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Driving preamp gain too high causing digital clipping distortion.',
+            correction: 'Aim for clean peaks around -12 to -6 dBFS during loudest passages.',
+          },
+        ],
+        guidedPractice:
+          'Record a short take and listen closely on playback for tone and tail decay.',
+        independentPractice:
+          'Keep organized folder names and take notes for every recording session.',
+        shortAssessment:
+          'Complete signal chain troubleshooting and balanced acoustic test pass.',
+        completionCriteria:
+          'Complete Lesson 95 production workflow.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_96',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 96,
+      regionNumber: 25,
+      regionName: 'Studio, Audience & Career Atelier',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'The Music Business',
+      subtitle: 'Copyright & Publishing · Royalties · Contracts · One-Page Budget Plan',
+      durationMinutes: 25,
+      xpReward: 5100,
+      isBoss: true,
+      bossTitle: 'Music Business Strategist: Rights, Contracts & Budget Plan',
+      concept: 'Informed musicians understand composition vs sound recording rights, contract clauses, performance royalties, and realistic budgeting',
+      mentorDialogue:
+        'Great artistry deserves clarity in business too! Check key rights & contract basics and map out a simple one-page monthly income and expense plan.',
+      practiceTarget: 'Complete rights/contract checks and author a practical one-page monthly music business plan',
+      targetBpm: 72,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Distinguish musical composition copyright from sound recording rights, identify critical contract clauses, and budget realistic monthly music income and expenses.',
+        stepByStepExplanation: [
+          'Separate composition/publishing rights from master sound recording rights.',
+          'Check sample contract clauses (exclusivity, term, compensation) carefully before signing.',
+          'Calculate realistic monthly income streams vs instrument maintenance, travel, and gear costs.',
+          'Save your educational one-page business summary cleanly.',
+        ],
+        instrumentDemonstration:
+          'Interactive educational music-business planning workspace.',
+        practicalExercise:
+          'Complete the rights/contract quiz, configure monthly budget streams, and save your business plan notes.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Signing exclusivity clauses without noticing geographic scope or term length.',
+            correction: 'Always review term, exclusivity, and cancellation terms in writing.',
+          },
+        ],
+        guidedPractice:
+          'Fill in realistic numbers across teaching, gigs, accompaniment, and expenses.',
+        independentPractice:
+          'Keep simple calendar and receipt logs consistently year-round.',
+        shortAssessment:
+          'Save a complete monthly budget & one-page business plan summary.',
+        completionCriteria:
+          'Complete Lesson 96 interactive business plan.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_97',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 97,
+      regionNumber: 25,
+      regionName: 'Studio, Audience & Career Atelier',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Building an Audience',
+      subtitle: 'Musical Identity · 3-Month Release Calendar · Direct Community Relationships',
+      durationMinutes: 25,
+      xpReward: 5200,
+      isBoss: false,
+      concept: 'Audiences grow organically through steady releases, candid rehearsal sharing, local performances, and direct listener connections',
+      mentorDialogue:
+        'Skip chasing overnight virality—craft a calm, consistent 3-month rhythm of small shows, rehearsal notes, and heartfelt releases listeners look forward to!',
+      practiceTarget: 'Define your musical identity and organize a realistic 3-month content and release plan',
+      targetBpm: 72,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Articulate a clear artistic identity and plan a practical three-month calendar combining releases, rehearsal process sharing, small shows, and direct mailing connections.',
+        stepByStepExplanation: [
+          'Define your distinct musical voice and the listeners you want to reach.',
+          'Assign concrete focus formats across Month 1, Month 2, and Month 3.',
+          'Include collaborative guest sessions and direct listener email updates.',
+          'Save your realistic three-month calendar without burnout.',
+        ],
+        instrumentDemonstration:
+          'Interactive three-month audience and release planning board.',
+        practicalExercise:
+          'Specify your musical identity, audience description, and three monthly release/performance milestones.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Waiting years for a massive release instead of sharing consistent honest work.',
+            correction: 'Steady small performances and transparent rehearsal process notes build loyal listeners.',
+          },
+        ],
+        guidedPractice:
+          'Pick realistic monthly activities matching your actual weekly schedule.',
+        independentPractice:
+          'Gather consent-based direct listener emails after local recitals.',
+        shortAssessment:
+          'Complete and save a realistic 3-month release calendar.',
+        completionCriteria:
+          'Complete Lesson 97 audience plan.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_98',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 98,
+      regionNumber: 25,
+      regionName: 'Studio, Audience & Career Atelier',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Specialization and Portfolio Career',
+      subtitle: '1 Primary Lane + 2 Supporting Streams Across Performing, Teaching & Composing',
+      durationMinutes: 25,
+      xpReward: 5300,
+      isBoss: false,
+      concept: 'Sustainable musical careers often pair one primary lane with two complementary supporting streams tailored to real personal strengths',
+      mentorDialogue:
+        'Not every pianist needs the exact same road—choose one primary lane you love and two practical supporting streams to thrive sustainably!',
+      practiceTarget: 'Explore pianist career paths and choose 1 primary specialization plus 2 supporting streams',
+      targetBpm: 72,
+      passingAccuracy: 88,
+      pedagogy: {
+        learningObjective:
+          'Compare Performer, Accompanist, Teacher, Composer/Arranger, and Producer roles and select one primary lane plus two complementary supporting income streams.',
+        stepByStepExplanation: [
+          'Review real-world activities and core skills for all five piano roles.',
+          'Select one Primary Specialization matching your strongest enjoyment.',
+          'Select two distinct Supporting Streams that reinforce your calendar and earnings.',
+          'Review your tailored skill-building priorities and save your portfolio career profile.',
+        ],
+        instrumentDemonstration:
+          'Interactive portfolio-career explorer across all five professional roles.',
+        practicalExercise:
+          'Explore roles, select 1 Primary Lane and 2 Supporting Roles, and save your career summary.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Trying to pursue five unrelated lanes simultaneously at full intensity.',
+            correction: 'Anchor one clear primary lane with two naturally complementary supporting roles.',
+          },
+        ],
+        guidedPractice:
+          'Notice how Teaching + Accompaniment + Arranging reinforce harmonic mastery.',
+        independentPractice:
+          'Revisit and refine your lane balance annually.',
+        shortAssessment:
+          'Save 1 Primary Specialization and 2 Supporting Roles.',
+        completionCriteria:
+          'Complete Lesson 98 portfolio career planner.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_99',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 99,
+      regionNumber: 26,
+      regionName: '100-Lesson Artistic Mastery Summit',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'The Capstone Project',
+      subtitle: '20–30 Min Multi-Period Programme · Original Work · Collaboration · Notes & Recording',
+      durationMinutes: 35,
+      xpReward: 5500,
+      isBoss: false,
+      concept: 'A capstone concert programme unites historical contrast, original voice, collaboration, thoughtful programme notes, and honest recorded review',
+      mentorDialogue:
+        'Assemble your 20–30 minute Capstone Programme! Pick repertoire from completed Piano lessons or Songs, log your collaboration & programme notes, and record a live rehearsal take.',
+      practiceTarget: 'Curate your capstone programme, write programme notes, record a self-review take, and perform the transition showcase',
+      targetBpm: 74,
+      passingAccuracy: 90,
+      pedagogy: {
+        learningObjective:
+          'Organize a complete multi-period capstone recital programme integrating selected Piano lessons/Songs repertoire, an original work, collaboration, recorded self-review, and programme notes.',
+        stepByStepExplanation: [
+          'Select contrasting repertoire from completed Piano lessons or the Songs section.',
+          'Add your original composition/arrangement title and collaborative performance plan.',
+          'Author concise programme notes explaining artistic and interpretive choices.',
+          'Record a rehearsal pass with Record Take and perform your transition showcase on the keys.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs a cross-period transitional showcase connecting Baroque/Classical clarity to modern quartal voicings.',
+        practicalExercise:
+          'Build your capstone checklist and programme notes, record a review pass, and perform the 5-chord transition showcase.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Programming three pieces with identical keys, tempos, and moods back-to-back.',
+            correction: 'Balance contrasting stylistic eras, keys, and pacing from opener to encore.',
+          },
+        ],
+        guidedPractice:
+          'Rehearse smooth mental resets between contrasting programme movements.',
+        independentPractice:
+          'Run the full programme start-to-finish weeks ahead of recital day.',
+        shortAssessment:
+          'Curate capstone programme details and complete the showcase progression.',
+        completionCriteria:
+          'Complete Lesson 99 capstone project.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
+    {
+      id: 'pk_100',
+      instrument: 'keyboard',
+      kingdomId: 'piano_kingdom',
+      lessonNumber: 100,
+      regionNumber: 26,
+      regionName: '100-Lesson Artistic Mastery Summit',
+      actNumber: 3,
+      actName: 'Act III · Advanced',
+      difficulty: 'advanced',
+      title: 'Artistic Mastery and Lifelong Growth',
+      subtitle: '100-Lesson Milestone · 1-Year Plan & 5-Year Vision · Final Performance',
+      durationMinutes: 35,
+      xpReward: 6000,
+      isBoss: true,
+      isFinalPerformance: true,
+      bossTitle: '100-Lesson Piano Artistic Mastery Milestone',
+      concept: 'True mastery has no finish line—it thrives through curious study, healthy hands and ears, teaching others, and lifelong joy at the acoustic piano',
+      mentorDialogue:
+        'Welcome to Lesson 100! Reflect with pride on your real progress, write your 1-year growth plan and 5-year musical vision, and perform your closing composition on the keys.',
+      practiceTarget: 'Review your journey, author your 1-year and 5-year plans, and perform your selected final acoustic composition',
+      targetBpm: 72,
+      passingAccuracy: 90,
+      pedagogy: {
+        learningObjective:
+          'Integrate lifelong practice habits, physical/hearing stewardship, and personal artistic curiosity into a concrete 1-year plan, 5-year vision, and closing performance.',
+        stepByStepExplanation: [
+          'Review your actual completed Piano progress.',
+          'Reflect candidly on strengths, growth areas, healthy habits, and mentoring.',
+          'Write a grounded 1-year development plan and 5-year musical vision.',
+          'Select your closing acoustic showcase piece and perform it cleanly on the keys.',
+        ],
+        instrumentDemonstration:
+          'Vibe performs a lyrical Cmaj9 → Fmaj7 → G7 → Cmaj9 closing piece celebrating curiosity and joy.',
+        practicalExercise:
+          'Save your 1-year plan and 5-year vision and complete your final acoustic performance.',
+        commonMistakesAndCorrections: [
+          {
+            mistake: 'Viewing Lesson 100 as an endpoint rather than an ongoing creative conversation.',
+            correction: 'Keep exploring new scores, listening deeply, protecting your hands, and sharing music joyfully.',
+          },
+        ],
+        guidedPractice:
+          'Breathe calmly and voice every melodic top note warmly on the finale.',
+        independentPractice:
+          'Use the daily capstone practice rhythm: maintenance, repertoire, collaborative work, recording, and quiet reflection.',
+        shortAssessment:
+          'Author 1-year/5-year vision and complete final performance.',
+        completionCriteria:
+          'Complete Lesson 100 Artistic Mastery finale.',
+        mediaStatus: 'interactive_synth_demo',
+      },
+    },
   ],
   nodeCoordinates: {
     // Region 1 · Piano Garden (Act I)
@@ -5116,6 +5672,19 @@ export const PIANO_KINGDOM_CONFIG: MusicalKingdomConfig = {
     // Region 23 · Grand Artistry & Legacy Summit (Act III)
     89: { x: 270, y: 50 },
     90: { x: 320, y: 50, isBoss: true, landmarkNear: 'royalConcertHall' },
+    // Region 24 · Contemporary & Cross-Arts Stage (Capstone)
+    91: { x: 245, y: 50 },
+    92: { x: 360, y: 50, isBoss: true },
+    93: { x: 430, y: 50 },
+    94: { x: 330, y: 50, isBoss: true },
+    // Region 25 · Studio, Audience & Career Atelier (Capstone)
+    95: { x: 220, y: 50 },
+    96: { x: 295, y: 50, isBoss: true },
+    97: { x: 410, y: 50 },
+    98: { x: 350, y: 50, isBoss: true },
+    // Region 26 · 100-Lesson Artistic Mastery Summit (Capstone Finale)
+    99: { x: 255, y: 50 },
+    100: { x: 320, y: 50, isBoss: true, landmarkNear: 'royalConcertHall' },
   },
   nodeStyle: {
     shape: 'piano_key',

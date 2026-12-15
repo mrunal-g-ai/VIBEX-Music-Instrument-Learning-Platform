@@ -60,7 +60,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
     );
   }
 
-  if (node.lesson.instrument === 'keyboard' && node.lessonNumber <= 90) {
+  if (node.lesson.instrument === 'keyboard' && node.lessonNumber <= 100) {
     return (
       <PianoInteractiveLessonView
         lessonNumber={node.lessonNumber}
@@ -69,6 +69,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
         onBackToMap={onBackToMap}
         onCompleteLesson={onCompleteLesson}
         onSelectLessonNumber={onSelectLessonNumber}
+        onNavigateToSong={onNavigateToSong}
       />
     );
   }

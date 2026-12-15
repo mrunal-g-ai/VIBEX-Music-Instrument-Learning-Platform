@@ -123,7 +123,17 @@ export type PianoVisualFocus =
   | 'studio_recording'
   | 'teaching_fundamentals'
   | 'professional_portfolio'
-  | 'sustaining_career';
+  | 'sustaining_career'
+  | 'extended_techniques'
+  | 'complex_rhythm_notation'
+  | 'cross_arts_collaboration'
+  | 'media_arranging'
+  | 'music_production'
+  | 'music_business'
+  | 'building_audience'
+  | 'specialization_portfolio'
+  | 'capstone_project'
+  | 'artistic_mastery';
 
 export interface PianoBeginnerLesson {
   lessonNumber: number;
@@ -138,6 +148,7 @@ export interface PianoBeginnerLesson {
   hasMetronomeToggle?: boolean;
   hasPedalToggle?: boolean;
   hasRecordingReview?: boolean;
+  isWorkspaceLesson?: boolean;
   defaultBpm?: number;
   practiceSequence: PianoKeyNoteStep[];
   variants?: PianoPracticeVariant[];
@@ -4500,6 +4511,180 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       step('C#3', 'BOTH', 4, 1, 'Reharm Lift', ['C#3', 'E4', 'G4', 'A#4'], undefined, 'C♯dim7 Lift', 0.78),
       step('C3', 'BOTH', 5, 1, 'Polychord D/C Climax', ['C3', 'E3', 'G3', 'D4', 'F#4', 'A4'], undefined, 'D/C Peak', 0.88),
       step('E4', 'BOTH', 2, 2, 'Artistry Finale Resolve', ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Cmaj9 Finale', 0.32),
+    ],
+  },
+  {
+    lessonNumber: 91,
+    lessonId: 'pk_91',
+    shortTitle: 'Extended Tech',
+    title: 'Extended Piano Techniques',
+    xpReward: 4600,
+    mainObjective: 'Identify extended contemporary acoustic piano techniques from notation and sound, and play conventional cluster voicings safely on the keys.',
+    shortInstruction: 'Explore harmonics, pizzicato, prepared piano, cluster chords, and inside-the-piano notation safely; practise cluster keys on the keyboard.',
+    visualFocus: 'extended_techniques',
+    practiceSequence: [
+      step('C4', 'RH', 1, 1, 'Diatonic Cluster C4–D4–E4', ['C4', 'D4', 'E4'], undefined, 'C–D–E Cluster', 0.68, [1, 2, 3]),
+      step('D4', 'RH', 2, 1, 'Shift Cluster D4–E4–F4', ['D4', 'E4', 'F4'], undefined, 'D–E–F Cluster', 0.68, [1, 2, 3]),
+      step('C4', 'RH', 1, 1, 'Chromatic Cluster C–C♯–D', ['C4', 'C#4', 'D4'], undefined, 'C–C♯–D Cluster', 0.64, [1, 2, 3]),
+      step('G4', 'BOTH', 5, 2, 'Open Harmonic Fifth C3–G4', ['C3', 'G4'], undefined, 'C3 + G4 Resonance', 0.45, [5, 5], ['LH', 'RH']),
+    ],
+  },
+  {
+    lessonNumber: 92,
+    lessonId: 'pk_92',
+    shortTitle: 'Complex Rhythm',
+    title: 'Complex Rhythm and Contemporary Notation',
+    xpReward: 4700,
+    mainObjective: 'Count shifting meters and tuplet subdivisions accurately alongside an acoustic metronome click.',
+    shortInstruction: 'Keep a steady eighth-note pulse across 3/4, 5/8 (3+2), and 4/4 with a 3-note triplet tuplet.',
+    visualFocus: 'complex_rhythm_notation',
+    hasMetronomeToggle: true,
+    defaultBpm: 84,
+    practiceSequence: [
+      step('C4', 'RH', 1, 1, '3/4 · Beat 1'),
+      step('D4', 'RH', 2, 1, '3/4 · Beat 2'),
+      step('E4', 'RH', 3, 1, '3/4 · Beat 3'),
+      step('F4', 'RH', 4, 0.5, '5/8 (3+2) · 1'),
+      step('E4', 'RH', 3, 0.5, '5/8 · 2'),
+      step('D4', 'RH', 2, 0.5, '5/8 · 3'),
+      step('G4', 'RH', 5, 0.5, '5/8 · 4'),
+      step('E4', 'RH', 3, 0.5, '5/8 · 5'),
+      step('G4', 'RH', 5, 0.67, '4/4 Triplet · 1'),
+      step('F4', 'RH', 4, 0.67, '4/4 Triplet · 2'),
+      step('E4', 'RH', 3, 0.67, '4/4 Triplet · 3'),
+      step('C4', 'RH', 1, 2, '4/4 Final Resolve'),
+    ],
+  },
+  {
+    lessonNumber: 93,
+    lessonId: 'pk_93',
+    shortTitle: 'Cross-Arts',
+    title: 'Cross-Arts Collaboration',
+    xpReward: 4800,
+    mainObjective: 'Follow non-musical visual/dramatic cues, breathe cleanly at transitions, and enter calmly on time.',
+    shortInstruction: 'Track the stage cue timeline for entrances, pauses, and open rubato space as you perform the accompanying piano motif.',
+    visualFocus: 'cross_arts_collaboration',
+    practiceSequence: [
+      step('E4', 'BOTH', 2, 2, 'Cue 1: Entrance', ['C3', 'B3', 'E4'], undefined, 'Cmaj7 Entry', 0.42, [5, 1, 2], ['LH', 'LH', 'RH']),
+      step('C5', 'BOTH', 5, 2, 'Cue 2: Breath Pause', ['A3', 'G4', 'C5'], undefined, 'Am7 Suspend', 0.52, [5, 2, 5], ['LH', 'RH', 'RH']),
+      step('A4', 'BOTH', 4, 1, 'Cue 3: Lighting Shift', ['F3', 'C4', 'A4'], undefined, 'Fmaj Shift', 0.66, [5, 1, 4], ['LH', 'LH', 'RH']),
+      step('D5', 'BOTH', 5, 2, 'Cue 4: Fade Stillness', ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9 Close', 0.34, [5, 1, 2, 5], ['LH', 'LH', 'RH', 'RH']),
+    ],
+  },
+  {
+    lessonNumber: 94,
+    lessonId: 'pk_94',
+    shortTitle: 'Media Scoring',
+    title: 'Arranging for Media',
+    xpReward: 4900,
+    mainObjective: 'Shape a 60-second acoustic piano cue with an intentional mood, clear beginning, rising build, and resolved ending.',
+    shortInstruction: 'Set your 60-second scene cue plan below and perform the Am9 → Fmaj7 → Dm9 → Am9 dramatic arc on the keys.',
+    visualFocus: 'media_arranging',
+    practiceSequence: [
+      step('E4', 'BOTH', 2, 2, '0:00 Intro Space', ['A3', 'E4', 'B4'], undefined, 'Am9 Open', 0.36, [5, 1, 5], ['LH', 'RH', 'RH']),
+      step('A4', 'BOTH', 4, 2, '0:20 Rising Build', ['F3', 'C4', 'E4', 'A4'], undefined, 'Fmaj7 Build', 0.58, [5, 1, 2, 4], ['LH', 'LH', 'RH', 'RH']),
+      step('F4', 'BOTH', 3, 2, '0:38 Scene Peak', ['D3', 'C4', 'E4', 'F4'], undefined, 'Dm9 Peak', 0.78, [5, 1, 3, 4], ['LH', 'LH', 'RH', 'RH']),
+      step('E4', 'BOTH', 2, 2, '0:52 Quiet Ending', ['A3', 'E4', 'B4'], undefined, 'Am9 Resolve', 0.32, [5, 1, 5], ['LH', 'RH', 'RH']),
+    ],
+  },
+  {
+    lessonNumber: 95,
+    lessonId: 'pk_95',
+    shortTitle: 'Production',
+    title: 'Music Production Basics',
+    xpReward: 5000,
+    mainObjective: 'Understand the acoustic piano recording signal chain, record clean takes with Record Take, and diagnose common recording issues.',
+    shortInstruction: 'Explore the 5-stage signal chain, capture and compare short takes with Record Take, and play a balanced reference phrase.',
+    visualFocus: 'music_production',
+    hasRecordingReview: true,
+    practiceSequence: [
+      step('C3', 'BOTH', 5, 1, 'Mic Level Check', ['C3', 'G3', 'E4'], undefined, 'Clean C Headroom', 0.55, [5, 1, 2], ['LH', 'LH', 'RH']),
+      step('F3', 'BOTH', 5, 1, 'Midrange Warmth', ['F3', 'C4', 'A4'], undefined, 'Fmaj Warmth', 0.62, [5, 1, 4], ['LH', 'LH', 'RH']),
+      step('G3', 'BOTH', 5, 1, 'Upper Clarity', ['G3', 'F4', 'B4'], undefined, 'G7 Clarity', 0.68, [5, 1, 5], ['LH', 'RH', 'RH']),
+      step('C3', 'BOTH', 5, 2, 'Clean Decay Out', ['C3', 'G3', 'E4', 'B4'], undefined, 'Cmaj7 Clean Tail', 0.38, [5, 1, 1, 5], ['LH', 'LH', 'RH', 'RH']),
+    ],
+  },
+  {
+    lessonNumber: 96,
+    lessonId: 'pk_96',
+    shortTitle: 'Music Business',
+    title: 'The Music Business',
+    xpReward: 5100,
+    mainObjective: 'Distinguish composition copyright from sound recording rights, check contract clauses carefully, and draft a realistic monthly income/expense budget.',
+    shortInstruction: 'Complete the rights & contract checks and draft your monthly income/expense and marketing plan below (educational overview only).',
+    visualFocus: 'music_business',
+    isWorkspaceLesson: true,
+    practiceSequence: [
+      step('C4', 'RH', 1, 1, 'Reference Tone'),
+      step('E4', 'RH', 3, 1),
+      step('G4', 'RH', 5, 2),
+    ],
+  },
+  {
+    lessonNumber: 97,
+    lessonId: 'pk_97',
+    shortTitle: 'Audience',
+    title: 'Building an Audience',
+    xpReward: 5200,
+    mainObjective: 'Define your musical identity and build a sustainable three-month content and music-release calendar without burnout.',
+    shortInstruction: 'Clarify your musical identity and organize a realistic 3-month release, rehearsal documentation, and local performance plan.',
+    visualFocus: 'building_audience',
+    isWorkspaceLesson: true,
+    practiceSequence: [
+      step('C4', 'RH', 1, 1, 'Reference Tone'),
+      step('F4', 'RH', 4, 1),
+      step('G4', 'RH', 5, 2),
+    ],
+  },
+  {
+    lessonNumber: 98,
+    lessonId: 'pk_98',
+    shortTitle: 'Portfolio Career',
+    title: 'Specialization and Portfolio Career',
+    xpReward: 5300,
+    mainObjective: 'Select one primary musical role and two realistic supporting streams across performing, accompanying, teaching, composing, or producing.',
+    shortInstruction: 'Explore pianist career paths and choose one primary specialization plus two supporting streams tailored to your strengths.',
+    visualFocus: 'specialization_portfolio',
+    isWorkspaceLesson: true,
+    practiceSequence: [
+      step('C4', 'RH', 1, 1, 'Reference Tone'),
+      step('D4', 'RH', 2, 1),
+      step('G4', 'RH', 5, 2),
+    ],
+  },
+  {
+    lessonNumber: 99,
+    lessonId: 'pk_99',
+    shortTitle: 'Capstone',
+    title: 'The Capstone Project',
+    xpReward: 5500,
+    mainObjective: 'Assemble a 20–30 minute multi-period capstone programme with an original work, collaboration notes, recorded review, and programme notes.',
+    shortInstruction: 'Choose repertoire from completed lessons or Songs, document collaboration & programme notes, record a take, and rehearse your transition.',
+    visualFocus: 'capstone_project',
+    hasRecordingReview: true,
+    practiceSequence: [
+      step('C3', 'BOTH', 5, 1, 'Period I Opening', ['C3', 'G3', 'E4', 'B4'], undefined, 'Programme I', 0.44, [5, 1, 1, 5], ['LH', 'LH', 'RH', 'RH']),
+      step('A#3', 'BOTH', 5, 1, 'Contrasting Transition', ['A#3', 'D4', 'G#4', 'C5'], undefined, 'Transition B♭9', 0.62, [5, 1, 3, 5], ['LH', 'RH', 'RH', 'RH']),
+      step('D3', 'BOTH', 5, 1, 'Original Idea Peak', ['D3', 'E4', 'A4', 'D5'], undefined, 'Original Dm11', 0.78, [5, 1, 2, 5], ['LH', 'RH', 'RH', 'RH']),
+      step('G3', 'BOTH', 5, 1, 'Cadence Bridge', ['G3', 'F4', 'B4', 'E5'], undefined, 'G13 Bridge', 0.7, [5, 1, 3, 5], ['LH', 'RH', 'RH', 'RH']),
+      step('C3', 'BOTH', 5, 2, 'Recital Closing Resolve', ['C3', 'G3', 'E4', 'D5'], undefined, 'Cmaj9 Close', 0.36, [5, 1, 1, 5], ['LH', 'LH', 'RH', 'RH']),
+    ],
+  },
+  {
+    lessonNumber: 100,
+    lessonId: 'pk_100',
+    shortTitle: 'Artistic Mastery',
+    title: 'Artistic Mastery and Lifelong Growth',
+    xpReward: 6000,
+    mainObjective: 'Reflect on your completed 100-lesson acoustic piano journey, shape your 1-year plan and 5-year vision, and perform your final composition.',
+    shortInstruction: 'Author your 1-year plan and 5-year musical vision, select a final showcase below, and perform it on the keys to complete the 100-lesson journey.',
+    visualFocus: 'artistic_mastery',
+    hasRecordingReview: true,
+    practiceSequence: [
+      step('E4', 'BOTH', 1, 1, 'Lyrical Opening', ['C3', 'B3', 'E4', 'D5'], undefined, 'Cmaj9 Open', 0.4, [5, 1, 1, 5], ['LH', 'LH', 'RH', 'RH']),
+      step('A4', 'BOTH', 4, 1, 'Expressive Arch', ['F3', 'C4', 'E4', 'A4'], undefined, 'Fmaj7 Arch', 0.64, [5, 1, 2, 4], ['LH', 'LH', 'RH', 'RH']),
+      step('B4', 'BOTH', 5, 1, 'Poised Cadence', ['G3', 'F4', 'B4'], undefined, 'G7 Lift', 0.72, [5, 1, 5], ['LH', 'RH', 'RH']),
+      step('E4', 'BOTH', 1, 2, '100-Lesson Resolve', ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Final Resolve', 0.34, [5, 1, 1, 3, 5], ['LH', 'LH', 'RH', 'RH', 'RH']),
     ],
   },
 ];
