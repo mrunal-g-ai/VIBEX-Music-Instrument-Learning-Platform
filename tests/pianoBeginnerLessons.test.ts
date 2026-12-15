@@ -9,12 +9,6 @@ import { PianoInteractiveLessonView } from '../src/components/lessons/PianoInter
 import { PIANO_KINGDOM_CONFIG } from '../src/data/kingdoms/pianoKingdomData';
 import { PIANO_BEGINNER_LESSONS, getPianoBeginnerLesson } from '../src/data/pianoBeginnerLessons';
 import { pitchToMidi, resolveStepNotes } from '../src/data/pianoFingering';
-import {
-  computeMonthlyBudgetTotals,
-  getDefaultCapstoneWorkspaceState,
-  loadCapstoneWorkspaceState,
-  saveCapstoneWorkspaceState,
-} from '../src/services/pianoCapstoneStorage';
 
 const read = (relPath: string) => fs.readFileSync(path.resolve(relPath), 'utf8');
 
@@ -105,25 +99,29 @@ const EXPECTED_TITLES = [
   'Pedaling Refinement',
   'Historical Performance Practice',
   'Ornamentation',
-  'Studio Recording',
-  'Teaching Fundamentals',
-  'Building a Professional Portfolio',
-  'Sustaining a Musical Career',
-  'Extended Piano Techniques',
-  'Complex Rhythm and Contemporary Notation',
-  'Cross-Arts Collaboration',
-  'Arranging for Media',
-  'Music Production Basics',
-  'The Music Business',
-  'Building an Audience',
-  'Specialization and Portfolio Career',
-  'The Capstone Project',
-  'Artistic Mastery and Lifelong Growth',
 ];
 
-test('Acoustic Piano course defines all 100 sequential lessons synced with Piano Kingdom', () => {
-  assert.equal(PIANO_BEGINNER_LESSONS.length, 100);
-  assert.equal(PIANO_KINGDOM_CONFIG.lessons.length, 100);
+test('Acoustic Piano course defines 86 sequential lessons synced with Piano Kingdom (ending at Lesson 86)', () => {
+  assert.equal(PIANO_BEGINNER_LESSONS.length, 86);
+  assert.equal(PIANO_KINGDOM_CONFIG.lessons.length, 86);
+
+  for (let deleted = 87; deleted <= 100; deleted++) {
+    assert.equal(
+      PIANO_BEGINNER_LESSONS.some((l) => l.lessonNumber === deleted || l.lessonId === `pk_${deleted}`),
+      false,
+      `Lesson ${deleted} must be deleted from PIANO_BEGINNER_LESSONS`
+    );
+    assert.equal(
+      PIANO_KINGDOM_CONFIG.lessons.some((l) => l.lessonNumber === deleted || l.id === `pk_${deleted}`),
+      false,
+      `Lesson ${deleted} must be deleted from PIANO_KINGDOM_CONFIG`
+    );
+    assert.equal(
+      PIANO_KINGDOM_CONFIG.nodeCoordinates[deleted],
+      undefined,
+      `Node coordinate ${deleted} must be deleted`
+    );
+  }
 
   EXPECTED_TITLES.forEach((expectedTitle, idx) => {
     const lessonNumber = idx + 1;
@@ -143,15 +141,13 @@ test('Lessons 31–40 implement early advanced harmony & improvisation without e
   const curriculumSrc = read('src/data/pianoBeginnerLessons.ts');
   const viewSrc = read('src/components/lessons/PianoInteractiveLessonView.tsx');
   const helperSrc = read('src/components/lessons/PianoLessonVisualHelpers.tsx');
-  const capstoneSrc = read('src/components/lessons/PianoCapstoneActivities.tsx');
-  const combined = `${curriculumSrc}\n${viewSrc}\n${helperSrc}\n${capstoneSrc}`;
+  const combined = `${curriculumSrc}\n${viewSrc}\n${helperSrc}`;
 
   assert.doesNotMatch(
     combined,
     /\b(Registration Memory|Synth Strings|Strings Voice|Organ|Flute|Clavinet|Electric Piano|Synthesizer|Auto Accompaniment|Split Mode|Syncro Start|Drum Pattern|Backing Track|Fill-In|weeklyGuidance|Mary Had a Little Lamb|Twinkle|Ode to Joy|Jingle Bells|When the Saints|I Got Rhythm|Gershwin)\b/i
   );
   assert.doesNotMatch(viewSrc, /getUserMedia|MediaPipe|<video|Knowledge Check/i);
-  assert.doesNotMatch(capstoneSrc, /getUserMedia|MediaPipe|<video|Auto-Publish/i);
   assert.doesNotMatch(viewSrc, /Great playing!|Correct! Play the next key\./);
   assert.match(viewSrc, /aiFeedbackMessage=\{null\}/);
   assert.match(viewSrc, /piano-inline-feedback/);
@@ -410,7 +406,7 @@ test('Lessons 71–80 implement professional musicianship, transposition, score 
   assert.equal(l80.variants, undefined);
 });
 
-test('Lessons 81–90 implement artistry, pedaling, ornaments & studio takes without extraneous controls', () => {
+test('Lessons 81–86 implement artistry, pedaling, historical style & ornaments ending at Lesson 86', () => {
   const l81 = getPianoBeginnerLesson(81);
   assert.equal(l81.visualFocus, 'score_interpretation');
   assert.equal(l81.hasDynamicsToggle, undefined);
@@ -435,111 +431,9 @@ test('Lessons 81–90 implement artistry, pedaling, ornaments & studio takes wit
   const l86 = getPianoBeginnerLesson(86);
   assert.equal(l86.visualFocus, 'ornamentation');
   assert.equal(l86.variants?.length, 3);
-
-  const l87 = getPianoBeginnerLesson(87);
-  assert.equal(l87.visualFocus, 'studio_recording');
-  assert.equal(l87.hasRecordingReview, true);
-
-  const l88 = getPianoBeginnerLesson(88);
-  assert.equal(l88.visualFocus, 'teaching_fundamentals');
-  assert.equal(l88.variants?.length, 3);
-
-  const l89 = getPianoBeginnerLesson(89);
-  assert.equal(l89.visualFocus, 'professional_portfolio');
-  assert.equal(l89.hasRecordingReview, undefined);
-
-  const l90 = getPianoBeginnerLesson(90);
-  assert.equal(l90.visualFocus, 'sustaining_career');
-  assert.equal(l90.hasRecordingReview, undefined);
-  assert.equal(l90.hasDynamicsToggle, undefined);
-  assert.equal(l90.hasPedalToggle, undefined);
-  assert.equal(l90.hasMetronomeToggle, undefined);
-  assert.equal(l90.variants, undefined);
 });
 
-test('Lessons 91–100 implement Capstone Stage (contemporary, production, business, capstone & mastery) with persistence', () => {
-  const l91 = getPianoBeginnerLesson(91);
-  assert.equal(l91.visualFocus, 'extended_techniques');
-  assert.ok(l91.practiceSequence.some((s) => s.chordNotes?.join('-') === 'C4-D4-E4'));
-
-  const l92 = getPianoBeginnerLesson(92);
-  assert.equal(l92.visualFocus, 'complex_rhythm_notation');
-  assert.equal(l92.hasMetronomeToggle, true);
-  assert.ok(l92.practiceSequence.some((s) => s.beats === 0.5));
-  assert.ok(l92.practiceSequence.some((s) => Math.abs(s.beats - 0.67) < 0.02));
-
-  const l93 = getPianoBeginnerLesson(93);
-  assert.equal(l93.visualFocus, 'cross_arts_collaboration');
-  const l94 = getPianoBeginnerLesson(94);
-  assert.equal(l94.visualFocus, 'media_arranging');
-  const l95 = getPianoBeginnerLesson(95);
-  assert.equal(l95.visualFocus, 'music_production');
-  assert.equal(l95.hasRecordingReview, true);
-
-  const l96 = getPianoBeginnerLesson(96);
-  const l97 = getPianoBeginnerLesson(97);
-  const l98 = getPianoBeginnerLesson(98);
-  assert.equal(l96.isWorkspaceLesson, true);
-  assert.equal(l97.isWorkspaceLesson, true);
-  assert.equal(l98.isWorkspaceLesson, true);
-
-  const l99 = getPianoBeginnerLesson(99);
-  assert.equal(l99.visualFocus, 'capstone_project');
-  assert.equal(l99.hasRecordingReview, true);
-
-  const l100 = getPianoBeginnerLesson(100);
-  assert.equal(l100.visualFocus, 'artistic_mastery');
-  assert.equal(l100.hasRecordingReview, true);
-
-  // Verify budget calculations & workspace persistence helpers
-  const defaults = getDefaultCapstoneWorkspaceState();
-  const budgetSummary = computeMonthlyBudgetTotals(defaults.budget);
-  assert.equal(budgetSummary.totalIncome, 1450);
-  assert.equal(budgetSummary.totalExpenses, 270);
-  assert.equal(budgetSummary.netBalance, 1180);
-
-  const memStore = new Map<string, string>();
-  const origWindow = (globalThis as { window?: unknown }).window;
-  (globalThis as { window?: unknown }).window = {
-    localStorage: {
-      getItem: (k: string) => memStore.get(k) ?? null,
-      setItem: (k: string, v: string) => memStore.set(k, v),
-    },
-  };
-  try {
-    const edited = {
-      ...defaults,
-      primaryRole: 'Teacher' as const,
-      supportingRoles: ['Accompanist', 'Composer/Arranger'],
-      oneYearPlan: 'Build 2 contrasting classical & original programmes',
-      fiveYearVision: 'Sustain community studio teaching & recording',
-    };
-    saveCapstoneWorkspaceState(edited);
-    const loaded = loadCapstoneWorkspaceState();
-    assert.equal(loaded.primaryRole, 'Teacher');
-    assert.deepEqual(loaded.supportingRoles, ['Accompanist', 'Composer/Arranger']);
-    assert.equal(loaded.oneYearPlan, edited.oneYearPlan);
-    assert.equal(loaded.fiveYearVision, edited.fiveYearVision);
-  } finally {
-    (globalThis as { window?: unknown }).window = origWindow;
-  }
-
-  // Verify Lesson 100 completion screen renders when completed
-  const l100CompletedHtml = renderToStaticMarkup(
-    React.createElement(PianoInteractiveLessonView, {
-      lessonNumber: 100,
-      lessonId: 'pk_100',
-      isAlreadyCompleted: true,
-      onBackToMap: () => {},
-      onCompleteLesson: () => {},
-      onSelectLessonNumber: () => {},
-    })
-  );
-  assert.match(l100CompletedHtml, /piano-visual-artistic-mastery/);
-  assert.match(l100CompletedHtml, /piano-record-take-btn/);
-});
-
-test('PianoInteractiveLessonView renders clean acoustic UI across all 100 lessons without clutter, formula strips, or capstone walls', () => {
+test('PianoInteractiveLessonView renders clean acoustic UI across all 86 lessons without clutter, formula strips, or capstone walls', () => {
   const expectedVisualHelpers: Record<number, RegExp> = {
     1: /piano-visual-black-groups/,
     4: /piano-visual-rhythm/,
@@ -547,24 +441,12 @@ test('PianoInteractiveLessonView renders clean acoustic UI across all 100 lesson
     11: /piano-visual-sharps-touch/,
     14: /piano-visual-tempo-pulse/,
     17: /piano-visual-downbeat/,
-    91: /piano-l91-safety-note/,
-    92: /piano-visual-complex-rhythm/,
-    93: /piano-visual-cross-arts/,
-    94: /piano-visual-media-arranging/,
-    95: /piano-visual-music-production/,
-    96: /piano-visual-music-business/,
-    97: /piano-visual-building-audience/,
-    98: /piano-visual-specialization-portfolio/,
-    99: /piano-visual-capstone-project/,
-    100: /piano-visual-artistic-mastery/,
   };
   const dynamicsLessons = new Set([11, 28, 82]);
   const pedalLessons = new Set([27, 84]);
-  const metronomeLessons = new Set([14, 17, 45, 47, 57, 58, 59, 76, 92]);
-  const recordingLessons = new Set([87, 95, 99, 100]);
-  const workspaceLessons = new Set([96, 97, 98]);
+  const metronomeLessons = new Set([14, 17, 45, 47, 57, 58, 59, 76]);
 
-  for (let lessonNumber = 1; lessonNumber <= 100; lessonNumber++) {
+  for (let lessonNumber = 1; lessonNumber <= 86; lessonNumber++) {
     const html = renderToStaticMarkup(
       React.createElement(PianoInteractiveLessonView, {
         lessonNumber,
@@ -576,13 +458,9 @@ test('PianoInteractiveLessonView renders clean acoustic UI across all 100 lesson
       })
     );
 
-    if (workspaceLessons.has(lessonNumber)) {
-      assert.match(html, /piano-workspace-complete-btn/, `Lesson ${lessonNumber} missing workspace action`);
-    } else {
-      assert.match(html, /piano-lesson-keyboard/, `Lesson ${lessonNumber} missing keyboard`);
-      assert.match(html, /piano-required-keys/, `Lesson ${lessonNumber} missing active readout`);
-    }
-    assert.match(html, new RegExp(`Lesson ${lessonNumber} of 100`), `Lesson ${lessonNumber} wrong header`);
+    assert.match(html, /piano-lesson-keyboard/, `Lesson ${lessonNumber} missing keyboard`);
+    assert.match(html, /piano-required-keys/, `Lesson ${lessonNumber} missing active readout`);
+    assert.match(html, new RegExp(`Lesson ${lessonNumber} of 86`), `Lesson ${lessonNumber} wrong header`);
 
     if (expectedVisualHelpers[lessonNumber]) {
       assert.match(
@@ -611,11 +489,7 @@ test('PianoInteractiveLessonView renders clean acoustic UI across all 100 lesson
       assert.doesNotMatch(html, />Metronome</, `Lesson ${lessonNumber} should not show Metronome toggle`);
     }
 
-    if (recordingLessons.has(lessonNumber)) {
-      assert.match(html, /piano-record-take-btn/);
-    } else {
-      assert.doesNotMatch(html, /piano-record-take-btn/, `Lesson ${lessonNumber} should not show Record Take`);
-    }
+    assert.doesNotMatch(html, /piano-record-take-btn/, `Lesson ${lessonNumber} should not show Record Take`);
 
     // No capstone/career summary walls, duplicate mentor avatars, or floating feedback popups
     assert.doesNotMatch(
@@ -640,7 +514,7 @@ test('PianoInteractiveLessonView renders clean acoustic UI across all 100 lesson
   }
 });
 
-test('All 100 Piano lessons satisfy strict piano fingering biomechanics and pedagogical accuracy', () => {
+test('All 86 Piano lessons satisfy strict piano fingering biomechanics and pedagogical accuracy', () => {
   for (const lesson of PIANO_BEGINNER_LESSONS) {
     const sequences = [
       { name: 'MAIN', steps: lesson.practiceSequence },

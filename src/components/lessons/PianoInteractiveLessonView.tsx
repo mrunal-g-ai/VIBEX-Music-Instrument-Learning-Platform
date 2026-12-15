@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Interactive Acoustic Piano Experience (Lessons 1–100)
+ * Interactive Acoustic Piano Experience (Lessons 1–86)
  *
  * Features:
  * - Reuses the exact SharedPianoKeyboard from Practice/Songs (zero duplicate keyboard)
@@ -10,7 +10,7 @@
  * - Authentic natural acoustic piano sound only (zero electronic voices/arranger controls)
  * - Audio-only mic pitch verification + direct key tap feedback (green correct / red incorrect)
  * - Audio-only detection (no webcam stream, video element, or computer-vision landmarks)
- * - Previous / Next navigation across Lessons 1–100 + persistent progress saving
+ * - Previous / Next navigation across Lessons 1–86 + persistent progress saving
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -33,47 +33,9 @@ import { resolveStepNotes } from '../../data/pianoFingering';
 import { VibexAudioEngine } from '../../services/audioEngine';
 import { AdventureLessonShell } from './AdventureLessonShell';
 import { PianoLessonVisualHelpers } from './PianoLessonVisualHelpers';
-import { Lesson100PieceId, PianoCapstoneActivities } from './PianoCapstoneActivities';
 import { PianoKeyHighlight, SharedPianoKeyboard } from '../piano/SharedPianoKeyboard';
-import { loadCapstoneWorkspaceState } from '../../services/pianoCapstoneStorage';
 
 const vibexAudio = VibexAudioEngine.getInstance();
-
-const L100_FINALE_PIECES: Record<Lesson100PieceId, PianoKeyNoteStep[]> = {
-  finale_lyrical: [],
-  finale_classical: [
-    {
-      pitch: 'C4', midi: 60, freq: 261.63, hand: 'BOTH', finger: 1, beats: 1,
-      chordNotes: ['C3', 'G3', 'C4', 'E4'], chordFingers: [5, 1, 1, 3], chordHands: ['LH', 'LH', 'RH', 'RH'],
-    },
-    {
-      pitch: 'F4', midi: 65, freq: 349.23, hand: 'BOTH', finger: 3, beats: 1,
-      chordNotes: ['F3', 'C4', 'F4', 'A4'], chordFingers: [5, 1, 3, 5], chordHands: ['LH', 'LH', 'RH', 'RH'],
-    },
-    {
-      pitch: 'D4', midi: 62, freq: 293.66, hand: 'BOTH', finger: 2, beats: 1,
-      chordNotes: ['G3', 'B3', 'D4', 'F4'], chordFingers: [5, 2, 2, 4], chordHands: ['LH', 'LH', 'RH', 'RH'],
-    },
-    {
-      pitch: 'C4', midi: 60, freq: 261.63, hand: 'BOTH', finger: 1, beats: 2,
-      chordNotes: ['C3', 'G3', 'C4', 'E4', 'G4'], chordFingers: [5, 1, 1, 3, 5], chordHands: ['LH', 'LH', 'RH', 'RH', 'RH'],
-    },
-  ],
-  finale_contemporary: [
-    {
-      pitch: 'D4', midi: 62, freq: 293.66, hand: 'BOTH', finger: 1, beats: 1,
-      chordNotes: ['D3', 'G3', 'D4', 'E4', 'A4'], chordFingers: [5, 1, 1, 2, 5], chordHands: ['LH', 'LH', 'RH', 'RH', 'RH'],
-    },
-    {
-      pitch: 'C4', midi: 60, freq: 261.63, hand: 'BOTH', finger: 1, beats: 1,
-      chordNotes: ['C3', 'E3', 'G3', 'D4', 'F#4', 'A4'], chordFingers: [5, 3, 1, 1, 3, 5], chordHands: ['LH', 'LH', 'LH', 'RH', 'RH', 'RH'],
-    },
-    {
-      pitch: 'E4', midi: 64, freq: 329.63, hand: 'BOTH', finger: 1, beats: 2,
-      chordNotes: ['C3', 'G3', 'E4', 'B4', 'D5'], chordFingers: [5, 1, 1, 3, 5], chordHands: ['LH', 'LH', 'RH', 'RH', 'RH'],
-    },
-  ],
-};
 
 interface PianoInteractiveLessonViewProps {
   lessonNumber: number;
@@ -86,7 +48,6 @@ interface PianoInteractiveLessonViewProps {
     options?: { keepLessonOpen?: boolean }
   ) => void;
   onSelectLessonNumber?: (lessonNumber: number) => void;
-  onNavigateToSong?: (songId: string) => void;
 }
 
 export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProps> = ({
@@ -95,13 +56,8 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   onBackToMap,
   onCompleteLesson,
   onSelectLessonNumber,
-  onNavigateToSong,
 }) => {
   const lesson = useMemo(() => getPianoBeginnerLesson(lessonNumber), [lessonNumber]);
-
-  const [finalPieceId, setFinalPieceId] = useState<Lesson100PieceId>(
-    () => loadCapstoneWorkspaceState().selectedFinalPieceId
-  );
 
   const [variantIdx, setVariantIdx] = useState(0);
   const [seqIdx, setSeqIdx] = useState(0);
@@ -135,16 +91,10 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
   const completedFiredRef = useRef(false);
 
   const activeVariant = lesson.variants?.[variantIdx] || null;
-  const activeSequence: PianoKeyNoteStep[] = useMemo(() => {
-    if (
-      lesson.visualFocus === 'artistic_mastery' &&
-      finalPieceId !== 'finale_lyrical' &&
-      L100_FINALE_PIECES[finalPieceId].length > 0
-    ) {
-      return L100_FINALE_PIECES[finalPieceId];
-    }
-    return activeVariant ? activeVariant.steps : lesson.practiceSequence;
-  }, [activeVariant, finalPieceId, lesson.practiceSequence, lesson.visualFocus]);
+  const activeSequence: PianoKeyNoteStep[] = useMemo(
+    () => (activeVariant ? activeVariant.steps : lesson.practiceSequence),
+    [activeVariant, lesson.practiceSequence]
+  );
 
   const targetStep = activeSequence[seqIdx] || activeSequence[0];
 
@@ -533,21 +483,8 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       micActive={micActive}
     >
       <div data-testid="piano-interactive-lesson" className="w-full min-w-0 max-w-full flex flex-col gap-3.5">
-        {lesson.isWorkspaceLesson ? (
-          <PianoCapstoneActivities
-            lesson={lesson}
-            seqIdx={seqIdx}
-            activeBeat={activeBeat}
-            practicalDone={practicalDone}
-            recordedTakesCount={recordedTakes.length}
-            onCompleteWorkspace={() => setPracticalDone(true)}
-            onNavigateToSong={onNavigateToSong}
-            onBackToMap={onBackToMap}
-          />
-        ) : (
-          <>
-            {/* Top Active Hand, Current Step Notes + Finger Numbers, Listen & Start Practice */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 px-1">
+        {/* Top Active Hand, Current Step Notes + Finger Numbers, Listen & Start Practice */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 px-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <div
               data-testid="piano-hand-indicator"
@@ -818,7 +755,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           </div>
         )}
 
-        {/* Concise Visual Demonstration / Capstone Activity */}
+        {/* Concise Visual Demonstration */}
         <PianoLessonVisualHelpers
           lesson={lesson}
           activePitch={targetStep?.pitch || null}
@@ -826,22 +763,6 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           activeHand={currentHand}
           practicalDone={practicalDone}
         />
-        {lesson.lessonNumber >= 91 && (
-          <PianoCapstoneActivities
-            lesson={lesson}
-            seqIdx={seqIdx}
-            activeBeat={activeBeat}
-            practicalDone={practicalDone}
-            recordedTakesCount={recordedTakes.length}
-            onSelectFinalPiece={(pieceId) => {
-              setFinalPieceId(pieceId);
-              setSeqIdx(0);
-              setPracticalDone(false);
-            }}
-            onNavigateToSong={onNavigateToSong}
-            onBackToMap={onBackToMap}
-          />
-        )}
 
         {/* Crossing Hint when applicable */}
         {!practicalDone && targetStep?.crossingCue && (
@@ -860,8 +781,6 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
           onKeyTap={handleKeyTap}
           containerTestId="piano-lesson-keyboard"
         />
-          </>
-        )}
 
         {/* Clean Bottom Previous / Next Navigation Only */}
         <div className="flex items-center justify-between gap-2 pt-1">

@@ -1296,9 +1296,7 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                   const n71 = sortedLessonNodes.find((n) => n.lessonNumber === 71);
                   const n80 = sortedLessonNodes.find((n) => n.lessonNumber === 80);
                   const n81 = sortedLessonNodes.find((n) => n.lessonNumber === 81);
-                  const n90 = sortedLessonNodes.find((n) => n.lessonNumber === 90);
-                  const n91 = sortedLessonNodes.find((n) => n.lessonNumber === 91);
-                  const n100 = sortedLessonNodes.find((n) => n.lessonNumber === 100);
+                  const n86 = sortedLessonNodes.find((n) => n.lessonNumber === 86);
                   const beginnerTopPct =
                     n10 && n11 ? ((n10.y + n11.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage2TopPct =
@@ -1315,14 +1313,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                     n70 && n71 ? ((n70.y + n71.y) / 2 / layout.totalHeight) * 100 : null;
                   const stage8TopPct =
                     n80 && n81 ? ((n80.y + n81.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage9TopPct =
-                    n90 && n91
-                      ? ((n90.y + n91.y) / 2 / layout.totalHeight) * 100
-                      : n90
-                      ? (Math.max(40, n90.y - 78) / layout.totalHeight) * 100
-                      : null;
-                  const stage10TopPct = n100
-                    ? (Math.max(40, n100.y - 78) / layout.totalHeight) * 100
+                  const stage9TopPct = n86
+                    ? (Math.max(40, n86.y - 78) / layout.totalHeight) * 100
                     : null;
                   return (
                     <>
@@ -1508,31 +1500,10 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                         >
                           <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
                             <span>👑</span>
-                            <span>ARTISTRY &amp; PROFESSIONAL CRAFT – Lessons 81–90</span>
+                            <span>ARTISTRY &amp; PROFESSIONAL CRAFT – Lessons 81–86</span>
                           </div>
                           <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Interpretation, Voicing, Rubato, Pedaling, Ornaments, Recording, Teaching &amp; Career Longevity
-                          </p>
-                        </div>
-                      )}
-                      {stage10TopPct !== null && (
-                        <div
-                          data-testid="piano-capstone-banner"
-                          style={{
-                            top: `${stage10TopPct}%`,
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            background:
-                              'linear-gradient(135deg, rgba(16,9,52,0.98) 0%, rgba(168,63,115,0.95) 50%, rgba(246,215,129,0.97) 100%)',
-                          }}
-                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[415px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_36px_rgba(246,215,129,0.82),0_12px_32px_rgba(32,12,68,0.68)] backdrop-blur-md"
-                        >
-                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                            <span>✨</span>
-                            <span>CAPSTONE STAGE – Lessons 91–100</span>
-                          </div>
-                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Contemporary Artistry, Cross-Arts, Production, Business, Portfolio Career &amp; Mastery Finale
+                            Interpretation, Voicing, Rubato, Pedaling, Historical Style &amp; Ornamentation
                           </p>
                         </div>
                       )}
