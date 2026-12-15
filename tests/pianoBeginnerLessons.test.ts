@@ -176,8 +176,9 @@ test('Lessons 31–40 implement early advanced harmony & improvisation without e
   assert.ok(l39.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'F3-A3-C4-E4')));
 
   const l40 = getPianoBeginnerLesson(40);
-  assert.equal(l40.hasDynamicsToggle, true);
-  assert.equal(l40.hasPedalToggle, true);
+  assert.equal(l40.visualFocus, 'advanced_technique');
+  assert.equal(l40.hasDynamicsToggle, undefined);
+  assert.equal(l40.hasPedalToggle, undefined);
   assert.ok(l40.variants?.some((v) => (v.requiredTapCount ?? 0) >= 8));
 });
 
@@ -223,14 +224,14 @@ test('Lessons 41–50 implement advanced harmony & style playing without electro
 
   const l49 = getPianoBeginnerLesson(49);
   assert.equal(l49.visualFocus, 'solo_arranging');
-  assert.equal(l49.hasDynamicsToggle, true);
-  assert.equal(l49.hasPedalToggle, true);
+  assert.equal(l49.hasDynamicsToggle, undefined);
+  assert.equal(l49.hasPedalToggle, undefined);
 
   const l50 = getPianoBeginnerLesson(50);
   assert.equal(l50.visualFocus, 'advanced_performance');
-  assert.equal(l50.hasDynamicsToggle, true);
-  assert.equal(l50.hasPedalToggle, true);
-  assert.equal(l50.hasMetronomeToggle, true);
+  assert.equal(l50.hasDynamicsToggle, undefined);
+  assert.equal(l50.hasPedalToggle, undefined);
+  assert.equal(l50.hasMetronomeToggle, undefined);
   assert.ok(l50.variants?.some((v) => (v.requiredTapCount ?? 0) >= 12));
 });
 
@@ -253,18 +254,18 @@ test('Lessons 51–60 implement professional piano voicings, styles & performanc
 
   const l54 = getPianoBeginnerLesson(54);
   assert.equal(l54.visualFocus, 'piano_comping');
-  assert.equal(l54.hasMetronomeToggle, true);
+  assert.equal(l54.hasMetronomeToggle, undefined);
   assert.equal(l54.variants?.length, 3);
 
   const l55 = getPianoBeginnerLesson(55);
   assert.equal(l55.visualFocus, 'solo_piano_arranging');
-  assert.equal(l55.hasDynamicsToggle, true);
-  assert.equal(l55.hasPedalToggle, true);
+  assert.equal(l55.hasDynamicsToggle, undefined);
+  assert.equal(l55.hasPedalToggle, undefined);
 
   const l56 = getPianoBeginnerLesson(56);
   assert.equal(l56.visualFocus, 'jazz_ballad');
-  assert.equal(l56.hasDynamicsToggle, true);
-  assert.equal(l56.hasPedalToggle, true);
+  assert.equal(l56.hasDynamicsToggle, undefined);
+  assert.equal(l56.hasPedalToggle, undefined);
   assert.ok(l56.variants?.some((v) => (v.requiredTapCount ?? 0) >= 10));
 
   const l57 = getPianoBeginnerLesson(57);
@@ -283,9 +284,9 @@ test('Lessons 51–60 implement professional piano voicings, styles & performanc
 
   const l60 = getPianoBeginnerLesson(60);
   assert.equal(l60.visualFocus, 'personal_piano_style');
-  assert.equal(l60.hasDynamicsToggle, true);
-  assert.equal(l60.hasPedalToggle, true);
-  assert.equal(l60.hasMetronomeToggle, true);
+  assert.equal(l60.hasDynamicsToggle, undefined);
+  assert.equal(l60.hasPedalToggle, undefined);
+  assert.equal(l60.hasMetronomeToggle, undefined);
   assert.ok(l60.variants?.some((v) => (v.requiredTapCount ?? 0) >= 12));
 });
 
@@ -300,7 +301,7 @@ test('Lessons 61–70 implement mastery reharmonization, polychords, composition
 
   const l63 = getPianoBeginnerLesson(63);
   assert.equal(l63.visualFocus, 'pedal_points');
-  assert.equal(l63.hasPedalToggle, true);
+  assert.equal(l63.hasPedalToggle, undefined);
   assert.ok(l63.variants?.some((v) => (v.requiredTapCount ?? 0) >= 12));
 
   const l64 = getPianoBeginnerLesson(64);
@@ -315,8 +316,8 @@ test('Lessons 61–70 implement mastery reharmonization, polychords, composition
 
   const l66 = getPianoBeginnerLesson(66);
   assert.equal(l66.visualFocus, 'solo_architecture');
-  assert.equal(l66.hasDynamicsToggle, true);
-  assert.equal(l66.hasPedalToggle, true);
+  assert.equal(l66.hasDynamicsToggle, undefined);
+  assert.equal(l66.hasPedalToggle, undefined);
 
   const l67 = getPianoBeginnerLesson(67);
   assert.equal(l67.visualFocus, 'motif_development');
@@ -324,26 +325,26 @@ test('Lessons 61–70 implement mastery reharmonization, polychords, composition
 
   const l68 = getPianoBeginnerLesson(68);
   assert.equal(l68.visualFocus, 'composition_form');
-  assert.equal(l68.hasDynamicsToggle, true);
-  assert.equal(l68.hasPedalToggle, true);
+  assert.equal(l68.hasDynamicsToggle, undefined);
+  assert.equal(l68.hasPedalToggle, undefined);
 
   const l69 = getPianoBeginnerLesson(69);
   assert.equal(l69.visualFocus, 'ensemble_arranging');
-  assert.equal(l69.hasDynamicsToggle, true);
-  assert.equal(l69.hasPedalToggle, true);
+  assert.equal(l69.hasDynamicsToggle, undefined);
+  assert.equal(l69.hasPedalToggle, undefined);
 
   const l70 = getPianoBeginnerLesson(70);
   assert.equal(l70.visualFocus, 'performance_mastery');
-  assert.equal(l70.hasDynamicsToggle, true);
-  assert.equal(l70.hasPedalToggle, true);
-  assert.equal(l70.hasMetronomeToggle, true);
+  assert.equal(l70.hasDynamicsToggle, undefined);
+  assert.equal(l70.hasPedalToggle, undefined);
+  assert.equal(l70.hasMetronomeToggle, undefined);
   assert.ok(l70.variants?.some((v) => (v.requiredTapCount ?? 0) >= 16));
 });
 
-test('Lessons 71–80 implement professional musicianship, transposition, score reduction, recording review & finale without electronic features', () => {
+test('Lessons 71–80 implement professional musicianship, transposition, score reduction & finale without extraneous controls', () => {
   const l71 = getPianoBeginnerLesson(71);
   assert.equal(l71.visualFocus, 'advanced_sight_reading');
-  assert.equal(l71.hasMetronomeToggle, true);
+  assert.equal(l71.hasMetronomeToggle, undefined);
   assert.equal(l71.variants?.length, 3);
 
   const l72 = getPianoBeginnerLesson(72);
@@ -363,8 +364,8 @@ test('Lessons 71–80 implement professional musicianship, transposition, score 
 
   const l75 = getPianoBeginnerLesson(75);
   assert.equal(l75.visualFocus, 'collaborative_accompaniment');
-  assert.equal(l75.hasDynamicsToggle, true);
-  assert.equal(l75.hasPedalToggle, true);
+  assert.equal(l75.hasDynamicsToggle, undefined);
+  assert.equal(l75.hasPedalToggle, undefined);
 
   const l76 = getPianoBeginnerLesson(76);
   assert.equal(l76.visualFocus, 'conducting_keyboard');
@@ -372,29 +373,30 @@ test('Lessons 71–80 implement professional musicianship, transposition, score 
 
   const l77 = getPianoBeginnerLesson(77);
   assert.equal(l77.visualFocus, 'session_rehearsal');
-  assert.equal(l77.hasMetronomeToggle, true);
+  assert.equal(l77.hasMetronomeToggle, undefined);
 
   const l78 = getPianoBeginnerLesson(78);
   assert.equal(l78.visualFocus, 'performance_preparation');
-  assert.equal(l78.hasRecordingReview, true);
+  assert.equal(l78.hasRecordingReview, undefined);
 
   const l79 = getPianoBeginnerLesson(79);
   assert.equal(l79.visualFocus, 'recital_preparation');
-  assert.equal(l79.hasRecordingReview, true);
+  assert.equal(l79.hasRecordingReview, undefined);
 
   const l80 = getPianoBeginnerLesson(80);
   assert.equal(l80.visualFocus, 'working_musician');
-  assert.equal(l80.hasRecordingReview, true);
-  assert.equal(l80.hasDynamicsToggle, true);
-  assert.equal(l80.hasPedalToggle, true);
-  assert.equal(l80.hasMetronomeToggle, true);
+  assert.equal(l80.hasRecordingReview, undefined);
+  assert.equal(l80.hasDynamicsToggle, undefined);
+  assert.equal(l80.hasPedalToggle, undefined);
+  assert.equal(l80.hasMetronomeToggle, undefined);
+  assert.equal(l80.variants, undefined);
 });
 
-test('Lessons 81–90 implement artistry, pedaling, ornaments, studio takes, teaching & portfolio without electronic features', () => {
+test('Lessons 81–90 implement artistry, pedaling, ornaments & studio takes without extraneous controls', () => {
   const l81 = getPianoBeginnerLesson(81);
   assert.equal(l81.visualFocus, 'score_interpretation');
-  assert.equal(l81.hasDynamicsToggle, true);
-  assert.equal(l81.hasPedalToggle, true);
+  assert.equal(l81.hasDynamicsToggle, undefined);
+  assert.equal(l81.hasPedalToggle, undefined);
 
   const l82 = getPianoBeginnerLesson(82);
   assert.equal(l82.visualFocus, 'voicing_balance');
@@ -402,7 +404,7 @@ test('Lessons 81–90 implement artistry, pedaling, ornaments, studio takes, tea
 
   const l83 = getPianoBeginnerLesson(83);
   assert.equal(l83.visualFocus, 'phrasing_rubato');
-  assert.equal(l83.hasMetronomeToggle, true);
+  assert.equal(l83.hasMetronomeToggle, undefined);
 
   const l84 = getPianoBeginnerLesson(84);
   assert.equal(l84.visualFocus, 'pedaling_refinement');
@@ -426,32 +428,30 @@ test('Lessons 81–90 implement artistry, pedaling, ornaments, studio takes, tea
 
   const l89 = getPianoBeginnerLesson(89);
   assert.equal(l89.visualFocus, 'professional_portfolio');
-  assert.equal(l89.hasRecordingReview, true);
+  assert.equal(l89.hasRecordingReview, undefined);
 
   const l90 = getPianoBeginnerLesson(90);
   assert.equal(l90.visualFocus, 'sustaining_career');
-  assert.equal(l90.hasRecordingReview, true);
-  assert.equal(l90.hasDynamicsToggle, true);
-  assert.equal(l90.hasPedalToggle, true);
-  assert.equal(l90.hasMetronomeToggle, true);
+  assert.equal(l90.hasRecordingReview, undefined);
+  assert.equal(l90.hasDynamicsToggle, undefined);
+  assert.equal(l90.hasPedalToggle, undefined);
+  assert.equal(l90.hasMetronomeToggle, undefined);
+  assert.equal(l90.variants, undefined);
 });
 
-test('PianoInteractiveLessonView renders clean acoustic UI across all 90 lessons without formula overlays or floating feedback popups', () => {
+test('PianoInteractiveLessonView renders clean acoustic UI across all 90 lessons without clutter, formula strips, or capstone walls', () => {
   const expectedVisualHelpers: Record<number, RegExp> = {
     1: /piano-visual-black-groups/,
-    2: /piano-visual-octaves/,
-    3: /piano-visual-fingers/,
     4: /piano-visual-rhythm/,
     7: /piano-visual-staff/,
     11: /piano-visual-sharps-touch/,
     14: /piano-visual-tempo-pulse/,
     17: /piano-visual-downbeat/,
-    80: /piano-visual-working-musician/,
-    81: /piano-visual-interpretation/,
-    88: /piano-visual-teaching/,
-    89: /piano-visual-portfolio/,
-    90: /piano-visual-career/,
   };
+  const dynamicsLessons = new Set([11, 28, 82]);
+  const pedalLessons = new Set([27, 84]);
+  const metronomeLessons = new Set([14, 17, 45, 47, 57, 58, 59, 76]);
+  const recordingLessons = new Set([87]);
 
   for (let lessonNumber = 1; lessonNumber <= 90; lessonNumber++) {
     const html = renderToStaticMarkup(
@@ -466,7 +466,7 @@ test('PianoInteractiveLessonView renders clean acoustic UI across all 90 lessons
     );
 
     assert.match(html, /piano-lesson-keyboard/, `Lesson ${lessonNumber} missing keyboard`);
-    assert.match(html, /piano-required-keys/, `Lesson ${lessonNumber} missing required keys`);
+    assert.match(html, /piano-required-keys/, `Lesson ${lessonNumber} missing active readout`);
     assert.match(html, new RegExp(`Lesson ${lessonNumber} of 90`), `Lesson ${lessonNumber} wrong header`);
 
     if (expectedVisualHelpers[lessonNumber]) {
@@ -476,19 +476,40 @@ test('PianoInteractiveLessonView renders clean acoustic UI across all 90 lessons
         `Lesson ${lessonNumber} missing kept diagram/interactive widget`
       );
     }
-    if (lessonNumber >= 78 && lessonNumber <= 80) {
-      assert.match(html, /piano-record-take-btn/);
-    }
-    if (lessonNumber === 87 || lessonNumber === 89 || lessonNumber === 90) {
-      assert.match(html, /piano-record-take-btn/);
-    }
-    if (lessonNumber === 90) {
-      assert.match(html, /piano-90-progress-summary/);
+
+    if (dynamicsLessons.has(lessonNumber)) {
+      assert.match(html, /Soft \(p\)/);
+      assert.match(html, /Loud \(f\)/);
+    } else {
+      assert.doesNotMatch(html, /Soft \(p\)/, `Lesson ${lessonNumber} should not show Soft/Loud toggle`);
     }
 
-    // No floating side feedback popups or per-note congratulatory popups
+    if (pedalLessons.has(lessonNumber)) {
+      assert.match(html, /Sustain Pedal (Up|On)/);
+    } else {
+      assert.doesNotMatch(html, /Sustain Pedal (Up|On)/, `Lesson ${lessonNumber} should not show Sustain Pedal toggle`);
+    }
+
+    if (metronomeLessons.has(lessonNumber)) {
+      assert.match(html, />Metronome</);
+    } else {
+      assert.doesNotMatch(html, />Metronome</, `Lesson ${lessonNumber} should not show Metronome toggle`);
+    }
+
+    if (recordingLessons.has(lessonNumber)) {
+      assert.match(html, /piano-record-take-btn/);
+    } else {
+      assert.doesNotMatch(html, /piano-record-take-btn/, `Lesson ${lessonNumber} should not show Record Take`);
+    }
+
+    // No capstone/career summary walls, duplicate mentor avatars, or floating feedback popups
+    assert.doesNotMatch(
+      html,
+      /piano-90-progress-summary|piano-vibe-mentor|Journey Progress|90-Lesson Journey|6-Month Focus|12-Month Plan|Part I: 80-Lesson Capstone|Part II: Collaborative Lead|Part III: Personal Acoustic Statement/
+    );
     assert.doesNotMatch(html, /adventure-ai-feedback/);
     assert.doesNotMatch(html, /Great playing!|Correct! Play the next key\./);
+    assert.doesNotMatch(html, /bg-\[#1D124B\]\/80/);
 
     // No unwanted scale formula / finger-pattern reminder overlays or decorative dashes
     assert.doesNotMatch(

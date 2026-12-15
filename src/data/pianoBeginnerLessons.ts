@@ -912,7 +912,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Perform a complete two-hand acoustic piano etude smoothly without stopping.',
     shortInstruction: 'Combine C/G/F left-hand harmony with smooth right-hand phrasing and controlled dynamics.',
     visualFocus: 'recital_exercise',
-    hasDynamicsToggle: true,
     practiceSequence: [
       step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4'], undefined, undefined, undefined, [5, 1], ['LH', 'RH']),
       step('D4', 'RH', 2, 1),
@@ -1347,8 +1346,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Play a complete intermediate exercise combining inversions, arpeggios, 7th chords, pedal, and dynamics.',
     shortInstruction: 'Combine both hands smoothly: LH close inversions & pedal + expressive RH arpeggios & G7→C resolution.',
     visualFocus: 'intermediate_technique',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('C4', 'BOTH', 1, 1, 'C Arpeggio (p)', ['C3', 'E3', 'G3', 'C4'], undefined, 'C3–E3–G3 + C4', 0.35, [5, 3, 1, 1], ['LH', 'LH', 'LH', 'RH']),
       step('E4', 'RH', 2, 1, 'Arpeggio Rise', undefined, undefined, 'E4', 0.52),
@@ -1874,8 +1871,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Perform a structured multi-part piano exercise uniting extensions, shells, improvisation, pedal, and dynamics.',
     shortInstruction: 'Combine Intro (C6 → Cdim7), Development (LH Shells + Blues/Modal phrases & Pedal), and Expressive Cadence (Cmaj9).',
     visualFocus: 'advanced_technique',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('E4', 'BOTH', 2, 1, 'Intro: C6 + LH Shell', ['C3', 'B3', 'E4', 'A4'], undefined, 'Cmaj13 Intro', 0.4, [5, 1, 2, 5], ['LH', 'LH', 'RH', 'RH']),
       step('D#4', 'BOTH', 2, 1, 'Cdim7 Tension', ['C3', 'F#3', 'A3', 'D#4'], undefined, 'Cdim7', 0.58, [5, 2, 1, 2], ['LH', 'LH', 'LH', 'RH']),
@@ -1889,7 +1884,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l40_etude',
-        label: 'Part I: Intro, Harmonic Development & Final Cadence',
+        label: 'Guided Etude',
         hand: 'BOTH',
         steps: [
           step('E4', 'BOTH', 2, 1, undefined, ['C3', 'B3', 'E4', 'A4'], undefined, 'C6 / Cmaj7', 0.4, [5, 1, 2, 5], ['LH', 'LH', 'RH', 'RH']),
@@ -1904,7 +1899,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l40_solo',
-        label: 'Part II: 8-Bar Blues & Modal Solo Improvisation (Piano Only)',
+        label: 'Solo Improvisation',
         hand: 'BOTH',
         freeNotes: ['C3', 'D3', 'G3', 'C4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'A4', 'A#4', 'B4', 'C5'],
         requiredTapCount: 12,
@@ -2346,7 +2341,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l48_two_bar',
-        label: 'Step 1: Two-Bar Motif by Ear (Listen First, Then Play)',
+        label: 'Two-Bar Motif by Ear',
         hand: 'RH',
         steps: [
           step('C4', 'RH', 1),
@@ -2360,7 +2355,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l48_intervals',
-        label: 'Step 2: Interval Recognition (m3 · M3 · P4 · P5 · M6)',
+        label: 'Interval Recognition',
         hand: 'RH',
         steps: [
           step('C4', 'RH', 1),
@@ -2373,7 +2368,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l48_eight_bar',
-        label: 'Step 3: 8-Bar Transcribed Phrase Checkpoints (Both Hands)',
+        label: '8-Bar Phrase Checkpoints',
         hand: 'BOTH',
         steps: [
           step('E4', 'BOTH', 2, 1, undefined, ['C3', 'E4'], undefined, 'Bars 1–2: C4–E4', undefined, [5, 2], ['LH', 'RH']),
@@ -2396,8 +2391,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Arrange a complete 32-bar solo-piano structure combining LH bass, chord voicings, RH melody, fills, pedal, and dynamics.',
     shortInstruction: 'Build Intro → A Section + Fill → B Bridge Voicings → Expressive Ending with clear melody balance and pedal.',
     visualFocus: 'solo_arranging',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('G4', 'BOTH', 3, 1, 'Intro Setup (p)', ['C3', 'B3', 'G4'], undefined, 'Intro Cmaj7', 0.35, [5, 1, 3], ['LH', 'LH', 'RH']),
       step('E4', 'BOTH', 2, 1, 'A Section Melody', ['C3', 'G3', 'E4', 'B4'], undefined, 'Cmaj7 A-Sec', 0.55, [5, 1, 2, 5], ['LH', 'LH', 'RH', 'RH']),
@@ -2443,10 +2436,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Perform a structured three-part acoustic solo set demonstrating substitutions, modal colour, stride, gospel, walking bass, improvisation, and dynamics.',
     shortInstruction: 'Unite Intro, Harmonic/Stride/Gospel Showcase, Reharmonized Improvisation, and Expressive Sustain Pedal Ending.',
     visualFocus: 'advanced_performance',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
-    hasMetronomeToggle: true,
-    defaultBpm: 76,
     practiceSequence: [
       step('E4', 'BOTH', 3, 1, 'Part I: Cmaj9 Intro', ['C3', 'B3', 'E4', 'D5'], undefined, 'Cmaj9 Intro', 0.38),
       step('G#4', 'BOTH', 4, 1, 'Modal ♭VI A♭ Color', ['G#3', 'C4', 'D#4', 'G#4'], undefined, 'A♭ Interchange', 0.54),
@@ -2459,7 +2448,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l50_part1',
-        label: 'Part I: Lyrical Modal Interchange & Quartal Intro (p → mf + Pedal)',
+        label: 'Modal Intro',
         hand: 'BOTH',
         steps: [
           step('E4', 'BOTH', 3, 1, undefined, ['C3', 'B3', 'E4', 'D5'], undefined, 'Cmaj9', 0.36),
@@ -2470,7 +2459,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l50_part2',
-        label: 'Part II: Gospel Walk-Up, Upper Structure, Stride & Tritone Sub',
+        label: 'Harmonic Showcase',
         hand: 'BOTH',
         steps: [
           step('C#3', 'BOTH', 4, 1, undefined, ['C#3', 'E4', 'G4', 'A#4'], undefined, 'C♯dim7 Pass', 0.68),
@@ -2482,7 +2471,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l50_part3_improv',
-        label: 'Part III: Reharmonized Improvisation & Expressive Ending (Piano Only)',
+        label: 'Solo Improvisation',
         hand: 'BOTH',
         freeNotes: [
           'C3', 'C#3', 'D3', 'G3', 'G#3', 'A#3',
@@ -2666,8 +2655,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Support a soloist with rhythmic variety, open space, short staccato accents, and sustained chord colours.',
     shortInstruction: 'Vary short stabbed hits, sustained chords, and breathing room across three comping rhythms.',
     visualFocus: 'piano_comping',
-    hasMetronomeToggle: true,
-    defaultBpm: 84,
     practiceSequence: [
       step('D3', 'BOTH', 5, 1, 'Beat 1 Sustained Dm7', ['D3', 'F4', 'A4', 'C5'], undefined, 'Dm7 (Hold)'),
       step('G3', 'BOTH', 5, 1, 'Syncopated G7 Hit', ['G3', 'F4', 'B4', 'E5'], undefined, 'G13 (Hit)'),
@@ -2720,8 +2707,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Unify left-hand bass, broken chords, inversions, and stride patterns under a clear, balanced right-hand ballad melody.',
     shortInstruction: 'LEFT: Bass + Chord on Beats 1 & 3 · RIGHT: Singing Melody + Phrase Fills with balanced dynamics.',
     visualFocus: 'solo_piano_arranging',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('C3', 'LH', 5, 1, 'Beat 1 Bass + Chord', ['C3', 'G3', 'B3'], undefined, 'Cmaj7 LH', 0.38),
       step('G4', 'BOTH', 3, 1, 'Melody Projection', ['E3', 'B3', 'G4'], undefined, 'Cmaj7/E + G4', 0.52),
@@ -2765,8 +2750,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Shape a slow jazz ballad with rubato breathing room, varied chord voicings per chorus, clean pedal, and an improvised chorus.',
     shortInstruction: 'Let the melody breathe with rubato, clear sustain pedal on every harmony shift, and vary voicings on chorus 2.',
     visualFocus: 'jazz_ballad',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('E4', 'BOTH', 3, 2, 'Rubato Theme (p)', ['C3', 'B3', 'E4', 'G4'], undefined, 'Cmaj7 (p)', 0.34),
       step('G4', 'RH', 4, 1, 'Melodic Fill', undefined, undefined, 'G4–A4', 0.48),
@@ -2988,10 +2971,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Perform a complete acoustic solo presentation integrating Drop-2 voicings, guide tones, odd meters, Latin/funk groove, and original melodic style.',
     shortInstruction: 'Unite all 60 lessons across ballad beauty, rhythmic mastery, and original acoustic improvisation.',
     visualFocus: 'personal_piano_style',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
-    hasMetronomeToggle: true,
-    defaultBpm: 78,
     practiceSequence: [
       step('G3', 'BOTH', 5, 1, 'Drop 2 Theme', ['G3', 'C4', 'E4', 'B4'], undefined, 'Drop 2 Cmaj7', 0.42),
       step('F4', 'BOTH', 2, 1, 'Linear Guide Tone', ['D3', 'F4', 'C5'], undefined, 'Dm7 Guides', 0.56),
@@ -3002,7 +2981,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l60_movement1',
-        label: 'Part I: Lyrical Ballad with Guide Tones & Drop-2 Voicings',
+        label: 'Lyrical Ballad',
         hand: 'BOTH',
         steps: [
           step('A3', 'BOTH', 5, 2, undefined, ['A3', 'D4', 'F4', 'C5'], undefined, 'Dm7 Drop 2', 0.44),
@@ -3012,7 +2991,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l60_movement2',
-        label: 'Part II: Rhythm Changes, 5/4 Odd Meter & Latin/Funk Acoustic Groove',
+        label: 'Groove Study',
         hand: 'BOTH',
         steps: [
           step('A#3', 'BOTH', 5, 1, undefined, ['A#3', 'D4', 'A4'], undefined, 'B♭maj7', 0.68),
@@ -3024,7 +3003,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l60_movement3',
-        label: 'Part III: Original Melodic Statement & Personal Style Improv (Piano Only)',
+        label: 'Original Improvisation',
         hand: 'BOTH',
         freeNotes: [
           'C3', 'D3', 'F3', 'G3', 'A#3',
@@ -3161,7 +3140,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Sustain a steady C3 bass pedal while shifting upper chords (Cmaj7 – Fmaj7 – Dm7 – G7) and improvise over the tension.',
     shortInstruction: 'Hold C3 steady in the left hand while upper harmonies move: Cmaj7 – Fmaj7 – Dm7 – G7.',
     visualFocus: 'pedal_points',
-    hasPedalToggle: true,
     practiceSequence: [
       step('C3', 'BOTH', 5, 1, 'Cmaj7 / C', ['C3', 'E4', 'G4', 'B4'], undefined, 'Cmaj7 / C'),
       step('C3', 'BOTH', 5, 1, 'Fmaj7 / C', ['C3', 'F4', 'A4', 'E5'], undefined, 'Fmaj7 / C'),
@@ -3326,8 +3304,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Shape a compelling improvisational arc: start simply, build rhythmic intensity, reach an expressive peak, and resolve with space.',
     shortInstruction: 'Arc: Sparse Beginning (p) → Build Motif (mp) → Climax Peak (f) → Resolve with Open Space (p).',
     visualFocus: 'solo_architecture',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('E4', 'BOTH', 1, 2, '1. Start Simple (p)', ['C3', 'B3', 'E4'], undefined, 'Sparse (p)', 0.34, [5, 1, 1], ['LH', 'LH', 'RH']),
       step('G4', 'BOTH', 2, 1, '2. Build Motif (mp)', ['D3', 'C4', 'G4'], undefined, 'Build (mp)', 0.54, [5, 1, 2], ['LH', 'LH', 'RH']),
@@ -3427,8 +3403,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Compose and perform an original 32-bar acoustic piano piece structured cleanly in Intro → A → B → Return → Ending form.',
     shortInstruction: 'Form: Intro (Mood) → A Section (Main Theme) → B Section (Contrast) → Return (Restate Theme) → Ending.',
     visualFocus: 'composition_form',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('E4', 'BOTH', 1, 1, 'Intro: Set Mood', ['C3', 'G3', 'E4', 'B4'], undefined, 'Intro Cmaj7', 0.36, [5, 1, 1, 5], ['LH', 'LH', 'RH', 'RH']),
       step('G4', 'BOTH', 3, 1, 'A Section: Theme', ['C3', 'E4', 'G4'], undefined, 'A Theme (C)', 0.56, [5, 1, 3], ['LH', 'RH', 'RH']),
@@ -3475,8 +3449,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Assign clear musical roles on acoustic piano: smooth bass motion, chord voicings, rhythmic hits, solo space, and dynamic build.',
     shortInstruction: 'Balance Ensemble Roles on Piano: Clear RH Lead · Smooth LH Bass · Rhythmic Hits · Breathing Space · Contrast.',
     visualFocus: 'ensemble_arranging',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('C3', 'LH', 5, 1, 'Bass Role: C3 → B3', ['C3', 'G3'], undefined, 'Smooth Bass', 0.45),
       step('E5', 'BOTH', 5, 1, 'Melody + Pad', ['A3', 'G4', 'C5', 'E5'], undefined, 'Am7 Pad', 0.6, [5, 1, 3, 5], ['LH', 'RH', 'RH', 'RH']),
@@ -3519,10 +3491,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Culminate all 70 acoustic piano lessons with reharmonization, polychords, pedal points, two-hand interplay, motif arc, and original artistic identity.',
     shortInstruction: 'Mastery Finale: Perform Ballad, Reharmonized/Polychord Showcase, Two-Hand Motif Improv & Original Composition.',
     visualFocus: 'performance_mastery',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
-    hasMetronomeToggle: true,
-    defaultBpm: 76,
     practiceSequence: [
       step('C3', 'BOTH', 5, 1, 'Pedal Point Intro', ['C3', 'E4', 'G4', 'B4'], undefined, 'Cmaj7 / C', 0.38),
       step('A#3', 'BOTH', 5, 1, 'Backdoor B♭9', ['A#3', 'D4', 'G#4', 'C5'], undefined, 'B♭9 Backdoor', 0.56),
@@ -3534,7 +3502,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l70_showcase_a',
-        label: 'Part I: Ballad Theme, Backdoor B♭7 & C Pedal Tension',
+        label: 'Ballad Theme',
         hand: 'BOTH',
         steps: [
           step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E4', 'G4', 'B4'], undefined, 'Cmaj7 / C', 0.38),
@@ -3545,7 +3513,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l70_showcase_b',
-        label: 'Part II: Polychord D/C, Reharm Chain & Up-Tempo Two-Hand Motif',
+        label: 'Polychord & Motif',
         hand: 'BOTH',
         steps: [
           step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E3', 'G3', 'D4', 'F#4', 'A4'], undefined, 'D/C Polychord', 0.78),
@@ -3557,7 +3525,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l70_original_identity',
-        label: 'Part III: Original Composition & Signature Expression (Piano Only)',
+        label: 'Original Improvisation',
         hand: 'BOTH',
         freeNotes: [
           'C3', 'D3', 'F3', 'G3', 'G#3', 'A#3',
@@ -3585,8 +3553,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Scan key signature, time signature, and rhythmic patterns ahead of your hands without stopping the pulse on slips.',
     shortInstruction: 'G Major (F♯) · 4/4 Time · Read harmonic patterns smoothly and keep eyes ahead without pausing.',
     visualFocus: 'advanced_sight_reading',
-    hasMetronomeToggle: true,
-    defaultBpm: 72,
     practiceSequence: [
       step('G4', 'RH', 1, 1, 'Key: G Major (1♯)'),
       step('B4', 'RH', 2, 1, 'Broken Triad Step'),
@@ -3661,7 +3627,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l72_outer_voices',
-        label: 'Step 1: Isolate Outer Voices (Bass + Soprano Melody)',
+        label: 'Outer Voices',
         hand: 'BOTH',
         steps: [
           step('C3', 'BOTH', 5, 1, undefined, ['C3', 'G4'], undefined, 'C3 + G4', undefined, [5, 3], ['LH', 'RH']),
@@ -3674,7 +3640,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l72_inner_simplify',
-        label: 'Step 2: Simplify Inner Alto/Tenor Harmonies',
+        label: 'Inner Harmonies',
         hand: 'RH',
         steps: [
           step('E4', 'RH', 1, 1, undefined, ['E4', 'G4'], undefined, 'I: E4–G4', undefined, [1, 3]),
@@ -3687,7 +3653,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l72_full_reduction',
-        label: 'Step 3: Playable 2-Hand Piano Reduction (C – G/B – Am – F – G7 – C)',
+        label: 'Piano Reduction',
         hand: 'BOTH',
         steps: [
           step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E4', 'G4'], undefined, 'C', undefined, [5, 1, 3], ['LH', 'RH', 'RH']),
@@ -3720,7 +3686,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l73_key_c',
-        label: 'Original (C Major): I–IV–V–I (C–F–G–C)',
+        label: 'C Major (I–IV–V–I)',
         hand: 'BOTH',
         steps: [
           step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E4', 'G4'], undefined, 'I: C'),
@@ -3733,7 +3699,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l73_key_g',
-        label: 'Key 1 (G Major, +5th): I–IV–V–I (G–C–D–G)',
+        label: 'G Major (+5th)',
         hand: 'BOTH',
         steps: [
           step('G3', 'BOTH', 5, 1, undefined, ['G3', 'B4', 'D5'], undefined, 'I: G'),
@@ -3746,7 +3712,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l73_key_f',
-        label: 'Key 2 (F Major, +4th): I–IV–V–I (F–B♭–C–F)',
+        label: 'F Major (+4th)',
         hand: 'BOTH',
         steps: [
           step('F3', 'BOTH', 5, 1, undefined, ['F3', 'A4', 'C5'], undefined, 'I: F'),
@@ -3759,7 +3725,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l73_key_d',
-        label: 'Key 3 (D Major, +2nd): I–IV–V–I (D–G–A–D)',
+        label: 'D Major (+2nd)',
         hand: 'BOTH',
         steps: [
           step('D3', 'BOTH', 5, 1, undefined, ['D3', 'F#4', 'A4'], undefined, 'I: D'),
@@ -3849,8 +3815,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Support a soloist gracefully by following breath phrasing, balancing soft accompaniment touch, and recovering smoothly.',
     shortInstruction: 'Keep accompaniment gentle (p) under the soloist, breathe between phrases, and adapt flexibly to timing shifts.',
     visualFocus: 'collaborative_accompaniment',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('C3', 'BOTH', 5, 1, 'Soft Entry (p)', ['C3', 'E4', 'B4'], undefined, 'Soft Intro (p)', 0.3),
       step('A3', 'BOTH', 5, 1, 'Supportive Pad', ['A3', 'E4', 'G4'], undefined, 'Am7 Support', 0.36),
@@ -3947,10 +3911,8 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     title: 'Session and Rehearsal Skills',
     xpReward: 2900,
     mainObjective: 'Learn an unfamiliar arrangement rapidly using a lead sheet: chart form, key, tempo, chord symbols, intro, and clean ending.',
-    shortInstruction: 'Rehearsal Chart · Key: C Major · 84 BPM · Read symbols quickly: Intro → A (Cmaj7–Am7) → B (Dm7–G7) → Outro.',
+    shortInstruction: 'Rehearsal Chart · Key: C Major · Read symbols quickly: Intro → A (Cmaj7–Am7) → B (Dm7–G7) → Outro.',
     visualFocus: 'session_rehearsal',
-    hasMetronomeToggle: true,
-    defaultBpm: 84,
     practiceSequence: [
       step('G3', 'BOTH', 5, 1, 'Intro Setup (4 Bars)', ['G3', 'F4', 'B4'], undefined, 'Intro G7sus/G7'),
       step('C3', 'BOTH', 5, 1, 'A: Cmaj7', ['C3', 'E4', 'G4', 'B4'], undefined, 'Cmaj7'),
@@ -3962,7 +3924,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l77_chart_scan',
-        label: 'Stage 1: Quick Lead-Sheet Chart Scan (Intro → A → B → Outro)',
+        label: 'Lead-Sheet Chart Scan',
         hand: 'BOTH',
         steps: [
           step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'Intro'),
@@ -3975,7 +3937,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l77_rehearsal_take',
-        label: 'Stage 2: Same-Day Rehearsal Take (Consistent Groove)',
+        label: 'Rehearsal Take',
         hand: 'BOTH',
         steps: [
           step('C3', 'BOTH', 5, 1, undefined, ['C3', 'B3', 'E4'], undefined, 'Cmaj7'),
@@ -3994,11 +3956,8 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     title: 'Performance Anxiety and Preparation',
     xpReward: 2950,
     mainObjective: 'Build calm stage poise through breathing reset, uninterrupted performance run-throughs, recovery entry points, and recording review.',
-    shortInstruction: 'Breathe slowly, run a full piece cleanly without stopping on slips, and use Take Recording to review your phrasing.',
+    shortInstruction: 'Breathe slowly and run the piece smoothly without stopping on slips.',
     visualFocus: 'performance_preparation',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
-    hasRecordingReview: true,
     practiceSequence: [
       step('E4', 'BOTH', 2, 2, 'Slow Breath & Opening (p)', ['C3', 'B3', 'E4'], undefined, 'Calm Entry (p)', 0.34, [5, 1, 2], ['LH', 'LH', 'RH']),
       step('G4', 'BOTH', 4, 1, 'Flowing Theme', ['A3', 'E4', 'G4'], undefined, 'Am7 Flow', 0.54, [5, 1, 4], ['LH', 'RH', 'RH']),
@@ -4040,9 +3999,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Plan a multi-stage recital preparation timeline, sequence a balanced concert programme, and rehearse a complete run-through.',
     shortInstruction: 'Sequence your 3-piece recital programme (Opening Etude · Lyrical Ballad · Closing Showcase) and practise a full run-through.',
     visualFocus: 'recital_preparation',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
-    hasRecordingReview: true,
     practiceSequence: [
       step('C3', 'BOTH', 5, 1, 'Piece I: Opening Etude', ['C3', 'E4', 'G4', 'B4'], undefined, 'Programme I', 0.45),
       step('A#3', 'BOTH', 5, 1, 'Piece II: Ballad Contrast', ['A#3', 'D4', 'G#4', 'C5'], undefined, 'Programme II', 0.6),
@@ -4093,62 +4049,14 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     title: 'The Working Musician',
     xpReward: 3500,
     mainObjective: 'Complete the 80-lesson acoustic piano journey with a final showcase, progress reflection, healthy habits, and a six-month learning plan.',
-    shortInstruction: 'Final Milestone: Choose your ongoing growth goals, record & review if desired, and deliver your 80-lesson capstone.',
+    shortInstruction: 'Perform your 80-lesson acoustic showcase across chord voicings and clear balance.',
     visualFocus: 'working_musician',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
-    hasMetronomeToggle: true,
-    hasRecordingReview: true,
-    defaultBpm: 78,
     practiceSequence: [
       step('C3', 'BOTH', 5, 1, 'Foundation: Sight & Touch', ['C3', 'B3', 'E4', 'G4'], undefined, 'Cmaj7', 0.4),
       step('C#3', 'BOTH', 4, 1, 'Gospel / Reharm Depth', ['C#3', 'E4', 'G4', 'A#4'], undefined, 'C♯dim7', 0.64),
       step('D3', 'BOTH', 5, 1, 'Quartal Clarity', ['D3', 'E4', 'A4', 'D5'], undefined, 'Dm11', 0.76),
-      step('G3', 'BOTH', 5, 1, 'Drop-2 & Expression (f)', ['G3', 'F4', 'B4', 'E5'], undefined, 'G13', 0.88),
-      step('C3', 'BOTH', 5, 2, '80-Lesson Finale (p)', ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Cmaj9 Capstone', 0.34),
-    ],
-    variants: [
-      {
-        id: 'l80_showcase',
-        label: 'Part I: 80-Lesson Capstone Presentation (Harmony, Groove & Dynamics)',
-        hand: 'BOTH',
-        steps: [
-          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'B3', 'E4', 'G4'], undefined, 'Opening', 0.4),
-          step('C#3', 'BOTH', 4, 1, undefined, ['C#3', 'E4', 'G4', 'A#4'], undefined, 'Chromatic Lift', 0.64),
-          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'E4', 'A4', 'D5'], undefined, 'Quartal', 0.76),
-          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4', 'E5'], undefined, 'Peak G13', 0.88),
-          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Finale Cmaj9', 0.34),
-        ],
-      },
-      {
-        id: 'l80_accompaniment',
-        label: 'Part II: Collaborative Lead & Comping Polish',
-        hand: 'BOTH',
-        steps: [
-          step('A3', 'BOTH', 5, 1, undefined, ['A3', 'G4', 'C5'], undefined, 'Am7', 0.42),
-          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'C4', 'F4'], undefined, 'Dm7', 0.5),
-          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4'], undefined, 'G7 Cue', 0.58),
-          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'E4', 'B4'], undefined, 'Cmaj7', 0.36),
-        ],
-      },
-      {
-        id: 'l80_six_month_improv',
-        label: 'Part III: Personal Acoustic Statement (Piano Only)',
-        hand: 'BOTH',
-        freeNotes: [
-          'C3', 'D3', 'F3', 'G3', 'A3', 'A#3',
-          'C4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'A4', 'A#4', 'B4', 'C5', 'D5', 'E5',
-        ],
-        requiredTapCount: 16,
-        steps: [
-          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4', 'E4', 'B4'], undefined, undefined, undefined, [5, 1, 2, 5], ['LH', 'RH', 'RH', 'RH']),
-          step('E4', 'RH', 2, 1),
-          step('G4', 'RH', 3, 1),
-          step('B4', 'RH', 4, 1),
-          step('D5', 'RH', 5, 1),
-          step('E5', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E5']),
-        ],
-      },
+      step('G3', 'BOTH', 5, 1, 'Drop-2 & Expression', ['G3', 'F4', 'B4', 'E5'], undefined, 'G13', 0.88),
+      step('C3', 'BOTH', 5, 2, '80-Lesson Finale', ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Cmaj9 Capstone', 0.34),
     ],
   },
   {
@@ -4160,8 +4068,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Read all score markings (tempo, dynamics, articulation, slurs, pedal), trace phrase boundaries, and plan interpretive choices.',
     shortInstruction: 'Examine written markings (p, slur, cresc., f, pedal), identify who leads each phrase, and shape your interpretation plan.',
     visualFocus: 'score_interpretation',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('E4', 'BOTH', 2, 1, 'Phrase 1 Start (p, slur)', ['C3', 'G3', 'E4'], undefined, 'Cmaj (p, slur)', 0.34),
       step('G4', 'RH', 3, 1, 'Legato Arch', undefined, undefined, 'G4 (legato)', 0.46),
@@ -4247,9 +4153,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Shape two balanced musical phrases (start, rise to peak, gentle end) using controlled rubato returning cleanly to pulse.',
     shortInstruction: 'Phrase Arc: Start calmly → Build toward melodic peak → Relax at cadence, returning naturally to the underlying beat.',
     visualFocus: 'phrasing_rubato',
-    hasMetronomeToggle: true,
-    hasPedalToggle: true,
-    defaultBpm: 68,
     practiceSequence: [
       step('E4', 'BOTH', 2, 1, 'Phrase 1 Start', ['C3', 'B3', 'E4'], undefined, 'Start (p)', 0.34),
       step('G4', 'RH', 3, 1, 'Phrase 1 Rise', undefined, undefined, 'Rise', 0.56),
@@ -4337,8 +4240,6 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     mainObjective: 'Apply contrasting period conventions across Baroque crisp articulation, Classical clarity, and Romantic singing expression.',
     shortInstruction: 'Match style to period: Baroque (crisp touch, minimal pedal), Classical (clean balance), Romantic (cantabile & rich pedal).',
     visualFocus: 'historical_performance',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('C4', 'BOTH', 1, 1, 'Baroque: Crisp Terraced', ['C3', 'C4'], undefined, 'Baroque Motif', 0.66, [5, 1], ['LH', 'RH']),
       step('D4', 'RH', 2, 1, 'Clear Finger Articulation'),
@@ -4350,7 +4251,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     variants: [
       {
         id: 'l85_baroque',
-        label: 'Period 1 — Baroque Study: Detached Clear Articulation (No Pedal)',
+        label: 'Baroque Study',
         hand: 'BOTH',
         steps: [
           step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4'], undefined, 'Baroque C'),
@@ -4363,7 +4264,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l85_classical',
-        label: 'Period 2 — Classical Study: Balanced Texture & Restrained Touch',
+        label: 'Classical Study',
         hand: 'BOTH',
         steps: [
           step('E4', 'BOTH', 3, 1, undefined, ['C3', 'G3', 'E4'], undefined, 'Classical I'),
@@ -4374,7 +4275,7 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
       },
       {
         id: 'l85_romantic',
-        label: 'Period 3 — Romantic Study: Expressive Singing Line & Rich Harmony',
+        label: 'Romantic Study',
         hand: 'BOTH',
         steps: [
           step('G4', 'BOTH', 3, 2, undefined, ['C3', 'B3', 'G4'], undefined, 'Cantabile (p)', 0.36),
@@ -4454,12 +4355,9 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     title: 'Studio Recording',
     xpReward: 3900,
     mainObjective: 'Record focused short takes against optional metronome pulse, compare takes honestly, and choose a balanced reference performance.',
-    shortInstruction: 'Record short takes cleanly with Record Take, compare multiple takes below for timing & pedal clarity, and select your best take.',
+    shortInstruction: 'Record short takes cleanly with Record Take, compare multiple takes, and choose your best take.',
     visualFocus: 'studio_recording',
-    hasMetronomeToggle: true,
-    hasPedalToggle: true,
     hasRecordingReview: true,
-    defaultBpm: 74,
     practiceSequence: [
       step('C3', 'BOTH', 5, 1, 'Take Section A', ['C3', 'B3', 'E4'], undefined, 'Take Intro'),
       step('A3', 'BOTH', 5, 1, 'Clean Touch Am7', ['A3', 'E4', 'G4'], undefined, 'Am7'),
@@ -4555,11 +4453,8 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     title: 'Building a Professional Portfolio',
     xpReward: 4000,
     mainObjective: 'Assemble a concise learner-authored one-page portfolio with musical biography, specialties, repertoire list, and recording link.',
-    shortInstruction: 'Author your own concise bio, specialty focus, and repertoire notes below (never fabricated) and polish a showcase demo take.',
+    shortInstruction: 'Perform a clean showcase demo and ensemble clip with balanced touch.',
     visualFocus: 'professional_portfolio',
-    hasRecordingReview: true,
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
     practiceSequence: [
       step('C3', 'BOTH', 5, 1, 'Demo Take Opening', ['C3', 'B3', 'E4', 'D5'], undefined, 'Cmaj9 Showcase', 0.42),
       step('D3', 'BOTH', 5, 1, 'Quartal Repertoire Sample', ['D3', 'E4', 'A4', 'D5'], undefined, 'Dm11 Quartal', 0.64),
@@ -4597,62 +4492,14 @@ export const PIANO_BEGINNER_LESSONS: PianoBeginnerLesson[] = [
     title: 'Sustaining a Musical Career',
     xpReward: 4500,
     mainObjective: 'Review your 90-lesson acoustic piano journey, design a realistic 12-month growth & rest plan, and deliver your artistic finale.',
-    shortInstruction: 'Plan sustainable 12-month growth across repertoire, diversified craft, hand/hearing health, deliberate rest, and final performance.',
+    shortInstruction: 'Deliver your final 90-lesson acoustic showcase with balanced voicing and expressive control.',
     visualFocus: 'sustaining_career',
-    hasDynamicsToggle: true,
-    hasPedalToggle: true,
-    hasMetronomeToggle: true,
-    hasRecordingReview: true,
-    defaultBpm: 76,
     practiceSequence: [
-      step('E4', 'BOTH', 3, 1, 'Act I · Voicing & Balance (p)', ['C3', 'G3', 'C4', 'E4'], undefined, 'Voiced Cmaj (p)', 0.38),
-      step('A4', 'BOTH', 4, 1, 'Act II · Rubato Phrase Peak', ['F3', 'C4', 'A4'], undefined, 'Rubato Fmaj7', 0.68),
-      step('C#3', 'BOTH', 4, 1, 'Act III · Gospel & Reharm Lift', ['C#3', 'E4', 'G4', 'A#4'], undefined, 'C♯dim7 Lift', 0.78),
-      step('C3', 'BOTH', 5, 1, 'Polychord D/C Climax (f)', ['C3', 'E3', 'G3', 'D4', 'F#4', 'A4'], undefined, 'D/C Peak (f)', 0.88),
-      step('E4', 'BOTH', 2, 2, 'Artistry Finale Resolve (p)', ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Cmaj9 Finale', 0.32),
-    ],
-    variants: [
-      {
-        id: 'l90_artistry_finale',
-        label: 'Part I: Artistry Showcase (Voicing, Rubato & Refined Pedal)',
-        hand: 'BOTH',
-        steps: [
-          step('E4', 'BOTH', 3, 1, undefined, ['C3', 'G3', 'C4', 'E4'], undefined, 'Voicing (p)', 0.38),
-          step('A4', 'BOTH', 4, 1, undefined, ['F3', 'C4', 'A4'], undefined, 'Phrase Peak', 0.68),
-          step('D3', 'BOTH', 5, 1, undefined, ['D3', 'C4', 'F4'], undefined, 'Sync. Pedal Dm7', 0.6),
-          step('G3', 'BOTH', 5, 1, undefined, ['G3', 'F4', 'B4', 'E5'], undefined, 'G13', 0.76),
-          step('E4', 'BOTH', 2, 2, undefined, ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Calm Resolve (p)', 0.32),
-        ],
-      },
-      {
-        id: 'l90_career_craft',
-        label: 'Part II: Polychord & Reharmonized Concert Closing',
-        hand: 'BOTH',
-        steps: [
-          step('C#3', 'BOTH', 4, 1, undefined, ['C#3', 'E4', 'G4', 'A#4'], undefined, 'C♯dim7', 0.72),
-          step('C3', 'BOTH', 5, 1, undefined, ['C3', 'E3', 'G3', 'D4', 'F#4', 'A4'], undefined, 'D/C Polychord', 0.86),
-          step('A#3', 'BOTH', 5, 1, undefined, ['A#3', 'D4', 'G#4', 'C5'], undefined, 'B♭9 Backdoor', 0.7),
-          step('C3', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Cmaj9 Finale', 0.34),
-        ],
-      },
-      {
-        id: 'l90_free_expression',
-        label: 'Part III: Personal Artistic Encore (Piano Only)',
-        hand: 'BOTH',
-        freeNotes: [
-          'C3', 'D3', 'F3', 'G3', 'A3', 'A#3',
-          'C4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'A4', 'A#4', 'B4', 'C5', 'D5', 'E5',
-        ],
-        requiredTapCount: 16,
-        steps: [
-          step('C4', 'BOTH', 1, 1, undefined, ['C3', 'C4', 'E4', 'B4'], undefined, undefined, undefined, [5, 1, 2, 5], ['LH', 'RH', 'RH', 'RH']),
-          step('E4', 'RH', 2, 1),
-          step('G4', 'RH', 3, 1),
-          step('A4', 'RH', 4, 1),
-          step('D5', 'RH', 5, 1),
-          step('E5', 'BOTH', 5, 2, undefined, ['C3', 'G3', 'E5']),
-        ],
-      },
+      step('E4', 'BOTH', 3, 1, 'Voicing & Balance', ['C3', 'G3', 'C4', 'E4'], undefined, 'Voiced Cmaj', 0.38),
+      step('A4', 'BOTH', 4, 1, 'Phrase Peak', ['F3', 'C4', 'A4'], undefined, 'Rubato Fmaj7', 0.68),
+      step('C#3', 'BOTH', 4, 1, 'Reharm Lift', ['C#3', 'E4', 'G4', 'A#4'], undefined, 'C♯dim7 Lift', 0.78),
+      step('C3', 'BOTH', 5, 1, 'Polychord D/C Climax', ['C3', 'E3', 'G3', 'D4', 'F#4', 'A4'], undefined, 'D/C Peak', 0.88),
+      step('E4', 'BOTH', 2, 2, 'Artistry Finale Resolve', ['C3', 'G3', 'E4', 'B4', 'D5'], undefined, 'Cmaj9 Finale', 0.32),
     ],
   },
 ];

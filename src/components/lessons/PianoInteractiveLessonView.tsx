@@ -483,16 +483,9 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
       micActive={micActive}
     >
       <div data-testid="piano-interactive-lesson" className="w-full min-w-0 max-w-full flex flex-col gap-3.5">
-        {/* Top Vibe Guide, Active Hand, Required Notes + Finger Numbers, Listen & Start Practice */}
+        {/* Top Active Hand, Current Step Notes + Finger Numbers, Listen & Start Practice */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 px-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <img
-              src="/assets/characters/vibe-portrait.png"
-              alt="Vibe Piano Mentor"
-              data-testid="piano-vibe-mentor"
-              className="w-10 h-10 rounded-full object-cover border-2 border-[#F6D781] shadow-[0_0_12px_rgba(246,215,129,0.5)] bg-[#1D124B]"
-            />
-
             <div
               data-testid="piano-hand-indicator"
               className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl border font-black text-xs sm:text-sm tracking-wide shadow-md ${
@@ -516,26 +509,35 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
 
             <div
               data-testid="piano-required-keys"
-              className="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-2xl bg-[#1D124B]/80 border border-[#A48BFF]/40"
+              className="inline-flex flex-wrap items-center gap-1.5"
             >
-              {requiredKeys.map((k) => {
-                const activeMatch = targetKeyLookup.get(`${k.pitch}:${k.hand}`);
-                const isCurrent = Boolean(activeMatch);
-                const shownFinger = activeMatch?.finger ?? k.finger;
+              {(practicalDone ? resolveStepNotes(activeSequence[0]) : targetResolvedNotes).map((entry) => {
+                const preferFlat =
+                  Boolean(targetStep?.displayPitch?.includes('♭')) ||
+                  Boolean(activeVariant?.label.includes('♭')) ||
+                  Boolean(targetStep?.label?.includes('dim'));
+                const displayPitch =
+                  (practicalDone ? activeSequence[0] : targetStep) &&
+                  (practicalDone ? activeSequence[0] : targetStep).chordNotes?.length === undefined &&
+                  (practicalDone ? activeSequence[0] : targetStep).displayPitch
+                    ? (practicalDone ? activeSequence[0] : targetStep).displayPitch!
+                    : preferFlat
+                    ? entry.pitch.replace('A#', 'B♭').replace('D#', 'E♭').replace('G#', 'A♭').replace('#', '♯')
+                    : entry.pitch.replace('#', '♯');
                 const fingerText =
                   currentHand === 'BOTH'
-                    ? `${k.hand === 'LH' ? 'L' : 'R'}${shownFinger}`
-                    : `${shownFinger}`;
+                    ? `${entry.hand === 'LH' ? 'L' : 'R'}${entry.finger}`
+                    : `${entry.finger}`;
                 return (
                   <span
-                    key={`${k.pitch}:${k.hand}`}
-                    className={`px-2 py-0.5 rounded-xl text-xs font-black transition-all ${
-                      isCurrent
-                        ? 'bg-[#0EA5E9] text-white shadow-[0_0_12px_rgba(14,165,233,0.75)]'
-                        : 'bg-[#78C681]/25 text-[#A7F3D0] border border-[#78C681]/50'
+                    key={`${entry.pitch}:${entry.hand}`}
+                    className={`px-2.5 py-0.5 rounded-xl text-xs font-black transition-all ${
+                      practicalDone
+                        ? 'bg-[#78C681]/25 text-[#A7F3D0]'
+                        : 'bg-[#0EA5E9] text-white shadow-[0_0_10px_rgba(14,165,233,0.65)]'
                     }`}
                   >
-                    {k.displayPitch} ({fingerText})
+                    {displayPitch} ({fingerText})
                   </span>
                 );
               })}
@@ -603,9 +605,7 @@ export const PianoInteractiveLessonView: React.FC<PianoInteractiveLessonViewProp
                     : 'bg-white/10 text-purple-100 border-white/25 hover:bg-white/20'
                 }`}
               >
-                {metronomeOn
-                  ? `Metronome On (${lesson.defaultBpm ?? 72} BPM)`
-                  : `Metronome (${lesson.defaultBpm ?? 72} BPM)`}
+                {metronomeOn ? 'Metronome On' : 'Metronome'}
               </button>
             )}
 

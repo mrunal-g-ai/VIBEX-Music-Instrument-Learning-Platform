@@ -98,18 +98,22 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
               'radial-gradient(circle at 18% 15%, rgba(244, 96, 123, 0.24), transparent 45%), radial-gradient(circle at 82% 20%, rgba(90, 154, 214, 0.28), transparent 45%), radial-gradient(circle at 50% 85%, rgba(120, 198, 129, 0.16), transparent 50%), linear-gradient(180deg, rgba(34, 18, 92, 0.84) 0%, rgba(48, 28, 118, 0.80) 50%, rgba(24, 12, 68, 0.92) 100%)',
           }}
         />
-        <span className="absolute top-[14%] left-[8%] text-2xl text-[#F6D781]/45 animate-pulse select-none">
-          ♪
-        </span>
-        <span className="absolute top-[22%] right-[10%] text-xl text-[#38BDF8]/45 animate-bounce select-none">
-          ♫
-        </span>
-        <span className="absolute bottom-[18%] left-[12%] text-lg text-[#F4607B]/40 animate-pulse select-none">
-          ✦
-        </span>
-        <span className="absolute bottom-[20%] right-[14%] text-2xl text-[#A78BFA]/45 animate-pulse select-none">
-          ♪
-        </span>
+        {instrument !== 'keyboard' && (
+          <>
+            <span className="absolute top-[14%] left-[8%] text-2xl text-[#F6D781]/45 animate-pulse select-none">
+              ♪
+            </span>
+            <span className="absolute top-[22%] right-[10%] text-xl text-[#38BDF8]/45 animate-bounce select-none">
+              ♫
+            </span>
+            <span className="absolute bottom-[18%] left-[12%] text-lg text-[#F4607B]/40 animate-pulse select-none">
+              ✦
+            </span>
+            <span className="absolute bottom-[20%] right-[14%] text-2xl text-[#A78BFA]/45 animate-pulse select-none">
+              ♪
+            </span>
+          </>
+        )}
       </div>
 
       {/* 1. Compact Fantasy Top Navigation Bar */}
