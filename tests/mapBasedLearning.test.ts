@@ -63,7 +63,8 @@ describe('VIBEX — Map-Based Learning Restructure & Unified 6-Colour System', (
         kingdom.lessons.length,
         `${inst} map must dynamically resolve every curriculum lesson without cap`
       );
-      assert.ok(nodes.length >= 24, `${inst} map must contain at least 24 lessons (36 in full 3-Act curriculum)`);
+      const minLessons = inst === 'guitar' ? 10 : 24;
+      assert.ok(nodes.length >= minLessons, `${inst} map must contain at least ${minLessons} lessons`);
 
       for (const node of nodes) {
         assert.strictEqual(node.lesson.instrument, inst, 'Nodes must be strictly isolated to active instrument');

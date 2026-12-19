@@ -34,7 +34,7 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
 
   return (
     <section aria-label="Your progress" className="h-full">
-      {/* ─── MOBILE & TABLET (< xl): Bold Dark-Plum Heading + 3 Reusable Pastel Clay Tiles ─── */}
+      {/* ─── MOBILE & TABLET (< xl): Plum Purple Heading + 3 Official Brand Metric Tiles ─── */}
       <div className="xl:hidden">
         <h2 className="text-[16px] sm:text-[18px] font-black text-[#594EAD] tracking-tight mb-2.5 sm:mb-3 px-0.5">
           Your Progress
@@ -61,12 +61,12 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
         </div>
       </div>
 
-      {/* ─── LAPTOP & DESKTOP (xl+): Creamy-White Clay Card with Circular Progress Ring ─── */}
+      {/* ─── LAPTOP & DESKTOP (xl+): Soft White Card with Plum Purple Overall Ring ─── */}
       <div
-        className="hidden xl:flex h-full bg-[#FFFDFE]/96 rounded-[28px] border border-white p-6 flex-col justify-between gap-4"
+        className="hidden xl:flex h-full bg-white/95 rounded-[28px] border border-[#594EAD]/12 p-6 flex-col justify-between gap-4"
         style={{
           boxShadow:
-            '0 14px 32px rgba(89, 78, 173, 0.13), 0 2px 6px rgba(89, 78, 173, 0.06), inset 0 2px 0 rgba(255, 255, 255, 1)',
+            '0 12px 28px rgba(89, 78, 173, 0.10), 0 2px 6px rgba(89, 78, 173, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
         }}
       >
         <h2 className="text-xl font-black tracking-tight text-[#594EAD]">
@@ -74,7 +74,7 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
         </h2>
 
         <div className="flex items-center gap-5">
-          {/* Left: SVG Circular Progress Donut Ring */}
+          {/* Left: SVG Circular Progress Donut Ring — Overall Progress in Plum Purple (#594EAD) */}
           <div className="relative shrink-0 w-[114px] h-[114px] flex items-center justify-center">
             <svg
               width={ringSize}
@@ -85,8 +85,8 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
             >
               <defs>
                 <linearGradient id="vibexProgressRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#F4607B" />
-                  <stop offset="100%" stopColor="#F4607B" />
+                  <stop offset="0%" stopColor="#594EAD" />
+                  <stop offset="100%" stopColor="#5A9AD6" />
                 </linearGradient>
               </defs>
               <circle
@@ -94,7 +94,7 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
                 cy={ringSize / 2}
                 r={radius}
                 fill="none"
-                stroke="#ECE5FA"
+                stroke="rgba(89, 78, 173, 0.14)"
                 strokeWidth={strokeWidth}
               />
               <circle
@@ -114,51 +114,51 @@ export const ProgressSummary: React.FC<ProgressSummaryProps> = ({
               <span className="text-2xl font-black text-[#594EAD] leading-none tabular-nums">
                 {safePercent}%
               </span>
-              <span className="text-[11px] font-bold text-[#625B84] mt-1">
+              <span className="text-[11px] font-bold text-[#6B6396] mt-1">
                 Overall
               </span>
             </div>
           </div>
 
-          {/* Right: 3 Crisp Icon Metric Rows */}
+          {/* Right: 3 Crisp Semantic Metric Rows (Dusty Red Streak, Blue Lagoon Minutes, Spring Green Lessons) */}
           <div className="flex-1 min-w-0 flex flex-col gap-2.5">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-[#FFF0EC] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-xl bg-[#F4607B]/12 flex items-center justify-center shrink-0">
                 <Flame className="w-4 h-4 text-[#F4607B]" strokeWidth={2.5} />
               </span>
               <div className="min-w-0 flex items-baseline gap-1.5">
                 <span className="text-[15px] font-black text-[#594EAD] tabular-nums">
                   {safeStreak}
                 </span>
-                <span className="text-xs font-bold text-[#625B84] truncate">
+                <span className="text-xs font-bold text-[#6B6396] truncate">
                   Day Streak
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-[#EBF5FF] flex items-center justify-center shrink-0">
-                <Clock className="w-4 h-4 text-[#78C681]" strokeWidth={2.5} />
+              <span className="w-8 h-8 rounded-xl bg-[#5A9AD6]/14 flex items-center justify-center shrink-0">
+                <Clock className="w-4 h-4 text-[#5A9AD6]" strokeWidth={2.5} />
               </span>
               <div className="min-w-0 flex items-baseline gap-1.5">
                 <span className="text-[15px] font-black text-[#594EAD] tabular-nums">
                   {safeMinutes}
                 </span>
-                <span className="text-xs font-bold text-[#625B84] truncate">
+                <span className="text-xs font-bold text-[#6B6396] truncate">
                   Minutes
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-[#ECF9EF] flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-4 h-4 text-[#58B064]" strokeWidth={2.5} />
+              <span className="w-8 h-8 rounded-xl bg-[#78C681]/16 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-4 h-4 text-[#78C681]" strokeWidth={2.5} />
               </span>
               <div className="min-w-0 flex items-baseline gap-1.5">
                 <span className="text-[15px] font-black text-[#594EAD] tabular-nums">
                   {safeLessons}
                 </span>
-                <span className="text-xs font-bold text-[#625B84] truncate">
+                <span className="text-xs font-bold text-[#6B6396] truncate">
                   Lessons Done
                 </span>
               </div>

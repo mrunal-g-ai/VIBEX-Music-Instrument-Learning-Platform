@@ -12,6 +12,7 @@ import {
 } from '../../types/songs';
 import { TUM_HI_HO_GUITAR_ARRANGEMENT } from './guitarSongArrangements';
 import { BANSURI_CATALOG_SONGS } from './bansuriSongCatalog';
+import { PIANO_CATALOG_SONGS, TUM_HI_HO_VERSION_1_PARTIAL } from './pianoSongCatalog';
 
 const NOTE_INDEX: Record<string, number> = {
   C: 0,
@@ -337,6 +338,36 @@ export const FALLBACK_SONG_RECORDS: SongRecord[] = [
     authorizedNotationUrl: 'https://flutesangam.com/notations/tum-hi-ho-flute-notes',
     authorizedNotationLabel: 'FluteSangam Sargam Reference',
     notationStatus: 'verified',
+    notationWarning:
+      'Version 1 contains only the supplied partial vocal phrase ("Khud Ko Jo Yun De Diya Hai..."); the full Version 1 & Version 2 notation text/image was not provided.',
+    pianoVersions: [
+      {
+        id: 'v1',
+        label: 'Version 1 (Supplied Partial)',
+        arrangement: TUM_HI_HO_VERSION_1_PARTIAL,
+      },
+      {
+        id: 'v2',
+        label: 'Version 2 (Full E-Minor)',
+        arrangement: {
+          instrument_slug: 'keyboard',
+          instrument: 'piano',
+          difficulty: 'Intermediate',
+          tempo_bpm: 78,
+          time_signature: '4/4',
+          musical_key: 'Em',
+          tuning: ['Grand Piano E Minor'],
+          chords: ['Em', 'Am', 'D', 'C', 'G'],
+          strumming_pattern: 'Broken Arpeggio LH + Lyrical RH',
+          playback_source: 'arrangement_synth',
+          is_playable: true,
+          versionId: 'v2',
+          versionLabel: 'Version 2 (Full E-Minor)',
+          sections: makeSections(TUM_PIANO, TUM_HI_HO_SEC_DEFS),
+          notes: TUM_PIANO,
+        },
+      },
+    ],
     arrangements: {
       guitar: TUM_HI_HO_GUITAR_ARRANGEMENT,
       keyboard: {
@@ -351,6 +382,8 @@ export const FALLBACK_SONG_RECORDS: SongRecord[] = [
         strumming_pattern: 'Broken Arpeggio LH + Lyrical RH',
         playback_source: 'arrangement_synth',
         is_playable: true,
+        versionId: 'v2',
+        versionLabel: 'Version 2 (Full E-Minor)',
         sections: makeSections(TUM_PIANO, TUM_HI_HO_SEC_DEFS),
         notes: TUM_PIANO,
       },
@@ -387,6 +420,7 @@ export const FALLBACK_SONG_RECORDS: SongRecord[] = [
     },
   },
   ...BANSURI_CATALOG_SONGS,
+  ...PIANO_CATALOG_SONGS,
 ];
 
 /**

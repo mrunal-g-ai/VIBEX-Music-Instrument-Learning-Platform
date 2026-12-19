@@ -13,8 +13,10 @@
  */
 
 import React from 'react';
+import { CHERRY_BLOSSOM_LESSON_TOKENS } from '../../theme/cherryBlossomLessonTheme';
 import {
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Mic,
   Sparkles,
@@ -31,6 +33,10 @@ export interface AdventureLessonShellProps {
   xpReward?: number;
   isCompleted?: boolean;
   onBackToMap: () => void;
+  onPrevLesson?: () => void;
+  onNextLesson?: () => void;
+  canPrev?: boolean;
+  canNext?: boolean;
   aiFeedbackMessage?: string | null;
   aiFeedbackTone?: 'success' | 'correction' | 'neutral';
   micActive?: boolean;
@@ -61,6 +67,10 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
   lessonIntro,
   xpReward,
   onBackToMap,
+  onPrevLesson,
+  onNextLesson,
+  canPrev = false,
+  canNext = false,
   aiFeedbackMessage = null,
   aiFeedbackTone = 'neutral',
   micActive = false,
@@ -79,136 +89,239 @@ export const AdventureLessonShell: React.FC<AdventureLessonShellProps> = ({
   const circumference = 2 * Math.PI * 14;
   const dashOffset = circumference * (1 - pct / 100);
 
+  const isViolinMinimal = instrument === 'violin';
+  const isPianoMinimal = instrument === 'keyboard';
+
+  if (isPianoMinimal) {
+    return (
+      <div
+        data-testid="adventure-lesson-shell"
+        className="fixed inset-0 z-[60] overflow-y-auto overflow-x-hidden w-full max-w-full min-h-[100dvh] text-[#690207] px-3 sm:px-6 lg:px-10 py-4 sm:py-6 flex flex-col gap-5"
+        style={{ background: CHERRY_BLOSSOM_LESSON_TOKENS.lessonBg }}
+      >
+        {/* Minimal Piano Top Row: Previous | Title & Short Explanation | Next */}
+        <header className="w-full max-w-[1360px] mx-auto grid grid-cols-[auto_1fr_auto] items-start sm:items-center gap-3 sm:gap-6">
+          <button
+            type="button"
+            data-testid="piano-prev-lesson-btn"
+            onClick={() => (canPrev && onPrevLesson ? onPrevLesson() : onBackToMap())}
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full bg-white/95 hover:bg-white border border-[#C484C3]/55 text-[#690207] text-xs sm:text-sm font-black shadow-[0_6px_18px_rgba(105,2,7,0.08)] cursor-pointer transition-all shrink-0"
+          >
+            <ArrowLeft className="w-4 h-4 text-[#690207]" />
+            <span>Previous</span>
+          </button>
+
+          <div className="text-center min-w-0 px-1">
+            <h1 className="text-xl sm:text-3xl font-black text-[#690207] tracking-tight leading-tight">
+              {lessonTitle}
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm font-semibold text-[#690207]/80 max-w-2xl mx-auto leading-snug">
+              {lessonIntro}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            data-testid="piano-next-lesson-btn"
+            disabled={!canNext || !onNextLesson}
+            onClick={() => onNextLesson?.()}
+            className={`inline-flex items-center gap-1.5 min-h-[40px] px-5 py-2 rounded-full text-xs sm:text-sm font-black transition-all shrink-0 ${
+              !canNext || !onNextLesson
+                ? 'bg-white/60 text-[#690207]/40 border border-[#C484C3]/35 cursor-not-allowed'
+                : 'text-white shadow-[0_8px_22px_rgba(147,51,234,0.38)] hover:brightness-105 cursor-pointer'
+            }`}
+            style={
+              canNext && onNextLesson
+                ? { background: 'linear-gradient(135deg, #A855F7 0%, #7C3AED 100%)' }
+                : undefined
+            }
+          >
+            <span>Next</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </header>
+
+        {/* Main Frosted Piano Learning Area */}
+        <main className="w-full max-w-[1360px] mx-auto flex-1 min-w-0 flex flex-col">
+          <div className="w-full min-w-0 rounded-[28px] bg-white/65 border border-white/85 shadow-[0_18px_48px_rgba(105,2,7,0.08)] backdrop-blur-md px-3.5 sm:px-7 py-6 sm:py-8 flex flex-col items-center justify-center gap-6 sm:gap-8">
+            {children}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (isViolinMinimal) {
+    return (
+      <div
+        data-testid="adventure-lesson-shell"
+        className="fixed inset-0 z-[60] overflow-y-auto overflow-x-hidden w-full max-w-full min-h-[100dvh] text-[#690207] px-3 sm:px-6 lg:px-8 py-3 sm:py-4 flex flex-col gap-3"
+        style={{ background: CHERRY_BLOSSOM_LESSON_TOKENS.lessonBg }}
+      >
+        <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-2.5 pb-2.5 border-b border-[#C484C3]/40">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              data-testid="adventure-back-to-map"
+              onClick={onBackToMap}
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-[#F8F1F8] hover:bg-white border border-[#A382F9]/55 text-[#690207] text-xs font-extrabold shadow-sm cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-[#A382F9]" />
+              <span className="sm:hidden">Back</span>
+              <span className="hidden sm:inline">Back to Map</span>
+            </button>
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#7D3B62]">
+                Lesson {lessonNumber} of {totalLessons}
+              </div>
+              <h1 className="text-sm sm:text-lg font-black text-[#690207] truncate leading-tight">
+                {lessonTitle}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {micActive && (
+              <span
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-white text-[11px] font-black shadow-sm"
+                style={{ background: CHERRY_BLOSSOM_LESSON_TOKENS.primaryGradient }}
+              >
+                <Mic className="w-3 h-3" /> Live
+              </span>
+            )}
+            <div className="relative w-8 h-8 flex items-center justify-center" title={`${pct}%`}>
+              <svg className="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(196,132,195,0.32)" strokeWidth="3.5" />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="14"
+                  fill="none"
+                  stroke="#C068BA"
+                  strokeWidth="3.5"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={dashOffset}
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="absolute text-[9px] font-black text-[#690207]">{pct}%</span>
+            </div>
+          </div>
+        </header>
+
+        <main className="w-full max-w-6xl mx-auto flex-1 min-w-0 flex flex-col">
+          {children}
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div
       data-testid="adventure-lesson-shell"
-      className="fixed inset-0 z-[60] overflow-y-auto overflow-x-hidden w-full max-w-full min-h-[100dvh] bg-[#1E104E] text-white px-3 sm:px-6 py-4 sm:py-5 flex flex-col gap-4"
+      className="fixed inset-0 z-[60] overflow-y-auto overflow-x-hidden w-full max-w-full min-h-[100dvh] text-[#690207] px-2.5 sm:px-5 lg:px-8 py-2.5 sm:py-4 flex flex-col gap-2.5 sm:gap-3.5"
+      style={{ background: CHERRY_BLOSSOM_LESSON_TOKENS.lessonBg }}
     >
-      {/* Magical Fantasy World Atmosphere Backdrop */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <img
-          src={worldBg}
-          alt=""
-          className="w-full h-full object-cover opacity-28 scale-105 blur-[1px]"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 18% 15%, rgba(244, 96, 123, 0.24), transparent 45%), radial-gradient(circle at 82% 20%, rgba(90, 154, 214, 0.28), transparent 45%), radial-gradient(circle at 50% 85%, rgba(120, 198, 129, 0.16), transparent 50%), linear-gradient(180deg, rgba(34, 18, 92, 0.84) 0%, rgba(48, 28, 118, 0.80) 50%, rgba(24, 12, 68, 0.92) 100%)',
-          }}
-        />
-        {instrument !== 'keyboard' && (
-          <>
-            <span className="absolute top-[14%] left-[8%] text-2xl text-[#F6D781]/45 animate-pulse select-none">
-              ♪
-            </span>
-            <span className="absolute top-[22%] right-[10%] text-xl text-[#38BDF8]/45 animate-bounce select-none">
-              ♫
-            </span>
-            <span className="absolute bottom-[18%] left-[12%] text-lg text-[#F4607B]/40 animate-pulse select-none">
-              ✦
-            </span>
-            <span className="absolute bottom-[20%] right-[14%] text-2xl text-[#A78BFA]/45 animate-pulse select-none">
-              ♪
-            </span>
-          </>
-        )}
-      </div>
-
-      {/* 1. Compact Fantasy Top Navigation Bar */}
-      <header className="relative z-10 w-full max-w-6xl mx-auto rounded-2xl bg-[#271563]/85 border border-[#B79DFF]/40 backdrop-blur-md px-3 sm:px-5 py-2 flex items-center justify-between gap-2 shadow-[0_8px_28px_rgba(12,6,42,0.5)]">
+      {/* 1. Cherry Blossom Top Navigation Bar */}
+      <header className="relative z-10 w-full max-w-[1400px] mx-auto rounded-2xl bg-[#F8F1F8]/95 border border-[#C484C3]/45 px-2.5 sm:px-5 py-2 flex items-center justify-between gap-2 shadow-[0_8px_22px_rgba(105,2,7,0.07)]">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             data-testid="adventure-back-to-map"
             onClick={onBackToMap}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-b from-white/20 to-white/10 hover:from-white/30 hover:to-white/15 border border-white/30 text-white text-xs font-extrabold shadow-sm cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-[#A382F9]/55 text-[#690207] text-xs font-extrabold cursor-pointer shrink-0 shadow-sm"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Map</span>
+            <ArrowLeft className="w-3.5 h-3.5 text-[#A382F9]" />
+            <span className="sm:hidden">Back</span>
+            <span className="hidden sm:inline">Back to Map</span>
           </button>
           <img
             src="/assets/brand/vibex-logo.png"
             alt="VIBEX"
             className="w-7 h-7 object-contain hidden sm:block shrink-0"
           />
-          <span className="text-xs sm:text-sm font-black text-purple-50 truncate">
+          <span className="text-xs sm:text-sm lg:text-base font-black text-[#690207] truncate">
             {instLabel} · Lesson {lessonNumber} of {totalLessons}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {micActive && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#78C681] text-white text-[11px] font-black shadow-[0_0_12px_rgba(120,198,129,0.65)]">
+            <span
+              className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-white text-[11px] font-black shadow-sm"
+              style={{ background: CHERRY_BLOSSOM_LESSON_TOKENS.primaryGradient }}
+            >
               <Mic className="w-3 h-3 animate-pulse" /> Live
             </span>
           )}
           {typeof xpReward === 'number' && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F6D781]/20 border border-[#F6D781]/60 text-[#F6D781] text-xs font-black shadow-[0_0_12px_rgba(246,215,129,0.25)]">
-              <Sparkles className="w-3 h-3" />+{xpReward} XP
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#C484C3]/22 border border-[#C068BA]/45 text-[#690207] text-[11px] sm:text-xs font-black">
+              <Sparkles className="w-3 h-3 text-[#C068BA]" />+{xpReward} XP
             </span>
           )}
-          {/* Circular Progress Indicator */}
-          <div className="relative w-9 h-9 flex items-center justify-center" title={`${pct}%`}>
-            <svg className="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
-              <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="3.5" />
+          {/* Circular Progress Indicator (Purple Urn Orchid #C068BA) */}
+          <div className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center" title={`${pct}%`}>
+            <svg className="w-8 h-8 sm:w-9 sm:h-9 -rotate-90" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(196,132,195,0.32)" strokeWidth="3.5" />
               <circle
                 cx="18"
                 cy="18"
                 r="14"
                 fill="none"
-                stroke="#2DD4BF"
+                stroke="#C068BA"
                 strokeWidth="3.5"
                 strokeDasharray={circumference}
                 strokeDashoffset={dashOffset}
                 strokeLinecap="round"
               />
             </svg>
-            <span className="absolute text-[9px] font-black text-white">{pct}%</span>
+            <span className="absolute text-[9px] font-black text-[#690207]">{pct}%</span>
           </div>
           {/* Compact Mentor Avatar in Header */}
           <img
             src={mentorImg}
             alt={mentorName}
             title={`${mentorName} — AI Music Mentor`}
-            className="w-8 h-8 rounded-full object-cover border-2 border-[#F6D781]/70 shadow-[0_0_14px_rgba(164,139,255,0.55)] bg-[#1D124B]"
+            className="hidden sm:block w-8 h-8 rounded-full object-cover border-2 border-[#C068BA] bg-[#F8F1F8]"
           />
         </div>
       </header>
 
-      {/* 2. Colorful Decorative Lesson Title Banner */}
-      <div className="relative z-10 w-full max-w-4xl mx-auto px-2 text-center">
-        <div className="max-w-full inline-flex flex-col items-center px-4 sm:px-8 py-2 sm:py-2.5 rounded-3xl bg-gradient-to-r from-[#F4607B]/28 via-[#594EAD]/55 to-[#5A9AD6]/28 border border-[#C4B5FD]/45 backdrop-blur-md shadow-[0_8px_28px_rgba(17,8,54,0.45)]">
-          <h1 className="text-xl sm:text-3xl font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
+      {/* 2. Jasmine & Lupine Lesson Title Banner */}
+      <div className="relative z-10 w-full max-w-5xl mx-auto px-1 sm:px-2 text-center">
+        <div
+          className="max-w-full inline-flex flex-col items-center px-4 sm:px-7 py-1.5 sm:py-2 rounded-3xl border border-[#C484C3]/45 shadow-[0_8px_20px_rgba(105,2,7,0.07)]"
+          style={{ background: CHERRY_BLOSSOM_LESSON_TOKENS.secondaryGradient }}
+        >
+          <h1 className="text-[clamp(1.1rem,2.4vw,1.85rem)] font-black tracking-tight text-[#690207] leading-tight">
             {lessonTitle}
           </h1>
           {!hideMentorAndReminder && lessonIntro && (
-            <p className="text-xs sm:text-sm font-semibold text-purple-100/95 mt-0.5 max-w-2xl">
+            <p className="text-xs sm:text-sm lg:text-base font-semibold text-[#7D3B62] mt-0.5 max-w-3xl">
               {lessonIntro}
             </p>
           )}
         </div>
         {!hideMentorAndReminder && learningPanel && (
-          <div className="mt-2.5 max-w-2xl mx-auto">{learningPanel}</div>
+          <div className="mt-2 max-w-3xl mx-auto">{learningPanel}</div>
         )}
       </div>
 
-      {/* 3. Main Instrument Centerpiece + Compact Side Floating AI Feedback */}
-      <div className="relative z-10 w-full max-w-6xl mx-auto flex-1 min-w-0 flex flex-col lg:flex-row items-stretch justify-center gap-3 pb-2">
-        <div className="w-full flex-1 min-w-0 max-w-full rounded-3xl bg-gradient-to-b from-[#2B176D]/82 to-[#1D0F4F]/88 border-2 border-[#B79DFF]/45 backdrop-blur-md p-3 sm:p-6 shadow-[0_18px_48px_rgba(10,5,36,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] flex flex-col justify-center overflow-x-hidden">
+      {/* 3. Main Instrument Centerpiece (Jasmine Surface) + Compact Side AI Feedback */}
+      <div className="relative z-10 w-full max-w-[1400px] mx-auto flex-1 min-w-0 flex flex-col lg:flex-row items-stretch justify-center gap-3 pb-2">
+        <div className="w-full flex-1 min-w-0 max-w-full rounded-3xl bg-[#F8F1F8]/95 border border-[#C484C3]/45 p-2.5 sm:p-5 lg:p-6 shadow-[0_12px_28px_rgba(105,2,7,0.08)] flex flex-col justify-start overflow-x-hidden">
           {children}
         </div>
 
         {aiFeedbackMessage && (
           <div
             data-testid="adventure-ai-feedback"
-            className={`lg:w-56 shrink-0 self-center rounded-2xl px-4 py-3 border-2 text-xs font-extrabold flex items-center gap-2 shadow-[0_10px_28px_rgba(0,0,0,0.4)] transition-all ${
+            className={`lg:w-56 shrink-0 self-center rounded-2xl px-4 py-3 border text-xs font-extrabold flex items-center gap-2 shadow-md transition-all ${
               aiFeedbackTone === 'success'
-                ? 'bg-[#78C681] text-white border-[#DCFCE7]'
+                ? 'bg-[#2E8B57] text-white border-[#247246]'
                 : aiFeedbackTone === 'correction'
-                ? 'bg-[#F4607B] text-white border-[#FFE4E6]'
-                : 'bg-[#5A9AD6] text-white border-[#DBEAFE]'
+                ? 'bg-[#AB0F14] text-white border-[#690207]'
+                : 'bg-[#F8F1F8] text-[#690207] border-[#C484C3]'
             }`}
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />

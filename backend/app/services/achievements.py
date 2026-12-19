@@ -67,4 +67,35 @@ def evaluate_user_achievements(db: Session, user: User) -> List[str]:
     if fav_count >= 1 and unlock_achievement_by_slug(db, user, "song-lover"):
         unlocked.append("song-lover")
 
+    violin_l40_completed = (
+        db.query(LessonProgress)
+        .filter(
+            LessonProgress.user_id == user.id,
+            LessonProgress.lesson_slug == "vv_40",
+            LessonProgress.status == "completed",
+        )
+        .first()
+    )
+    if violin_l40_completed:
+        ach = (
+            db.query(Achievement)
+            .filter(Achievement.slug == "violin-performance-master")
+            .first()
+        )
+        if not ach:
+            ach = Achievement(
+                slug="violin-performance-master",
+                title="VIBEX – VIOLIN PERFORMANCE MASTER",
+                description=(
+                    "Completed the 40-lesson Violin Valley curriculum and passed "
+                    "the Lesson 40 Performance and Audition Preparation assessment."
+                ),
+                icon="award",
+                xp_reward=500,
+            )
+            db.add(ach)
+            db.flush()
+        if unlock_achievement_by_slug(db, user, "violin-performance-master"):
+            unlocked.append("violin-performance-master")
+
     return unlocked

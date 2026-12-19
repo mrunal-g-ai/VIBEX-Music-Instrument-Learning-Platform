@@ -274,9 +274,14 @@ export const MinimalViolinPractice: React.FC = () => {
                 onClick={() => handleSelectCategory(tab.id)}
                 className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#F4607B] text-white shadow-[0_6px_18px_rgba(244,96,123,0.45)]'
-                    : 'bg-white/12 text-white/85 border border-white/18 hover:bg-white/20'
+                    ? 'text-white border border-white/65 shadow-[0_6px_18px_rgba(47,111,174,0.42)]'
+                    : 'bg-white/95 text-[#594EAD] border border-white/80 hover:bg-white shadow-sm'
                 }`}
+                style={
+                  isActive
+                    ? { background: 'linear-gradient(135deg, #2E6FAE 0%, #5A9AD6 100%)' }
+                    : undefined
+                }
               >
                 {tab.label}
               </button>
@@ -292,7 +297,7 @@ export const MinimalViolinPractice: React.FC = () => {
             aria-haspopup="listbox"
             aria-expanded={dropdownOpen}
             onClick={() => setDropdownOpen((v) => !v)}
-            className="min-w-[230px] sm:min-w-[260px] px-4 py-2.5 rounded-full bg-white text-[#594EAD] text-xs sm:text-sm font-black shadow-md flex items-center justify-between gap-2 cursor-pointer"
+            className="min-w-[230px] sm:min-w-[260px] px-4 py-2.5 rounded-full bg-white/95 border border-[#594EAD]/16 text-[#594EAD] text-xs sm:text-sm font-black shadow-sm flex items-center justify-between gap-2 cursor-pointer"
           >
             <span className="truncate">{activeExercise.name}</span>
             <ChevronDown
@@ -321,7 +326,7 @@ export const MinimalViolinPractice: React.FC = () => {
                     className={`w-full px-4 py-2 text-left text-xs sm:text-sm font-bold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                       selected
                         ? 'bg-[#F4607B]/12 text-[#F4607B]'
-                        : 'hover:bg-[#594EAD]/10 text-[#594EAD]'
+                        : 'hover:bg-[#594EAD]/8 text-[#594EAD]'
                     }`}
                   >
                     <span className="truncate">{ex.name}</span>

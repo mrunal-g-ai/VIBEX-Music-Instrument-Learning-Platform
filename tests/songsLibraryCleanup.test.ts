@@ -22,10 +22,21 @@ test('SongsLibrary keeps only essential filters, search bar, and active instrume
   assert.doesNotMatch(src, /Advanced/);
 });
 
-test('SongCard uses compact design without Arrangement badges, lock icons, or Incomplete Tab labels', () => {
+test('SongCard uses minimal 5-element design (artwork, title, artist, favorite, play) without genre, duration, or progress bars', () => {
   const src = fs.readFileSync(SONG_CARD_PATH, 'utf8');
+
+  assert.match(src, /SongCoverThumb/);
+  assert.match(src, /song\.title/);
+  assert.match(src, /song\.artist/);
+  assert.match(src, /song-favorite-/);
+  assert.match(src, /song-play-/);
 
   assert.doesNotMatch(src, /Arrangement/);
   assert.doesNotMatch(src, /Incomplete Tab/);
   assert.doesNotMatch(src, /<Lock/);
+  assert.doesNotMatch(src, /formatSongDuration/);
+  assert.doesNotMatch(src, /<Clock/);
+  assert.doesNotMatch(src, /song\.category/);
+  assert.doesNotMatch(src, /song\.mood/);
+  assert.doesNotMatch(src, /Math\.round\(progressPct\)/);
 });

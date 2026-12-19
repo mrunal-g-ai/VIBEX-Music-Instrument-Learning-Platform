@@ -28,27 +28,27 @@ const VARIANT_STYLES: Record<
   }
 > = {
   streak: {
-    cardBg: 'linear-gradient(155deg, #FFF5F0 0%, #FFEAE3 100%)',
-    borderColor: 'rgba(255, 255, 255, 0.96)',
-    iconBg: 'rgba(249, 158, 133, 0.28)',
+    cardBg: 'rgba(255, 255, 255, 0.95)',
+    borderColor: 'rgba(89, 78, 173, 0.12)',
+    iconBg: 'rgba(244, 96, 123, 0.14)',
     iconColor: '#F4607B',
-    glowShadow: '0 10px 24px rgba(244, 96, 123, 0.11), 0 2px 6px rgba(89, 78, 173, 0.06), inset 0 2px 0 rgba(255, 255, 255, 0.98)',
+    glowShadow: '0 8px 20px rgba(89, 78, 173, 0.08)',
     Icon: Flame,
   },
   minutes: {
-    cardBg: 'linear-gradient(155deg, #F0F7FF 0%, #E2F1FF 100%)',
-    borderColor: 'rgba(255, 255, 255, 0.96)',
-    iconBg: 'rgba(90, 154, 214, 0.22)',
-    iconColor: '#78C681',
-    glowShadow: '0 10px 24px rgba(90, 154, 214, 0.12), 0 2px 6px rgba(89, 78, 173, 0.06), inset 0 2px 0 rgba(255, 255, 255, 0.98)',
+    cardBg: 'rgba(255, 255, 255, 0.95)',
+    borderColor: 'rgba(89, 78, 173, 0.12)',
+    iconBg: 'rgba(90, 154, 214, 0.15)',
+    iconColor: '#5A9AD6',
+    glowShadow: '0 8px 20px rgba(89, 78, 173, 0.08)',
     Icon: Clock,
   },
   progress: {
-    cardBg: 'linear-gradient(155deg, #EFFAF1 0%, #E2F6E6 100%)',
-    borderColor: 'rgba(255, 255, 255, 0.96)',
-    iconBg: 'rgba(120, 198, 129, 0.24)',
-    iconColor: '#58B064',
-    glowShadow: '0 10px 24px rgba(120, 198, 129, 0.12), 0 2px 6px rgba(89, 78, 173, 0.06), inset 0 2px 0 rgba(255, 255, 255, 0.98)',
+    cardBg: 'rgba(255, 255, 255, 0.95)',
+    borderColor: 'rgba(89, 78, 173, 0.12)',
+    iconBg: 'rgba(89, 78, 173, 0.12)',
+    iconColor: '#594EAD',
+    glowShadow: '0 8px 20px rgba(89, 78, 173, 0.08)',
     Icon: BarChart3,
   },
 };
@@ -91,7 +91,7 @@ export const ProgressMetricCard: React.FC<ProgressMetricCardProps> = ({
         {value}
       </span>
 
-      <span className="mt-1 text-[11px] sm:text-xs font-bold text-[#5D5482] leading-tight">
+      <span className="mt-1 text-[11px] sm:text-xs font-bold text-[#6B6396] leading-tight">
         {compactLabel ? (
           <>
             <span className="sm:hidden">{compactLabel}</span>

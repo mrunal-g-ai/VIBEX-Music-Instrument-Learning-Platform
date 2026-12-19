@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { VIBEXHeader, HomeNotificationItem } from './VIBEXHeader';
+import { VIBEX_BRAND_TOKENS } from '../../theme/brandPalette';
 
 export interface MentorHeroProps {
   userName: string;
@@ -88,21 +89,20 @@ export const MentorHero: React.FC<MentorHeroProps> = ({
       aria-label="Welcome hero"
       className="relative w-full overflow-hidden"
       style={{
-        background:
-          'linear-gradient(165deg, #594EAD 0%, #7C66C8 46%, #B98EDD 76%, #F2BBD9 100%)',
+        background: VIBEX_BRAND_TOKENS.heroGradient,
       }}
     >
-      {/* Subtle Magical Sky Sparkles & Floating White Musical Notes */}
+      {/* Subtle Magical Sky Sparkles & Floating Musical Notes (Dandelion #F6D781 highlights) */}
       <div
         className="absolute inset-0 pointer-events-none select-none overflow-hidden"
         aria-hidden="true"
       >
-        {/* Soft sunlit pink-lavender atmospheric glow behind mentors */}
+        {/* Soft Plum Purple & Blue Lagoon atmospheric glow behind mentors */}
         <div
           className="absolute right-[10%] xl:right-[24%] bottom-[12%] w-64 h-64 xl:w-96 xl:h-96 rounded-full blur-3xl opacity-45"
           style={{
             background:
-              'radial-gradient(circle, rgba(255,244,250,0.85) 0%, rgba(242,187,217,0.4) 52%, transparent 75%)',
+              'radial-gradient(circle, rgba(246,215,129,0.45) 0%, rgba(90,154,214,0.36) 52%, transparent 75%)',
           }}
         />
 
@@ -219,7 +219,7 @@ export const MentorHero: React.FC<MentorHeroProps> = ({
         </div>
       </div>
 
-      {/* Front Fluffy Cloud Horizon Melting Seamlessly into #F4EAF9 Lower Surface */}
+      {/* Front Fluffy Cloud Horizon Melting Seamlessly into #F5F2FC Lower Surface */}
       <svg
         viewBox="0 0 1440 120"
         fill="none"
@@ -228,16 +228,16 @@ export const MentorHero: React.FC<MentorHeroProps> = ({
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 w-full h-14 sm:h-16 md:h-16 xl:h-[88px] pointer-events-none select-none z-[25]"
       >
-        {/* Soft white-pink upper rim highlight */}
+        {/* Soft white upper rim highlight */}
         <path
           d="M0 78 C78 38, 174 44, 248 72 C328 32, 434 36, 514 70 C596 36, 702 38, 782 72 C868 30, 984 32, 1072 70 C1154 34, 1260 38, 1344 68 C1384 54, 1418 54, 1440 62 L1440 120 L0 120 Z"
-          fill="#FFF8FD"
+          fill="#FFFFFF"
           opacity="0.72"
         />
-        {/* Seamless lower canvas merge (#F4EAF9) */}
+        {/* Seamless lower canvas merge (#F5F2FC) */}
         <path
           d="M0 92 C86 60, 184 66, 272 88 C362 54, 474 58, 564 88 C654 58, 764 60, 854 88 C948 52, 1068 56, 1164 86 C1252 58, 1356 60, 1440 82 L1440 120 L0 120 Z"
-          fill="#F4EAF9"
+          fill="#F5F2FC"
         />
       </svg>
     </section>

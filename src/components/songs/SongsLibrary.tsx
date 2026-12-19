@@ -71,11 +71,16 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
   }, [songs, activeInstrument, collectionTab, searchQuery]);
 
   return (
-    <div className="min-h-full w-full pb-24 md:pb-10 bg-[#8171BD]/25">
-      <div className="min-h-full w-full bg-[#E8E0F5] md:rounded-3xl pb-8">
-        {/* Deep Plum Purple Header Band with Heading, Selected Instrument Badge, and Search */}
-        <div className="rounded-b-[28px] md:rounded-3xl bg-gradient-to-br from-[#4A3F96] via-[#594EAD] to-[#6B5EC2] px-4 sm:px-6 pt-5 pb-5 text-white shadow-[0_14px_36px_rgba(89,78,173,0.28)]">
-        <div className="flex items-center gap-3 flex-wrap">
+    <div className="min-h-full w-full pb-24 md:pb-10 bg-transparent">
+      <div className="min-h-full w-full bg-transparent pb-8">
+        {/* Official VIBEX Plum Purple -> Blue Lagoon Header Band */}
+        <div
+          className="relative overflow-hidden rounded-b-[28px] md:rounded-3xl px-4 sm:px-6 pt-5 pb-5 text-white shadow-[0_12px_30px_rgba(89,78,173,0.18)]"
+          style={{
+            background: 'linear-gradient(145deg, #594EAD 0%, #6B62BF 48%, #5A9AD6 100%)',
+          }}
+        >
+        <div className="relative z-10 flex items-center gap-3 flex-wrap">
           <img
             src="/assets/brand/vibex-logo.png"
             alt="VIBEX"
@@ -87,7 +92,7 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
             </h1>
             <span
               data-testid="songs-active-instrument-badge"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/18 border border-white/25 text-[11px] font-extrabold"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F6D781] text-[#594EAD] text-[11px] font-extrabold shadow-sm"
             >
               <InstrumentBadgeIcon instrument={activeInstrument} className="w-3.5 h-3.5 shrink-0" />
               <span>{instMeta.label}</span>
@@ -96,22 +101,22 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
         </div>
 
         {/* Search Input Bar */}
-        <div className="relative mt-4">
-          <Search className="w-4 h-4 text-[#594EAD]/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative z-10 mt-4">
+          <Search className="w-4 h-4 text-[#6B6396] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={`Search ${instMeta.label.toLowerCase()} songs by title, artist or mood...`}
             data-testid="songs-search-input"
-            className="w-full h-11 pl-10 pr-4 rounded-2xl bg-white/95 text-[#231B4D] placeholder:text-[#594EAD]/55 text-sm font-medium border border-[#594EAD]/15 shadow-md focus:outline-none focus:ring-2 focus:ring-[#F4607B]/50"
+            className="w-full h-11 pl-10 pr-4 rounded-2xl bg-white/96 text-[#594EAD] placeholder:text-[#6B6396]/75 text-sm font-medium border border-white/80 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#F6D781]"
           />
         </div>
       </div>
 
       {/* Main Content Container */}
       <div className="px-4 sm:px-6 mt-5 space-y-4">
-        {/* Clean Filter Row: All Songs & Favorites */}
+        {/* Clean Filter Row: All Songs & Favorites (Plum Purple / Blue Lagoon Active Indicator) */}
         <div className="flex items-center gap-2">
           {(
             [
@@ -127,12 +132,10 @@ export const SongsLibrary: React.FC<SongsLibraryProps> = ({
                 type="button"
                 data-testid={`songs-filter-${tab.id}`}
                 onClick={() => onCollectionTabChange(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all border cursor-pointer ${
                   active
-                    ? tab.id === 'favorites'
-                      ? 'bg-[#F4607B] text-white border-[#F4607B] shadow-sm'
-                      : 'bg-[#8171BD] text-white border-[#594EAD] shadow-sm'
-                    : 'bg-[#F5F0FC] text-[#594EAD] border-[#D6C9EE] hover:bg-white'
+                    ? 'bg-[#594EAD] text-white border-[#594EAD] shadow-[0_6px_14px_rgba(89,78,173,0.26)]'
+                    : 'bg-white/95 text-[#594EAD] border-[#594EAD]/16 hover:bg-white'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

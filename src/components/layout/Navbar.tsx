@@ -69,11 +69,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header
       className="xl:hidden sticky top-0 z-30 w-full backdrop-blur-xl border-b transition-colors duration-300"
       style={{
-        background:
-          'linear-gradient(90deg, rgba(72, 60, 148, 0.92) 0%, rgba(89, 78, 173, 0.90) 52%, rgba(114, 88, 186, 0.90) 100%)',
-        borderColor: 'rgba(255, 255, 255, 0.22)',
-        boxShadow:
-          '0 10px 28px rgba(42, 30, 96, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.14)',
+        background: 'rgba(245, 242, 252, 0.94)',
+        borderColor: 'rgba(89, 78, 173, 0.14)',
+        boxShadow: '0 6px 20px rgba(89, 78, 173, 0.08)',
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -85,18 +83,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="flex items-center transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
             aria-label="VIBEX Home"
           >
-            <BrandLogo layout="horizontal" size="sm" tone="light" />
+            <BrandLogo layout="horizontal" size="sm" tone="dark" />
           </button>
 
           {/* Read-only Active Instrument Indicator (Switching occurs exclusively in Profile) */}
           <div
             data-testid="navbar-active-instrument-badge"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold text-white"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold text-[#594EAD]"
             style={{
-              background: 'rgba(255, 255, 255, 0.16)',
-              borderColor: 'rgba(255, 255, 255, 0.30)',
-              boxShadow:
-                '0 4px 12px rgba(34, 24, 80, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+              background: 'rgba(255, 255, 255, 0.92)',
+              borderColor: 'rgba(89, 78, 173, 0.18)',
             }}
             title="Active learning instrument (change in Profile)"
           >
@@ -139,11 +135,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div
             className="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border"
             style={{
-              background: 'rgba(255, 255, 255, 0.14)',
-              borderColor: 'rgba(255, 255, 255, 0.26)',
+              background: 'rgba(255, 255, 255, 0.92)',
+              borderColor: 'rgba(89, 78, 173, 0.16)',
             }}
           >
-            <div className="w-7 h-7 rounded-full overflow-hidden bg-white/90 border border-white flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-full overflow-hidden bg-white border border-[#594EAD]/20 flex items-center justify-center shrink-0">
               <OfficialMentorSprite
                 mentor={activeMentor}
                 variant="portrait"
@@ -151,26 +147,25 @@ export const Navbar: React.FC<NavbarProps> = ({
               />
             </div>
             <div className="flex flex-col text-left leading-none">
-              <span className="text-[11px] font-extrabold text-white">
+              <span className="text-[11px] font-extrabold text-[#594EAD]">
                 {activeMentor === 'vibe' ? 'Vibe' : 'Echo'}
               </span>
-              <span className="text-[9px] font-semibold text-white/75 mt-0.5">
+              <span className="text-[9px] font-semibold text-[#6B6396] mt-0.5">
                 {theme.name} Mentor
               </span>
             </div>
           </div>
 
           <div
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-extrabold text-white"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-extrabold text-[#594EAD]"
             style={{
-              background:
-                'linear-gradient(135deg, rgba(249, 158, 133, 0.28) 0%, rgba(246, 215, 129, 0.24) 100%)',
-              borderColor: 'rgba(246, 215, 129, 0.5)',
-              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+              background: 'rgba(246, 215, 129, 0.40)',
+              borderColor: 'rgba(246, 215, 129, 0.85)',
+              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.7)',
             }}
             title="Practice Streak"
           >
-            <Flame className="w-3.5 h-3.5 fill-current text-[#F6D781]" />
+            <Flame className="w-3.5 h-3.5 fill-current text-[#F4607B]" />
             <span>{streakCount}d</span>
           </div>
 
@@ -180,12 +175,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="Open Profile"
             title={`${userName} — Profile`}
             className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center font-black text-xs text-white transition-all hover:scale-105 active:scale-95 cursor-pointer ${
-              currentTab === 'profile' ? 'ring-2 ring-white ring-offset-2 ring-offset-[#594EAD]' : ''
+              currentTab === 'profile' ? 'ring-2 ring-[#F4607B] ring-offset-2 ring-offset-[#F5F2FC]' : ''
             }`}
             style={{
               background: 'linear-gradient(135deg, #F4607B 0%, #594EAD 100%)',
-              border: '2px solid rgba(255, 255, 255, 0.78)',
-              boxShadow: '0 4px 14px rgba(34, 24, 80, 0.32)',
+              border: '2px solid rgba(255, 255, 255, 0.92)',
+              boxShadow: '0 4px 12px rgba(89, 78, 173, 0.24)',
             }}
           >
             {savedAvatar && !avatarImgError ? (

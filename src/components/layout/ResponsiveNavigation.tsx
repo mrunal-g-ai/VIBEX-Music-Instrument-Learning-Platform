@@ -67,51 +67,42 @@ const SidebarWavyHills: React.FC = () => (
       className="w-full h-full block"
       preserveAspectRatio="none"
     >
-      {/* Subtle twinkling Dandelion stars */}
-      <circle cx="38" cy="20" r="2.5" fill="#F6D781" opacity="0.88" />
-      <circle cx="188" cy="14" r="3" fill="#F6D781" opacity="0.92" />
-      <circle cx="118" cy="26" r="2" fill="#FFFFFF" opacity="0.68" />
+      {/* Tiny Dandelion & Blue Lagoon decorative highlights */}
+      <circle cx="40" cy="24" r="3" fill="var(--vibex-dandelion, #F6D781)" opacity="0.9" />
+      <circle cx="186" cy="18" r="3.5" fill="var(--vibex-dandelion, #F6D781)" opacity="0.82" />
+      <circle cx="118" cy="30" r="2.2" fill="var(--vibex-blue-lagoon, #5A9AD6)" opacity="0.85" />
+
+      {/* Back hill — Blue Lagoon (#5A9AD6) */}
       <path
-        d="M72 18 L74 24 L80 26 L74 28 L72 34 L70 28 L64 26 L70 24 Z"
-        fill="#F6D781"
-        opacity="0.88"
-      />
-      <path
-        d="M156 22 L157.5 26.5 L162 28 L157.5 29.5 L156 34 L154.5 29.5 L150 28 L154.5 26.5 Z"
-        fill="#FFFFFF"
-        opacity="0.74"
+        d="M0 74 C40 50, 88 58, 130 72 C170 86, 202 58, 232 50 L232 136 L0 136 Z"
+        fill="#5A9AD6"
+        opacity="0.72"
       />
 
-      {/* Back hill — Blue Lagoon */}
+      {/* Mid-back hill — Spring Green (#78C681) */}
       <path
-        d="M0 70 C38 44, 84 54, 126 68 C168 82, 200 54, 232 46 L232 136 L0 136 Z"
+        d="M0 90 C52 72, 100 98, 158 84 C192 76, 214 82, 232 90 L232 136 L0 136 Z"
         fill="#78C681"
+        opacity="0.82"
+      />
+
+      {/* Mid-front hill — Dandelion (#F6D781) */}
+      <path
+        d="M0 106 C48 92, 108 116, 166 100 C196 92, 216 98, 232 104 L232 136 L0 136 Z"
+        fill="#F6D781"
+        opacity="0.90"
+      />
+
+      {/* Foreground wave — Dreamcicle (#F99E85) */}
+      <path
+        d="M0 118 C54 106, 112 126, 174 112 C202 106, 218 110, 232 115 L232 136 L0 136 Z"
+        fill="#F99E85"
         opacity="0.94"
       />
 
-      {/* Mid-back hill — Spring Green */}
+      {/* Front accent hill — Dusty Red (#F4607B) */}
       <path
-        d="M0 86 C44 66, 96 90, 146 74 C184 62, 210 70, 232 80 L232 136 L0 136 Z"
-        fill="#78C681"
-        opacity="0.96"
-      />
-
-      {/* Mid hill — Dandelion */}
-      <path
-        d="M0 100 C52 82, 100 108, 158 92 C192 83, 214 88, 232 96 L232 136 L0 136 Z"
-        fill="#F6D781"
-        opacity="0.96"
-      />
-
-      {/* Foreground wave — Dreamcicle */}
-      <path
-        d="M0 112 C48 98, 108 122, 166 106 C196 98, 216 104, 232 110 L232 136 L0 136 Z"
-        fill="#F4607B"
-      />
-
-      {/* Front accent hill — Dusty Red */}
-      <path
-        d="M0 124 C56 114, 114 132, 178 118 C204 113, 220 116, 232 121 L232 136 L0 136 Z"
+        d="M0 126 C56 116, 114 133, 178 120 C204 115, 220 118, 232 123 L232 136 L0 136 Z"
         fill="#F4607B"
       />
     </svg>
@@ -120,7 +111,7 @@ const SidebarWavyHills: React.FC = () => (
 
 /**
  * Desktop & Laptop Persistent Left Vertical Sidebar (>= xl / >= 1280px).
- * Renders locked VIBEXLogo, exact 5 nav items (Home, Map, Practice, Songs, Profile), and 6-colour wavy hills.
+ * Official Plum Purple (#594EAD) sidebar with Dusty Red (#F4607B) -> Dreamcicle (#F99E85) active item.
  */
 export const DesktopSidebar: React.FC<{
   currentTab: string;
@@ -128,7 +119,10 @@ export const DesktopSidebar: React.FC<{
 }> = ({ currentTab, onSelectTab }) => (
   <aside
     aria-label="Primary sidebar navigation"
-    className="hidden xl:flex w-[232px] shrink-0 bg-gradient-to-b from-[#4B4199] via-[#594EAD] to-[#463B8F] min-h-screen h-screen sticky top-0 flex-col justify-between border-r border-white/15 shadow-[8px_0_32px_rgba(32,22,82,0.28)] z-40 overflow-hidden"
+    className="hidden xl:flex w-[232px] shrink-0 min-h-screen h-screen sticky top-0 flex-col justify-between border-r border-white/15 shadow-[6px_0_26px_rgba(89,78,173,0.22)] z-40 overflow-hidden"
+    style={{
+      background: 'linear-gradient(180deg, #6559BE 0%, #594EAD 52%, #4B4196 100%)',
+    }}
   >
     {/* Top Brand + 5 Nav Items */}
     <div className="flex flex-col px-4 pt-6">
@@ -154,33 +148,34 @@ export const DesktopSidebar: React.FC<{
               type="button"
               onClick={() => onSelectTab(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-[17px] text-[15px] transition-all duration-200 cursor-pointer ${
+              className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-[16px] text-[15px] transition-all duration-200 cursor-pointer ${
                 isActive
-                  ? 'text-white font-extrabold shadow-[0_6px_18px_rgba(244,96,123,0.42)] scale-[1.01]'
-                  : 'text-white/82 font-bold hover:text-white hover:bg-white/10 active:scale-[0.99]'
+                  ? 'text-white font-extrabold shadow-[0_8px_20px_rgba(244,96,123,0.38)]'
+                  : 'text-white/85 font-bold hover:text-white hover:bg-white/12 active:scale-[0.99]'
               }`}
               style={
                 isActive
                   ? {
-                      background: 'linear-gradient(135deg, #F4607B 0%, #F4607B 100%)',
-                      boxShadow:
-                        '0 6px 18px rgba(244, 96, 123, 0.42), inset 0 1.5px 0 rgba(255, 255, 255, 0.45)',
+                      background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
                     }
                   : undefined
               }
             >
               <Icon
                 className="w-5 h-5 shrink-0"
-                strokeWidth={isActive ? 2.6 : 2.1}
+                strokeWidth={isActive ? 2.5 : 2}
               />
               <span className="truncate">{item.label}</span>
+              {isActive && (
+                <span className="ml-auto w-2 h-2 rounded-full bg-[#F6D781] shrink-0" />
+              )}
             </button>
           );
         })}
       </nav>
     </div>
 
-    {/* Bottom Playful Official 6-Colour Wavy Hills */}
+    {/* Bottom Official 6-Colour Wavy Hills */}
     <SidebarWavyHills />
   </aside>
 );
@@ -201,10 +196,9 @@ export const MobileTabletBottomDock: React.FC<{
   >
     <nav
       aria-label="Primary bottom navigation"
-      className="pointer-events-auto max-w-[440px] md:max-w-[560px] mx-auto bg-[#594EAD]/96 backdrop-blur-xl rounded-[26px] shadow-[0_12px_32px_rgba(45,38,84,0.36)] border border-white/18 px-2 sm:px-3 py-1.5 flex items-center justify-between gap-1 sm:gap-2"
+      className="pointer-events-auto max-w-[440px] md:max-w-[560px] mx-auto backdrop-blur-xl rounded-[26px] shadow-[0_10px_28px_rgba(89,78,173,0.34)] border border-white/20 px-2 sm:px-3 py-1.5 flex items-center justify-between gap-1 sm:gap-2"
       style={{
-        boxShadow:
-          '0 12px 32px rgba(45, 38, 84, 0.36), inset 0 1.5px 0 rgba(255, 255, 255, 0.24)',
+        background: 'linear-gradient(135deg, rgba(89, 78, 173, 0.96) 0%, rgba(101, 89, 190, 0.96) 100%)',
       }}
     >
       {NAV_ITEMS.map((item) => {
@@ -221,26 +215,24 @@ export const MobileTabletBottomDock: React.FC<{
             aria-current={isActive ? 'page' : undefined}
             className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 sm:py-2 px-1.5 sm:px-3 rounded-[19px] transition-all duration-200 cursor-pointer ${
               isActive
-                ? '-translate-y-0.5 text-white'
-                : 'text-white/82 hover:text-white hover:bg-white/10 active:scale-95'
+                ? 'text-white shadow-[0_4px_14px_rgba(244,96,123,0.40)]'
+                : 'text-white/80 hover:text-white hover:bg-white/12 active:scale-95'
             }`}
             style={
               isActive
                 ? {
-                    background: 'linear-gradient(135deg, #F4607B 0%, #F4607B 100%)',
-                    boxShadow:
-                      '0 6px 16px rgba(244, 96, 123, 0.44), inset 0 1.5px 0 rgba(255, 255, 255, 0.48)',
+                    background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
                   }
                 : undefined
             }
           >
             <Icon
               className="w-[19px] h-[19px] sm:w-5 sm:h-5 shrink-0"
-              strokeWidth={isActive ? 2.6 : 2.1}
+              strokeWidth={isActive ? 2.5 : 2}
             />
             <span
               className={`text-[10px] sm:text-[11px] leading-tight tracking-tight whitespace-nowrap ${
-                isActive ? 'font-extrabold text-white' : 'font-semibold text-white/82'
+                isActive ? 'font-extrabold text-white' : 'font-semibold text-white/80'
               }`}
             >
               {item.label}

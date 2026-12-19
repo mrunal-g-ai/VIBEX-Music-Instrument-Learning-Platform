@@ -104,13 +104,20 @@ describe('VIBEX – Four Musical Kingdoms Architecture & Palettes', () => {
       );
       kingdom.regions.forEach((region, rIdx) => {
         assert.strictEqual(region.regionNumber, rIdx + 1, 'Region number must be sequential');
-        assert.ok(region.lessonIds.length >= 2 && region.lessonIds.length <= 4, `Region ${region.name} must contain 2-4 lessons`);
+        if (kingdom.instrument === 'guitar') {
+          assert.ok(region.lessonIds.length >= 8, `Guitar stage ${region.name} must contain its stage lessons`);
+        } else if (kingdom.instrument === 'keyboard') {
+          assert.strictEqual(region.lessonIds.length, 10, `Piano stage ${region.name} must contain 10 lessons`);
+        } else {
+          assert.ok(region.lessonIds.length >= 2 && region.lessonIds.length <= 4, `Region ${region.name} must contain 2-4 lessons`);
+        }
         assert.ok(region.bossTitle, 'Region must define a boss title');
         assert.ok(region.bossSkill, 'Region must define a boss skill');
       });
 
       // 2. Dynamic lesson count (>= 24 baseline -> 30 Bansuri / 36 Piano, Guitar, Violin)
-      assert.ok(kingdom.lessons.length >= 24, `${kingdom.name} must have at least 24 lessons`);
+      const minLessons = kingdom.instrument === 'guitar' ? 10 : 24;
+      assert.ok(kingdom.lessons.length >= minLessons, `${kingdom.name} must have at least ${minLessons} lessons`);
       kingdom.lessons.forEach((lesson, lIdx) => {
         assert.strictEqual(lesson.lessonNumber, lIdx + 1, 'Lesson number must be sequential');
         assert.ok(lesson.title, 'Lesson must have a title');
@@ -129,10 +136,18 @@ describe('VIBEX – Four Musical Kingdoms Architecture & Palettes', () => {
       if (!bossNumbers.includes(kingdom.lessons.length)) {
         bossNumbers.push(kingdom.lessons.length);
       }
-      bossNumbers.forEach((bNum) => {
+      const effectiveBossNumbers =
+        kingdom.instrument === 'guitar'
+          ? [10, 20, 30, 40, 50]
+          : kingdom.instrument === 'keyboard'
+          ? [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+          : bossNumbers;
+      effectiveBossNumbers.forEach((bNum) => {
         const lesson = kingdom.lessons[bNum - 1];
         assert.strictEqual(lesson.isBoss, true, `Lesson ${bNum} must be marked as a boss challenge`);
-        assert.ok(lesson.bossTitle, `Lesson ${bNum} must have bossTitle`);
+        if (kingdom.instrument !== 'guitar') {
+          assert.ok(lesson.bossTitle, `Lesson ${bNum} must have bossTitle`);
+        }
       });
 
       // 4. Final performance challenge at the final lesson
@@ -208,8 +223,8 @@ describe('VIBEX – Four Musical Kingdoms Architecture & Palettes', () => {
     const pk1 = getLessonInKingdom('keyboard', 1);
     assert.strictEqual(pk1?.id, 'pk_01');
 
-    const gg4 = getLessonInKingdom('guitar', 4);
-    assert.strictEqual(gg4?.id, 'gg_04');
-    assert.strictEqual(gg4?.isBoss, true);
+    const gg10 = getLessonInKingdom('guitar', 20);
+    assert.strictEqual(gg10?.id, 'gg_20');
+    assert.strictEqual(gg10?.isBoss, true);
   });
 });

@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Play } from 'lucide-react';
+import { CheckCircle2, Play } from 'lucide-react';
 import { InstrumentType } from '../../types/vibex';
 
 export interface ContinueJourneyCardProps {
@@ -83,30 +83,38 @@ export const ContinueJourneyCard: React.FC<ContinueJourneyCardProps> = ({
             onContinue();
           }
         }}
-        className="w-full h-full bg-[#FFFDFE]/96 rounded-[26px] sm:rounded-[28px] border border-white p-4 sm:p-5 md:p-4 lg:p-5 xl:p-6 flex flex-col justify-between gap-3 sm:gap-3.5 xl:gap-4 text-left cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.995]"
+        className="w-full h-full bg-white/95 rounded-[26px] sm:rounded-[28px] border border-[#594EAD]/12 p-4 sm:p-5 md:p-4 lg:p-5 xl:p-6 flex flex-col justify-between gap-3 sm:gap-3.5 xl:gap-4 text-left cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.995]"
         style={{
           boxShadow:
-            '0 14px 32px rgba(89, 78, 173, 0.13), 0 2px 6px rgba(89, 78, 173, 0.06), inset 0 2px 0 rgba(255, 255, 255, 1)',
+            '0 12px 28px rgba(89, 78, 173, 0.10), 0 2px 6px rgba(89, 78, 173, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
         }}
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[17px] sm:text-lg xl:text-xl font-black tracking-tight text-[#594EAD]">
             Continue Your Journey
           </h2>
-          <span className="text-[11px] sm:text-xs font-bold text-[#594EAD] bg-[#F2ECFC] px-2.5 py-1 rounded-full shrink-0 tabular-nums">
-            {completedCount}/{totalCount} lessons
+          <span
+            className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold text-[#594EAD] px-2.5 py-1 rounded-full shrink-0 tabular-nums border"
+            style={{
+              background: 'rgba(246, 215, 129, 0.42)',
+              borderColor: 'rgba(246, 215, 129, 0.85)',
+            }}
+          >
+            {completedCount > 0 && (
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#78C681] shrink-0" strokeWidth={2.6} />
+            )}
+            <span>{completedCount}/{totalCount} lessons</span>
           </span>
         </div>
 
         <div className="flex items-center gap-3 sm:gap-4">
-          {/* Left: Pastel-tinted Instrument Artwork Badge */}
+          {/* Left: Soft Instrument Artwork Badge */}
           <div
             className="w-14 h-14 sm:w-[66px] sm:h-[66px] xl:w-[74px] xl:h-[74px] rounded-[20px] xl:rounded-[22px] shrink-0 flex items-center justify-center border"
             style={{
               background: artwork.badgeBg,
               borderColor: artwork.ringColor,
-              boxShadow:
-                '0 8px 18px rgba(89, 78, 173, 0.10), inset 0 2px 0 rgba(255, 255, 255, 0.94)',
+              boxShadow: '0 6px 14px rgba(89, 78, 173, 0.08)',
             }}
             aria-hidden="true"
           >
@@ -120,28 +128,31 @@ export const ContinueJourneyCard: React.FC<ContinueJourneyCardProps> = ({
             <h3 className="text-[15px] sm:text-base xl:text-lg font-extrabold text-[#594EAD] truncate leading-snug">
               {kingdomName}
             </h3>
-            <p className="text-xs sm:text-[13px] xl:text-sm font-semibold text-[#625B84] truncate mt-0.5">
+            <p className="text-xs sm:text-[13px] xl:text-sm font-semibold text-[#6B6396] truncate mt-0.5">
               {lessonSubtitle}
             </p>
 
-            {/* Honest Progress Bar (#F4607B -> #F4607B Fill on Soft Lavender Track) */}
+            {/* Honest Progress Bar (Blue Lagoon #5A9AD6 -> Spring Green #78C681 on soft Plum track) */}
             <div className="mt-2.5 xl:mt-3 flex items-center gap-2.5">
-              <div className="flex-1 h-2.5 rounded-full bg-[#ECE5FA] overflow-hidden shadow-inner">
+              <div className="flex-1 h-2.5 rounded-full bg-[#594EAD]/10 overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{
                     width: `${clampedPct}%`,
-                    background: 'linear-gradient(90deg, #F4607B 0%, #F4607B 100%)',
+                    background:
+                      clampedPct >= 100
+                        ? '#78C681'
+                        : 'linear-gradient(90deg, #5A9AD6 0%, #78C681 100%)',
                   }}
                 />
               </div>
-              <span className="text-xs font-extrabold text-[#594EAD] tabular-nums shrink-0">
+              <span className="text-xs font-extrabold text-[#5A9AD6] tabular-nums shrink-0">
                 {clampedPct}%
               </span>
             </div>
           </div>
 
-          {/* Right: Glossy Circular Play Button (< xl) & Pill CTA (xl+) */}
+          {/* Right: Dusty Red -> Dreamcicle Primary CTA */}
           <button
             type="button"
             aria-label={`${hasStartedOrCompleted ? 'Continue' : 'Start'} ${kingdomName} Lesson ${lessonNumber}`}
@@ -151,10 +162,9 @@ export const ContinueJourneyCard: React.FC<ContinueJourneyCardProps> = ({
             }}
             className="xl:hidden w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-transform hover:scale-105 active:scale-95"
             style={{
-              background: 'linear-gradient(135deg, #F4607B 0%, #F4607B 100%)',
-              border: '3px solid #FFFFFF',
-              boxShadow:
-                '0 8px 20px rgba(244, 96, 123, 0.42), inset 0 2px 3px rgba(255, 255, 255, 0.55)',
+              background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+              border: '2px solid #FFFFFF',
+              boxShadow: '0 8px 18px rgba(244, 96, 123, 0.36)',
             }}
           >
             <Play
@@ -171,10 +181,9 @@ export const ContinueJourneyCard: React.FC<ContinueJourneyCardProps> = ({
             }}
             className="hidden xl:inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-extrabold text-white shrink-0 cursor-pointer transition-all hover:-translate-y-0.5 active:translate-y-0.5"
             style={{
-              background: 'linear-gradient(135deg, #F4607B 0%, #F4607B 100%)',
-              border: '2px solid rgba(255, 255, 255, 0.78)',
-              boxShadow:
-                '0 8px 20px rgba(244, 96, 123, 0.40), inset 0 2px 3px rgba(255, 255, 255, 0.55)',
+              background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+              border: '1.5px solid rgba(255, 255, 255, 0.65)',
+              boxShadow: '0 8px 20px rgba(244, 96, 123, 0.34)',
             }}
           >
             <span>{hasStartedOrCompleted ? 'Continue' : 'Start'}</span>

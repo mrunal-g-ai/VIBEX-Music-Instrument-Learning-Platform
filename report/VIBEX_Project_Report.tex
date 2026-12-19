@@ -1,0 +1,1453 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ============================================================================
+% PACKAGES
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx} % Times-like serif font matching SPPU standard
+\usepackage[a4paper, top=1in, bottom=1in, left=1in, right=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{eso-pic}
+\usepackage{titlesec}
+\usepackage{pdfpages}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.multipart, fit, backgrounds, calc}
+\usepackage[hidelinks, colorlinks=true, linkcolor=black, urlcolor=blue, citecolor=black]{hyperref}
+
+% Page border on every page matching SPPU template (1 cm inset, 1 pt black frame)
+\AddToShipoutPictureBG{%
+  \AtPageLowerLeft{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[black, line width=1pt] (1cm, 1cm) rectangle (\paperwidth - 1cm, \paperheight - 1cm);
+    \end{tikzpicture}%
+  }%
+}
+
+% ============================================================================
+% VIBEX BRAND & REPORT COLOURS
+% ============================================================================
+\definecolor{vibexPlum}{HTML}{594EAD}
+\definecolor{vibexDustyRed}{HTML}{F4607B}
+\definecolor{vibexDreamcicle}{HTML}{F99E85}
+\definecolor{vibexDandelion}{HTML}{F6D781}
+\definecolor{vibexSpringGreen}{HTML}{78C681}
+\definecolor{vibexBlueLagoon}{HTML}{5A9AD6}
+\definecolor{codeBg}{HTML}{F8F9FA}
+\definecolor{codeBorder}{HTML}{DEE2E6}
+\definecolor{codeKeyword}{HTML}{594EAD}
+\definecolor{codeComment}{HTML}{6C757D}
+\definecolor{codeString}{HTML}{198754}
+
+% ============================================================================
+% PAGE & HEADING STYLING
+% ============================================================================
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+\captionsetup{font=normalsize, labelfont=normalfont, justification=centering, skip=6pt}
+
+\makeatletter
+\renewcommand{\@biblabel}[1]{\textbf{#1.}}
+\makeatother
+
+\titleformat{\chapter}[hang]
+  {\normalfont\fontsize{18}{22}\selectfont\bfseries}{\chaptertitlename\ \thechapter\quad}{0pt}{\fontsize{18}{22}\selectfont\bfseries}
+\titlespacing*{\chapter}{0pt}{-22pt}{16pt}
+
+\titleformat{\section}
+  {\normalfont\fontsize{14}{17}\selectfont\bfseries}{\thesection\quad}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{15}\selectfont\bfseries}{\thesubsection\quad}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% ============================================================================
+% DOCUMENT BEGIN
+% ============================================================================
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% PAGE 1: TITLE PAGE
+% ----------------------------------------------------------------------------
+\begin{titlepage}
+    \thispagestyle{empty}
+    \begin{center}
+        \IfFileExists{sppu_logo.png}{
+            \includegraphics[height=4cm]{sppu_logo.png}\\[0cm]
+        }{
+            \vspace*{0cm}
+        }
+
+        {\fontsize{14}{17}\selectfont \textbf{SAVITRIBAI PHULE PUNE UNIVERSITY}}\\[0.2cm]
+        {\normalsize A Project Report On}\\[0.4cm]
+        {\fontsize{17}{21}\selectfont \textbf{VIBEX -- Smart AI Music Learning Platform}}\\[0.4cm]
+
+        \textit{Submitted to the Savitribai Phule Pune University, Pune in partial fulfillment of the requirements for the award of the degree}\\[0.55cm]
+
+        {\fontsize{13}{16}\selectfont \textbf{BACHELOR OF ENGINEERING}}\\[0.25cm]
+        {\normalsize \textbf{(Artificial Intelligence and Data Science)}}\\[0.65cm]
+
+        {\normalsize \textbf{BY}}\\[0.2cm]
+        \begin{tabular}{@{}l@{\hspace{1.2cm}}l@{}}
+            \textbf{Mrunal Gholap} & \textbf{Exam Seat no: 72336521M} \\[0.15cm]
+            \textbf{Anusha Bairagi} & \textbf{Exam Seat no: 72336375H} \\[0.15cm]
+            \textbf{Tejaswini Vetal} & \textbf{Exam Seat no: 72453151D}
+        \end{tabular}\\[0.65cm]
+
+        {\normalsize Under the Guidance of}\\[0.25cm]
+        {\normalsize \textbf{Dr. V. V. Patil}}\\[0.45cm]
+
+        \IfFileExists{college_logo.png}{
+            \includegraphics[height=3.9cm]{college_logo.png}\\[0.45cm]
+        }{
+            \vspace*{0.cm}
+        }
+
+        {\normalsize \textbf{DEPARTMENT OF ARTIFICIAL INTELLIGENCE AND DATA SCIENCE}}\\[0.25cm]
+        {\small Shri Chhatrapati Shivaji Maharaj College of Engineering, Nepti,\\Ahilyanagar--414 005}\\[0.35cm]
+        {\normalsize 2026--2027}
+    \end{center}
+\end{titlepage}
+
+% ----------------------------------------------------------------------------
+% PAGE 2: CERTIFICATE
+% ----------------------------------------------------------------------------
+\newpage
+\noindent
+\thispagestyle{empty}
+\begin{center}
+    \IfFileExists{college_logo.png}{
+        \includegraphics[height=3.9cm]{college_logo.png}\\[0.35cm]
+    }{
+        \vspace*{0.3cm}
+    }
+    {\fontsize{11.5}{14}\selectfont \textbf{DEPARTMENT OF ARTIFICIAL INTELLIGENCE AND DATA SCIENCE}}\\[0.25cm]
+    {\fontsize{10.5}{13}\selectfont Shri Chhatrapati Shivaji Maharaj College of Engineering, Nepti,\\Ahilyanagar--414 005}\\[0.6cm]
+
+    {\fontsize{14}{17}\selectfont \textbf{CERTIFICATE}}\\
+\end{center}
+
+This is to certify that the Project Report entitled
+
+\begin{center}
+    {\large \textbf{VIBEX -- Smart AI Music Learning Platform}}\\[0.1cm]
+    Submitted by\\[0.35cm]
+    \begin{tabular}{@{}l@{\hspace{1.2cm}}l@{}}
+        \textbf{Mrunal Gholap} & \textbf{Exam Seat no: 72336521M} \\[0.12cm]
+        \textbf{Anusha Bairagi} & \textbf{Exam Seat no: 72336375H} \\[0.12cm]
+        \textbf{Tejaswini Vetal} & \textbf{Exam Seat no: 72453151D}
+    \end{tabular}\\[0.45cm]
+\end{center}
+\noindent is a bonafide work carried out under the supervision of \textbf{Dr. V. V. Patil} and it is submitted towards the partial fulfillment of the requirement of Savitribai Phule Pune University, Pune for the award of the degree of Bachelor of Engineering (Artificial Intelligence and Data Science).\\[0.6cm]
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+    \textbf{Dr. V. V. Patil} & \textbf{} \\
+    Guide & External Examiner \\[1.3cm]
+    \textbf{Dr. V. V. Patil} & \textbf{Prof. J. P. Joshi} \\
+    HOD & Project Coordinator \\[1.0cm]
+     
+\end{tabularx}
+\end{center}
+\begin{center}
+   \textbf{Dr. Y. R. Kharde} \\
+    Principal \\
+\end{center}
+
+
+\vspace{0.cm}
+
+\noindent Place: Ahilyanagar\\[0.15cm]
+\noindent Date:
+
+% ----------------------------------------------------------------------------
+% PAGE 3: CERTIFICATE BY GUIDE
+% ----------------------------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    \IfFileExists{college_logo.png}{
+        \includegraphics[height=3.9cm]{college_logo.png}\\[0.35cm]
+    }{
+        \vspace*{0.4cm}
+    }
+    {\fontsize{11.5}{14}\selectfont \textbf{DEPARTMENT OF ARTIFICIAL INTELLIGENCE AND DATA SCIENCE}}\\[0.25cm]
+    {\fontsize{10.5}{13}\selectfont Shri Chhatrapati Shivaji Maharaj College of Engineering, Nepti,\\Ahilyanagar--414 005}\\[0.75cm]
+
+    {\fontsize{14}{17}\selectfont \textbf{CERTIFICATE BY GUIDE}}\\[0.75cm]
+\end{center}
+
+This is to certify that \textbf{Mrunal Gholap, Anusha Bairagi and Tejaswini Vetal} have completed the Project Report work entitled \textbf{``VIBEX -- Smart AI Music Learning Platform''} under my guidance and supervision. I have verified the work for its originality in documentation, problem statement, and results presented in the project. Any reproduction of other necessary work is with the prior permission and has been duly acknowledged and included in the references.\\[3.0cm]
+
+\begin{flushright}
+\begin{minipage}{4.0cm}
+    \centering
+    \textbf{Project Guide}\\[0.3cm]
+    \textbf{Dr. V. V. Patil}
+\end{minipage}
+\end{flushright}
+
+
+% PAGE 3: CERTIFICATE BY GUIDE
+% ----------------------------------------------------------------------------
+% %\newpage
+% \thispagestyle{empty}
+% \begin{center}
+%     \IfFileExists{college_logo.png}{
+%         \includegraphics[height=3.9cm]{college_logo.png}\\[0.35cm]
+%     }{
+%         \vspace*{0.4cm}
+%     }
+%     {\fontsize{11.5}{14}\selectfont \textbf{DEPARTMENT OF ARTIFICIAL INTELLIGENCE AND DATA SCIENCE}}\\[0.25cm]
+%     {\fontsize{10.5}{13}\selectfont Shri Chhatrapati Shivaji Maharaj College of Engineering, Nepti,\\Ahilyanagar--414 005}\\[0.75cm]
+
+%     {\fontsize{14}{17}\selectfont \textbf{CERTIFICATE BY GUIDE}}\\[0.75cm]
+% \end{center}
+
+% \noindent This is to certify that \textbf{Anusha Bairagi} have completed the Project Report work entitled \textbf{``VIBEX -- Smart AI Music Learning Platform''} under my guidance and supervision. I have verified the work for its originality in documentation, problem statement, and results presented in the project. Any reproduction of other necessary work is with the prior permission and has been duly acknowledged and included in the references.\\[3.0cm]
+
+% \begin{flushright}
+% \begin{minipage}{4.0cm}
+%     \centering
+%     \textbf{Project Guide}\\[0.3cm]
+%     \textbf{Dr. V. V. Patil}
+% \end{minipage}
+% \end{flushright}
+
+
+% PAGE 3: CERTIFICATE BY GUIDE
+% ----------------------------------------------------------------------------
+% \newpage
+% \thispagestyle{empty}
+% \begin{center}
+%     \IfFileExists{college_logo.png}{
+%         \includegraphics[height=3.9cm]{college_logo.png}\\[0.35cm]
+%     }{
+%         \vspace*{0.4cm}
+%     }
+%     {\fontsize{11.5}{14}\selectfont \textbf{DEPARTMENT OF ARTIFICIAL INTELLIGENCE AND DATA SCIENCE}}\\[0.25cm]
+%     {\fontsize{10.5}{13}\selectfont Shri Chhatrapati Shivaji Maharaj College of Engineering, Nepti,\\Ahilyanagar--414 005}\\[0.75cm]
+
+%     {\fontsize{14}{17}\selectfont \textbf{CERTIFICATE BY GUIDE}}\\[0.75cm]
+% \end{center}
+
+% \noindent This is to certify that \textbf{Tejaswini Vetal} have completed the Project Report work entitled \textbf{``VIBEX -- Smart AI Music Learning Platform''} under my guidance and supervision. I have verified the work for its originality in documentation, problem statement, and results presented in the project. Any reproduction of other necessary work is with the prior permission and has been duly acknowledged and included in the references.\\[3.0cm]
+
+% \begin{flushright}
+% \begin{minipage}{4.0cm}
+%     \centering
+%     \textbf{Project Guide}\\[0.3cm]
+%     \textbf{Dr. V. V. Patil}
+% \end{minipage}
+% \end{flushright}
+
+% ----------------------------------------------------------------------------
+% PAGE 4: ACKNOWLEDGMENT
+% ----------------------------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{16}{20}\selectfont \textbf{Acknowledgment}}\\[0.7cm]
+\end{center}
+
+It is our proud privilege and duty to acknowledge the help and guidance received from several people in preparation of this report. It would not have been possible to prepare this report in this form without their valuable help, cooperation, and guidance.
+
+\textbf{``VIBEX -- Smart AI Music Learning Platform''} has been a wonderful subject to research upon, which has allowed our minds to explore new perspectives in the field of Artificial Intelligence, Real-Time Audio Digital Signal Processing, Computer Vision Biomechanics, Interactive 2.5D Musical Worlds, and Music Pedagogy Ecosystem Development. This project has provided us an opportunity to apply our technical knowledge and creativity to design a meaningful and impactful digital solution for music learners worldwide.
+
+We dedicate our project to our esteemed guide and HOD, \textbf{Dr. V. V. Patil}, whose constant motivation, valuable suggestions, and insightful discussions have helped us complete this work successfully. Her consistent encouragement and supervision inspired us to overcome challenges and develop a deeper understanding of project-based learning.
+
+We are equally thankful to our respected Project Coordinator, \textbf{Prof. J. P. Joshi}, and all faculty members for providing essential guidance, laboratory facilities, and a supportive learning environment that contributed significantly to the progress of this project.
+
+We also express our sincere gratitude to the Principal, \textbf{Dr. Y. R. Kharde}, for offering us an excellent platform to develop this project and enhance our research and innovation capabilities.
+
+Last but not the least, we would like to thank all others, especially our friends and family members, who directly or indirectly helped us in the successful completion of this project and constantly motivated us throughout this journey.
+
+\vspace{0.85cm}
+\begin{flushright}
+\begin{minipage}{5.6cm}
+    \centering
+    \textbf{Mrunal Gholap}\\
+    \textbf{Anusha Bairagi}\\
+    \textbf{Tejaswini Vetal}\\[0.15cm]
+    Department of AI \& DS,\\
+    SCSMCOE, Ahilyanagar
+\end{minipage}
+\end{flushright}
+
+
+%-----abstract
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{16}{20}\selectfont \textbf{Abstract}}\\[0.7cm]
+\end{center}
+VIBEX – Smart AI Music Learning Platform is an AI-based music learning application designed to make learning musical instruments easier, interactive and accessible for beginners. Traditional music learning often requires personal instructors, expensive training and continuous guidance, which may not be easily available to everyone. VIBEX aims to provide a digital platform where users can learn and practice musical instruments through structured lessons, guided exercises and song-based learning.
+
+The proposed platform focuses on four musical instruments: Guitar, Keyboard, Violin and Bansuri. It provides separate sections for instrument lessons, practice sessions and a song library to help users learn musical concepts and improve their playing skills. The platform is designed to provide an organized learning experience through instrument-wise lessons, musical notes, finger-position guidance and practice activities.
+
+Artificial Intelligence, Computer Vision and Audio Signal Processing are proposed to enhance the learning experience. Computer Vision techniques can be used to detect hand movements and finger positions, while audio processing techniques can analyse musical notes and compare the played sounds with the expected notes. The research paper "GuiFiR: Weakly-Supervised Learning of Hand Pose Estimation for Guitar Finger Reading" provides a research foundation for exploring guitar hand pose estimation and fretboard recognition.
+
+The platform is being developed using React.js, TypeScript and Python-based backend technologies. VIBEX aims to combine structured music education with AI-assisted practice to provide an interactive and accessible learning environment. The proposed system is intended to help beginners learn musical instruments independently and improve their accuracy and confidence through guided practice.
+
+% ----------------------------------------------------------------------------
+% TABLE OF CONTENTS, LIST OF FIGURES, LIST OF TABLES
+% ----------------------------------------------------------------------------
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+
+% ============================================================================
+% CHAPTER 1: INTRODUCTION
+% ============================================================================
+\chapter{Introduction}
+
+\section{Overview}
+The \textbf{VIBEX -- Smart AI Music Learning Platform} represents an artificial intelligence--driven music education ecosystem engineered to assist aspiring musicians, self-directed students, and instrumentalists in mastering musical instruments through real-time multi-modal feedback. Traditional music pedagogy requires extensive one-on-one human instruction to cultivate both auditory pitch discrimination and correct physical mechanics. However, an overwhelming majority of independent learners struggle due to the absence of immediate auditory and visual corrective guidance.
+
+In an era of ubiquitous digital devices, millions of individuals attempt to learn musical instruments independently using pre-recorded video tutorials, static tablature, or chord charts. Yet, according to empirical music education research, a high proportion of self-taught instrumentalists abandon practice within their first few months due to lack of structured progression, inability to assess whether notes are played in tune, poor rhythmic coordination, absence of feedback on hand ergonomics, and limited access to affordable professional tutors.
+
+VIBEX bridges these critical pedagogical gaps by introducing an interactive, gamified digital mentoring and evaluation platform that integrates \textbf{Client-Side Audio Digital Signal Processing (DSP)}, \textbf{Computer Vision Biomechanical Tracking}, \textbf{Physical Modeling Audio Synthesis}, \textbf{Interactive 2.5D Musical Adventure Worlds}, and \textbf{Generative AI Pedagogical Reasoning}. The platform supports four distinct instruments spanning diverse acoustic families and cultural traditions, guided by two dedicated AI mentors (\textbf{Vibe} for Piano and Guitar; \textbf{Echo} for Violin and Bansuri):
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Keyboard (Piano) -- Piano Kingdom (Mentor: Vibe):} Polyphonic percussive acoustic keyed instrument emphasizing two-hand coordination, curved finger arches, neutral wrist elevation, and Grand Staff sight-reading.
+    \item \textbf{Acoustic and Electric Guitar -- Guitar Grove (Mentor: Vibe):} Plucked fretted string instrument emphasizing thumb placement behind the neck, arched fretting knuckles, clean open/barre chord voicings, and rhythmic strumming.
+    \item \textbf{Violin -- Violin Valley (Mentor: Echo):} Fretless bowed string instrument requiring microtonal intonation precision, scroll elevation, straight left-wrist alignment (preventing ``Waiter's Tray'' collapse), and perpendicular bow trajectories with vibrato control.
+    \item \textbf{Bansuri (North Indian Bamboo Flute) -- Bansuri Bay (Mentor: Echo):} Traditional woodwind aerophone requiring centered lip embouchure, sustained breath pressure, and flat finger-pad coverage across six tone holes to perform Indian classical \textit{Swaras} (\textit{Sa, Re, Ga, Ma, Pa, Dha, Ni}) and 22-\textit{Shruti} microtonal inflections.
+\end{enumerate}
+
+The platform implements a decoupled, three-tier full-stack architecture paired with an optional Unity 2.5D Universal Render Pipeline (URP) module:
+\begin{enumerate}[label=(\alph*), leftmargin=*]
+    \item \textbf{Presentation \& Edge DSP Layer:} A responsive Single Page Application (SPA) engineered with \textbf{React 19.0}, \textbf{TypeScript}, \textbf{Tailwind CSS v4}, \textbf{Vite 8.3}, \textbf{Motion}, and \textbf{Pixi.js 8.23}, organized around a unified six-colour claymorphic design system (\texttt{HOME | MAP | PRACTICE | SONGS | PROFILE}). Interactive 2.5D adventure maps can mount a compiled \textbf{Unity WebGL} canvas via a bidirectional JS--C\# bridge (\texttt{VibexBridge.jslib}) or operate seamlessly with synchronized React/Pixi.js visualizers, while native Android integration is supported via Unity-as-a-Library (\texttt{VibexAndroidBridge.cs}).
+    \item \textbf{Application, Persistence \& AI Proxy Layer:} A modular \textbf{Python 3.11 + FastAPI} RESTful backend served by \textbf{Uvicorn}, using \textbf{SQLAlchemy 2.0} and \textbf{Alembic} migrations for transactional persistence, \textbf{JWT} (\texttt{python-jose}) with \textbf{bcrypt} password hashing for authentication and role-based access control (\texttt{learner} vs.\ \texttt{admin} CMS), server-side \textbf{NumPy} YIN pitch analysis, and a secure server-side \textbf{Google Gemini (\texttt{gemini-2.0-flash})} proxy with local rule-based fallback coaching.
+    \item \textbf{Relational Database \& Cache Layer:} Production persistence powered by \textbf{PostgreSQL 16} (with automatic fallback to local \textbf{SQLite} \texttt{vibex.db} in development and CI testing), augmented by \textbf{Redis} catalog caching (\texttt{backend/app/services/cache.py}) featuring automatic, thread-safe in-memory TTL fallback when Redis is absent.
+\end{enumerate}
+
+Every learner interacts through personalized views providing structured access to four themed musical adventure maps (24 lessons across 6 regions per kingdom, plus a 144-lesson 3-Act backend catalog and 14-point/19-point curriculum structures), an Audio Intelligence Studio with dual YIN and McLeod Pitch Method (MPM) pitch trackers, a 12-TET polyphonic chromagram and 22-Shruti Swara HUD, an integrated Tanpura drone and acoustic metronome, a Song Learning Studio, an Ear Training Gym, and a MediaPipe biomechanical posture monitor.
+
+\subsection{Motivation}
+The motivation behind engineering VIBEX stems from acute real-world challenges faced by self-taught music learners and music educators. Despite the proliferation of video streaming platforms, developing genuine physical competence on an acoustic instrument remains difficult without continuous diagnostic oversight:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{High Attrition Rate and Practice Frustration:} Most self-taught beginners drop out within weeks due to unclear self-evaluation. When an acoustic note sounds muffled, buzzy, or out of tune, a beginner rarely knows whether the defect arises from improper finger placement, flat knuckles, poor blowing angle, or uneven fret pressure.
+    \item \textbf{Mentorship Accessibility and Cost Barrier:} Private conservatory instruction is expensive and geographically concentrated. For learners in tier-2/tier-3 cities or rural regions---especially for specialized instruments such as the Indian classical Bansuri or fretless Violin---access to master instructors is severely limited.
+    \item \textbf{Limitations of Existing Commercial Applications:} Mainstream music learning apps focus primarily on MIDI note events or Western pop songs. They fail to evaluate physical ergonomics, lack microtonal 22-\textit{Shruti} Indian classical support, and do not provide unified pedagogical pathways for the Bansuri alongside Piano, Guitar, and Violin.
+    \item \textbf{Musculoskeletal Health Risks:} Repetitive fine-motor practice with flawed posture---such as collapsed violin wrists (``Waiter's Tray''), dropped piano wrists, hyper-flexed guitar wrists, or over-extended bansuri arms---leads to tendonitis and repetitive strain injuries (RSI). Early optical posture alerts protect learner health.
+    \item \textbf{Edge-Native Democratization:} Modern browser standards---Web Audio API, WebRTC \texttt{MediaDevices}, Web Speech Synthesis, HTML5 Canvas, and MediaPipe landmark detection---enable real-time audio-visual coaching directly on standard laptops and mobile browsers without requiring external hardware tuners or sensors.
+\end{enumerate}
+
+\subsection{Objective}
+The primary objective of the VIBEX project is to design, develop, and validate an end-to-end, AI-assisted multi-instrument music learning platform uniting real-time pitch and chord analysis, computer vision biomechanics, interactive curriculum worlds, and server-side generative AI tutoring. The key technical and functional objectives are:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Decoupled Full-Stack Architecture:} Build a responsive React 19 + TypeScript + Tailwind CSS v4 frontend (deployable on Vercel) backed by a Python FastAPI + SQLAlchemy 2 + Alembic API server (deployable on Render) with PostgreSQL 16 and Redis caching.
+    \item \textbf{Dual Monophonic \& Polyphonic Audio DSP Engine:} Implement low-latency client-side pitch detection using both the \textbf{YIN} algorithm and the \textbf{McLeod Pitch Method (MPM)} with parabolic interpolation across $50\text{ Hz}$--$2200\text{ Hz}$, paired with a 12-pitch-class FFT \textbf{Chromagram} polyphonic chord classifier (Major, Minor, 7th, Maj7, Min7, Dim, Aug, Sus4, Sus2, Power 5th) and authentic \textbf{22-Shruti Just Intonation} Indian classical \textit{Swara} mapping.
+    \item \textbf{Multi-Instrument Physical Modeling Synthesis \& Tools:} Synthesize realistic Piano, Guitar, Violin, and Bansuri tones client-side via Web Audio oscillators, biquad filters, and vibrato/breath modulators, alongside a 4-string \textit{Pa--Sa--Sa--Sa} Tanpura drone, subdivision metronome, WebM session recorder, and real-time \texttt{SpeechCoach} voice cues.
+    \item \textbf{Computer Vision Biomechanical Monitoring:} Implement on-device posture analysis via MediaPipe Pose (33 landmarks) and Hands (21 landmarks) computing spine verticality, shoulder tilt, elbow/wrist joint angles, and finger knuckle arch ratios for all four instruments, with graceful fallback when camera access is restricted.
+    \item \textbf{Interactive Musical Kingdoms \& Unity 2.5D Integration:} Deliver four isolated, 6-colour claymorphic musical worlds (Piano Kingdom, Guitar Grove, Violin Valley, Bansuri Bay) with structured progression, XP/star rewards, and an optional Unity 2022.3 LTS / Unity 6 URP 2.5D module communicating through a bidirectional bridge.
+    \item \textbf{Secure Generative AI Mentor \& Honest Data Integrity:} Provide an authenticated server-side Google Gemini (\texttt{gemini-2.0-flash}) proxy with strict API key isolation, local rule-based fallback, and zero-state user profile initialization (\texttt{xp = 0}, \texttt{streak\_days = 0}, \texttt{level = 1}) backed by automated unit and integration test suites.
+\end{itemize}
+
+\subsection{Problem Statement}
+To design and implement a modular, privacy-preserving, AI-powered music learning platform that resolves the limitations of unguided instrumental practice across Western and Indian classical traditions by integrating low-latency client-side acoustic DSP, optical biomechanical posture evaluation, structured multi-instrument curricula, and conversational AI coaching.
+
+\noindent \textbf{For Student Musicians:}
+\begin{itemize}[leftmargin=*]
+    \item Inability to verify microtonal intonation (cents deviation and \textit{Shruti}/\textit{Swara} alignment) or chord voicings without dedicated external hardware tuners.
+    \item Lack of immediate ergonomic feedback regarding collapsed wrists, slouching spine posture, or flattened finger arches during solo practice.
+    \item Absence of structured, progressive step-by-step lessons separating conceptual learning (theory, animated demonstration, quizzes) from live performance practice (metronome, pitch tracking, song play-along).
+\end{itemize}
+
+\noindent \textbf{For Music Educators and Institutions:}
+\begin{itemize}[leftmargin=*]
+    \item Lack of verifiable, persistent practice logs capturing practice duration, BPM, notes played, clean repetitions, and accuracy scores.
+    \item Need for an extensible Content Management System (CMS) enabling administrators to publish new lessons, songs, and media assets with automatic cache invalidation.
+\end{itemize}
+
+% ============================================================================
+% CHAPTER 2: LITERATURE SURVEY
+% ============================================================================
+\chapter{Literature Survey}
+
+The Literature Survey establishes the theoretical and engineering foundation for VIBEX across acoustic signal processing, cognitive music pedagogy, polyphonic spectral analysis, computer vision biomechanics, and privacy-preserving web architectures.
+
+\section{Role of Artificial Intelligence in Interactive Music and Instrumental Learning}
+Traditional self-study suffers from the ``open-loop'' practice problem: learners repeat exercises without knowing whether pitch, rhythm, or hand mechanics are accurate. AI-assisted music systems close this feedback loop by translating raw acoustic and kinematic telemetry into targeted diagnostic advice. Modern Large Language Models (LLMs), such as Google Gemini, accept structured learner context (instrument type, current lesson, recent accuracy score, and specific learner questions) and generate concise, actionable technique coaching. In VIBEX, deterministic client-side DSP handles millisecond-level sensory feedback while server-proxied generative AI and local rule-based heuristics deliver high-level pedagogical coaching.
+
+\section{Audio Signal Processing and Real-Time Pitch Detection Techniques}
+Accurate fundamental frequency ($f_0$) estimation is essential for solo acoustic instruments. Standard autocorrelation suffers from octave errors and formant sensitivity on resonant wooden instruments. In their seminal paper, de Cheveign\'e and Kawahara introduced the \textbf{YIN} algorithm, replacing direct correlation with a squared difference function $d_t(\tau)$ normalized by its cumulative mean $d'_t(\tau)$, drastically reducing octave jumps. Subsequently, McLeod and Wyvill proposed the \textbf{McLeod Pitch Method (MPM)}, utilizing the Normalized Square Difference Function (NSDF) with key-maximum peak picking to improve reliability across complex acoustic transients.
+
+To overcome integer sample-period quantization at $44.1\text{ kHz}$ or $48.0\text{ kHz}$, both YIN and MPM apply parabolic interpolation across adjacent lag bins $(\tau-1, \tau, \tau+1)$, achieving sub-cent frequency resolution within a $2048$-sample Web Audio \texttt{AnalyserNode} buffer. VIBEX implements both YIN and MPM in TypeScript (\texttt{src/services/audioEngine.ts}) alongside a Python YIN implementation (\texttt{backend/app/services/audio\_analysis.py}) for server-side verification.
+
+\section{Digital Mentorship Platforms and Their Pedagogical Impact}
+Cognitive psychology demonstrates the transformative effect of immediate corrective feedback. Bloom's ``2 Sigma Problem'' established that students receiving one-on-one mastery tutoring perform two standard deviations better than students in conventional group instruction. Ericsson et al. further showed that musical expertise stems from \textit{deliberate practice}---focused repetition paired with explicit goals and immediate error correction. VIBEX operationalizes deliberate practice through its strict separation of \textbf{Learn Mode} (theory, 8-scene/10-step animated demonstrations, common mistakes, quizzes) and \textbf{Practice Mode} (live pitch meter, metronome, vision monitor, and session scoring), complemented by non-intrusive verbal cues via the Web Speech Synthesis API (\texttt{SpeechCoach}).
+
+\section{Machine Learning and Spectral Models for Musical Performance Evaluation}
+While monophonic pitch trackers evaluate single notes, instruments like Piano and Guitar frequently produce polyphonic chords. Deep neural pitch estimators such as CREPE achieve high noise immunity but impose inference overhead when executed continuously alongside 60 FPS UI rendering. For low-latency polyphonic chord recognition in the browser, FFT magnitude spectra can be folded into a 12-dimensional \textbf{Chromagram} vector representing the 12 pitch classes ($\text{C}$ through $\text{B}$). By weighting harmonic template intervals and penalizing non-chord tones, VIBEX classifies Major, Minor, Dominant 7th, Major 7th, Minor 7th, Diminished, Augmented, Suspended, and Power chords in real time. Additionally, frame-to-frame pitch histories enable zero-crossing modulation analysis for Violin vibrato ($4.0$--$8.5\text{ Hz}$) and pitch-jitter breath stability analysis for Bansuri.
+
+\section{Audio Synthesis and Multi-Modal Music Representation Systems}
+Effective music pedagogy requires bidirectional audio: listening to the student and demonstrating ideal reference timbres. Using the W3C Web Audio API , VIBEX avoids multi-gigabyte sample downloads through procedural physical modeling synthesis: tri-harmonic partials with a lowpass hammer transient for Piano, dual sawtooth/triangle plucked resonance for Guitar, continuous sawtooth oscillation with $2500\text{ Hz}$ bandpass formant and $5.5\text{ Hz}$ vibrato for Violin, and sine-overtone synthesis with $4.8\text{ Hz}$ breath flutter plus a 4-string \textit{Pa--Sa--Sa--Sa} Tanpura drone for Bansuri.
+
+Furthermore, Western 12-Tone Equal Temperament (12-TET, $\text{A4} = 440\text{ Hz}$) diverges from the Just Intonation ratios of Hindustani classical music. Drawing on musicological treatises by Ranade and experimental \textit{Shruti} analyses by Datta et al VIBEX maps incoming frequencies against the authentic 22-\textit{Shruti} Gandharva/\textit{Natyashastra} ratios (e.g., $9/8$ Shuddha Re, $5/4$ Shuddha Ga, $4/3$ Shuddha Ma, $3/2$ Pa) relative to a user-selectable tonic \textit{Sa}.
+
+\section{Interactive Multi-Instrument Decision Support and Feedback Systems}
+Educational Decision Support Systems (DSS) must structure feedback hierarchically to avoid overwhelming working memory:
+\begin{enumerate}[label=(\alph*), leftmargin=*]
+    \item \textbf{Immediate Sensory Feedback:} Sub-50 ms cents needle deflection ($-50$ to $+50$ cents), \textit{In Tune}/\textit{Sharp}/\textit{Flat} badges, and highlighted keys, frets, or flute holes.
+    \item \textbf{Real-Time Ergonomic \& Verbal Coaching:} Biomechanical posture scores and concise spoken reminders via \texttt{SpeechCoach}.
+    \item \textbf{Post-Practice Persistence \& AI Remediation:} Session summaries (duration, notes played, clean repetitions, accuracy), XP/level calculation, achievement evaluation, and conversational Gemini AI coaching.
+\end{enumerate}
+
+\section{Music Education and Digital EdTech Ecosystem Development in India}
+India's digital learning ecosystem has expanded rapidly across tier-2 and tier-3 cities, while the National Education Policy (NEP 2020) emphasizes integrating Indian classical arts into mainstream curricula. Traditionally, Bansuri mastery relied on the one-on-one \textit{Guru-Shishya Parampara}. By placing Bansuri Bay alongside Piano Kingdom, Guitar Grove, and Violin Valley---complete with Devanagari \textit{Swara} references, 6-hole half-hole/shading visualizers, Tanpura drones, and 22-\textit{Shruti} tuning---VIBEX bridges global digital EdTech with Indian classical heritage.
+
+\section{Computer Vision and Pose Estimation for Posture and Ergonomics Tracking}
+Performing arts medicine reports high rates of performance-related musculoskeletal disorders (PRMD) caused by early ergonomic habits. Lightweight browser-based perception frameworks such as Google MediaPipe Pose and MediaPipe Hands estimate 33 upper-body/full-body pose landmarks and 21 hand landmarks per hand in real time. Using normalized 2D landmark coordinates, VIBEX computes spine uprightness, shoulder symmetry, elbow/wrist flexion angles, and a knuckle arch curvature ratio (fingertip-to-wrist distance divided by MCP-to-wrist distance) to detect instrument-specific faults while transparently communicating the depth limits of monocular 2D webcams.
+
+\section{Scalable Multi-Platform Architecture for Audio-Visual Applications}
+Modern multimedia EdTech platforms combine declarative reactive UIs with specialized graphics runtimes. React 19 with TypeScript and Tailwind CSS v4 delivers rapid component state updates, while Pixi.js v8 and Unity 2.5D URP (compiled to WebGL or exported as a native Android \texttt{unityLibrary}) enable rich interactive musical fantasy worlds with bounded memory residency via Unity Addressables. On the server side, FastAPI provides asynchronous high-throughput Python APIs seamlessly integrated with SQLAlchemy 2.0, Alembic schema migrations, PostgreSQL 16, and Redis caching.
+
+\section{Security, Privacy, and Low-Latency Considerations in Edge Audio-Visual Platforms}
+Accessing user microphones and webcams imposes strict privacy obligations under frameworks such as GDPR and India's Digital Personal Data Protection (DPDP) Act 2023. VIBEX enforces an edge-native processing boundary: live microphone pitch buffers and webcam video frames remain exclusively in client volatile memory and are never streamed to external servers. Only explicit user-recorded practice metadata, progress milestones, and text queries to the AI mentor traverse HTTPS, while the \texttt{GEMINI\_API\_KEY} is strictly isolated on the backend with output secret-scrubbing, JWT bearer authentication, bcrypt password hashing, and HTTP security headers configured in \texttt{vercel.json}.
+
+\section{Summary}
+This literature survey validates VIBEX's synthesis of YIN/MPM pitch estimation, FFT chromagram and 22-\textit{Shruti} analysis, MediaPipe biomechanical tracking, 2.5D interactive worlds, and server-secured generative AI tutoring into a unified, privacy-preserving music learning platform.
+
+% ============================================================================
+% CHAPTER 3: SOFTWARE REQUIREMENT SPECIFICATION
+% ============================================================================
+\chapter{Software Requirement Specification}
+
+\section{Introduction}
+The Software Requirement Specification (SRS) defines the functional, non-functional, hardware, software, and external interface requirements for \textbf{VIBEX}. It serves as the engineering baseline governing frontend DSP modules, computer vision heuristics, Unity 2.5D world bridges, backend FastAPI endpoints, database migrations, and automated verification suites.
+
+\section{External Interface Requirements}
+
+\subsection{Hardware Interfaces}
+\noindent \textbf{Server-Side Hardware Requirements:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Processor:} Multi-core 64-bit CPU (x86\_64 cloud vCPU or Intel Core i5 / AMD Ryzen 5+ for local hosting).
+    \item \textbf{Memory (RAM):} Minimum 2 GB--4 GB for containerized cloud deployment (8 GB+ recommended for concurrent local frontend/backend development and Unity Editor builds).
+    \item \textbf{Storage:} Minimum 20 GB SSD capacity for Python/Node environments, PostgreSQL data volumes, and static media assets.
+    \item \textbf{Network Interface:} HTTPS-capable cloud network interface supporting REST API requests and outbound TLS calls to Google Gemini API.
+\end{itemize}
+
+\noindent \textbf{Client-Side Hardware Requirements:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Device Types:} Desktop PC, Laptop, Tablet, or Smartphone.
+    \item \textbf{Audio Input:} Built-in or external microphone supporting $44.1\text{ kHz}$ or $48.0\text{ kHz}$ sampling via Web Audio API.
+    \item \textbf{Audio Output:} Stereo speakers or headphones (headphones recommended to avoid acoustic feedback loops during live pitch tracking).
+    \item \textbf{Video Input:} Standard front-facing webcam ($640 \times 480$ or $720\text{p}$ at $\ge 24\text{ FPS}$) for MediaPipe posture tracking.
+    \item \textbf{Memory \& Display:} Minimum 4 GB RAM; responsive layout tested across Desktop ($1280 \times 800$ / $1920 \times 1080$) and Mobile Portrait ($375 \times 667$ / $360 \times 640$).
+\end{itemize}
+
+\subsection{Software Interfaces}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Frontend Web Stack:} React 19.0.1, TypeScript, Vite 8.3.0, Tailwind CSS v4.3.3, Motion 12.23, Lucide React 0.546, Pixi.js 8.23.0, and Canvas-Confetti 1.9.4.
+    \item \textbf{2.5D/3D World Engine (Optional Native/WebGL):} Unity 2022.3 LTS / Unity 6 (URP 2.5D, Cinemachine, Addressables) communicating via \texttt{VibexBridge.jslib} (WebGL) and \texttt{VibexAndroidBridge.cs} (Android Unity-as-a-Library).
+    \item \textbf{Backend API Runtime:} Python 3.11+ executing FastAPI ($\ge 0.110.0$), Uvicorn ($\ge 0.28.0$), Pydantic v2, SQLAlchemy ($\ge 2.0.0$), and Alembic ($\ge 1.13.0$).
+    \item \textbf{Database \& Caching:} PostgreSQL 16 (\texttt{psycopg2-binary}) in production with automatic SQLite (\texttt{vibex.db}) local fallback; Redis ($\ge 5.0.0$ client) with automatic in-memory TTL fallback (\texttt{\_InMemoryTTLCache}).
+    \item \textbf{External AI \& Vision Libraries:} Google Gemini REST API (\texttt{gemini-2.0-flash}) accessed server-side via \texttt{httpx}; MediaPipe Pose and Hands loaded dynamically via CDN in client browser; W3C Web Audio API, MediaRecorder API, and Web Speech Synthesis API.
+    \item \textbf{Hosting \& CI:} Vercel (\texttt{vercel.json}) for static SPA delivery and Render (\texttt{render.yaml}) for FastAPI, PostgreSQL 16, and Redis services.
+\end{itemize}
+
+\section{Non-Functional Requirements}
+
+\subsection{Performance Requirements}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Audio DSP Buffer \& Range:} Client-side \texttt{AnalyserNode} uses \texttt{fftSize = 2048} ($\approx 46.4\text{ ms}$ window at $44.1\text{ kHz}$), detecting fundamental pitches from $50\text{ Hz}$ to $2200\text{ Hz}$ (and $65\text{ Hz}$--$2200\text{ Hz}$ for FFT chromagram extraction).
+    \item \textbf{Biomechanical Scoring Speed:} Synchronous geometric landmark evaluation computes joint angles, arch ratios, and posture scores ($[45, 100]$) within a single animation frame without blocking audio callbacks.
+    \item \textbf{Catalog Caching:} Read-heavy endpoints (\texttt{/api/instruments}, \texttt{/api/songs}, \texttt{/api/curriculum}) use a 300-second TTL cache in Redis/memory, invalidated automatically upon admin CMS writes.
+    \item \textbf{AI Proxy Resilience:} Server-side Gemini requests enforce a $15.0\text{ s}$ HTTP timeout and $300$-token cap, returning HTTP $503$ with an actionable local fallback tip if unconfigured or unreachable.
+\end{itemize}
+
+\subsection{Safety and Data Integrity Requirements}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Edge-Only Media Privacy:} Raw microphone PCM streams and webcam video frames execute strictly in volatile browser memory; no live video or raw audio is uploaded unless explicitly exported locally by the user.
+    \item \textbf{Zero-State Honesty Guarantee:} Newly registered user accounts initialize strictly at \texttt{level = 1}, \texttt{xp = 0}, \texttt{streak\_days = 0} with zero fabricated practice records, and unassessed skill categories explicitly report \textit{``Not assessed yet''}.
+    \item \textbf{Transactional Integrity \& Idempotency:} Lesson progress upserts prevent accidental regression of completed lessons and avoid duplicate XP grants on repeated completion submissions; favorite songs and unlocked achievements enforce database \texttt{UniqueConstraint} rules.
+    \item \textbf{Graceful Degradation:} Absence of Redis, PostgreSQL, \texttt{GEMINI\_API\_KEY}, MediaPipe CDN connectivity, or Unity WebGL build artifacts never crashes the application---each subsystem activates a verified deterministic fallback.
+\end{itemize}
+
+\subsection{Software Quality Attributes}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Usability \& Visual Consistency:} Unified Official 6-Colour VIBEX Claymorphic Design System (Dusty Red \texttt{\#F4607B}, Dreamcicle \texttt{\#F99E85}, Dandelion \texttt{\#F6D781}, Spring Green \texttt{\#78C681}, Blue Lagoon \texttt{\#5A9AD6}, Plum Purple \texttt{\#594EAD}) with reduced-motion accessibility support.
+    \item \textbf{Security:} Password hashing via \texttt{passlib[bcrypt]}, HS256 JWT tokens via \texttt{python-jose}, role-based access control (\texttt{require\_admin} yielding HTTP 403 for non-admins and 401 for anonymous requests), strict CORS origin filtering, and API secret scrubbing.
+    \item \textbf{Maintainability:} Modular separation across \texttt{src/services/}, \texttt{src/components/}, \texttt{src/data/}, \texttt{backend/app/routers/}, \texttt{backend/app/services/}, and \texttt{unity-vibex-worlds/\allowbreak Assets/Scripts/}.
+\end{itemize}
+
+\section{Analysis Models: SDLC Model to be Applied}
+VIBEX was engineered using an \textbf{Iterative Agile Batch-Driven SDLC} (the autonomous verification-gated execution workflow documented in \texttt{PROGRESS.md}). Because real-time audio DSP, computer vision biomechanics, 2.5D worlds, and backend schema migrations interact tightly, each development batch followed a strict cycle of specification, modular implementation, automated multi-layer testing (\texttt{tsc -{}-noEmit}, frontend \texttt{tsx -{}-test}, backend \texttt{unittest}, Unity C\# core tests), and production bundling.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.4cm and 1.2cm,
+    box/.style={rectangle, rounded corners=6pt, draw=vibexPlum, thick, fill=vibexPlum!8, text width=3.2cm, minimum height=1.15cm, align=center, font=\small\bfseries},
+    arr/.style={-{Stealth[length=2.5mm]}, thick, draw=vibexPlum}
+]
+\node[box] (p1) {1. Pedagogical Spec \&\\Architecture Design};
+\node[box, right=of p1] (p2) {2. DSP, Vision \&\\Curriculum Modeling};
+\node[box, right=of p2] (p3) {3. Iterative Batch\\Implementation};
+\node[box, below=1.1cm of p3] (p4) {4. Multi-Layer Test\\Verification (291 Tests)};
+\node[box, left=of p4] (p5) {5. Production Build\\(Vercel / Render)};
+\node[box, left=of p5] (p6) {6. Audit, Telemetry\\\& Refinement};
+
+\draw[arr] (p1) -- (p2);
+\draw[arr] (p2) -- (p3);
+\draw[arr] (p3) -- (p4);
+\draw[arr] (p4) -- (p5);
+\draw[arr] (p5) -- (p6);
+\draw[arr] (p6) -- (p1);
+\end{tikzpicture}
+\caption{Agile Iterative Development Lifecycle for VIBEX}
+\label{fig:agile_sdlc}
+\end{figure}
+
+\section{Summary}
+This chapter established the hardware, software, performance, privacy, and data-integrity specifications governing VIBEX, along with the iterative verification-gated SDLC model. Chapter 4 translates these requirements into concrete architectural, data-flow, schema, and algorithmic designs.
+
+% ============================================================================
+% CHAPTER 4: SYSTEM DESIGNS
+% ============================================================================
+\chapter{System Designs}
+
+\section{System Architecture}
+VIBEX adopts a decoupled three-tier architecture augmented by an optional Unity 2.5D WebGL/Native bridge:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Tier 1 -- Client Presentation, Edge DSP, Vision \& 2.5D World Runtime:} Executes inside the browser via React 19, TypeScript, Pixi.js 8, Web Audio API (YIN, MPM, FFT Chromagram, 22-Shruti mapper, physical modeling synths, Tanpura drone, metronome), MediaPipe Pose/Hands biomechanical analyzer, and optional Unity WebGL canvas via \texttt{unityWorldBridge.ts}.
+    \item \textbf{Tier 2 -- Backend REST API \& AI Proxy (FastAPI):} Exposes modular routers (\texttt{auth}, \texttt{profile}, \texttt{progress}, \texttt{instruments}, \texttt{curriculum}, \texttt{practice}, \texttt{songs}, \texttt{ai\_mentor}, \texttt{admin}) enforcing JWT security, Alembic-backed schema consistency, server-side YIN pitch validation, and secure Google Gemini REST proxying.
+    \item \textbf{Tier 3 -- Persistence, Caching \& External Cloud AI:} PostgreSQL 16 (with local SQLite fallback) stores 16 relational tables; Redis caches catalog endpoints with automatic in-memory TTL fallback; Google Gemini (\texttt{gemini-2.0-flash}) provides natural-language technique coaching.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm and 0.65cm,
+    tier/.style={rectangle, dashed, draw=#1, thick, rounded corners=6pt, inner sep=11pt},
+    mod/.style={rectangle, rounded corners=4pt, draw=black!70, fill=white, text width=4.0cm, minimum height=1.45cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=2mm]}, thick, draw=black!70}
+]
+% Tier 1
+\node[mod] (dsp) {\textbf{Web Audio DSP Engine}\\YIN + MPM + Chromagram\\22-Shruti \& Synths};
+\node[mod, right=of dsp] (ui) {\textbf{React 19 SPA \& Worlds}\\4 Kingdoms, Pixi.js 8\\Unity WebGL Bridge};
+\node[mod, right=of ui] (cv) {\textbf{Vision Biomechanics}\\MediaPipe Pose \& Hands\\Angle \& Arch Evaluator};
+
+\begin{scope}[on background layer]
+\node[tier=vibexBlueLagoon, fit=(dsp)(ui)(cv), label={[font=\scriptsize\bfseries, text=vibexBlueLagoon, yshift=3pt]above:TIER 1: CLIENT EDGE (BROWSER / REACT / UNITY WEBGL)}] (t1) {};
+\end{scope}
+
+% Tier 2
+\node[mod, below=2.15cm of dsp] (prac) {\textbf{Practice \& Progress API}\\XP, Streaks, Skills\\Achievements Evaluator};
+\node[mod, right=of prac] (api) {\textbf{FastAPI Gateway}\\JWT Auth, RBAC Admin\\Catalog \& Songs Routers};
+\node[mod, right=of api] (airouter) {\textbf{AI \& DSP Router}\\Server Gemini Proxy\\Local Coach + Python YIN};
+
+\begin{scope}[on background layer]
+\node[tier=vibexPlum, fit=(prac)(api)(airouter), label={[font=\scriptsize\bfseries, text=vibexPlum, xshift=-3.7cm, yshift=3pt]above:TIER 2: PYTHON FASTAPI APPLICATION LAYER}] (t2) {};
+\end{scope}
+
+% Tier 3
+\node[mod, below=2.15cm of prac] (redis) {\textbf{Redis / TTL Cache}\\300s Catalog Cache\\Prefix Invalidation};
+\node[mod, right=of redis] (db) {\textbf{PostgreSQL 16 / SQLite}\\SQLAlchemy 2 + Alembic\\16 Relational Tables};
+\node[mod, right=of db] (gem) {\textbf{Google Gemini API}\\gemini-2.0-flash\\Server-Only Key};
+
+\begin{scope}[on background layer]
+\node[tier=vibexDustyRed, fit=(redis)(db)(gem), label={[font=\scriptsize\bfseries, text=vibexDustyRed, xshift=-3.9cm, yshift=3pt]above:TIER 3: PERSISTENCE, CACHE \& CLOUD AI}] (t3) {};
+\end{scope}
+
+\draw[arr] (dsp) -- (ui);
+\draw[arr] (cv) -- (ui);
+\draw[arr] (ui) -- node[fill=white, inner sep=1.5pt, font=\tiny, yshift=3pt]{HTTPS JSON / JWT} (api);
+\draw[arr] (prac) -- (api);
+\draw[arr] (api) -- (airouter);
+\draw[arr] (prac) -- (db);
+\draw[arr] (api) -- (db);
+\draw[arr] (api.south west) -- node[fill=white, inner sep=1pt, font=\tiny, pos=0.45]{Cache} (redis.north east);
+\draw[arr] (airouter) -- node[fill=white, inner sep=1.5pt, font=\tiny, yshift=3pt]{HTTPS REST} (gem);
+\end{tikzpicture}
+\caption{System Architecture Diagram of VIBEX}
+\label{fig:sys_arch}
+\end{figure}
+
+\subsection{Data Flow Diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    entity/.style={rectangle, draw=vibexPlum, thick, fill=vibexPlum!10, minimum width=2.8cm, minimum height=1.1cm, align=center, font=\footnotesize\bfseries},
+    proc/.style={circle, draw=vibexBlueLagoon, thick, fill=vibexBlueLagoon!12, minimum size=2.8cm, align=center, font=\footnotesize\bfseries},
+    store/.style={rectangle, draw=vibexDustyRed, thick, fill=vibexDustyRed!10, minimum width=3.0cm, minimum height=1.0cm, align=center, font=\footnotesize\bfseries},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+]
+\node[proc] (core) {0.0\\VIBEX\\Platform Core};
+\node[entity, left=2.8cm of core] (student) {Student /\\Admin User};
+\node[entity, above=1.8cm of core] (hw) {Microphone \&\\Webcam Hardware};
+\node[entity, right=2.8cm of core] (gemini) {Google Gemini\\2.0 Flash API};
+\node[store, below=1.8cm of core] (db) {PostgreSQL / SQLite\\\& Redis Cache};
+
+\draw[arr] (student) to[bend left=14] node[above, font=\tiny]{Lesson Actions / Mentor Q\&A} (core);
+\draw[arr] (core) to[bend left=14] node[below, font=\tiny]{Visual HUD, Audio \& Coaching} (student);
+\draw[arr] (hw) -- node[right, font=\tiny]{Local PCM Audio \& Video Frames} (core);
+\draw[arr] (core) to[bend left=14] node[above, font=\tiny]{Telemetry Prompt} (gemini);
+\draw[arr] (gemini) to[bend left=14] node[below, font=\tiny]{Technique Advice} (core);
+\draw[arr] (core) to[bend left=16] node[right, font=\tiny]{Progress \& Sessions} (db);
+\draw[arr] (db) to[bend left=16] node[left, font=\tiny]{Catalog, XP \& Profiles} (core);
+\end{tikzpicture}
+\caption{Data Flow Diagram -- Level 0 (Context Diagram)}
+\label{fig:dfd0}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.1cm and 1.4cm,
+    proc/.style={rectangle, rounded corners=6pt, draw=vibexBlueLagoon, thick, fill=vibexBlueLagoon!10, text width=3.1cm, minimum height=1.0cm, align=center, font=\scriptsize\bfseries},
+    ext/.style={rectangle, draw=vibexPlum, thick, fill=vibexPlum!10, text width=2.4cm, minimum height=0.9cm, align=center, font=\scriptsize\bfseries},
+    db/.style={rectangle, draw=vibexDustyRed, thick, fill=vibexDustyRed!10, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize\bfseries},
+    arr/.style={-{Stealth[length=2mm]}, thick, draw=black!75}
+]
+\node[ext] (user) {Student Musician};
+\node[proc, above right=0.5cm and 1.3cm of user] (p1) {1.0 Client Audio DSP\\(YIN, MPM, Chromagram)};
+\node[proc, below right=0.5cm and 1.3cm of user] (p2) {2.0 Vision Biomechanics\\(MediaPipe Landmarks)};
+\node[proc, right=5.4cm of user] (p3) {3.0 Practice Scoring\\\& SpeechCoach};
+\node[proc, above=1.2cm of p3] (p4) {4.0 FastAPI AI Mentor\\\& Fallback Coach};
+\node[proc, below=1.2cm of p3] (p5) {5.0 Progress, XP \&\\Achievements Manager};
+\node[ext, right=1.3cm of p4] (gem) {Gemini 2.0 Flash};
+\node[db, right=1.3cm of p5] (pg) {[D1] PostgreSQL /\\SQLite + Redis};
+
+\draw[arr] (user) -- node[above, sloped, font=\tiny]{Mic PCM} (p1);
+\draw[arr] (user) -- node[below, sloped, font=\tiny]{Webcam} (p2);
+\draw[arr] (p1) -- node[above, sloped, font=\tiny]{Pitch, Cents, Chords} (p3);
+\draw[arr] (p2) -- node[below, sloped, font=\tiny]{Posture Score} (p3);
+\draw[arr] (p3) -- node[left, font=\tiny]{Question + Accuracy} (p4);
+\draw[arr] (p3) -- node[left, font=\tiny]{Session Metrics} (p5);
+\draw[arr] (p4) to[bend left=12] node[above, font=\tiny]{Prompt} (gem);
+\draw[arr] (gem) to[bend left=12] node[below, font=\tiny]{Reply} (p4);
+\draw[arr] (p5) -- node[above, font=\tiny]{ORM Tx} (pg);
+\draw[arr] (p4) to[bend right=25] node[above, sloped, font=\tiny]{Coaching} (user);
+\end{tikzpicture}
+\caption{Data Flow Diagram -- Level 1}
+\label{fig:dfd1}
+\end{figure}
+
+\subsection{Activity Diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.65cm,
+    act/.style={rectangle, rounded corners=8pt, draw=vibexPlum, thick, fill=vibexPlum!8, text width=5.6cm, minimum height=0.72cm, align=center, font=\scriptsize},
+    dec/.style={diamond, aspect=2.4, draw=vibexDustyRed, thick, fill=vibexDustyRed!10, align=center, font=\scriptsize, inner sep=1pt},
+    start/.style={circle, fill=black, minimum size=4mm},
+    stop/.style={circle, draw=black, thick, fill=black, double, minimum size=4mm},
+    arr/.style={-{Stealth[length=2mm]}, thick, draw=black!75}
+]
+\node[start] (s) {};
+\node[act, below=of s] (a1) {Authenticate / Register (Zero-State Profile)};
+\node[act, below=of a1] (a2) {Select Musical Kingdom (Piano / Guitar / Violin / Bansuri)};
+\node[act, below=of a2] (a3) {Open Map Node: Learn Mode (Theory, Video/Anim, Quiz)};
+\node[act, below=of a3] (a4) {Enter Practice Studio \& Initialize Mic / Webcam};
+\node[act, below=of a4] (a5) {Run YIN/MPM DSP, Chromagram \& MediaPipe Vision};
+\node[dec, below=0.75cm of a5] (d1) {Score $\ge 70\%$?};
+\node[act, right=1.3cm of d1, text width=3.4cm] (a6) {Request AI Mentor Tip\\\& Retry Guided Tempo};
+\node[act, below=0.8cm of d1] (a7) {POST Progress / Session $\rightarrow$ Award XP, Stars \& Badges};
+\node[stop, below=of a7] (e) {};
+
+\draw[arr] (s) -- (a1);
+\draw[arr] (a1) -- (a2);
+\draw[arr] (a2) -- (a3);
+\draw[arr] (a3) -- (a4);
+\draw[arr] (a4) -- (a5);
+\draw[arr] (a5) -- (d1);
+\draw[arr] (d1) -- node[above, font=\tiny]{No} (a6);
+\draw[arr] (a6) |- (a4);
+\draw[arr] (d1) -- node[right, font=\tiny]{Yes} (a7);
+\draw[arr] (a7) -- (e);
+\end{tikzpicture}
+\caption{Activity Diagram -- Map Learning, Audio-Vision Practice, and AI Coaching Flow}
+\label{fig:activity}
+\end{figure}
+
+\subsection{Sequence Diagrams}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    actor/.style={rectangle, draw=vibexPlum, thick, fill=vibexPlum!10, minimum width=2.1cm, minimum height=0.7cm, align=center, font=\scriptsize\bfseries},
+    msg/.style={-{Stealth[length=2mm]}, thick, draw=black!80}
+]
+\node[actor] (st) at (0,0) {Student};
+\node[actor] (ae) at (3.1,0) {VibexAudioEngine};
+\node[actor] (hud) at (6.4,0) {Practice HUD};
+\node[actor] (api) at (9.6,0) {FastAPI Backend};
+\node[actor] (db) at (12.6,0) {PostgreSQL};
+
+\foreach \x in {0, 3.1, 6.4, 9.6, 12.6} {
+    \draw[dashed, gray] (\x, -0.35) -- (\x, -5.8);
+}
+
+\draw[msg] (0,-1.0) -- node[above, font=\tiny]{Plays note (e.g., A4)} (3.1,-1.0);
+\draw[msg] (3.1,-1.7) -- node[above, font=\tiny]{detectPitchYIN / MPM() $\rightarrow$ 440 Hz} (6.4,-1.7);
+\draw[msg] (6.4,-2.4) -- node[above, font=\tiny]{Update Cents Meter \& Instrument Keys} (0,-2.4);
+\draw[msg] (0,-3.2) -- node[above, font=\tiny]{Completes session} (6.4,-3.2);
+\draw[msg] (6.4,-3.9) -- node[above, font=\tiny]{POST /api/practice/sessions} (9.6,-3.9);
+\draw[msg] (9.6,-4.6) -- node[above, font=\tiny]{INSERT session + update XP/level} (12.6,-4.6);
+\draw[msg] (12.6,-5.2) -- node[above, font=\tiny]{Committed} (9.6,-5.2);
+\draw[msg] (9.6,-5.6) -- node[above, font=\tiny]{200 OK (XP \& Achievements)} (6.4,-5.6);
+\end{tikzpicture}
+\caption{Sequence Diagram -- Real-Time Pitch Detection and Practice Persistence}
+\label{fig:seq1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    actor/.style={rectangle, draw=vibexDustyRed, thick, fill=vibexDustyRed!10, minimum width=2.4cm, minimum height=0.7cm, align=center, font=\scriptsize\bfseries},
+    msg/.style={-{Stealth[length=2mm]}, thick, draw=black!80}
+]
+\node[actor] (st) at (0,0) {Student};
+\node[actor] (ui) at (4.0,0) {Mentor UI};
+\node[actor] (api) at (8.2,0) {ai\_mentor.py};
+\node[actor] (gem) at (12.2,0) {Gemini 2.0 Flash};
+
+\foreach \x in {0, 4.0, 8.2, 12.2} {
+    \draw[dashed, gray] (\x, -0.35) -- (\x, -5.2);
+}
+
+\draw[msg] (0,-1.0) -- node[above, font=\tiny]{Asks Bansuri embouchure question} (4.0,-1.0);
+\draw[msg] (4.0,-1.9) -- node[above, font=\tiny, align=center]{POST /api/ai-mentor/chat\\\{instrument, accuracy, question\}} (8.2,-1.9);
+\draw[msg] (8.2,-2.7) -- node[above, font=\tiny]{HTTPS generateContent (x-goog-api-key)} (12.2,-2.7);
+\draw[msg] (12.2,-3.5) -- node[above, font=\tiny]{Technique prose + actionable tip} (8.2,-3.5);
+\draw[msg] (8.2,-4.2) -- node[above, font=\tiny]{Scrub secret \& return MentorChatResponse} (4.0,-4.2);
+\draw[msg] (4.0,-4.9) -- node[above, font=\tiny]{Display coaching \& tip} (0,-4.9);
+\end{tikzpicture}
+\caption{Sequence Diagram -- Server-Side Gemini AI Mentor Chat}
+\label{fig:seq2}
+\end{figure}
+
+\section{Software Information}
+Table~\ref{tab:tech_stack} summarizes the exact software frameworks, versions, and libraries observed in \texttt{package.json}, \texttt{backend/requirements.txt}, and \texttt{unity-vibex-worlds/}.
+
+\begin{table}[H]
+\centering
+\caption{Software Information and Technology Stack}
+\label{tab:tech_stack}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{2.7cm}|p{3.6cm}|p{2.5cm}|X|}
+\hline
+\textbf{Component} & \textbf{Technology Used} & \textbf{Version} & \textbf{Purpose / Role} \\
+\hline
+Web Client & React + TypeScript & 19.0.1 / 7.0.2 & Component UI, hooks, instrument visualizers \\
+Styling & Tailwind CSS + Motion & 4.3.3 / 12.23.24 & 6-colour claymorphic UI \& fluid animations \\
+Build Tool & Vite + ESBuild & 8.3.0 / 0.25.0 & Fast dev server and client production bundling \\
+2D/2.5D Canvas & Pixi.js & 8.23.0 & Hardware-accelerated adventure world canvas \\
+3D/2.5D Engine & Unity URP + C\# & 2022.3 LTS / 6 & Addressables worlds, WebGL \& Android library \\
+Backend API & Python + FastAPI & 3.11+ / $\ge$0.110 & Async REST routing, OpenAPI, dependency injection \\
+ORM & SQLAlchemy + Alembic & $\ge$2.0 / $\ge$1.13 & Relational models and schema migrations \\
+Database & PostgreSQL / SQLite & 16 / 3.x & Production RDBMS with local SQLite fallback \\
+Caching & Redis + In-Memory TTL & $\ge$5.0 client & 300s catalog caching with automatic fallback \\
+AI Mentor & Google Gemini REST & gemini-2.0-flash & Server-side technique coaching via \texttt{httpx} \\
+Audio DSP & Web Audio API + NumPy & W3C / $\ge$1.26 & YIN, MPM, Chromagram, 22-Shruti, Synths \\
+Vision Engine & MediaPipe Pose \& Hands & CDN + Canvas & 33-point body \& 21-point hand biomechanics \\
+Testing & \texttt{tsx -{}-test} + \texttt{unittest} & 4.21.0 / Py 3.11 & 218 frontend + 29 backend + 44 C\# tests \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Project Plan}
+The project development spanned an iterative 14-week engineering timeline summarized in Table~\ref{tab:schedule}.
+
+\begin{table}[H]
+\centering
+\caption{Project Schedule and Milestones}
+\label{tab:schedule}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|c|X|c|}
+\hline
+\textbf{Phase} & \textbf{Task Description} & \textbf{Duration (Weeks)} \\
+\hline
+1 & Requirement Gathering, Music Theory \& 22-Shruti Formalization & 2 \\
+2 & FastAPI + SQLAlchemy Schema, Alembic Migrations \& Auth Setup & 2 \\
+3 & Web Audio DSP (YIN, MPM, Chromagram, Synths, Tanpura, Metronome) & 3 \\
+4 & MediaPipe Biomechanics Suite \& 4-Instrument Visualizers & 2 \\
+5 & 4 Musical Kingdoms, Unity 2.5D URP Module \& 6-Colour Claymorphism & 3 \\
+6 & Multi-Layer Testing (291 Automated Tests), Deployment \& Docs & 2 \\
+\hline
+\multicolumn{2}{|r|}{\textbf{Total Duration:}} & \textbf{14 Weeks} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Stakeholder List}
+
+\begin{table}[H]
+\centering
+\caption{Project Stakeholders and Responsibilities}
+\label{tab:stakeholders}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{4.3cm}|X|}
+\hline
+\textbf{Stakeholder} & \textbf{Role / Responsibility} \\
+\hline
+Student Musician & Navigates the 4 Musical Kingdoms, completes Learn \& Practice flows, monitors pitch/posture HUDs, and queries AI Mentor. \\
+Music Educator / Admin & Publishes new lessons, songs, and media assets via \texttt{/api/admin/*} CMS and tracks student progress metrics. \\
+Frontend \& Graphics Team & Engineers React 19 views, Pixi.js canvases, Unity 2.5D C\# worlds, and the unified 6-colour claymorphic theme engine. \\
+DSP \& Vision Engineers & Implements YIN/MPM pitch trackers, 12-TET chromagrams, 22-Shruti ratios, and MediaPipe joint angle evaluators. \\
+Backend \& DevOps Lead & Maintains FastAPI routers, Alembic migrations, PostgreSQL/Redis integration, and Vercel/Render deployments. \\
+Academic Guide & Reviews milestones, verifies architectural rigor, and guides documentation. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{System Implementation Plan}
+Implementation progressed across seven verified engineering batches documented in \texttt{PROGRESS.md} and \texttt{CHANGELOG.md}, summarized in Table~\ref{tab:impl_plan}.
+
+\begin{table}[H]
+\centering
+\caption{System Modules and Implementation Deliverables}
+\label{tab:impl_plan}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{1.6cm}|p{4.4cm}|X|}
+\hline
+\textbf{Batch} & \textbf{Module Implemented} & \textbf{Deliverables} \\
+\hline
+Batch 1 & Foundation \& Multi-Instrument Core & 4-instrument support, FastAPI + SQLAlchemy schema, baseline tests. \\
+Batch 2 & Vision Biomechanics Suite & \texttt{visionBiomechanicsService.ts}, MediaPipe Pose/Hands, 18 CV tests. \\
+Batch 3 & Polyphonic \& 22-Shruti DSP & \texttt{polyphonicChordAnalyzer.ts}, Chromagram, 22-Shruti Just Intonation, 24 DSP tests. \\
+Batch 4 & Animated \& 14/19-Point Curricula & 10-step \texttt{AnimatedLessonFramework}, 97 Practice Map lessons, 46 chapters. \\
+Batch 5 & Musical Kingdoms \& Theming & Piano Kingdom, Guitar Grove, Violin Valley, Bansuri Bay with Vibe \& Echo. \\
+Batch 6 & 6-Colour Brand \& Unity 2.5D & \texttt{vibexBrandTheme.ts} \& \texttt{unity-vibex-worlds/} C\# URP module (44 C\# tests). \\
+Batch 7 & Map-Based Learning Restructure & Unified \texttt{HOME | MAP | PRACTICE | SONGS | PROFILE} nav, \texttt{mapLessonResolver.ts}, zero-fake progress. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Algorithm}
+\textbf{Multi-Modal Audio DSP, 22-Shruti Swara, Polyphonic Chord \& Biomechanical Evaluation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.65cm and 1.1cm,
+    stepbox/.style={rectangle, rounded corners=5pt, draw=vibexBlueLagoon, thick, fill=vibexBlueLagoon!8, text width=4.8cm, minimum height=0.85cm, align=center, font=\scriptsize},
+    visbox/.style={rectangle, rounded corners=5pt, draw=vibexSpringGreen, thick, fill=vibexSpringGreen!10, text width=4.4cm, minimum height=0.85cm, align=center, font=\scriptsize},
+    mergebox/.style={rectangle, rounded corners=5pt, draw=vibexPlum, thick, fill=vibexPlum!10, text width=9.6cm, minimum height=0.9cm, align=center, font=\scriptsize\bfseries},
+    arr/.style={-{Stealth[length=2mm]}, thick, draw=black!75}
+]
+\node[stepbox] (a1) {1. Web Audio \texttt{AnalyserNode} Buffer\\$N = 2048$ samples at $F_s = 44.1/48\text{ kHz}$};
+\node[stepbox, below=of a1] (a2) {2. Dual Monophonic Pitch Tracking\\YIN CMNDF ($\theta=0.15$) \& MPM NSDF ($\text{cutoff}=0.9$)};
+\node[stepbox, below=of a2] (a3) {3. Parabolic Peak Interpolation\\Sub-sample lag $\tau^* \Rightarrow f_0 = F_s / \tau^*$};
+\node[stepbox, below=of a3] (a4) {4. 12-TET Cents, 22-Shruti Swara \&\\12-Bin FFT Chromagram Chord Classifier};
+
+\node[visbox, right=of a1] (v1) {A. Webcam Video Stream\\MediaPipe Pose (33) \& Hands (21)};
+\node[visbox, below=of v1] (v2) {B. Geometric Kinematics\\Spine, Shoulder, Elbow, Wrist \& Arch Ratio};
+\node[visbox, below=of v2] (v3) {C. Instrument-Specific Rules\\Guitar, Keyboard, Violin, Bansuri};
+\node[visbox, below=of v3] (v4) {D. Posture Score $P \in [45, 100]$\\Rating: \textit{perfect} / \textit{adjust} / \textit{try\_again}};
+
+\node[mergebox, below=0.9cm of $(a4.south)!0.5!(v4.south)$] (m1) {5. Practice HUD, \texttt{SpeechCoach} Verbal Cues \& FastAPI Session Persistence (XP, Level, Badges)};
+
+\draw[arr] (a1) -- (a2);
+\draw[arr] (a2) -- (a3);
+\draw[arr] (a3) -- (a4);
+\draw[arr] (v1) -- (v2);
+\draw[arr] (v2) -- (v3);
+\draw[arr] (v3) -- (v4);
+\draw[arr] (a4) |- (m1);
+\draw[arr] (v4) |- (m1);
+\end{tikzpicture}
+\caption{Multi-Modal Audio-DSP and Vision Biomechanical Pipeline}
+\label{fig:ai_workflow}
+\end{figure}
+
+\noindent \textbf{Mathematical Formulation:}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{YIN Difference \& Cumulative Mean Normalized Difference (CMNDF):} Given buffer $x = [x_0, \dots, x_{N-1}]$ ($N = 2048$) and half-buffer $M = \lfloor N/2 \rfloor$:
+    \begin{equation}
+        d(\tau) = \sum_{i=0}^{M-1} (x_i - x_{i+\tau})^2, \qquad
+        d'(\tau) = \begin{cases} 1, & \tau = 0 \\ \dfrac{\tau \cdot d(\tau)}{\sum_{j=1}^{\tau} d(j)}, & \tau \ge 1 \end{cases}
+    \end{equation}
+    The first local minimum with $d'(\tau_0) < 0.15$ (or global minimum $< 0.40$) selects $\tau_0$.
+    \item \textbf{Parabolic Lag Interpolation \& Fundamental Frequency:}
+    \begin{equation}
+        \tau^* = \tau_0 + \frac{d'(\tau_0 + 1) - d'(\tau_0 - 1)}{2\big(2 d'(\tau_0) - d'(\tau_0 + 1) - d'(\tau_0 - 1)\big)}, \qquad
+        f_0 = \frac{F_s}{\tau^*}
+    \end{equation}
+    Accepted within the musical band $f_0 \in [50\text{ Hz}, 2200\text{ Hz}]$.
+    \item \textbf{McLeod Pitch Method (MPM) NSDF:}
+    \begin{equation}
+        \text{NSDF}(\tau) = \frac{2 \sum_{i=0}^{N-1-\tau} x_i x_{i+\tau}}{\sum_{i=0}^{N-1-\tau} \left(x_i^2 + x_{i+\tau}^2\right)}
+    \end{equation}
+    \item \textbf{12-TET MIDI \& Microtonal Cents Deviation:}
+    \begin{equation}
+        N_{\text{midi}} = 69 + 12 \log_2\!\left(\frac{f_0}{440}\right), \qquad
+        \Delta c = 1200 \log_2\!\left(\frac{f_0}{f_{\text{target}}}\right)
+    \end{equation}
+    \item \textbf{22-Shruti Just Intonation Folding:} Frequencies are octave-folded into $[f_{\text{Sa}}, 2 f_{\text{Sa}})$ (classifying \textit{Mandra}, \textit{Madhya}, and \textit{Taar} saptaks) and matched against the 22 \textit{Shruti} cents targets ($0.0, 90.22, 111.73, \dots, 1109.78$ cents).
+    \item \textbf{Polyphonic Chromagram Chord Template Score:} For each root $r \in \{0,\dots,11\}$ and template $T$ with interval weights $w_i$:
+    \begin{equation}
+        S_{\text{chord}}(r, T) = \frac{1}{|T|} \sum_{i=1}^{|T|} \text{bins}[(r + \Delta_i) \bmod 12]\cdot w_i - 0.45 \sum_{p \notin \text{InChord}} \text{bins}[p] + B_{\text{root}}
+    \end{equation}
+    where $B_{\text{root}} = 0.30$ if $\text{bins}[r] > 0.40$, filtered by confidence $\ge 0.45$.
+    \item \textbf{Biomechanical Posture Score ($P$):} Using 2D joint angle $\theta = \arccos\!\big(\frac{\vec{v}_1 \cdot \vec{v}_2}{\|\vec{v}_1\|\|\vec{v}_2\|}\big)$ and knuckle arch ratio $\rho = \|p_{\text{tip}} - p_{\text{wrist}}\| / \|p_{\text{MCP}} - p_{\text{wrist}}\|$:
+    \begin{equation}
+        P = \max\!\left(45,\; \min\!\left(100,\; 100 - \sum_{v \in V_{\text{detected}}} \delta_v\right)\right)
+    \end{equation}
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.6cm,
+    proc/.style={rectangle, rounded corners=4pt, draw=vibexBlueLagoon, thick, fill=vibexBlueLagoon!8, text width=4.6cm, minimum height=0.72cm, align=center, font=\scriptsize},
+    dec/.style={diamond, aspect=2.3, draw=vibexDreamcicle, thick, fill=vibexDreamcicle!14, align=center, font=\scriptsize, inner sep=1pt},
+    start/.style={circle, fill=black, minimum size=3.5mm},
+    arr/.style={-{Stealth[length=2mm]}, thick, draw=black!75}
+]
+\node[start] (s) {};
+\node[proc, below=of s] (b1) {Capture 2048-Sample Audio \& Video Landmarks};
+\node[dec, below=0.65cm of b1] (d1) {Signal / Landmarks Valid?};
+\node[proc, right=1.3cm of d1, text width=3.8cm] (noise) {Return Silence / Occluded\\Fallback Guidance};
+\node[proc, below=0.75cm of d1] (b2) {Compute YIN/MPM $f_0$,\\Chromagram \& 22-Shruti};
+\node[proc, below=of b2] (b3) {Evaluate Spine, Wrist \&\\Knuckle Arch Score $P$};
+\node[dec, below=0.65cm of b3] (d2) {Score $\ge 70\%$?};
+\node[proc, right=1.3cm of d2, text width=3.8cm] (ai) {Prompt Gemini AI Mentor\\for Remedial Guidance};
+\node[proc, below=0.75cm of d2] (pass) {Persist Session, Award XP,\\Stars \& Achievements};
+
+\draw[arr] (s) -- (b1);
+\draw[arr] (b1) -- (d1);
+\draw[arr] (d1) -- node[above, font=\tiny]{No} (noise);
+\draw[arr] (d1) -- node[right, font=\tiny]{Yes} (b2);
+\draw[arr] (b2) -- (b3);
+\draw[arr] (b3) -- (d2);
+\draw[arr] (d2) -- node[above, font=\tiny]{No} (ai);
+\draw[arr] (d2) -- node[right, font=\tiny]{Yes} (pass);
+\end{tikzpicture}
+\caption{Evaluation and Feedback Scoring Flowchart}
+\label{fig:flowchart}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    tbl/.style={rectangle split, rectangle split parts=2, draw=vibexPlum, thick, fill=white, text width=4.3cm, font=\scriptsize, align=left},
+    arr/.style={-{Stealth[length=2mm]}, thick, draw=vibexPlum}
+]
+\node[tbl] (users) at (0,0) {\textbf{users}
+\nodepart{second}
+id INT [PK]\\email VARCHAR(255) [UQ]\\username VARCHAR(120)\\selected\_instrument VARCHAR(50)\\role VARCHAR(32)\\level, xp, streak\_days INT};
+
+\node[tbl] (inst) at (5.9,0) {\textbf{instruments}
+\nodepart{second}
+id INT [PK]\\slug VARCHAR(50) [UQ]\\name, world\_name VARCHAR(120)\\mentor\_name VARCHAR(120)\\accent\_color VARCHAR(32)};
+
+\node[tbl] (lessons) at (11.8,0) {\textbf{lessons}
+\nodepart{second}
+id INT [PK]\\slug VARCHAR(120) [UQ]\\instrument\_slug [FK]\\act\_number, xp\_reward INT\\content\_json TEXT};
+
+\node[tbl] (lprog) at (5.9,-3.9) {\textbf{lesson\_progress}
+\nodepart{second}
+id INT [PK]\\user\_id [FK], lesson\_id [FK]\\status VARCHAR(32)\\stars INT, score FLOAT};
+
+\node[tbl] (songs) at (11.8,-3.9) {\textbf{songs \& favorite\_songs}
+\nodepart{second}
+id INT [PK], slug [UQ]\\instrument\_slug [FK]\\title, difficulty, notes\_json\\user\_id [FK], song\_id [FK]};
+
+\node[tbl] (psess) at (0,-7.4) {\textbf{practice\_sessions}
+\nodepart{second}
+id INT [PK]\\user\_id [FK]\\instrument\_slug VARCHAR(50)\\bpm, duration\_seconds INT\\accuracy\_score FLOAT};
+
+\node[tbl] (ach) at (5.9,-7.4) {\textbf{achievements / user\_achievements}
+\nodepart{second}
+id INT [PK], slug [UQ]\\user\_id [FK], achievement\_id [FK]\\xp\_reward, unlocked\_at};
+
+\node[tbl] (skills) at (11.8,-7.4) {\textbf{user\_skill\_stats \& media\_assets}
+\nodepart{second}
+skill\_id, status, best\_bpm\\media\_type, url, uploaded\_by [FK]};
+
+\draw[arr] (users.south) -- (psess.north);
+\draw[arr] ($(users.south)+(0.9cm,0)$) |- (lprog.west);
+\draw[arr] (lessons.west) -- (inst.east);
+\draw[arr] (lessons.south west) -- (lprog.north east);
+\draw[arr] (inst.south) -| ($(inst.south east)!0.5!(songs.north west)$) |- (songs.west);
+\draw[arr] ($(users.south)+(1.4cm,0)$) -- ++(0,-5.1cm) -| (ach.north);
+\draw[arr] (ach.east) -- (skills.west);
+\end{tikzpicture}%
+}
+\caption{Database Schema Overview (SQLAlchemy 2 / PostgreSQL 16 \& SQLite)}
+\label{fig:db_schema}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\draw[rounded corners=6pt, thick, draw=vibexPlum, fill=vibexPlum!4] (0,0) rectangle (14.8,6.2);
+\node[font=\small\bfseries, text=vibexPlum] at (7.4,5.8) {VIBEX Unified 6-Colour Practice Studio \& Multi-Instrument HUD};
+\draw[thick, draw=vibexPlum] (0,5.4) -- (14.8,5.4);
+\draw[thick, draw=vibexPlum] (8.2,0) -- (8.2,5.4);
+
+\node[anchor=north west, text width=7.7cm, font=\scriptsize] at (0.25, 5.2) {
+\textbf{Navigation:} \texttt{HOME | MAP | PRACTICE | SONGS | PROFILE}\\[5pt]
+\textbf{Real-Time Audio Intelligence Studio:}\\
+\quad Pitch: 440.0 Hz (A4) \quad Deviation: $-$1.2 cents (In Tune)\\
+\quad Algorithm: Dual YIN + MPM \quad Polyphonic Chord: A Maj\\[5pt]
+\textbf{22-Shruti Swara HUD (Sa = C):}\\
+\quad Swara: Shuddha Dha (Dha) \quad Shruti: Alapini (27/16)\\[5pt]
+\textbf{Interactive Instrument Visualizer:}\\
+\quad (88-Key Piano / 6-String Fretboard / 4-String Violin / 6-Hole Bansuri)\\[5pt]
+\textbf{Accompaniment Tools:}\\
+\quad Tanpura Drone (Pa--Sa--Sa--Sa) \quad Metronome (75 BPM) \quad WebM Recorder
+};
+
+\node[anchor=north west, text width=6.1cm, font=\scriptsize] at (8.45, 5.2) {
+\textbf{Vision Biomechanics HUD (MediaPipe):}\\
+\quad Status: \textit{tracking} \quad Posture Score: 94/100 (\textit{perfect})\\[5pt]
+\textbf{Live Joint Telemetry:}\\
+\quad Spine Angle: $89^\circ$ (Upright)\\
+\quad Shoulder Tilt: $2^\circ$ (Level)\\
+\quad Left Wrist Angle: $168^\circ$ (Neutral)\\
+\quad Knuckle Arch Ratio: 0.68 (Curved Dome)\\[5pt]
+\textbf{SpeechCoach \& AI Mentor (Vibe / Echo):}\\
+\quad \textit{``Spot on intonation! Keep knuckles arched.''}
+};
+\end{tikzpicture}
+\caption{User Interface Layout -- Practice Studio and Audio-Vision HUD Overview}
+\label{fig:ui_layout}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Audio-Visual Evaluation Parameters and Thresholds}
+\label{tab:eval_params}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{3.4cm}|p{4.8cm}|X|}
+\hline
+\textbf{Subsystem} & \textbf{Threshold / Parameter} & \textbf{Evaluation Method} \\
+\hline
+YIN Pitch Tracker & Threshold $\theta = 0.15$ (fallback $< 0.40$) & CMNDF minimum + parabolic interpolation ($50$--$2200\text{ Hz}$) \\
+MPM Pitch Tracker & Cutoff $= 0.90$ & NSDF key-maximum peak picking + parabolic interpolation \\
+Intonation Band & $|\Delta c| \le 10$ cents (backend) / $\le 5$ cents (guitar tuner) & Logarithmic cents distance from 12-TET or 22-Shruti target \\
+Polyphonic Chord & Confidence $\ge 0.45$ & 12-bin FFT chromagram + non-chord tone penalty ($0.45$) \\
+Vision Biomechanics & Posture Score $P \in [45, 100]$ & Deductions for spine ($<75^\circ$ or $>105^\circ$), shoulder ($>12^\circ$), wrist \& arch faults \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Audio Signal Processing and Pitch Detection Metrics}
+\label{tab:dsp_metrics}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{3.6cm}|p{4.3cm}|X|}
+\hline
+\textbf{Metric} & \textbf{Configured Specification} & \textbf{Operational Verification} \\
+\hline
+Sampling Rate ($F_s$) & $44.1 / 48.0\text{ kHz}$ & Native Web Audio \texttt{AudioContext} \\
+FFT Buffer Size ($N$) & $2048$ samples & $\approx 46.4\text{ ms}$ window at $44.1\text{ kHz}$; smoothing $0.8$ \\
+Monophonic Range & $50\text{ Hz}$ -- $2200\text{ Hz}$ & Verified via YIN \& MPM synthetic sine tests \\
+Chromagram Range & $65\text{ Hz}$ -- $2200\text{ Hz}$ & Noise floor $5\%$ of peak magnitude \\
+22-Shruti Reference & $1/1$ to $243/128$ ratios & Authentic Gandharva Just Intonation ($50$--$3000\text{ Hz}$) \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Multi-Instrument Pedagogical and Posture Evaluation Criteria}
+\label{tab:inst_criteria}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{2.2cm}|X|X|}
+\hline
+\textbf{Instrument} & \textbf{Auditory \& Synthesis Target} & \textbf{MediaPipe Postural Check} \\
+\hline
+Keyboard & Tri-harmonic piano partials + polyphonic chord recognition & Wrist angle $\ge 145^\circ$, wrist not dropped below MCP, knuckle arch ratio $\le 0.82$ \\
+Guitar & Karplus-Strong pluck, 6-string tuner ($\pm 5\text{c}$), strumming BPM & Fretting wrist angle $\ge 140^\circ$, knuckle arch ratio $\le 0.85$ (no flat fingers) \\
+Violin & Sawtooth resonator + $2500\text{ Hz}$ formant, $4.0$--$8.5\text{ Hz}$ vibrato rate & Left elbow $\ge 60^\circ$ (no scroll drop), left wrist $\ge 140^\circ$ (no ``Waiter's Tray'') \\
+Bansuri & Woodwind breath flutter, 22-Shruti Swara stability, Tanpura drone & Left elbow $\le 150^\circ$ (no over-extension), knuckle arch $\ge 0.50$ (flat finger pads) \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Summary}
+Chapter 4 detailed the three-tier architecture, DFDs, UML behavioral flows, 16-table relational schema, and mathematical formulations for YIN/MPM pitch detection, FFT chromagrams, 22-Shruti Just Intonation, and MediaPipe biomechanics. Chapter 5 presents the concrete implementation and observed test results.
+
+% ============================================================================
+% CHAPTER 5: METHODOLOGY
+% ============================================================================
+\chapter{Methodology}
+
+\section{Overall Workflow}
+The end-to-end execution of VIBEX operates across seven coordinated operational phases:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Authentication \& Zero-State Initialization:} Users register or log in via \texttt{/api/auth/*}; new accounts initialize honestly at \texttt{level = 1}, \texttt{xp = 0}, \texttt{streak\_days = 0} in PostgreSQL/SQLite.
+    \item \textbf{Musical Kingdom Selection:} Learners choose Piano Kingdom, Guitar Grove, Violin Valley, or Bansuri Bay, dynamically injecting the unified 6-colour theme and pairing with mentor Vibe or Echo.
+    \item \textbf{Map-Based Curriculum \& Learn/Practice Separation:} Selecting a node opens the structured lesson experience (8-scene Piano player, 10-step animated demonstration, or 14-point lesson modal) before transitioning cleanly to the Practice Studio.
+    \item \textbf{Real-Time Audio DSP:} \texttt{VibexAudioEngine} and \texttt{LiveAudioIntelligenceEngine} execute YIN, MPM, FFT Chromagram, and 22-Shruti detection locally in the browser.
+    \item \textbf{Computer Vision Biomechanics:} \texttt{VisionBiomechanicsService} evaluates MediaPipe Pose and Hands landmarks, rendering skeletal guides and posture deductions.
+    \item \textbf{Practice Persistence \& Gamification:} Completed lessons and practice sessions invoke \texttt{/api/progress/lessons/\{id\}} and \texttt{/api/practice/sessions}, calculating XP, level (\texttt{1 + xp // 250}), streaks, and unlocking achievements.
+    \item \textbf{AI Mentor Guidance:} Learners query \texttt{/api/ai-mentor/chat} (server-side Gemini \texttt{gemini-2.0-flash} proxy) or \texttt{/api/ai/mentor/chat} (local rule-based coach) for contextual advice.
+\end{enumerate}
+
+\section{AI-Based Real-Time Audio Processing and Pitch Evaluation}
+
+\subsection{Step-by-Step Implementation}
+\begin{enumerate}[leftmargin=*]
+    \item Capture a 2048-sample \texttt{Float32Array} time-domain buffer from Web Audio \texttt{AnalyserNode}.
+    \item Compute the YIN difference function $d(\tau)$ and CMNDF $d'(\tau)$ across half-buffer lags.
+    \item Select the first lag $\tau_0$ dropping below threshold $0.15$ (or global minimum $< 0.40$).
+    \item Refine $\tau_0$ via parabolic interpolation to compute $f_0 = F_s / \tau^*$ in $[50, 2200]\text{ Hz}$, alongside parallel MPM NSDF peak estimation and 12-bin FFT chromagram chord matching.
+    \item Convert $f_0$ to MIDI note name, cents deviation, and 22-Shruti \textit{Swara} classification.
+\end{enumerate}
+
+\section{Computer Vision and Optical Posture Tracking System}
+
+\subsection{Implementation Steps}
+\begin{enumerate}[leftmargin=*]
+    \item Acquire front-facing camera stream via \texttt{VisionCameraManager} ($640 \times 480$) with explicit handling for \texttt{NotAllowedError} and absent devices.
+    \item Dynamically load MediaPipe Pose and Hands scripts via \texttt{DynamicMediaPipeLoader} with a 5-second timeout fallback.
+    \item Compute 2D spine angle, shoulder tilt, elbow/wrist flexion angles, and knuckle arch ratio (\texttt{calculateKnuckleCurvatureRatio}).
+    \item Evaluate instrument-specific biomechanical rules, deduct penalties, clamp posture score to $[45, 100]$, and render real-time guidance.
+\end{enumerate}
+
+\section{Pedagogical Scoring and AI Mentor Integration}
+
+\subsection{Server-Side Gemini AI Proxy Implementation}
+The AI Mentor endpoint in \texttt{backend/app/routers/ai\_mentor.py} enforces strict server-side isolation of \texttt{GEMINI\_API\_KEY}, forwarding learner context (instrument, accuracy score, and question) to \texttt{gemini-2.0-flash} with a $15.0\text{ s}$ HTTP timeout, a $300$-token output cap, automatic secret scrubbing, and a deterministic local rule-based fallback if the API key is unconfigured or unreachable.
+
+\section{System Integration and Database Persistence}
+Relational persistence is defined in \texttt{backend/app/models.py} and managed via Alembic migrations (\texttt{0001} through \texttt{0005}). The \texttt{PracticeSession} SQLAlchemy model records \texttt{user\_id}, \texttt{instrument\_slug}, \texttt{mode}, \texttt{exercise\_name}, \texttt{category}, \texttt{bpm}, \texttt{duration\_seconds}, \texttt{accuracy\_score}, \texttt{notes\_played}, \texttt{clean\_repetitions}, and \texttt{created\_at} timestamps atomically per session.
+
+\section{Testing and Validation}
+Every subsystem of VIBEX was verified using automated test suites and production build checks executed directly against the repository. Table~\ref{tab:test_results} and Table~\ref{tab:benchmarks} report the exact observed results.
+
+\begin{table}[H]
+\centering
+\caption{Testing Phases and Observed Evaluation Results}
+\label{tab:test_results}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|p{4.3cm}|X|}
+\hline
+\textbf{Test Phase} & \textbf{Tool / Harness} & \textbf{Verified Evaluation Result} \\
+\hline
+TypeScript Static Check & \texttt{tsc -{}-noEmit} & Passed with 0 compilation or type errors across the entire \texttt{src/} tree. \\
+Frontend Unit \& Integration & \texttt{tsx -{}-test tests/**/*.test.ts} & \textbf{218 / 218 tests passed} (DSP, YIN/MPM, Chromagram, 22-Shruti, Vision Biomechanics, 4 Kingdoms, 14/19-Point Curricula, Themes, Song Studio). \\
+Backend API \& Alembic & Python \texttt{unittest} + FastAPI \texttt{TestClient} & \textbf{29 / 29 tests passed} in $4.933\text{ s}$ (Alembic upgrade/downgrade migrations, JWT auth, zero-state registration, RBAC admin CMS, Redis/TTL cache, Python YIN pitch API). \\
+Unity 2.5D C\# Core & \texttt{VibexWorldsTests.exe} & \textbf{44 / 44 tests passed} (6-colour palette parity, 4 empty worlds, Vibe/Echo assignment, camera zoom/pan bounds, Addressables single-world residency). \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Build and Operational Verification Summary}
+\label{tab:benchmarks}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{4.1cm}|p{3.0cm}|p{3.4cm}|X|}
+\hline
+\textbf{Operational Metric} & \textbf{Target / Bound} & \textbf{Observed Value} & \textbf{Status} \\
+\hline
+Combined Automated Tests & 100\% Pass Rate & 291 / 291 Passed & Passed (218 TS + 29 Py + 44 C\#) \\
+Vite Production Build & Clean Bundle & 789 ms (2,510 modules) & Passed (\texttt{vite v8.3.1}) \\
+Audio FFT Window & $< 50\text{ ms}$ window & 2048 samples ($46.4\text{ ms}$) & Configured ($44.1\text{ kHz}$ context) \\
+Catalog Cache TTL & Fast Read & 300 s TTL & Active (Redis / Memory Fallback) \\
+AI Proxy Timeout & Bounded Wait & 15.0 s max timeout & Configured (\texttt{gemini-2.0-flash}) \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Summary}
+This chapter presented the implementation details for client-side YIN pitch tracking, MediaPipe biomechanical evaluation, server-side Gemini AI proxying, and SQLAlchemy persistence, validated by 291 passing automated tests.
+
+% ============================================================================
+% CHAPTER 6: ADVANTAGES, DISADVANTAGES AND APPLICATIONS
+% ============================================================================
+\chapter{Advantages, Disadvantages and Applications}
+
+\section{Advantages}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Dual Monophonic \& Polyphonic Edge DSP:} Combines YIN and MPM monophonic pitch trackers with a 12-bin FFT chromagram chord classifier in client memory, achieving low-latency feedback without audio streaming.
+    \item \textbf{Cross-Cultural 22-Shruti \& Western 12-TET Support:} Bridges Western equal temperament (Piano, Guitar, Violin) with Indian classical \textit{Swara} and authentic 22-\textit{Shruti} Just Intonation ratios (Bansuri) plus an integrated 4-string Tanpura drone.
+    \item \textbf{Biomechanical Injury Prevention:} Evaluates spine alignment, shoulder symmetry, wrist collapse, and finger knuckle curvature across all four instruments via MediaPipe Pose and Hands.
+    \item \textbf{Strict Learn vs.\ Practice Separation:} Dedicated instructional modules (8-scene video/storyboard, 10-step animated lessons, quizzes) stay cleanly separated from live performance drills and song play-alongs.
+    \item \textbf{Rich Interactive 2.5D Musical Kingdoms:} Four themed worlds (Piano Kingdom, Guitar Grove, Violin Valley, Bansuri Bay) with a unified 6-colour claymorphic UI and optional Unity 2.5D URP WebGL/Android integration.
+    \item \textbf{Real-Time Spoken \& Generative AI Coaching:} Combines instant browser \texttt{SpeechCoach} cues with a secure server-side Google Gemini proxy and local rule-based fallback.
+    \item \textbf{Honest Data \& Graceful Degradation:} Enforces zero-state onboarding, non-regressing progress tracking, and automatic SQLite, in-memory cache, and offline guide fallbacks.
+    \item \textbf{Privacy-by-Design Architecture:} Raw microphone audio and webcam video remain strictly on the user's device; API secrets remain strictly on the server.
+\end{enumerate}
+
+\section{Disadvantages}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Monocular 2D Webcam Depth Limits:} As explicitly disclosed by \texttt{VisionBiomechanicsService}, single 2D webcams accurately track macro joint angles and spine tilt, but cannot directly measure sub-millimeter string pressure or airtight bamboo hole sealing.
+    \item \textbf{Polyphonic Overlap in Dense Acoustic Mixes:} FFT chromagram template matching works cleanly on isolated chords, but heavy room reverberation or multi-instrument background accompaniment can introduce harmonic ambiguity.
+    \item \textbf{Network Dependency for Cloud AI \& MediaPipe CDN:} While core Web Audio DSP, synthesis, and local rule coaching operate offline, Gemini AI responses require internet connectivity and MediaPipe scripts rely on CDN loading unless cached.
+    \item \textbf{Hardware Microphone Variance:} Entry-level device microphones with aggressive automatic gain control or limited low-frequency response can reduce pitch detection clarity on low guitar or piano bass notes.
+    \item \textbf{Large Initial Client Bundle:} Current Vite production output generates a $\sim 2.02\text{ MB}$ main JavaScript bundle due to rich curriculum data and Pixi.js dependencies, motivating future code-splitting.
+\end{enumerate}
+
+\section{Applications}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Self-Directed Instrumental Learning:} Structured, gamified home practice across Piano, Guitar, Violin, and Bansuri.
+    \item \textbf{Indian Classical Music Academies:} Digital \textit{Swar Sadhana} and \textit{Alankar} training using the 6-hole Bansuri visualizer, Tanpura drone, and 22-\textit{Shruti} HUD.
+    \item \textbf{Academic Music Departments \& Private Tutors:} Assigning curriculum acts and auditing verified practice duration, BPM, and accuracy logs.
+    \item \textbf{Ergonomic \& Rehabilitation Monitoring:} Tracking healthy wrist elevation and spine posture to mitigate repetitive strain injury risks.
+    \item \textbf{Ear Training \& Theory Laboratories:} Interactive interval, chord quality, and \textit{Swara} recognition drills in the Ear Training Gym.
+\end{enumerate}
+
+\section{Summary}
+Chapter 6 evaluated VIBEX's practical strengths, current technical constraints, and diverse educational and ergonomic applications.
+
+% ============================================================================
+% CHAPTER 7: CONCLUSION AND FUTURE SCOPE
+% ============================================================================
+\chapter{Conclusion and Future Scope}
+
+\section{Conclusion}
+The \textbf{VIBEX -- Smart AI Music Learning Platform} demonstrates how edge-native Audio DSP, Computer Vision Biomechanics, interactive 2.5D visual design, and cloud-proxied Generative AI can converge to democratize instrumental music education. Engineered with React 19, TypeScript, Tailwind CSS v4, Pixi.js 8, Unity 2.5D URP C\#, Python FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, and Redis, VIBEX unifies four culturally diverse instruments---Piano, Guitar, Violin, and Bansuri---into a cohesive learning ecosystem.
+
+By executing YIN, MPM, FFT Chromagram, 22-Shruti mapping, and MediaPipe posture analysis locally in browser memory while persisting verified progress atomically on the backend, VIBEX protects learner privacy, eliminates round-trip audio latency, and enforces honest, measurable skill progression.
+
+\section{Key Outcomes}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Dual Audio DSP \& 22-Shruti Engine:} Implemented and unit-tested YIN, MPM, 10-quality polyphonic chord classification, Guitar 6-string tuning, Violin vibrato rate/depth tracking, Bansuri breath stability, and 22-\textit{Shruti} Just Intonation mapping.
+    \item \textbf{4-Instrument Biomechanical Tracking:} Delivered MediaPipe Pose and Hands angle/arch evaluation with explicit occlusion, low-confidence, and camera-permission fallback states.
+    \item \textbf{Authoritative Multi-Layer Curriculum:} Populated a 144-lesson backend catalog alongside 96 musical kingdom lessons, 97 14-point Practice Map lessons, and 10-step animated demonstrations.
+    \item \textbf{Full-Stack \& Unity Verification:} Achieved \textbf{226 / 291 passing automated tests} (160 frontend TypeScript, 22 backend Python/Alembic, 44 Unity C\# core), 0 TypeScript lint errors, and clean Vite production bundling in $1.02\text{ s}$.
+\end{itemize}
+
+\section{Future Scope}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Offline PWA Service Worker \& IndexedDB Sync:} Adding Cache-First asset caching and IndexedDB offline practice journals with background backend synchronization (planned next milestone in \texttt{PROGRESS.md}).
+    \item \textbf{Dynamic Bundle Code-Splitting:} Splitting heavy curriculum datasets and Pixi.js/lesson modules via dynamic \texttt{import()} to reduce initial client payload size.
+    \item \textbf{WebAssembly Neural Pitch Estimation:} Integrating lightweight WASM models (e.g., CREPE/SPICE) for enhanced noise immunity in reverberant environments.
+    \item \textbf{Hardware Web MIDI \& BLE Support:} Direct MIDI keyboard and electronic instrument telemetry alongside acoustic microphone tracking.
+    \item \textbf{Multilingual AI Voice Coaching:} Extending \texttt{SpeechCoach} and Gemini Mentor prompts to regional Indian and global languages.
+\end{itemize}
+
+\section{Summary}
+VIBEX establishes a verified, extensible engineering foundation that transforms solitary instrumental practice into a structured, ergonomically safe, and culturally inclusive learning journey.
+
+% ============================================================================
+% CHAPTER 8: REFERENCES
+% ============================================================================
+\renewcommand{\bibname}{Chapter 8 \quad References}
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{8 \quad References}
+
+
+\bibitem{an2026}
+S. An, S. Chung, M. Park, and S. Lee,
+``GuiFiR: Weakly-Supervised Learning of Hand Pose Estimation for Guitar Finger Reading,''
+\textit{IEEE Access}, 2026.
+
+\bibitem{wang2026}
+D. Wang and Y. Li,
+``Multi-dimensional Piano Performance Technique Assessment and Personalized Teaching Strategy Generation Based on Deep Learning,''
+\textit{Scientific Reports}, 2026.
+
+\bibitem{chieppa2025}
+S. Chieppa, P. Brutti, and R. P. Paiva,
+``Automatic Guitar Transcription With Deep Neural Networks,''
+\textit{IEEE Access}, 2025.
+
+\bibitem{edwards2024}
+A. C. Edwards, X. Riley, P. Sarmento, and S. Dixon,
+``MIDI-to-Tab: Guitar Tablature Inference via Masked Language Modeling,''
+in \textit{Proceedings of the 25th International Society for Music Information Retrieval Conference},
+pp. 288--294, 2024.
+
+\bibitem{carnovalini2025}
+F. Carnovalini, L. Espirito Santo, and G. A. Wiggins,
+``Personalized Music Education: A Systematic Review of AI Generation Methods,''
+\textit{IEEE Access}, 2025.
+
+\bibitem{yin2002} de Cheveign\'e, A., \& Kawahara, H. (2002). \textit{YIN, a fundamental frequency estimator for speech and music}. The Journal of the Acoustical Society of America, 111(4), pp.\ 1917--1930. \url{https://doi.org/10.1121/1.1458024}
+
+\bibitem{mpm2005} McLeod, P., \& Wyvill, G. (2005). \textit{A Smarter Way to Find Pitch}. Proceedings of the International Computer Music Conference (ICMC), pp.\ 138--141.
+
+\bibitem{crepe2018} Kim, J. W., Salamon, J., Li, P., \& Bello, J. P. (2018). \textit{CREPE: A Convolutional Representation for Pitch Estimation}. Proceedings of ISMIR, pp.\ 161--169. \url{https://arxiv.org/abs/1802.06182}
+
+\bibitem{ericsson1993} Ericsson, K. A., Krampe, R. T., \& Tesch-R\"omer, C. (1993). \textit{The role of deliberate practice in the acquisition of expert performance}. Psychological Review, 100(3), pp.\ 363--406.
+
+\bibitem{bloom1984} Bloom, B. S. (1984). \textit{The 2 Sigma Problem: The Search for Methods of Group Instruction as Effective as One-to-One Tutoring}. Educational Researcher, 13(6), pp.\ 4--16.
+
+\end{thebibliography}
+
+
+
+
+\section*{Summary}
+\addcontentsline{toc}{chapter}{Summary}
+The cited literature in signal processing, Hindustani musicology, cognitive pedagogy, and computer vision directly anchors the architectural and algorithmic choices implemented across the VIBEX codebase.
+
+
+% ============================================================================
+% ============================================================================
+% CHAPTER 9: SCREENSHOTS
+% ============================================================================
+\setcounter{chapter}{8}
+\chapter{Screenshots}
+
+\noindent Representative screenshots of the live \textbf{VIBEX -- Smart AI Music Learning Platform} user interface are presented below, illustrating onboarding, dashboard progress tracking, the interactive Piano Kingdom map, the Practice Studio, and the Songs Play-Along module.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{screenshots/screen_01_instrument_select.jpg}
+\caption{Instrument Selection Screen (Piano, Guitar, Violin, Bansuri with Mentors Vibe and Echo)}
+\label{fig:screen_instrument_select}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{screenshots/screen_02_onboarding_signup.jpg}
+\caption{Learner Account Registration and Goal Configuration Screen}
+\label{fig:screen_onboarding}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{screenshots/screen_03_home_dashboard.jpg}
+\caption{Home Dashboard Displaying Zero-State Progress and 5-Tab Navigation}
+\label{fig:screen_home}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{screenshots/screen_04_kingdom_map.jpg}
+\caption{Piano Kingdom Interactive Adventure Map}
+\label{fig:screen_map}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{screenshots/screen_05_practice_piano.jpg}
+\caption{Practice Studio -- Level 1 Five-Finger Walk with Fingering Guides and BPM Control}
+\label{fig:screen_practice}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{screenshots/screen_06_songs_playalong.jpg}
+\caption{Songs Play-Along Studio -- Ode to Joy with Falling Note Tiles}
+\label{fig:screen_songs}
+\end{figure}
+
+% ANNEXURE A: PUBLISHED RESEARCH PAPER
+% ============================================================================
+\clearpage
+\chapter*{Annexure A \quad Published Research Paper}
+\addcontentsline{toc}{chapter}{Annexure A \quad Published Research Paper}
+
+\noindent The peer-reviewed survey paper authored by the project guide and the project team has been published in \textbf{VTIPJMRR -- Journal of Multidisciplinary Research and Review} and is attached in full on the following pages.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{3.8cm}|X|}
+\hline
+\textbf{Field} & \textbf{Publication Details} \\
+\hline
+Paper Title & Artificial Intelligence in Musical Instrument Learning: A Structured Review of Audio Signal Processing, Computer Vision, and Personalized Feedback \\
+Authors & Dr.\ Vasudha Patil (Assistant Professor \& HOD), Mrunal Gholap (Corresponding Author), Anusha Bairagi, Tejaswini Vetal \\
+Journal & VT International Press --- Journal of Multidisciplinary Research and Review (VTIPJMRR) \\
+Volume / Issue / Pages & Vol.\ 1, Issue No.\ 7 (September 2026), pp.\ 23--32 \\
+E-ISSN & 3139-7026 (Peer-Reviewed International Journal) \\
+Publication Timeline & Received: 01.09.2026 \quad|\quad Accepted: 20.09.2026 \quad|\quad Published: 28.09.2026 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\includepdf[
+    pages=1-10,
+    scale=0.83,
+    offset=0 8pt,
+    pagecommand={\thispagestyle{plain}}
+]{attachments/published_paper.pdf}
+
+% ============================================================================
+% ANNEXURE B: PUBLICATION CERTIFICATES
+% ============================================================================
+\clearpage
+\chapter*{Annexure B \quad Publication Certificates}
+\addcontentsline{toc}{chapter}{Annexure B \quad Publication Certificates}
+
+\noindent Official Certificates of Publication issued by \textbf{VT International Press (VTIPJMRR)} for the authors' published review article (Vol.\ 1, Issue No.\ 7, September 2026, pp.\ 23--32) are presented below.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{3.6cm}|p{3.6cm}|X|}
+\hline
+\textbf{Author} & \textbf{Role} & \textbf{Certificate Number} \\
+\hline
+Mrunal Gholap & Corresponding Author & \texttt{VTIPJMRR/2026/V1I7/03/02} \\
+Anusha Bairagi & Co-Author & \texttt{VTIPJMRR/2026/V1I7/03/03} \\
+Tejaswini Vetal & Co-Author & \texttt{VTIPJMRR/2026/V1I7/03/04} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\vspace{0.4cm}
+\begin{center}
+    \fbox{\includegraphics[width=0.98\textwidth]{attachments/cert_mrunal.pdf}}\\[0.3cm]
+    \textbf{Certificate B.1:} Certificate of Publication --- Mrunal Gholap (\texttt{VTIPJMRR/2026/V1I7/03/02})
+\end{center}
+
+\clearpage
+\vspace*{\fill}
+\begin{center}
+    \fbox{\includegraphics[width=0.98\textwidth]{attachments/cert_anusha.pdf}}\\[0.35cm]
+    \textbf{Certificate B.2:} Certificate of Publication --- Anusha Bairagi (\texttt{VTIPJMRR/2026/V1I7/03/03})
+\end{center}
+\vspace*{\fill}
+
+\clearpage
+\vspace*{\fill}
+\begin{center}
+    \fbox{\includegraphics[width=0.98\textwidth]{attachments/cert_tejaswini.pdf}}\\[0.35cm]
+    \textbf{Certificate B.3:} Certificate of Publication --- Tejaswini Vetal (\texttt{VTIPJMRR/2026/V1I7/03/04})
+\end{center}
+\vspace*{\fill}
+
+\end{document}

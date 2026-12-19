@@ -21,6 +21,7 @@ import { ContinueJourneyCard } from '../components/home/ContinueJourneyCard';
 import { ProgressSummary } from '../components/home/ProgressSummary';
 import { RecentlyPlayed } from '../components/home/RecentlyPlayed';
 import { HomeNotificationItem } from '../components/home/VIBEXHeader';
+import { VIBEX_BRAND_TOKENS } from '../theme/brandPalette';
 
 export interface HomeViewProps {
   onNavigateToLearn: () => void;
@@ -184,7 +185,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     <div
       className="w-full flex-1 min-h-screen flex flex-col"
       style={{
-        background: 'linear-gradient(180deg, #F4EAF9 0%, #FCECF5 100%)',
+        background: VIBEX_BRAND_TOKENS.homeCanvasBg,
       }}
     >
       {/* SECTION A: Full-Bleed Edge-to-Edge Fantasy Sky Hero + Locked Vibe & Echo + VIBEXHeader */}

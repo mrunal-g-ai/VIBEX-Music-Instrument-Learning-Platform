@@ -9,6 +9,7 @@ import { getKingdomByInstrument } from '../../data/kingdoms/kingdomRegistry';
 import { KingdomLesson } from '../../types/kingdomAdventure';
 import { BansuriInteractiveLessonView } from '../lessons/BansuriInteractiveLessonView';
 import { PianoInteractiveLessonView } from '../lessons/PianoInteractiveLessonView';
+import { ViolinInteractiveLessonView } from '../lessons/ViolinInteractiveLessonView';
 import { StringInstrumentLessonView } from '../lessons/StringInstrumentLessonView';
 import { AdventureLessonShell } from '../lessons/AdventureLessonShell';
 
@@ -60,7 +61,7 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
     );
   }
 
-  if (node.lesson.instrument === 'keyboard' && node.lessonNumber <= 86) {
+  if (node.lesson.instrument === 'keyboard') {
     return (
       <PianoInteractiveLessonView
         lessonNumber={node.lessonNumber}
@@ -73,7 +74,20 @@ export const MapLessonExperienceView: React.FC<MapLessonExperienceViewProps> = (
     );
   }
 
-  if (node.lesson.instrument === 'guitar' || node.lesson.instrument === 'violin') {
+  if (node.lesson.instrument === 'violin') {
+    return (
+      <ViolinInteractiveLessonView
+        lessonNumber={node.lessonNumber}
+        lessonId={node.lesson.id}
+        isAlreadyCompleted={node.status === 'completed'}
+        onBackToMap={onBackToMap}
+        onCompleteLesson={onCompleteLesson}
+        onSelectLessonNumber={onSelectLessonNumber}
+      />
+    );
+  }
+
+  if (node.lesson.instrument === 'guitar') {
     return (
       <StringInstrumentLessonView
         instrument={node.lesson.instrument}

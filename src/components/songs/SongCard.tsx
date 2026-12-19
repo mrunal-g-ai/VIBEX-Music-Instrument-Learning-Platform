@@ -4,10 +4,9 @@
  */
 
 import React from 'react';
-import { Heart, Play, Clock } from 'lucide-react';
+import { Heart, Play } from 'lucide-react';
 import { SongRecord } from '../../types/songs';
 import { InstrumentType } from '../../types/vibex';
-import { formatSongDuration } from './songUiHelpers';
 import { SongCoverThumb } from './SongVisualAssets';
 
 interface SongCardProps {
@@ -23,15 +22,7 @@ export const SongCard: React.FC<SongCardProps> = ({
   activeInstrument,
   onOpenSong,
   onToggleFavorite,
-  progressPct,
 }) => {
-  const displayDurationSec =
-    activeInstrument === 'guitar' && !song.hasLicensedRecording && song.guitarDurationSeconds
-      ? song.guitarDurationSeconds
-      : song.durationSeconds;
-
-  const metaParts = [song.category, song.mood].filter(Boolean);
-
   return (
     <div
       data-testid={`song-card-${song.slug}`}
@@ -44,9 +35,9 @@ export const SongCard: React.FC<SongCardProps> = ({
           onOpenSong(song);
         }
       }}
-      className="group relative flex items-center gap-3.5 rounded-[22px] p-3.5 sm:p-4 transition-all duration-200 border bg-[#F5F0FC] hover:bg-[#FAF7FE] cursor-pointer border-[#D6C9EE] shadow-[0_10px_28px_rgba(89,78,173,0.14)] hover:shadow-[0_14px_34px_rgba(89,78,173,0.22)] hover:-translate-y-0.5"
+      className="group relative flex items-center gap-3.5 rounded-[22px] p-3.5 sm:p-4 transition-all duration-200 border bg-white/95 hover:bg-white cursor-pointer border-[#594EAD]/13 shadow-[0_8px_22px_rgba(89,78,173,0.09)] hover:shadow-[0_12px_28px_rgba(89,78,173,0.14)] hover:-translate-y-0.5"
     >
-      {/* Left: Song Cover Artwork */}
+      {/* 1. Song Artwork / Thumbnail */}
       <div className="relative shrink-0">
         <SongCoverThumb
           slug={song.slug}
@@ -54,46 +45,21 @@ export const SongCard: React.FC<SongCardProps> = ({
           artworkUrl={song.artworkUrl}
           gradient={song.gradient}
           instrument={activeInstrument}
-          className="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-2xl"
+          className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl"
         />
       </div>
 
-      {/* Middle: Title, Artist, Small Genre/Mood & Duration */}
+      {/* 2 & 3. Song Title + Artist Name Only */}
       <div className="flex-1 min-w-0">
-        <h3 className="font-bold text-[15px] sm:text-base text-[#231B4D] truncate leading-tight">
+        <h3 className="font-bold text-[15px] sm:text-base text-[#594EAD] truncate leading-snug">
           {song.title}
         </h3>
-        <p className="text-xs sm:text-[13px] font-medium text-[#594EAD]/80 truncate mt-0.5">
+        <p className="text-xs sm:text-[13px] font-medium text-[#6B6396] truncate mt-0.5">
           {song.artist}
         </p>
-
-        <div className="flex items-center gap-2.5 flex-wrap mt-1.5 text-[11px] font-semibold text-[#594EAD]/75">
-          {metaParts.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-[#F3EFFC] text-[#594EAD]">
-              {metaParts.join(' · ')}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1">
-            <Clock className="w-3 h-3" />
-            {formatSongDuration(displayDurationSec)}
-          </span>
-        </div>
-
-        {/* Section Progress Bar (if user started this song) */}
-        {typeof progressPct === 'number' && progressPct > 0 && (
-          <div className="mt-2 flex items-center gap-2">
-            <div className="h-1.5 flex-1 rounded-full bg-[#E8E0F5] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#594EAD] to-[#5A9AD6]"
-                style={{ width: `${Math.min(100, progressPct)}%` }}
-              />
-            </div>
-            <span className="text-[10px] font-bold text-[#594EAD]">{Math.round(progressPct)}%</span>
-          </div>
-        )}
       </div>
 
-      {/* Right: One Favourite Heart + One Clear Play Button */}
+      {/* 4 & 5. Favourite Button + Play Button */}
       <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
@@ -105,8 +71,8 @@ export const SongCard: React.FC<SongCardProps> = ({
           }}
           className={`w-9 h-9 rounded-full flex items-center justify-center transition-all border cursor-pointer ${
             song.isFavorite
-              ? 'bg-[#F4607B]/15 border-[#F4607B]/40 text-[#F4607B]'
-              : 'bg-purple-50 border-purple-200/70 text-[#594EAD]/55 hover:text-[#F4607B]'
+              ? 'bg-[#F4607B]/14 border-[#F4607B]/45 text-[#F4607B]'
+              : 'bg-[#F5F2FC] border-[#594EAD]/15 text-[#6B6396] hover:text-[#F4607B]'
           }`}
         >
           <Heart className={`w-4 h-4 ${song.isFavorite ? 'fill-[#F4607B]' : ''}`} />
@@ -120,7 +86,10 @@ export const SongCard: React.FC<SongCardProps> = ({
             e.stopPropagation();
             onOpenSong(song);
           }}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#594EAD] hover:bg-[#4A3F96] text-white flex items-center justify-center shadow-[0_6px_16px_rgba(89,78,173,0.38)] group-hover:scale-105 transition-transform cursor-pointer"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full text-white flex items-center justify-center shadow-[0_6px_16px_rgba(244,96,123,0.34)] group-hover:scale-105 transition-transform cursor-pointer"
+          style={{
+            background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+          }}
         >
           <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-white ml-0.5" />
         </button>

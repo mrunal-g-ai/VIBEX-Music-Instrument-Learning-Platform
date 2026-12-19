@@ -244,6 +244,8 @@ function mergeDtoWithBase(
     authorizedNotationUrl: existing?.authorizedNotationUrl,
     authorizedNotationLabel: existing?.authorizedNotationLabel,
     notationStatus: existing?.notationStatus,
+    notationWarning: existing?.notationWarning,
+    pianoVersions: existing?.pianoVersions,
     sargamDisplayLines: existing?.sargamDisplayLines,
     arrangements,
     learningProgress: dto.learningProgress || existing?.learningProgress,

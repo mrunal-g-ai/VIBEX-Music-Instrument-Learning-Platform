@@ -42,6 +42,10 @@ import {
 } from '../../services/mapLayoutEngine';
 import { MapLessonExperienceView } from './MapLessonExperienceView';
 import {
+  VIOLIN_FINAL_ACHIEVEMENT,
+  VIOLIN_STAGES,
+} from '../../data/violinCurriculum40';
+import {
   AdventureWorldKey,
   PixiAdventureCanvas,
   instrumentToWorldKey,
@@ -1276,240 +1280,8 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
               )}
             </svg>
 
-            {/* 3. ALL CLEAN SCULPTED PROGRESSION NODES + INTERMEDIATE BANNER ALONG THE S-CURVE */}
+            {/* 3. ALL CLEAN SCULPTED PROGRESSION NODES ALONG THE S-CURVE */}
             <div className="absolute inset-0 z-[15]">
-              {activeInstrument === 'keyboard' &&
-                (() => {
-                  const n10 = sortedLessonNodes.find((n) => n.lessonNumber === 10);
-                  const n11 = sortedLessonNodes.find((n) => n.lessonNumber === 11);
-                  const n20 = sortedLessonNodes.find((n) => n.lessonNumber === 20);
-                  const n21 = sortedLessonNodes.find((n) => n.lessonNumber === 21);
-                  const n30 = sortedLessonNodes.find((n) => n.lessonNumber === 30);
-                  const n31 = sortedLessonNodes.find((n) => n.lessonNumber === 31);
-                  const n40 = sortedLessonNodes.find((n) => n.lessonNumber === 40);
-                  const n41 = sortedLessonNodes.find((n) => n.lessonNumber === 41);
-                  const n50 = sortedLessonNodes.find((n) => n.lessonNumber === 50);
-                  const n51 = sortedLessonNodes.find((n) => n.lessonNumber === 51);
-                  const n60 = sortedLessonNodes.find((n) => n.lessonNumber === 60);
-                  const n61 = sortedLessonNodes.find((n) => n.lessonNumber === 61);
-                  const n70 = sortedLessonNodes.find((n) => n.lessonNumber === 70);
-                  const n71 = sortedLessonNodes.find((n) => n.lessonNumber === 71);
-                  const n80 = sortedLessonNodes.find((n) => n.lessonNumber === 80);
-                  const n81 = sortedLessonNodes.find((n) => n.lessonNumber === 81);
-                  const n86 = sortedLessonNodes.find((n) => n.lessonNumber === 86);
-                  const beginnerTopPct =
-                    n10 && n11 ? ((n10.y + n11.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage2TopPct =
-                    n20 && n21 ? ((n20.y + n21.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage3TopPct =
-                    n30 && n31 ? ((n30.y + n31.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage4TopPct =
-                    n40 && n41 ? ((n40.y + n41.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage5TopPct =
-                    n50 && n51 ? ((n50.y + n51.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage6TopPct =
-                    n60 && n61 ? ((n60.y + n61.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage7TopPct =
-                    n70 && n71 ? ((n70.y + n71.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage8TopPct =
-                    n80 && n81 ? ((n80.y + n81.y) / 2 / layout.totalHeight) * 100 : null;
-                  const stage9TopPct = n86
-                    ? (Math.max(40, n86.y - 78) / layout.totalHeight) * 100
-                    : null;
-                  return (
-                    <>
-                      {beginnerTopPct !== null && (
-                        <div
-                          data-testid="piano-beginner-banner"
-                          style={{
-                            top: `${beginnerTopPct}%`,
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            background:
-                              'linear-gradient(135deg, rgba(89,78,173,0.95) 0%, rgba(124,58,237,0.92) 55%, rgba(246,215,129,0.94) 100%)',
-                          }}
-                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[360px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_24px_rgba(246,215,129,0.5),0_10px_24px_rgba(32,12,68,0.5)] backdrop-blur-md"
-                        >
-                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                            <span>🎹</span>
-                            <span>BEGINNER PIANO COURSE – Lessons 1–10</span>
-                          </div>
-                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Keyboard Geography, Note Reading, C Major, Chords & Both Hands
-                          </p>
-                        </div>
-                      )}
-                      {stage2TopPct !== null && (
-                        <div
-                          data-testid="piano-keyboard-stage-banner"
-                          style={{
-                            top: `${stage2TopPct}%`,
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            background:
-                              'linear-gradient(135deg, rgba(89,78,173,0.95) 0%, rgba(244,96,123,0.9) 55%, rgba(90,154,214,0.92) 100%)',
-                          }}
-                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[360px] px-4 py-2 rounded-3xl border-2 border-[#C4B5FD] text-center shadow-[0_0_24px_rgba(164,139,255,0.5),0_10px_24px_rgba(32,12,68,0.5)] backdrop-blur-md"
-                        >
-                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                            <span>🎹</span>
-                            <span>PIANO TECHNIQUE &amp; EXPRESSION – Lessons 11–20</span>
-                          </div>
-                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Sharps, G Major, Articulation, Chords, Phrasing &amp; Two-Hand Piece
-                          </p>
-                        </div>
-                      )}
-                      {stage3TopPct !== null && (
-                        <div
-                          data-testid="piano-intermediate-banner"
-                          style={{
-                            top: `${stage3TopPct}%`,
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            background:
-                              'linear-gradient(135deg, rgba(89,78,173,0.95) 0%, rgba(120,198,129,0.9) 55%, rgba(246,215,129,0.92) 100%)',
-                          }}
-                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[360px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_24px_rgba(246,215,129,0.5),0_10px_24px_rgba(32,12,68,0.5)] backdrop-blur-md"
-                        >
-                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                            <span>🎼</span>
-                            <span>INTERMEDIATE PIANO – Lessons 21–30</span>
-                          </div>
-                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Inversions, Voice Leading, Arpeggios, 7th Chords, Pedal &amp; Dynamics
-                          </p>
-                        </div>
-                      )}
-                      {stage4TopPct !== null && (
-                        <div
-                          data-testid="piano-early-advanced-banner"
-                          style={{
-                            top: `${stage4TopPct}%`,
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            background:
-                              'linear-gradient(135deg, rgba(89,78,173,0.95) 0%, rgba(244,96,123,0.92) 52%, rgba(246,215,129,0.94) 100%)',
-                          }}
-                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[360px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_24px_rgba(246,215,129,0.55),0_10px_24px_rgba(32,12,68,0.55)] backdrop-blur-md"
-                        >
-                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                            <span>👑</span>
-                            <span>EARLY ADVANCED PIANO – Lessons 31–40</span>
-                          </div>
-                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Dim/Aug/Sus, 6th/9th, Minor, Modes, Blues, Shells &amp; Soloing
-                          </p>
-                        </div>
-                      )}
-                      {stage5TopPct !== null && (
-                        <div
-                          data-testid="piano-advanced-banner"
-                          style={{
-                            top: `${stage5TopPct}%`,
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            background:
-                              'linear-gradient(135deg, rgba(48,27,108,0.96) 0%, rgba(103,146,224,0.92) 52%, rgba(246,215,129,0.94) 100%)',
-                          }}
-                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[370px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_26px_rgba(246,215,129,0.6),0_12px_26px_rgba(32,12,68,0.55)] backdrop-blur-md"
-                        >
-                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                            <span>🏆</span>
-                            <span>ADVANCED PIANO – Lessons 41–50</span>
-                          </div>
-                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Tritone Sub, Modal Interchange, Upper Structures, Stride, Gospel &amp; Concert Performance
-                          </p>
-                        </div>
-                      )}
-                      {stage6TopPct !== null && (
-                        <div
-                          data-testid="piano-professional-banner"
-                          style={{
-                            top: `${stage6TopPct}%`,
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            background:
-                              'linear-gradient(135deg, rgba(28,17,74,0.96) 0%, rgba(168,63,115,0.92) 52%, rgba(246,215,129,0.95) 100%)',
-                          }}
-                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[380px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_28px_rgba(246,215,129,0.65),0_12px_28px_rgba(32,12,68,0.58)] backdrop-blur-md"
-                        >
-                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                            <span>🌟</span>
-                            <span>PROFESSIONAL PIANO – Lessons 51–60</span>
-                          </div>
-                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Guide Tones, Drop 2/3, Rhythm Changes, Comping, Odd Meters, Latin, Funk &amp; Style
-                          </p>
-                        </div>
-                      )}
-                      {stage7TopPct !== null && (
-                        <div
-                          data-testid="piano-mastery-banner"
-                          style={{
-                            top: `${stage7TopPct}%`,
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            background:
-                              'linear-gradient(135deg, rgba(24,14,68,0.97) 0%, rgba(103,146,224,0.94) 48%, rgba(246,215,129,0.96) 100%)',
-                          }}
-                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[390px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_30px_rgba(246,215,129,0.7),0_12px_28px_rgba(32,12,68,0.6)] backdrop-blur-md"
-                        >
-                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                            <span>👑</span>
-                            <span>MASTERY PIANO – Lessons 61–70</span>
-                          </div>
-                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Reharmonization, Backdoor/Extended Dominants, Pedal Points, Polychords, Composition &amp; Performance
-                          </p>
-                        </div>
-                      )}
-                      {stage8TopPct !== null && (
-                        <div
-                          data-testid="piano-musicianship-banner"
-                          style={{
-                            top: `${stage8TopPct}%`,
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            background:
-                              'linear-gradient(135deg, rgba(19,11,58,0.97) 0%, rgba(168,63,115,0.94) 50%, rgba(246,215,129,0.96) 100%)',
-                          }}
-                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[395px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_32px_rgba(246,215,129,0.72),0_12px_30px_rgba(32,12,68,0.62)] backdrop-blur-md"
-                        >
-                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                            <span>🎼</span>
-                            <span>PROFESSIONAL MUSICIANSHIP – Lessons 71–80</span>
-                          </div>
-                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Sight-Reading, Score Reduction, Transposition, Memory, Accompaniment, Recital &amp; Working Musician
-                          </p>
-                        </div>
-                      )}
-                      {stage9TopPct !== null && (
-                        <div
-                          data-testid="piano-artistry-banner"
-                          style={{
-                            top: `${stage9TopPct}%`,
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            background:
-                              'linear-gradient(135deg, rgba(16,9,52,0.98) 0%, rgba(103,146,224,0.95) 50%, rgba(246,215,129,0.97) 100%)',
-                          }}
-                          className="pointer-events-none absolute z-[18] w-[88%] max-w-[405px] px-4 py-2 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_34px_rgba(246,215,129,0.78),0_12px_30px_rgba(32,12,68,0.64)] backdrop-blur-md"
-                        >
-                          <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
-                            <span>👑</span>
-                            <span>ARTISTRY &amp; PROFESSIONAL CRAFT – Lessons 81–86</span>
-                          </div>
-                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
-                            Interpretation, Voicing, Rubato, Pedaling, Historical Style &amp; Ornamentation
-                          </p>
-                        </div>
-                      )}
-                    </>
-                  );
-                })()}
               {activeInstrument === 'bansuri' &&
                 (() => {
                   const n20 = sortedLessonNodes.find((n) => n.lessonNumber === 20);
@@ -1830,6 +1602,148 @@ export const VibexUnityWorldExplorer: React.FC<VibexUnityWorldExplorerProps> = (
                                 className="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/30 text-[10px] font-bold text-white border border-white/25 cursor-pointer"
                               >
                                 {st.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
+
+              {activeInstrument === 'violin' &&
+                (() => {
+                  const n1 = sortedLessonNodes.find((n) => n.lessonNumber === 1);
+                  const n10 = sortedLessonNodes.find((n) => n.lessonNumber === 10);
+                  const n11 = sortedLessonNodes.find((n) => n.lessonNumber === 11);
+                  const n20 = sortedLessonNodes.find((n) => n.lessonNumber === 20);
+                  const n21 = sortedLessonNodes.find((n) => n.lessonNumber === 21);
+                  const n30 = sortedLessonNodes.find((n) => n.lessonNumber === 30);
+                  const n31 = sortedLessonNodes.find((n) => n.lessonNumber === 31);
+                  const n40 = sortedLessonNodes.find((n) => n.lessonNumber === 40);
+
+                  const stage1Pct = n1
+                    ? (Math.min(layout.totalHeight - 55, n1.y + 84) / layout.totalHeight) * 100
+                    : null;
+                  const stage2Pct =
+                    n10 && n11 ? ((n10.y + n11.y) / 2 / layout.totalHeight) * 100 : null;
+                  const stage3Pct =
+                    n20 && n21 ? ((n20.y + n21.y) / 2 / layout.totalHeight) * 100 : null;
+                  const stage4Pct =
+                    n30 && n31 ? ((n30.y + n31.y) / 2 / layout.totalHeight) * 100 : null;
+                  const summitPct = n40
+                    ? (Math.max(48, n40.y - 110) / layout.totalHeight) * 100
+                    : null;
+
+                  const violinStats = progressService.current.getInstrumentStats('violin');
+                  const lesson40Completed =
+                    progressService.current.getLessonStatus('violin', 'vv_40') === 'completed';
+
+                  const stageBanners = [
+                    {
+                      stage: VIOLIN_STAGES[0],
+                      topPct: stage1Pct,
+                      testId: 'violin-stage-1-banner',
+                      bg: 'linear-gradient(135deg, rgba(58,52,114,0.96) 0%, rgba(120,198,129,0.92) 100%)',
+                      border: '#78C681',
+                    },
+                    {
+                      stage: VIOLIN_STAGES[1],
+                      topPct: stage2Pct,
+                      testId: 'violin-stage-2-banner',
+                      bg: 'linear-gradient(135deg, rgba(58,52,114,0.96) 0%, rgba(90,154,214,0.94) 100%)',
+                      border: '#93C5FD',
+                    },
+                    {
+                      stage: VIOLIN_STAGES[2],
+                      topPct: stage3Pct,
+                      testId: 'violin-stage-3-banner',
+                      bg: 'linear-gradient(135deg, rgba(89,78,173,0.96) 0%, rgba(230,135,177,0.94) 100%)',
+                      border: '#FDCFEA',
+                    },
+                    {
+                      stage: VIOLIN_STAGES[3],
+                      topPct: stage4Pct,
+                      testId: 'violin-stage-4-banner',
+                      bg: 'linear-gradient(135deg, rgba(46,16,101,0.97) 0%, rgba(179,104,169,0.95) 55%, rgba(246,215,129,0.94) 100%)',
+                      border: '#F6D781',
+                    },
+                  ];
+
+                  return (
+                    <>
+                      {stageBanners.map(({ stage, topPct, testId, bg, border }) =>
+                        topPct !== null ? (
+                          <div
+                            key={stage.stageNumber}
+                            data-testid={testId}
+                            style={{
+                              top: `${topPct}%`,
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              background: bg,
+                              borderColor: border,
+                            }}
+                            className="pointer-events-none absolute z-[19] w-[90%] max-w-[390px] px-4 py-2 rounded-3xl border-2 text-center shadow-[0_10px_28px_rgba(32,12,68,0.55)] backdrop-blur-md"
+                          >
+                            <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-black tracking-wide text-[#FEF08A] drop-shadow">
+                              <span>{stage.badgeIcon}</span>
+                              <span>
+                                {stage.title} (Lessons {stage.startLesson}–{stage.endLesson})
+                              </span>
+                            </div>
+                            <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5 drop-shadow">
+                              {stage.subtitle} · {stage.approxLevel}
+                            </p>
+                          </div>
+                        ) : null
+                      )}
+
+                      {summitPct !== null && (
+                        <div
+                          data-testid={
+                            lesson40Completed
+                              ? 'violin-performance-master-banner'
+                              : 'violin-audition-summit-banner'
+                          }
+                          style={{
+                            top: `${summitPct}%`,
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            background: lesson40Completed
+                              ? 'linear-gradient(135deg, rgba(46,16,101,0.98) 0%, rgba(138,112,199,0.95) 45%, rgba(246,215,129,0.96) 100%)'
+                              : 'linear-gradient(135deg, rgba(58,52,114,0.94) 0%, rgba(179,104,169,0.9) 100%)',
+                          }}
+                          className="pointer-events-auto absolute z-[24] w-[92%] max-w-[440px] px-4 py-2.5 rounded-3xl border-2 border-[#F6D781] text-center shadow-[0_0_32px_rgba(246,215,129,0.55)] backdrop-blur-md"
+                        >
+                          <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-black text-[#FEF08A]">
+                            <span>{lesson40Completed ? '🏆' : '👑'}</span>
+                            <span>
+                              {lesson40Completed
+                                ? VIOLIN_FINAL_ACHIEVEMENT.title
+                                : 'LESSON 40 · GRAND AUDITION STAGE'}
+                            </span>
+                            <span>🎻</span>
+                          </div>
+                          <p className="text-[10px] sm:text-[11px] font-bold text-white/95 mt-0.5">
+                            {lesson40Completed
+                              ? `${violinStats.completedCount}/40 Lessons Completed · ${violinStats.totalXp} Total XP`
+                              : 'Complete all 40 lessons & pass your mock audition to earn VIBEX – VIOLIN PERFORMANCE MASTER'}
+                          </p>
+                          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1">
+                            {VIOLIN_STAGES.map((st) => (
+                              <button
+                                key={st.stageNumber}
+                                type="button"
+                                onClick={() => {
+                                  const target = sortedLessonNodes.find(
+                                    (n) => n.lessonNumber === st.startLesson
+                                  );
+                                  if (target) scrollToLessonNode(target, 'smooth');
+                                }}
+                                className="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/30 text-[10px] font-bold text-white border border-white/25 cursor-pointer"
+                              >
+                                S{st.stageNumber}: {st.startLesson}–{st.endLesson}
                               </button>
                             ))}
                           </div>

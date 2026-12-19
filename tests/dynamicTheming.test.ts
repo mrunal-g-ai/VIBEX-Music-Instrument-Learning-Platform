@@ -126,7 +126,7 @@ describe('VIBEX – Complete Application-Wide Dynamic Instrument Theming', () =>
 
     const guitarKingdom = getKingdomByInstrument('guitar');
     assert.strictEqual(guitarKingdom.id, 'guitar_grove');
-    assert.ok(guitarKingdom.lessons.length >= 24, 'Guitar kingdom must have at least 24 lessons (36 in full 3-Act curriculum)');
+    assert.ok(guitarKingdom.lessons.length >= 10, 'Guitar kingdom must have at least 10 Beginner lessons');
     assert.ok(guitarKingdom.lessons.every((l) => l.instrument === 'guitar'));
 
     const violinKingdom = getKingdomByInstrument('violin');

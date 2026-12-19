@@ -45,11 +45,15 @@ export const PianoRoll: React.FC<PianoRollProps> = ({
   const [viewMode, setViewMode] = useState<'tiles' | 'sheet'>('tiles');
 
   const { minMidi, maxMidi, whiteKeys, blackKeys } = useMemo(() => {
-    const midis = notes.map((n) => n.midi).filter((m) => m >= 36 && m <= 96);
+    const midis = notes
+      .filter((n) => !n.isRest)
+      .map((n) => n.midi)
+      .filter((m) => m >= 36 && m <= 96);
     const minNote = midis.length ? Math.min(...midis) : 60;
-    const startOctave = minNote < 55 ? 3 : 4;
-    const low = (startOctave + 1) * 12;
-    const high = low + 24;
+    const maxNote = midis.length ? Math.max(...midis) : 84;
+    const low = Math.max(36, Math.floor(minNote / 12) * 12);
+    const rawHigh = Math.ceil((maxNote + 1) / 12) * 12;
+    const high = Math.min(96, Math.max(low + 24, rawHigh));
 
     const whites: Array<{ midi: number; label: string; whiteIdx: number }> = [];
     const blacks: Array<{ midi: number; label: string; leftPct: number }> = [];
@@ -92,6 +96,7 @@ export const PianoRoll: React.FC<PianoRollProps> = ({
     return notes
       .map((note, idx) => ({ note, idx }))
       .filter(({ note }) => {
+        if (note.isRest) return false;
         const end = note.startTimeSec + note.durationSec;
         return end >= currentTimeSec - 0.15 && note.startTimeSec <= currentTimeSec + WINDOW_SEC;
       });

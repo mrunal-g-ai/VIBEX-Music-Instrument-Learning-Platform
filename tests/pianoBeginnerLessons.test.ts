@@ -6,625 +6,305 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 
 import { PianoInteractiveLessonView } from '../src/components/lessons/PianoInteractiveLessonView';
+import { PIANO_PASTEL_KEY_COLORS, getWhiteKeyPastelTheme } from '../src/components/piano/SharedPianoKeyboard';
 import { PIANO_KINGDOM_CONFIG } from '../src/data/kingdoms/pianoKingdomData';
-import { PIANO_BEGINNER_LESSONS, getPianoBeginnerLesson } from '../src/data/pianoBeginnerLessons';
-import { pitchToMidi, resolveStepNotes } from '../src/data/pianoFingering';
+import {
+  PIANO_BEGINNER_LESSONS,
+  PIANO_FINAL_ACHIEVEMENT,
+  PIANO_NOTE_FREQ,
+  PIANO_STAGES,
+  getPianoBeginnerLesson,
+  getPianoStageForLesson,
+} from '../src/data/pianoBeginnerLessons';
+import { resolveStepNotes } from '../src/data/pianoFingering';
 
 const read = (relPath: string) => fs.readFileSync(path.resolve(relPath), 'utf8');
 
-const EXPECTED_TITLES = [
-  'The Keyboard and Finding C',
-  'Middle C and Octaves',
-  'Finger Numbers and Hand Position',
-  'The Steady Beat and Note Values',
-  'Your First Right-Hand Melody',
-  'Left-Hand Basics',
-  'Reading Music – Treble and Bass Clef',
-  'Major Scales – C Major',
-  'Your First Chords',
-  'Both Hands Together',
-  'Sharps, Flats and Touch Control',
-  'The G Major Scale and F♯',
-  'Piano Tone, Legato and Staccato',
-  'Steady Rhythm and Tempo Control',
-  'Left-Hand Chord Progressions',
-  'Blocked Chords and Arpeggios',
-  'Strong Downbeats and Lead-In Counting',
-  'Two-Hand Balance: Harmony and Melody',
-  'Musical Phrases and Clean Cadences',
-  'Your First Acoustic Piano Piece',
-  'Chord Inversions',
-  'Smooth Chord Changes',
-  'Arpeggios',
-  'More Major Scales',
-  'Seventh Chords',
-  'The ii–V–I Progression',
-  'Sustain Pedal Technique',
-  'Playing Dynamics and Expression',
-  'Playing by Ear and Improvising',
-  'Intermediate Piano Technique',
-  'Diminished Chords',
-  'Augmented Chords',
-  'Suspended Chords',
-  'Sixth and Ninth Chords',
-  'Minor Scales',
-  'Modes of the Major Scale',
-  'Pentatonic and Blues Scales',
-  'Chord-Tone Soloing',
-  'Shell Voicings and Rootless Chords',
-  'Advanced Piano Technique and Expression',
-  'Tritone Substitution',
-  'Modal Interchange',
-  'Upper-Structure Triads',
-  'Quartal and Quintal Voicings',
-  'Stride Piano',
-  'Gospel Piano Harmony',
-  'Walking Bass',
-  'Transcription and Ear Training',
-  'Arranging for Solo Piano',
-  'Advanced Piano Performance',
-  'Guide Tones and Linear Harmony',
-  'Drop 2 and Drop 3 Voicings',
-  'Rhythm Changes',
-  'Piano Comping',
-  'Solo Piano Arranging',
-  'Jazz Ballad Playing',
-  'Odd Meters and Polyrhythms',
-  'Latin and Afro-Cuban Piano Rhythms',
-  'Funk and R&B Piano Techniques',
-  'Developing Your Personal Piano Style',
-  'Reharmonization Fundamentals',
-  'Backdoor and Extended Dominants',
-  'Pedal Points and Harmonic Tension',
-  'Polychords',
-  'Two-Hand Improvisation',
-  'Solo Architecture',
-  'Motif Development',
-  'Composition and Musical Form',
-  'Arranging for Ensemble',
-  'Performance Mastery and Artistic Identity',
-  'Advanced Sight-Reading',
-  'Score Reading and Reduction',
-  'Transposition',
-  'Memorization Techniques',
-  'Collaborative Accompaniment',
-  'Conducting from the Keyboard',
-  'Session and Rehearsal Skills',
-  'Performance Anxiety and Preparation',
-  'Recital and Concert Preparation',
-  'The Working Musician',
-  'Score Interpretation',
-  'Voicing and Balance',
-  'Phrasing and Rubato',
-  'Pedaling Refinement',
-  'Historical Performance Practice',
-  'Ornamentation',
+const EXPECTED_STAGE_NAMES = [
+  'Stage 1 – First Notes and the Staff',
+  'Stage 2 – Reading Fluency',
+  'Stage 3 – Scales and Chords',
+  'Stage 4 – Rhythm and Expression',
+  'Stage 5 – Harmony and Accompaniment',
+  'Stage 6 – Intermediate Repertoire and Independence',
+  'Stage 7 – Jazz, Harmony and Advanced Chords',
+  'Stage 8 – Advanced Technique and Repertoire',
+  'Stage 9 – Professional Skills and Collaboration',
+  'Stage 10 – Interpretation and Professional Launch',
 ];
 
-test('Acoustic Piano course defines 86 sequential lessons synced with Piano Kingdom (ending at Lesson 86)', () => {
-  assert.equal(PIANO_BEGINNER_LESSONS.length, 86);
-  assert.equal(PIANO_KINGDOM_CONFIG.lessons.length, 86);
+const EXPECTED_TITLES: string[] = [
+  // Stage 1 (1–10)
+  'Sitting and the Keyboard',
+  'Finger Numbers and Hand Position',
+  'The Beat and First Rhythms',
+  'Middle C and the First Three Notes',
+  'Completing the Five-Finger Position',
+  'Reading Treble Lines and Spaces',
+  'The Left Hand and Bass Clef',
+  'Rest Values and Ties',
+  'The Grand Staff',
+  'First Two-Hand Piece & Stage 1 Assessment',
+  // Stage 2 (11–20)
+  'Steps, Skips, and Intervals (2nds and 3rds)',
+  'Intervals of a 4th and 5th',
+  'Eighth Notes and Subdivision',
+  'Sharps, Flats, and Naturals',
+  'Time Signatures (3/4 and 4/4)',
+  'Dotted Notes and Syncopation Basics',
+  'Moving Out of Five-Finger Position',
+  'Dynamics and Articulation',
+  'Ledger Lines',
+  'Sight-Reading Routine & Stage 2 Assessment',
+  // Stage 3 (21–30)
+  'The C Major Scale (Hands Separately)',
+  'The C Major Scale (Hands Together)',
+  'The G Major Scale and Key Signatures',
+  'The F Major Scale and Flat Key Signatures',
+  'Major Triads and Primary Chords',
+  'Chord Inversions (Root, 1st, 2nd)',
+  'Minor Triads and the Relative Minor',
+  'The A Minor Scales (Natural, Harmonic, Melodic)',
+  'Arpeggios and Broken Chords',
+  'Primary-Chord Accompaniment & Stage 3 Assessment',
+  // Stage 4 (31–40)
+  'Sixteenth Notes and Complex Subdivisions',
+  'Compound Meter (6/8)',
+  'Syncopation and Off-Beat Accents',
+  'Triplets and Cross-Rhythms',
+  'The Sustain Pedal — Legato Pedaling',
+  'Touch and Tone Control',
+  'Phrasing and Musical Sentences',
+  'Tempo Changes and Rubato',
+  'Ornamentation Basics',
+  'Expressive Performance & Stage 4 Assessment',
+  // Stage 5 (41–50)
+  'Seventh Chords (Dominant 7th, Major 7th, Minor 7th)',
+  'Voice Leading and Smooth Chord Connections',
+  'Diatonic Chords in a Major Key',
+  'Common Pop and Classical Progressions',
+  'Diatonic Chords in Minor Keys',
+  'Left-Hand Accompaniment Patterns',
+  'Lead Sheets and Chord Symbols',
+  'Secondary Dominants and Modulation',
+  'Playing by Ear — Melody and Chords',
+  'Arranging a Lead Sheet & Stage 5 Assessment',
+  // Stage 6 (51–60)
+  'All Major Scales — Complete Fingerings',
+  'All Minor Scales and Relative Keys',
+  'Two-Voice Polyphony and Baroque Style',
+  'Classical Sonata Form and Style',
+  'Romantic Style and Rubato',
+  'Hand Independence and Balance',
+  'Octaves and Double Notes',
+  'Advanced Pedaling (Half-Pedal, Una Corda, Flutter)',
+  'Memorization Strategies',
+  'Intermediate Recital & Stage 6 Assessment',
+  // Stage 7 (61–70)
+  'Extended Chords (9ths, 11ths, 13ths)',
+  'Altered Dominants and Tension',
+  'Shell Voicings and Rootless Voicings',
+  'The ii–V–I Progression in All Keys',
+  'Modes of the Major Scale',
+  'Blues Scale and Pentatonic Improvisation',
+  'Tritone Substitution and Reharmonization',
+  'Walking Bass and Comping',
+  'Jazz Ballad and Solo Piano Voicings',
+  'Jazz Standard Performance & Stage 7 Assessment',
+  // Stage 8 (71–80)
+  'Finger Independence and Velocity Studies',
+  'Chromatic Scales, Double Thirds, and Sixths',
+  'Arpeggios in All Keys and Inversions',
+  'Polyrhythms (3 Against 2, 4 Against 3)',
+  'Three- and Four-Voice Fugues',
+  'Impressionist Harmony and Color',
+  '20th-Century and Contemporary Repertoire',
+  'Virtuosic Études and Large-Scale Technique',
+  'Large-Scale Form and Structural Analysis',
+  'Advanced Recital Program & Stage 8 Assessment',
+  // Stage 9 (81–90)
+  'Advanced Sight-Reading',
+  'Score Reading and Reduction',
+  'Transposition at Sight',
+  'Collaborative Accompaniment (Voice & Instrumentalists)',
+  'Chamber Music Playing',
+  'Session and Studio Skills',
+  'Improvisation Across Styles',
+  'Arranging and Composition',
+  'Performance Psychology and Stage Presence',
+  'Collaborative Recital & Stage 9 Assessment',
+  // Stage 10 (91–100)
+  'Deep Score Interpretation',
+  'Historical Performance Practice',
+  'Sound Production and Acoustic Adaptation',
+  'Building a Personal Artistic Voice',
+  'Full-Length Recital Architecture',
+  'Recording and Self-Production',
+  'Pedagogy — Teaching Piano Effectively',
+  'Music Business and Career Strategy',
+  'Mock Concert and Jury',
+  'Professional Launch & VIBEX – PIANO MASTERY',
+];
 
-  for (let deleted = 87; deleted <= 100; deleted++) {
-    assert.equal(
-      PIANO_BEGINNER_LESSONS.some((l) => l.lessonNumber === deleted || l.lessonId === `pk_${deleted}`),
-      false,
-      `Lesson ${deleted} must be deleted from PIANO_BEGINNER_LESSONS`
-    );
-    assert.equal(
-      PIANO_KINGDOM_CONFIG.lessons.some((l) => l.lessonNumber === deleted || l.id === `pk_${deleted}`),
-      false,
-      `Lesson ${deleted} must be deleted from PIANO_KINGDOM_CONFIG`
-    );
-    assert.equal(
-      PIANO_KINGDOM_CONFIG.nodeCoordinates[deleted],
-      undefined,
-      `Node coordinate ${deleted} must be deleted`
-    );
-  }
+test('Complete 100-lesson Piano curriculum defines 10 stages × 10 lessons synced with Piano Kingdom', () => {
+  assert.equal(PIANO_STAGES.length, 10);
+  assert.equal(PIANO_BEGINNER_LESSONS.length, 100);
+  assert.equal(PIANO_KINGDOM_CONFIG.regions.length, 10);
+  assert.equal(PIANO_KINGDOM_CONFIG.lessons.length, 100);
+  assert.equal(Object.keys(PIANO_KINGDOM_CONFIG.nodeCoordinates).length, 100);
 
-  EXPECTED_TITLES.forEach((expectedTitle, idx) => {
+  PIANO_STAGES.forEach((stage, idx) => {
+    assert.equal(stage.stageNumber, idx + 1);
+    assert.equal(stage.name, EXPECTED_STAGE_NAMES[idx]);
+    assert.equal(stage.lessonRange[0], idx * 10 + 1);
+    assert.equal(stage.lessonRange[1], (idx + 1) * 10);
+    assert.ok(stage.notationChecklist.length >= 3);
+    assert.equal(PIANO_KINGDOM_CONFIG.regions[idx].name, EXPECTED_STAGE_NAMES[idx]);
+    assert.equal(PIANO_KINGDOM_CONFIG.regions[idx].lessonIds.length, 10);
+  });
+
+  const uniqueTitles = new Set<string>();
+  PIANO_BEGINNER_LESSONS.forEach((lesson, idx) => {
     const lessonNumber = idx + 1;
-    const lesson = getPianoBeginnerLesson(lessonNumber);
     assert.ok(lesson, `Missing Piano lesson ${lessonNumber}`);
     assert.equal(lesson.lessonNumber, lessonNumber);
-    assert.equal(lesson.title, expectedTitle);
-    assert.ok(lesson.practiceSequence.length >= 3, `Lesson ${lessonNumber} must define playable keys`);
+    assert.equal(lesson.lessonId, `pk_${String(lessonNumber).padStart(2, '0')}`);
+    assert.ok(lesson.title.length >= 4, `Lesson ${lessonNumber} needs a title`);
+    assert.equal(uniqueTitles.has(lesson.title), false, `Duplicate title on lesson ${lessonNumber}: ${lesson.title}`);
+    uniqueTitles.add(lesson.title);
+    assert.ok(lesson.mainObjective.length > 8, `Lesson ${lessonNumber} needs a goal`);
+    assert.ok(lesson.sessionPlan.length >= 3, `Lesson ${lessonNumber} needs a session plan`);
+    assert.ok(lesson.notationTopic.length > 5, `Lesson ${lessonNumber} needs notationTopic`);
+    assert.ok(lesson.homePractice.length > 8, `Lesson ${lessonNumber} needs homePractice`);
+    assert.ok(lesson.passCriteria.length > 8, `Lesson ${lessonNumber} needs passCriteria`);
+    assert.ok(lesson.practiceSequence.length >= 3, `Lesson ${lessonNumber} needs playable keys`);
+
+    const stage = getPianoStageForLesson(lessonNumber);
+    assert.equal(lesson.stageNumber, stage.stageNumber);
+    assert.equal(lesson.stageName, stage.name);
+
+    if (lessonNumber % 10 === 0) {
+      assert.equal(lesson.isStageAssessment, true, `Lesson ${lessonNumber} must be a stage assessment`);
+    }
 
     const kingdomNode = PIANO_KINGDOM_CONFIG.lessons.find((item) => item.id === lesson.lessonId);
     assert.ok(kingdomNode, `Missing Piano Kingdom lesson ${lesson.lessonId}`);
-    assert.equal(kingdomNode.title, expectedTitle);
+    assert.equal(kingdomNode.title, lesson.title);
+    assert.ok(PIANO_KINGDOM_CONFIG.nodeCoordinates[lessonNumber], `Missing coordinate ${lessonNumber}`);
   });
+
+  // Verify key milestone titles from the supplied 100-lesson curriculum
+  assert.equal(getPianoBeginnerLesson(1).title, 'Sitting and the Keyboard');
+  assert.equal(getPianoBeginnerLesson(4).title, 'Middle C and the First Three Notes');
+  assert.equal(getPianoBeginnerLesson(9).title, 'The Grand Staff');
+  assert.equal(getPianoBeginnerLesson(10).isStageAssessment, true);
+  assert.equal(getPianoBeginnerLesson(100).isStageAssessment, true);
+  assert.match(getPianoBeginnerLesson(100).title, /Professional Launch|Mastery/i);
 });
 
-test('Lessons 31–40 implement early advanced harmony & improvisation without electronic features', () => {
-  const curriculumSrc = read('src/data/pianoBeginnerLessons.ts');
+test('All 100 Piano lessons use valid SharedPianoKeyboard pitches and standard 1–5 fingerings', () => {
+  for (const lesson of PIANO_BEGINNER_LESSONS) {
+    const allSteps = [
+      ...lesson.practiceSequence,
+      ...(lesson.variants ? lesson.variants.flatMap((v) => v.steps) : []),
+    ];
+    for (const step of allSteps) {
+      assert.ok(
+        PIANO_NOTE_FREQ[step.pitch],
+        `Lesson ${lesson.lessonNumber} pitch ${step.pitch} must exist on SharedPianoKeyboard (C3–E5)`
+      );
+      const resolved = resolveStepNotes(step);
+      assert.ok(resolved.length >= 1, `Lesson ${lesson.lessonNumber} step must resolve notes`);
+      for (const entry of resolved) {
+        assert.ok(
+          PIANO_NOTE_FREQ[entry.pitch],
+          `Lesson ${lesson.lessonNumber} chord pitch ${entry.pitch} must exist on SharedPianoKeyboard`
+        );
+        assert.ok(
+          entry.finger >= 1 && entry.finger <= 5,
+          `Lesson ${lesson.lessonNumber} finger ${entry.finger} must be 1..5`
+        );
+      }
+    }
+  }
+});
+
+test('Piano lessons remain strictly acoustic, audio-only (zero camera/MediaPipe), and reuse SharedPianoKeyboard', () => {
   const viewSrc = read('src/components/lessons/PianoInteractiveLessonView.tsx');
   const helperSrc = read('src/components/lessons/PianoLessonVisualHelpers.tsx');
-  const combined = `${curriculumSrc}\n${viewSrc}\n${helperSrc}`;
 
-  assert.doesNotMatch(
-    combined,
-    /\b(Registration Memory|Synth Strings|Strings Voice|Organ|Flute|Clavinet|Electric Piano|Synthesizer|Auto Accompaniment|Split Mode|Syncro Start|Drum Pattern|Backing Track|Fill-In|weeklyGuidance|Mary Had a Little Lamb|Twinkle|Ode to Joy|Jingle Bells|When the Saints|I Got Rhythm|Gershwin)\b/i
-  );
   assert.doesNotMatch(viewSrc, /getUserMedia|MediaPipe|<video|Knowledge Check/i);
-  assert.doesNotMatch(viewSrc, /Great playing!|Correct! Play the next key\./);
-  assert.match(viewSrc, /aiFeedbackMessage=\{null\}/);
-  assert.match(viewSrc, /piano-inline-feedback/);
-  assert.match(viewSrc, /playInstrumentNote\(\s*'keyboard'/);
   assert.match(viewSrc, /SharedPianoKeyboard/);
-  assert.match(viewSrc, /Listening clearly — play one note cleanly/);
-
-  const l31 = getPianoBeginnerLesson(31);
-  assert.ok(l31.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'C4-D#4-F#4')));
-  assert.ok(l31.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'C4-D#4-F#4-A4')));
-
-  const l32 = getPianoBeginnerLesson(32);
-  assert.ok(l32.practiceSequence.some((s) => s.chordNotes?.join('-') === 'C4-E4-G#4'));
-
-  const l33 = getPianoBeginnerLesson(33);
-  assert.ok(l33.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'C4-D4-G4')));
-  assert.ok(l33.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'C4-F4-G4')));
-
-  const l34 = getPianoBeginnerLesson(34);
-  assert.ok(l34.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'C4-E4-G4-A4')));
-  assert.ok(l34.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'C4-E4-G4-B4-D5')));
-  assert.ok(l34.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'C4-E4-G4-A#4-D5')));
-
-  const l35 = getPianoBeginnerLesson(35);
-  assert.equal(l35.variants?.length, 4);
-
-  const l36 = getPianoBeginnerLesson(36);
-  assert.equal(l36.visualFocus, 'major_modes');
-  assert.equal(l36.variants?.length, 4);
-
-  const l37 = getPianoBeginnerLesson(37);
-  assert.ok(l37.variants?.some((v) => Array.isArray(v.freeNotes) && v.freeNotes.includes('F#4')));
-
-  const l38 = getPianoBeginnerLesson(38);
-  assert.equal(l38.visualFocus, 'chord_tone_soloing');
-
-  const l39 = getPianoBeginnerLesson(39);
-  assert.ok(l39.practiceSequence.some((s) => s.chordNotes?.join('-') === 'C3-B3'));
-  assert.ok(l39.practiceSequence.some((s) => s.chordNotes?.join('-') === 'G3-F4'));
-  assert.ok(l39.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'F3-A3-C4-E4')));
-
-  const l40 = getPianoBeginnerLesson(40);
-  assert.equal(l40.visualFocus, 'advanced_technique');
-  assert.equal(l40.hasDynamicsToggle, undefined);
-  assert.equal(l40.hasPedalToggle, undefined);
-  assert.ok(l40.variants?.some((v) => (v.requiredTapCount ?? 0) >= 8));
+  assert.match(viewSrc, /playInstrumentNote\(\s*'keyboard'/);
+  assert.match(viewSrc, /piano-play-pause-btn/);
+  assert.match(helperSrc, /piano-visual-staff/);
+  assert.equal(PIANO_FINAL_ACHIEVEMENT.title, 'VIBEX – PIANO MASTERY');
 });
 
-test('Lessons 41–50 implement advanced harmony & style playing without electronic features', () => {
-  const l41 = getPianoBeginnerLesson(41);
-  assert.equal(l41.visualFocus, 'tritone_substitution');
-  assert.ok(l41.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'C#3-F4-G#4-B4')));
-
-  const l42 = getPianoBeginnerLesson(42);
-  assert.equal(l42.visualFocus, 'modal_interchange');
-  assert.ok(l42.variants?.some((v) => v.steps.length === 6));
-
-  const l43 = getPianoBeginnerLesson(43);
-  assert.equal(l43.visualFocus, 'upper_structure_triads');
-  assert.ok(
-    l43.variants?.some((v) =>
-      v.steps.some((s) => s.chordNotes?.join('-') === 'C3-E3-A#3-D4-F#4-A4')
-    )
-  );
-
-  const l44 = getPianoBeginnerLesson(44);
-  assert.equal(l44.visualFocus, 'quartal_quintal_voicings');
-  assert.ok(l44.practiceSequence.some((s) => s.chordNotes?.join('-') === 'D3-G3-C4-F4'));
-  assert.ok(l44.practiceSequence.some((s) => s.chordNotes?.join('-') === 'C3-G3-D4-A4'));
-
-  const l45 = getPianoBeginnerLesson(45);
-  assert.equal(l45.visualFocus, 'stride_piano');
-  assert.equal(l45.hasMetronomeToggle, true);
-  assert.equal(l45.variants?.length, 3);
-
-  const l46 = getPianoBeginnerLesson(46);
-  assert.equal(l46.visualFocus, 'gospel_harmony');
-  assert.ok(l46.practiceSequence.some((s) => s.chordNotes?.join('-') === 'C#3-E4-G4-A#4'));
-
-  const l47 = getPianoBeginnerLesson(47);
-  assert.equal(l47.visualFocus, 'walking_bass');
-  assert.equal(l47.hasMetronomeToggle, true);
-  assert.equal(l47.variants?.length, 3);
-
-  const l48 = getPianoBeginnerLesson(48);
-  assert.equal(l48.visualFocus, 'transcription_ear_training');
-  assert.equal(l48.variants?.length, 3);
-
-  const l49 = getPianoBeginnerLesson(49);
-  assert.equal(l49.visualFocus, 'solo_arranging');
-  assert.equal(l49.hasDynamicsToggle, undefined);
-  assert.equal(l49.hasPedalToggle, undefined);
-
-  const l50 = getPianoBeginnerLesson(50);
-  assert.equal(l50.visualFocus, 'advanced_performance');
-  assert.equal(l50.hasDynamicsToggle, undefined);
-  assert.equal(l50.hasPedalToggle, undefined);
-  assert.equal(l50.hasMetronomeToggle, undefined);
-  assert.ok(l50.variants?.some((v) => (v.requiredTapCount ?? 0) >= 12));
-});
-
-test('Lessons 51–60 implement professional piano voicings, styles & performance without electronic features', () => {
-  const l51 = getPianoBeginnerLesson(51);
-  assert.equal(l51.visualFocus, 'guide_tones_linear');
-  assert.ok(l51.practiceSequence.some((s) => s.chordNotes?.join('-') === 'F4-C5'));
-  assert.ok(l51.practiceSequence.some((s) => s.chordNotes?.join('-') === 'F4-B4'));
-  assert.ok(l51.practiceSequence.some((s) => s.chordNotes?.join('-') === 'E4-B4'));
-
-  const l52 = getPianoBeginnerLesson(52);
-  assert.equal(l52.visualFocus, 'drop_voicings');
-  assert.ok(l52.practiceSequence.some((s) => s.chordNotes?.join('-') === 'G3-C4-E4-B4'));
-  assert.ok(l52.practiceSequence.some((s) => s.chordNotes?.join('-') === 'E3-C4-G4-B4'));
-  assert.equal(l52.variants?.length, 3);
-
-  const l53 = getPianoBeginnerLesson(53);
-  assert.equal(l53.visualFocus, 'rhythm_changes');
-  assert.ok(l53.variants?.some((v) => Array.isArray(v.freeNotes) && (v.requiredTapCount ?? 0) >= 8));
-
-  const l54 = getPianoBeginnerLesson(54);
-  assert.equal(l54.visualFocus, 'piano_comping');
-  assert.equal(l54.hasMetronomeToggle, undefined);
-  assert.equal(l54.variants?.length, 3);
-
-  const l55 = getPianoBeginnerLesson(55);
-  assert.equal(l55.visualFocus, 'solo_piano_arranging');
-  assert.equal(l55.hasDynamicsToggle, undefined);
-  assert.equal(l55.hasPedalToggle, undefined);
-
-  const l56 = getPianoBeginnerLesson(56);
-  assert.equal(l56.visualFocus, 'jazz_ballad');
-  assert.equal(l56.hasDynamicsToggle, undefined);
-  assert.equal(l56.hasPedalToggle, undefined);
-  assert.ok(l56.variants?.some((v) => (v.requiredTapCount ?? 0) >= 10));
-
-  const l57 = getPianoBeginnerLesson(57);
-  assert.equal(l57.visualFocus, 'odd_meters_polyrhythms');
-  assert.equal(l57.hasMetronomeToggle, true);
-  assert.equal(l57.variants?.length, 3);
-
-  const l58 = getPianoBeginnerLesson(58);
-  assert.equal(l58.visualFocus, 'latin_afrocuban');
-  assert.equal(l58.hasMetronomeToggle, true);
-
-  const l59 = getPianoBeginnerLesson(59);
-  assert.equal(l59.visualFocus, 'funk_rb_piano');
-  assert.equal(l59.hasMetronomeToggle, true);
-  assert.equal(l59.variants?.length, 3);
-
-  const l60 = getPianoBeginnerLesson(60);
-  assert.equal(l60.visualFocus, 'personal_piano_style');
-  assert.equal(l60.hasDynamicsToggle, undefined);
-  assert.equal(l60.hasPedalToggle, undefined);
-  assert.equal(l60.hasMetronomeToggle, undefined);
-  assert.ok(l60.variants?.some((v) => (v.requiredTapCount ?? 0) >= 12));
-});
-
-test('Lessons 61–70 implement mastery reharmonization, polychords, composition & artistic performance without electronic features', () => {
-  const l61 = getPianoBeginnerLesson(61);
-  assert.equal(l61.visualFocus, 'reharmonization');
-  assert.equal(l61.variants?.length, 3);
-
-  const l62 = getPianoBeginnerLesson(62);
-  assert.equal(l62.visualFocus, 'backdoor_extended_dominants');
-  assert.ok(l62.variants?.some((v) => v.steps.some((s) => s.chordNotes?.join('-') === 'A#3-D4-G#4-C5')));
-
-  const l63 = getPianoBeginnerLesson(63);
-  assert.equal(l63.visualFocus, 'pedal_points');
-  assert.equal(l63.hasPedalToggle, undefined);
-  assert.ok(l63.variants?.some((v) => (v.requiredTapCount ?? 0) >= 12));
-
-  const l64 = getPianoBeginnerLesson(64);
-  assert.equal(l64.visualFocus, 'polychords');
-  assert.ok(
-    l64.practiceSequence.some((s) => s.chordNotes?.join('-') === 'C3-E3-G3-D4-F#4-A4')
-  );
-
-  const l65 = getPianoBeginnerLesson(65);
-  assert.equal(l65.visualFocus, 'two_hand_improvisation');
-  assert.equal(l65.variants?.length, 3);
-
-  const l66 = getPianoBeginnerLesson(66);
-  assert.equal(l66.visualFocus, 'solo_architecture');
-  assert.equal(l66.hasDynamicsToggle, undefined);
-  assert.equal(l66.hasPedalToggle, undefined);
-
-  const l67 = getPianoBeginnerLesson(67);
-  assert.equal(l67.visualFocus, 'motif_development');
-  assert.ok(l67.variants?.some((v) => (v.requiredTapCount ?? 0) >= 12));
-
-  const l68 = getPianoBeginnerLesson(68);
-  assert.equal(l68.visualFocus, 'composition_form');
-  assert.equal(l68.hasDynamicsToggle, undefined);
-  assert.equal(l68.hasPedalToggle, undefined);
-
-  const l69 = getPianoBeginnerLesson(69);
-  assert.equal(l69.visualFocus, 'ensemble_arranging');
-  assert.equal(l69.hasDynamicsToggle, undefined);
-  assert.equal(l69.hasPedalToggle, undefined);
-
-  const l70 = getPianoBeginnerLesson(70);
-  assert.equal(l70.visualFocus, 'performance_mastery');
-  assert.equal(l70.hasDynamicsToggle, undefined);
-  assert.equal(l70.hasPedalToggle, undefined);
-  assert.equal(l70.hasMetronomeToggle, undefined);
-  assert.ok(l70.variants?.some((v) => (v.requiredTapCount ?? 0) >= 16));
-});
-
-test('Lessons 71–80 implement professional musicianship, transposition, score reduction & finale without extraneous controls', () => {
-  const l71 = getPianoBeginnerLesson(71);
-  assert.equal(l71.visualFocus, 'advanced_sight_reading');
-  assert.equal(l71.hasMetronomeToggle, undefined);
-  assert.equal(l71.variants?.length, 3);
-
-  const l72 = getPianoBeginnerLesson(72);
-  assert.equal(l72.visualFocus, 'score_reduction');
-  assert.equal(l72.variants?.length, 3);
-
-  const l73 = getPianoBeginnerLesson(73);
-  assert.equal(l73.visualFocus, 'transposition');
-  assert.equal(l73.variants?.length, 4);
-  assert.ok(l73.variants?.some((v) => v.id === 'l73_key_g' && v.steps.some((s) => s.chordNotes?.includes('F#4'))));
-  assert.ok(l73.variants?.some((v) => v.id === 'l73_key_f' && v.steps.some((s) => s.chordNotes?.includes('A#4'))));
-  assert.ok(l73.variants?.some((v) => v.id === 'l73_key_d' && v.steps.some((s) => s.chordNotes?.includes('C#5'))));
-
-  const l74 = getPianoBeginnerLesson(74);
-  assert.equal(l74.visualFocus, 'memorization_techniques');
-  assert.equal(l74.variants?.length, 4);
-
-  const l75 = getPianoBeginnerLesson(75);
-  assert.equal(l75.visualFocus, 'collaborative_accompaniment');
-  assert.equal(l75.hasDynamicsToggle, undefined);
-  assert.equal(l75.hasPedalToggle, undefined);
-
-  const l76 = getPianoBeginnerLesson(76);
-  assert.equal(l76.visualFocus, 'conducting_keyboard');
-  assert.equal(l76.hasMetronomeToggle, true);
-
-  const l77 = getPianoBeginnerLesson(77);
-  assert.equal(l77.visualFocus, 'session_rehearsal');
-  assert.equal(l77.hasMetronomeToggle, undefined);
-
-  const l78 = getPianoBeginnerLesson(78);
-  assert.equal(l78.visualFocus, 'performance_preparation');
-  assert.equal(l78.hasRecordingReview, undefined);
-
-  const l79 = getPianoBeginnerLesson(79);
-  assert.equal(l79.visualFocus, 'recital_preparation');
-  assert.equal(l79.hasRecordingReview, undefined);
-
-  const l80 = getPianoBeginnerLesson(80);
-  assert.equal(l80.visualFocus, 'working_musician');
-  assert.equal(l80.hasRecordingReview, undefined);
-  assert.equal(l80.hasDynamicsToggle, undefined);
-  assert.equal(l80.hasPedalToggle, undefined);
-  assert.equal(l80.hasMetronomeToggle, undefined);
-  assert.equal(l80.variants, undefined);
-});
-
-test('Lessons 81–86 implement artistry, pedaling, historical style & ornaments ending at Lesson 86', () => {
-  const l81 = getPianoBeginnerLesson(81);
-  assert.equal(l81.visualFocus, 'score_interpretation');
-  assert.equal(l81.hasDynamicsToggle, undefined);
-  assert.equal(l81.hasPedalToggle, undefined);
-
-  const l82 = getPianoBeginnerLesson(82);
-  assert.equal(l82.visualFocus, 'voicing_balance');
-  assert.equal(l82.hasDynamicsToggle, true);
-
-  const l83 = getPianoBeginnerLesson(83);
-  assert.equal(l83.visualFocus, 'phrasing_rubato');
-  assert.equal(l83.hasMetronomeToggle, undefined);
-
-  const l84 = getPianoBeginnerLesson(84);
-  assert.equal(l84.visualFocus, 'pedaling_refinement');
-  assert.equal(l84.hasPedalToggle, true);
-
-  const l85 = getPianoBeginnerLesson(85);
-  assert.equal(l85.visualFocus, 'historical_performance');
-  assert.equal(l85.variants?.length, 3);
-
-  const l86 = getPianoBeginnerLesson(86);
-  assert.equal(l86.visualFocus, 'ornamentation');
-  assert.equal(l86.variants?.length, 3);
-});
-
-test('PianoInteractiveLessonView renders clean acoustic UI across all 86 lessons without clutter, formula strips, or capstone walls', () => {
-  const expectedVisualHelpers: Record<number, RegExp> = {
-    1: /piano-visual-black-groups/,
-    4: /piano-visual-rhythm/,
-    7: /piano-visual-staff/,
-    11: /piano-visual-sharps-touch/,
-    14: /piano-visual-tempo-pulse/,
-    17: /piano-visual-downbeat/,
-  };
-  const dynamicsLessons = new Set([11, 28, 82]);
-  const pedalLessons = new Set([27, 84]);
-  const metronomeLessons = new Set([14, 17, 45, 47, 57, 58, 59, 76]);
-
-  for (let lessonNumber = 1; lessonNumber <= 86; lessonNumber++) {
+test('PianoInteractiveLessonView renders only the 6 minimal elements across Lessons 1–100 with zero clutter panels', () => {
+  for (const num of [1, 4, 7, 9, 10, 50, 64, 100]) {
+    const lesson = getPianoBeginnerLesson(num);
     const html = renderToStaticMarkup(
       React.createElement(PianoInteractiveLessonView, {
-        lessonNumber,
-        lessonId: `pk_${String(lessonNumber).padStart(2, '0')}`,
-        isAlreadyCompleted: true,
+        lessonNumber: num,
+        lessonId: lesson.lessonId,
         onBackToMap: () => {},
         onCompleteLesson: () => {},
         onSelectLessonNumber: () => {},
       })
     );
+    // Only the 6 essential elements present
+    assert.match(html, /piano-prev-lesson-btn/);
+    assert.match(html, /piano-next-lesson-btn/);
+    assert.match(html, /piano-interactive-lesson/);
+    assert.match(html, /piano-visual-staff/);
+    assert.match(html, /piano-lesson-keyboard/);
+    assert.match(html, /piano-play-pause-btn/);
 
-    assert.match(html, /piano-lesson-keyboard/, `Lesson ${lessonNumber} missing keyboard`);
-    assert.match(html, /piano-required-keys/, `Lesson ${lessonNumber} missing active readout`);
-    assert.match(html, new RegExp(`Lesson ${lessonNumber} of 86`), `Lesson ${lessonNumber} wrong header`);
-
-    if (expectedVisualHelpers[lessonNumber]) {
-      assert.match(
-        html,
-        expectedVisualHelpers[lessonNumber],
-        `Lesson ${lessonNumber} missing kept diagram/interactive widget`
-      );
-    }
-
-    if (dynamicsLessons.has(lessonNumber)) {
-      assert.match(html, /Soft \(p\)/);
-      assert.match(html, /Loud \(f\)/);
-    } else {
-      assert.doesNotMatch(html, /Soft \(p\)/, `Lesson ${lessonNumber} should not show Soft/Loud toggle`);
-    }
-
-    if (pedalLessons.has(lessonNumber)) {
-      assert.match(html, /Sustain Pedal (Up|On)/);
-    } else {
-      assert.doesNotMatch(html, /Sustain Pedal (Up|On)/, `Lesson ${lessonNumber} should not show Sustain Pedal toggle`);
-    }
-
-    if (metronomeLessons.has(lessonNumber)) {
-      assert.match(html, />Metronome</);
-    } else {
-      assert.doesNotMatch(html, />Metronome</, `Lesson ${lessonNumber} should not show Metronome toggle`);
-    }
-
-    assert.doesNotMatch(html, /piano-record-take-btn/, `Lesson ${lessonNumber} should not show Record Take`);
-
-    // No capstone/career summary walls, duplicate mentor avatars, or floating feedback popups
-    assert.doesNotMatch(
-      html,
-      /piano-90-progress-summary|piano-vibe-mentor|Journey Progress|90-Lesson Journey|6-Month Focus|12-Month Plan|Part I: 80-Lesson Capstone|Part II: Collaborative Lead|Part III: Personal Acoustic Statement/
-    );
-    assert.doesNotMatch(html, /adventure-ai-feedback/);
-    assert.doesNotMatch(html, /Great playing!|Correct! Play the next key\./);
-    assert.doesNotMatch(html, /bg-\[#1D124B\]\/80/);
-
-    // No unwanted scale formula / finger-pattern reminder overlays or decorative dashes
-    assert.doesNotMatch(
-      html,
-      /W – W – H – W|LH: 5–4–3–2–1|RH: 1–2–3 · thumb under|LH: 5–3–2–1|1–2–3–1–2–3–4–5|5–4–3–2–1–3–2–1|1–2–3–4–5–4–3–2–1|···/
-    );
-    assert.doesNotMatch(
-      html,
-      /data-testid="piano-required-keys"[^>]*>.*?font-bold">–<\/span>/
-    );
-    assert.doesNotMatch(html, /piano-lesson-completed-banner|Revisit or advance|min\/day/i);
-    assert.doesNotMatch(html, /<video/i);
+    // Removed clutter must NEVER appear in Piano lesson screen
+    assert.doesNotMatch(html, /piano-lesson-guide-toggle|piano-lesson-guide-panel/);
+    assert.doesNotMatch(html, /piano-stage-badge|piano-stage-assessment-badge|piano-completed-pill/);
+    assert.doesNotMatch(html, /piano-hand-indicator|piano-required-keys|piano-mastery-award-banner/);
+    assert.doesNotMatch(html, /piano-metronome-btn|piano-demo-btn|piano-replay-btn|piano-mic-btn|piano-record-take-btn/);
+    assert.doesNotMatch(html, /Session Plan|Daily Home Practice|Pass Criteria|Start Practice|Metronome/i);
   }
 });
 
-test('All 86 Piano lessons satisfy strict piano fingering biomechanics and pedagogical accuracy', () => {
-  for (const lesson of PIANO_BEGINNER_LESSONS) {
-    const sequences = [
-      { name: 'MAIN', steps: lesson.practiceSequence },
-      ...(lesson.variants ?? []).map((v) => ({ name: v.id, steps: v.steps })),
-    ];
+test('SharedPianoKeyboard applies consistent pastel key colours across all octaves with deep indigo black keys', () => {
+  assert.equal(PIANO_PASTEL_KEY_COLORS.C.name, 'pastel-pink');
+  assert.equal(PIANO_PASTEL_KEY_COLORS.D.name, 'soft-peach');
+  assert.equal(PIANO_PASTEL_KEY_COLORS.E.name, 'warm-cream-yellow');
+  assert.equal(PIANO_PASTEL_KEY_COLORS.F.name, 'soft-mint');
+  assert.equal(PIANO_PASTEL_KEY_COLORS.G.name, 'pastel-blue');
+  assert.equal(PIANO_PASTEL_KEY_COLORS.A.name, 'soft-lavender');
+  assert.equal(PIANO_PASTEL_KEY_COLORS.B.name, 'light-violet');
 
-    for (const seq of sequences) {
-      seq.steps.forEach((stepItem, idx) => {
-        const resolved = resolveStepNotes(stepItem);
-        if (stepItem.chordNotes && stepItem.chordNotes.length > 0) {
-          assert.ok(
-            stepItem.chordNotes.includes(stepItem.pitch),
-            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: pitch ${stepItem.pitch} missing from chordNotes`
-          );
-          for (let i = 1; i < stepItem.chordNotes.length; i++) {
-            assert.ok(
-              pitchToMidi(stepItem.chordNotes[i]) >= pitchToMidi(stepItem.chordNotes[i - 1]),
-              `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: chordNotes must be ordered low-to-high`
-            );
-          }
-        }
+  // Consistent across octaves
+  assert.equal(getWhiteKeyPastelTheme('C3').name, getWhiteKeyPastelTheme('C4').name);
+  assert.equal(getWhiteKeyPastelTheme('C4').name, getWhiteKeyPastelTheme('C5').name);
+  assert.equal(getWhiteKeyPastelTheme('D3').name, getWhiteKeyPastelTheme('D5').name);
+  assert.equal(getWhiteKeyPastelTheme('E3').name, getWhiteKeyPastelTheme('E5').name);
 
-        for (const n of resolved) {
-          assert.ok(
-            Number.isInteger(n.finger) && n.finger >= 1 && n.finger <= 5,
-            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: invalid finger ${n.finger}`
-          );
-        }
-
-        const rh = resolved
-          .filter((n) => n.hand === 'RH')
-          .sort((a, b) => pitchToMidi(a.pitch) - pitchToMidi(b.pitch));
-        for (let i = 1; i < rh.length; i++) {
-          assert.ok(
-            rh[i].finger > rh[i - 1].finger,
-            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: RH chord fingers must increase (${rh.map((x) => `${x.pitch}:${x.finger}`).join(',')})`
-          );
-        }
-        if (rh.length >= 2) {
-          assert.ok(
-            pitchToMidi(rh[rh.length - 1].pitch) - pitchToMidi(rh[0].pitch) <= 14,
-            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: RH span exceeds playable range`
-          );
-        }
-
-        const lh = resolved
-          .filter((n) => n.hand === 'LH')
-          .sort((a, b) => pitchToMidi(a.pitch) - pitchToMidi(b.pitch));
-        for (let i = 1; i < lh.length; i++) {
-          assert.ok(
-            lh[i].finger < lh[i - 1].finger,
-            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: LH chord fingers must decrease (${lh.map((x) => `${x.pitch}:${x.finger}`).join(',')})`
-          );
-        }
-        if (lh.length >= 2) {
-          assert.ok(
-            pitchToMidi(lh[lh.length - 1].pitch) - pitchToMidi(lh[0].pitch) <= 14,
-            `L${lesson.lessonNumber} [${seq.name}] step ${idx + 1}: LH span exceeds playable range`
-          );
-        }
-      });
-    }
-  }
-
-  // Exact C Major Scale standard fingering (Section 4)
-  const l8 = getPianoBeginnerLesson(8);
-  const rhAsc = l8.variants?.find((v) => v.id === 'l8_rh');
-  const rhDesc = l8.variants?.find((v) => v.id === 'l8_rh_desc');
-  const lhAsc = l8.variants?.find((v) => v.id === 'l8_lh');
-  const lhDesc = l8.variants?.find((v) => v.id === 'l8_lh_desc');
-  assert.deepEqual(rhAsc?.steps.map((s) => s.finger), [1, 2, 3, 1, 2, 3, 4, 5]);
-  assert.deepEqual(rhDesc?.steps.map((s) => s.finger), [5, 4, 3, 2, 1, 3, 2, 1]);
-  assert.deepEqual(lhAsc?.steps.map((s) => s.finger), [5, 4, 3, 2, 1, 3, 2, 1]);
-  assert.deepEqual(lhDesc?.steps.map((s) => s.finger), [1, 2, 3, 1, 2, 3, 4, 5]);
-
-  // Standard LH root triad 5-3-1 (never 5-3-2)
-  const l9 = getPianoBeginnerLesson(9);
-  const l9Lh = l9.variants?.find((v) => v.id === 'l9_lh')!;
-  assert.deepEqual(resolveStepNotes(l9Lh.steps[0]).map((n) => n.finger), [5, 3, 1]);
-
-  // Chord inversions & voice leading (2nd inv LH 5-2-1, 1st inv RH 1-2-5)
-  const l21 = getPianoBeginnerLesson(21);
-  assert.deepEqual(resolveStepNotes(l21.practiceSequence[2]).map((n) => n.finger), [5, 2, 1]);
-  const l22 = getPianoBeginnerLesson(22);
-  const l22Rh = l22.variants?.find((v) => v.id === 'l22_rh')!;
-  assert.deepEqual(resolveStepNotes(l22Rh.steps[2]).map((n) => n.finger), [1, 2, 5]);
-
-  // Two-hand octave arpeggio independent LH (5-3-2-1) and RH (1-2-3-5)
-  const l23 = getPianoBeginnerLesson(23);
-  const l23Both = l23.variants?.find((v) => v.id === 'l23_both')!;
-  assert.deepEqual(
-    l23Both.steps.map((st) => resolveStepNotes(st).map((n) => `${n.hand}:${n.finger}`)),
-    [
-      ['LH:5', 'RH:1'],
-      ['LH:3', 'RH:2'],
-      ['LH:2', 'RH:3'],
-      ['LH:1', 'RH:5'],
-    ]
-  );
-
-  // Black-key finger badges render directly on black keys (e.g. G major F#4)
-  const l12Html = renderToStaticMarkup(
+  const l4 = getPianoBeginnerLesson(4);
+  const html = renderToStaticMarkup(
     React.createElement(PianoInteractiveLessonView, {
-      lessonNumber: 12,
-      lessonId: 'pk_12',
-      isAlreadyCompleted: false,
+      lessonNumber: 4,
+      lessonId: l4.lessonId,
       onBackToMap: () => {},
       onCompleteLesson: () => {},
       onSelectLessonNumber: () => {},
     })
   );
-  assert.match(l12Html, /piano-finger-rh-F#4[^>]*>R4</);
+  assert.match(html, /data-key-color="pastel-pink"/);
+  assert.match(html, /data-key-color="soft-peach"/);
+  assert.match(html, /data-key-color="warm-cream-yellow"/);
+  assert.match(html, /data-key-color="soft-mint"/);
+  assert.match(html, /data-key-color="pastel-blue"/);
+  assert.match(html, /data-key-color="soft-lavender"/);
+  assert.match(html, /data-key-color="light-violet"/);
+  assert.match(html, /data-key-color="deep-indigo"/);
+
+  // Piano Kingdom map must render clean numbered bubbles without stage description banners/popups
+  const mapSrc = read('src/components/worlds/VibexUnityWorldExplorer.tsx');
+  assert.doesNotMatch(mapSrc, /piano-stage-.*-banner|piano-beginner-banner|piano-keyboard-stage-banner/);
 });

@@ -2,200 +2,254 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Minimal Acoustic Piano Visual Diagrams (Lessons 1, 4, 7, 11, 14, 17 only).
- * Zero capstone/progress/career banners, zero formula/reminder strips, zero text clutter.
+ * Minimal Synchronised Musical Staff for Piano Kingdom (Lessons 1–100)
+ * Renders a crisp, clean white notation card with Treble, Bass, or Grand clef,
+ * accurate noteheads & note names, and active-note highlighting synced with the keyboard.
  */
 
 import React from 'react';
-import { PianoBeginnerLesson } from '../../data/pianoBeginnerLessons';
+import { PianoBeginnerLesson, PianoKeyNoteStep } from '../../data/pianoBeginnerLessons';
 
 interface PianoLessonVisualHelpersProps {
   lesson: PianoBeginnerLesson;
   activePitch: string | null;
-  activeBeat: number;
+  activeDisplayPitch?: string | null;
+  activeSequence?: PianoKeyNoteStep[];
+  activeStepIndex?: number;
+  activeBeat?: number;
   activeHand: 'RH' | 'LH' | 'BOTH';
   practicalDone?: boolean;
 }
 
-const STAFF_NOTES: Array<{ pitch: string; label: string; cy: number; hasLedger?: boolean }> = [
-  { pitch: 'C4', label: 'Middle C', cy: 76, hasLedger: true },
-  { pitch: 'D4', label: 'D4', cy: 69 },
-  { pitch: 'E4', label: 'E4', cy: 62 },
-  { pitch: 'F4', label: 'F4', cy: 55 },
-  { pitch: 'G4', label: 'G4', cy: 48 },
-];
+const DIATONIC_ORDER: Record<string, number> = {
+  C: 0,
+  D: 1,
+  E: 2,
+  F: 3,
+  G: 4,
+  A: 5,
+  B: 6,
+};
+
+function parsePitchInfo(pitch: string, displayPitch?: string): {
+  letter: string;
+  octave: number;
+  accidental: '' | '♯' | '♭';
+  diatonicIndex: number;
+} {
+  const source = displayPitch && /^[A-G][#♯b♭]?\d/.test(displayPitch) ? displayPitch : pitch;
+  const m = source.match(/^([A-G])([#♯b♭]?)(\d)/);
+  if (!m) {
+    return { letter: 'C', octave: 4, accidental: '', diatonicIndex: 28 };
+  }
+  const letter = m[1];
+  const rawAcc = m[2];
+  const octave = parseInt(m[3], 10);
+  const accidental: '' | '♯' | '♭' =
+    rawAcc === '#' || rawAcc === '♯' ? '♯' : rawAcc === 'b' || rawAcc === '♭' ? '♭' : '';
+  const diatonicIndex = octave * 7 + (DIATONIC_ORDER[letter] ?? 0);
+  return { letter, octave, accidental, diatonicIndex };
+}
+
+const TREBLE_E4_DIATONIC = 4 * 7 + 2; // 30
+const BASS_G2_DIATONIC = 2 * 7 + 4; // 18
+const STEP_PX = 6;
+
+function getTrebleY(diatonicIndex: number, baseY: number): number {
+  return baseY - (diatonicIndex - TREBLE_E4_DIATONIC) * STEP_PX;
+}
+
+function getBassY(diatonicIndex: number, baseY: number): number {
+  return baseY - (diatonicIndex - BASS_G2_DIATONIC) * STEP_PX;
+}
 
 export const PianoLessonVisualHelpers: React.FC<PianoLessonVisualHelpersProps> = ({
   lesson,
   activePitch,
-  activeBeat,
+  activeDisplayPitch,
+  activeSequence = [],
+  activeStepIndex = 0,
+  activeHand,
 }) => {
-  if (lesson.visualFocus === 'black_key_groups') {
-    return (
-      <div
-        data-testid="piano-visual-black-groups"
-        className="flex flex-wrap items-center justify-center gap-4 px-2"
+  const clef: 'treble' | 'bass' | 'grand' =
+    lesson.staffClef ||
+    (lesson.visualFocus === 'grand_staff'
+      ? 'grand'
+      : lesson.visualFocus === 'staff_bass'
+      ? 'bass'
+      : lesson.visualFocus === 'staff_treble'
+      ? 'treble'
+      : activeHand === 'BOTH'
+      ? 'grand'
+      : activeHand === 'LH'
+      ? 'bass'
+      : 'treble');
+
+  const isGrand = clef === 'grand';
+  const isBassOnly = clef === 'bass';
+
+  const windowSize = 6;
+  const startIdx = Math.max(
+    0,
+    Math.min(
+      Math.max(0, activeSequence.length - windowSize),
+      Math.floor(activeStepIndex / windowSize) * windowSize
+    )
+  );
+  const visibleSteps = activeSequence.slice(startIdx, startIdx + windowSize);
+
+  const trebleBaseY = 66; // E4 bottom line
+  const bassBaseY = isGrand ? 152 : 66; // G2 bottom line
+  const viewHeight = isGrand ? 186 : 108;
+  const noteCount = Math.max(1, visibleSteps.length);
+  const spacing = noteCount <= 4 ? 64 : noteCount === 5 ? 56 : 50;
+  const firstNoteX = 96;
+
+  return (
+    <div
+      data-testid="piano-visual-staff"
+      className="w-full max-w-[540px] mx-auto rounded-[24px] bg-white border border-[#E9D8F4] px-5 sm:px-8 py-3.5 shadow-[0_10px_28px_rgba(105,2,7,0.07)] flex items-center justify-center"
+    >
+      <svg
+        viewBox={`0 0 420 ${viewHeight}`}
+        className={`w-full ${isGrand ? 'h-[156px] sm:h-[176px]' : 'h-[96px] sm:h-[112px]'}`}
+        aria-label={`${clef} musical staff`}
       >
-        <div className="flex items-center gap-2">
-          <div className="flex items-end gap-0.5 h-8 bg-[#120A30] px-1.5 pt-1 rounded-lg">
-            <span className="w-3.5 h-7 rounded-b bg-[#F6D781] text-[#1E104E] text-[9px] font-black flex items-end justify-center pb-0.5">
-              C
-            </span>
-            <span className="w-2.5 h-4 -mt-3 rounded-b bg-[#0B061D] border border-white/25" />
-            <span className="w-3.5 h-7 rounded-b bg-white/90" />
-            <span className="w-2.5 h-4 -mt-3 rounded-b bg-[#0B061D] border border-white/25" />
-            <span className="w-3.5 h-7 rounded-b bg-white/90" />
-          </div>
-          <span className="text-[11px] font-extrabold text-[#FEF08A]">
-            2 Black Keys → C
-          </span>
-        </div>
+        {/* Grand staff brace line */}
+        {isGrand && (
+          <line x1="22" y1="18" x2="22" y2={bassBaseY} stroke="#690207" strokeWidth="2.8" />
+        )}
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-end gap-0.5 h-8 bg-[#120A30] px-1.5 pt-1 rounded-lg">
-            <span className="w-3.5 h-7 rounded-b bg-[#38BDF8] text-[#082F49] text-[9px] font-black flex items-end justify-center pb-0.5">
-              F
-            </span>
-            <span className="w-2.5 h-4 -mt-3 rounded-b bg-[#0B061D] border border-white/25" />
-            <span className="w-3.5 h-7 rounded-b bg-white/90" />
-            <span className="w-2.5 h-4 -mt-3 rounded-b bg-[#0B061D] border border-white/25" />
-            <span className="w-3.5 h-7 rounded-b bg-white/90" />
-            <span className="w-2.5 h-4 -mt-3 rounded-b bg-[#0B061D] border border-white/25" />
-            <span className="w-3.5 h-7 rounded-b bg-white/90" />
-          </div>
-          <span className="text-[11px] font-extrabold text-[#BAE6FD]">
-            3 Black Keys → F
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  if (
-    lesson.visualFocus === 'note_values' ||
-    lesson.visualFocus === 'tempo_pulse' ||
-    lesson.visualFocus === 'downbeat_counting'
-  ) {
-    const testId =
-      lesson.visualFocus === 'note_values'
-        ? 'piano-visual-rhythm'
-        : lesson.visualFocus === 'tempo_pulse'
-        ? 'piano-visual-tempo-pulse'
-        : 'piano-visual-downbeat';
-    return (
-      <div
-        data-testid={testId}
-        className="flex flex-wrap items-center justify-center gap-1.5 text-xs font-black"
-      >
-        {[1, 2, 3, 4].map((b) => (
-          <span
-            key={b}
-            className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black transition-all ${
-              activeBeat === b
-                ? 'bg-[#F6D781] text-[#1E104E] scale-110 shadow-[0_0_10px_rgba(246,215,129,0.7)]'
-                : 'bg-white/10 text-purple-200'
-            }`}
-          >
-            {b}
-          </span>
-        ))}
-      </div>
-    );
-  }
-
-  if (lesson.visualFocus === 'staff_clef') {
-    return (
-      <div
-        data-testid="piano-visual-staff"
-        className="w-full max-w-md mx-auto rounded-2xl bg-[#180E42]/70 border border-[#C4B5FD]/30 px-4 py-2 flex items-center justify-between gap-3"
-      >
-        <svg viewBox="0 0 260 124" className="w-56 sm:w-64 h-24 shrink-0" aria-label="Treble and Bass mini staff">
-          {[20, 34, 48, 62].map((y) => (
-            <line key={y} x1="22" y1={y} x2="248" y2={y} stroke="rgba(255,255,255,0.4)" strokeWidth="1.2" />
-          ))}
-          <line x1="22" y1="6" x2="248" y2="6" stroke="rgba(255,255,255,0.4)" strokeWidth="1.2" />
-          <text x="24" y="54" fill="#F6D781" fontSize="34" fontWeight="bold">
-            𝄞
-          </text>
-
-          {[94, 108].map((y) => (
-            <line key={y} x1="22" y1={y} x2="248" y2={y} stroke="rgba(255,255,255,0.28)" strokeWidth="1.2" />
-          ))}
-          <text x="26" y="112" fill="#93C5FD" fontSize="22" fontWeight="bold">
-            𝄢
-          </text>
-
-          {STAFF_NOTES.map((sn, idx) => {
-            const cx = 82 + idx * 36;
-            const isCur = activePitch === sn.pitch;
-            return (
-              <g key={sn.pitch}>
-                {sn.hasLedger && (
-                  <line
-                    x1={cx - 12}
-                    y1={sn.cy}
-                    x2={cx + 12}
-                    y2={sn.cy}
-                    stroke={isCur ? '#F6D781' : 'rgba(255,255,255,0.75)'}
-                    strokeWidth="2"
-                  />
-                )}
-                <ellipse
-                  cx={cx}
-                  cy={sn.cy}
-                  rx="7"
-                  ry="5"
-                  fill={isCur ? '#0EA5E9' : '#FFFFFF'}
-                  stroke={isCur ? '#FEF08A' : '#A78BFA'}
-                  strokeWidth={isCur ? '2.2' : '1.4'}
+        {/* Treble staff 5 lines */}
+        {!isBassOnly && (
+          <g>
+            {[0, 1, 2, 3, 4].map((lineIdx) => {
+              const y = trebleBaseY - lineIdx * 12;
+              return (
+                <line
+                  key={`t-${lineIdx}`}
+                  x1="24"
+                  y1={y}
+                  x2="402"
+                  y2={y}
+                  stroke="#9D7CB8"
+                  strokeWidth="1.4"
                 />
-                <text
-                  x={cx}
-                  y="90"
-                  textAnchor="middle"
-                  fill={isCur ? '#FEF08A' : '#DDD6FE'}
-                  fontSize="9"
-                  fontWeight="800"
-                >
-                  {sn.pitch.replace('4', '')}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-        <div className="text-[11px] font-bold text-purple-100 leading-snug">
-          <div>
-            <span className="text-[#F6D781]">𝄞 Treble:</span> Right Hand
-          </div>
-          <div className="mt-1">
-            <span className="text-[#93C5FD]">𝄢 Bass:</span> Left Hand
-          </div>
-        </div>
-      </div>
-    );
-  }
+              );
+            })}
+            <text x="28" y="61" fill="#690207" fontSize="50" fontWeight="bold">
+              𝄞
+            </text>
+          </g>
+        )}
 
-  if (lesson.visualFocus === 'sharps_flats_touch') {
-    return (
-      <div
-        data-testid="piano-visual-sharps-touch"
-        className="flex flex-wrap items-center justify-center gap-2 px-2 text-[11px] font-extrabold"
-      >
-        <div className="flex items-end gap-0.5 h-8 bg-[#120A30] px-1.5 pt-1 rounded-lg">
-          <span className="w-4 h-7 rounded-b bg-white/95 text-[#1E104E] text-[9px] font-black flex items-end justify-center pb-0.5">
-            C
-          </span>
-          <span className="w-5 h-5 -mt-3 -mx-2 z-10 rounded-b bg-[#F4607B] text-white text-[8px] font-black flex items-end justify-center pb-0.5 border border-white/60">
-            ♯/♭
-          </span>
-          <span className="w-4 h-7 rounded-b bg-white/95 text-[#1E104E] text-[9px] font-black flex items-end justify-center pb-0.5">
-            D
-          </span>
-        </div>
-        <span className="text-[#FEF08A]">C♯ / D♭</span>
-      </div>
-    );
-  }
+        {/* Bass staff 5 lines */}
+        {(isGrand || isBassOnly) && (
+          <g>
+            {[0, 1, 2, 3, 4].map((lineIdx) => {
+              const y = bassBaseY - lineIdx * 12;
+              return (
+                <line
+                  key={`b-${lineIdx}`}
+                  x1="24"
+                  y1={y}
+                  x2="402"
+                  y2={y}
+                  stroke="#9D7CB8"
+                  strokeWidth="1.4"
+                />
+              );
+            })}
+            <text x="30" y={bassBaseY - 14} fill="#594EAD" fontSize="36" fontWeight="bold">
+              𝄢
+            </text>
+          </g>
+        )}
 
-  return null;
+        {/* Synchronised noteheads & note names */}
+        {visibleSteps.map((st, localIdx) => {
+          const globalIdx = startIdx + localIdx;
+          const isCurrent =
+            globalIdx === activeStepIndex ||
+            (activePitch !== null && st.pitch === activePitch && globalIdx === activeStepIndex);
+          const cx = firstNoteX + localIdx * spacing;
+          const pitchesToDraw =
+            st.chordNotes && st.chordNotes.length > 0 ? st.chordNotes.slice(0, 3) : [st.pitch];
+
+          return (
+            <g key={`st-${globalIdx}`}>
+              {pitchesToDraw.map((p, pIdx) => {
+                const info = parsePitchInfo(
+                  p,
+                  pIdx === 0
+                    ? isCurrent && activeDisplayPitch
+                      ? activeDisplayPitch
+                      : st.displayPitch
+                    : undefined
+                );
+                const useBass =
+                  isBassOnly ||
+                  (isGrand &&
+                    (st.chordHands?.[pIdx] === 'LH' ||
+                      (st.chordHands === undefined && (st.hand === 'LH' || info.diatonicIndex < 28))));
+                const rawY = useBass
+                  ? getBassY(info.diatonicIndex, bassBaseY)
+                  : getTrebleY(info.diatonicIndex, trebleBaseY);
+                const cy = Math.max(12, Math.min(viewHeight - 22, rawY));
+
+                const needsMiddleCLedger = info.diatonicIndex === 28;
+                const needsLowLedger = !useBass && info.diatonicIndex <= 28;
+                const needsHighLedger = useBass && info.diatonicIndex >= 28;
+
+                return (
+                  <g key={`${globalIdx}-${p}-${pIdx}`}>
+                    {(needsMiddleCLedger || needsLowLedger || needsHighLedger) && (
+                      <line
+                        x1={cx - 14}
+                        y1={cy}
+                        x2={cx + 14}
+                        y2={cy}
+                        stroke={isCurrent ? '#0EA5E9' : '#690207'}
+                        strokeWidth="2"
+                      />
+                    )}
+                    {info.accidental && (
+                      <text
+                        x={cx - 17}
+                        y={cy + 4}
+                        fill={isCurrent ? '#0EA5E9' : '#690207'}
+                        fontSize="14"
+                        fontWeight="900"
+                      >
+                        {info.accidental}
+                      </text>
+                    )}
+                    <ellipse
+                      cx={cx}
+                      cy={cy}
+                      rx="8.2"
+                      ry="6"
+                      fill={isCurrent ? '#0EA5E9' : '#580F18'}
+                      stroke={isCurrent ? '#BAE6FD' : 'none'}
+                      strokeWidth={isCurrent ? '2.2' : '0'}
+                    />
+                  </g>
+                );
+              })}
+              <text
+                x={cx}
+                y={viewHeight - 4}
+                textAnchor="middle"
+                fill={isCurrent ? '#0284C7' : '#24133D'}
+                fontSize="13"
+                fontWeight="900"
+              >
+                {(st.displayPitch || st.pitch).replace(/\d/g, '')}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
 };

@@ -265,6 +265,20 @@ export class UnifiedKingdomProgressService {
         unlockedNextLessonId = kingdom.lessons[currIdx + 1].id;
         this.state.activeLessonId[instrument] = unlockedNextLessonId;
       }
+
+      // Persist final Violin Valley performance achievement badge when Lesson 40 is completed
+      if (instrument === 'violin' && lessonId === 'vv_40') {
+        this.state.earnedBadges = this.state.earnedBadges || [];
+        if (!this.state.earnedBadges.some((b) => b.id === 'violin-performance-master')) {
+          this.state.earnedBadges.push({
+            id: 'violin-performance-master',
+            kingdomId: 'violin_valley',
+            name: 'VIBEX – VIOLIN PERFORMANCE MASTER',
+            icon: '🏆',
+            unlockedAt: new Date().toISOString(),
+          });
+        }
+      }
     } else {
       existing.attempts += 1;
       if (accuracy > existing.bestAccuracy) {
@@ -299,10 +313,22 @@ export class UnifiedKingdomProgressService {
       }
       let changed = false;
       for (const rec of res.data) {
-        if (rec.status !== 'completed' || !rec.lesson_id) continue;
-        const existing = this.state.completedLessons[rec.lesson_id];
+        const resolvedId = String(
+          (rec as { lesson_slug?: string }).lesson_slug || rec.lesson_id || ''
+        );
+        if (!resolvedId) continue;
+        if (rec.status === 'in_progress' && !this.state.completedLessons[resolvedId]) {
+          this.state.inProgressLessons = this.state.inProgressLessons || {};
+          if (!this.state.inProgressLessons[resolvedId]) {
+            this.state.inProgressLessons[resolvedId] = true;
+            changed = true;
+          }
+          continue;
+        }
+        if (rec.status !== 'completed') continue;
+        const existing = this.state.completedLessons[resolvedId];
         if (!existing) {
-          this.state.completedLessons[rec.lesson_id] = {
+          this.state.completedLessons[resolvedId] = {
             stars: rec.stars || 3,
             bestAccuracy: rec.accuracy ?? 95,
             completedAt: rec.completed_at || new Date().toISOString(),
@@ -310,6 +336,18 @@ export class UnifiedKingdomProgressService {
           };
           if (typeof rec.xp_earned === 'number' && rec.xp_earned > 0) {
             this.state.totalXp += rec.xp_earned;
+          }
+          if (resolvedId === 'vv_40') {
+            this.state.earnedBadges = this.state.earnedBadges || [];
+            if (!this.state.earnedBadges.some((b) => b.id === 'violin-performance-master')) {
+              this.state.earnedBadges.push({
+                id: 'violin-performance-master',
+                kingdomId: 'violin_valley',
+                name: 'VIBEX – VIOLIN PERFORMANCE MASTER',
+                icon: '🏆',
+                unlockedAt: new Date().toISOString(),
+              });
+            }
           }
           changed = true;
         }

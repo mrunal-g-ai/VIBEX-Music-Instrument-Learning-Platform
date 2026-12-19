@@ -27,6 +27,8 @@ export interface ArrangementNote {
   finger?: number;
   // Piano-specific
   hand?: 'RH' | 'LH';
+  lyric?: string;
+  isRest?: boolean;
   // Violin-specific
   stringName?: 'G3' | 'D4' | 'A4' | 'E5';
   bowDirection?: 'down' | 'up';
@@ -59,6 +61,10 @@ export interface SongArrangement {
   strumming_pattern?: string | null;
   playback_source: 'arrangement_synth' | 'licensed_audio';
   is_playable: boolean;
+  versionId?: string;
+  versionLabel?: string;
+  notation_source?: string;
+  sargamLines?: string[];
   sections: SongSectionData[];
   notes: ArrangementNote[];
 }
@@ -127,6 +133,12 @@ export interface SongRecord {
   authorizedNotationLabel?: string;
   notationStatus?: 'verified' | 'external_reference' | 'unavailable';
   sargamDisplayLines?: string[];
+  notationWarning?: string;
+  pianoVersions?: Array<{
+    id: string;
+    label: string;
+    arrangement: SongArrangement;
+  }>;
   arrangements?: Partial<Record<InstrumentType, SongArrangement>>;
   learningProgress?: Partial<Record<InstrumentType, SongLearningProgressRecord>>;
   recentPerformances?: SongPerformanceSummary[];

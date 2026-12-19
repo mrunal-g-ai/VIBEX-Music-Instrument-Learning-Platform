@@ -23,6 +23,7 @@ import { InstrumentTransitionOverlay } from './components/theme/InstrumentTransi
 import { MagicalFloatingNotes } from './components/common/MagicalFloatingNotes';
 import { UnifiedKingdomProgressService } from './services/unifiedKingdomProgressService';
 import { getKingdomByInstrument } from './data/kingdoms/kingdomRegistry';
+import { VIBEX_BRAND_TOKENS } from './theme/brandPalette';
 
 const ALL_INSTRUMENTS: InstrumentType[] = [
   'keyboard',
@@ -159,14 +160,19 @@ export default function App() {
           />
         )}
 
-        {/* Main Responsive Canvas Viewport (100% Full-Bleed Edge-to-Edge on Home & Map Tabs) */}
+        {/* Main Responsive Canvas Viewport (100% Full-Bleed Edge-to-Edge on Home & Map Tabs; Blue Lagoon on Profile & Practice) */}
         <main
           className={
             currentTab === 'map'
               ? 'flex-1 min-h-0 h-[100dvh] flex flex-col w-full max-w-none px-0 py-0 overflow-hidden'
               : currentTab === 'home'
               ? 'flex-1 flex flex-col w-full max-w-none px-0 py-0 overflow-x-hidden'
-              : 'flex-1 flex justify-center w-full px-4 sm:px-6 xl:px-8 py-6 pb-28 xl:pb-10 overflow-x-hidden'
+              : 'flex-1 min-h-screen flex justify-center w-full px-4 sm:px-6 xl:px-8 py-6 pb-28 xl:pb-10 overflow-x-hidden'
+          }
+          style={
+            currentTab === 'profile' || currentTab === 'practice'
+              ? { background: VIBEX_BRAND_TOKENS.blueLagoonSectionBg }
+              : undefined
           }
         >
           <div

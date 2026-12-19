@@ -312,9 +312,14 @@ export const MinimalPianoPractice: React.FC = () => {
                 onClick={() => handleSelectCategory(tab.id)}
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#F4607B] text-white shadow-[0_6px_18px_rgba(244,96,123,0.45)]'
-                    : 'bg-white/12 text-white/85 border border-white/18 hover:bg-white/20'
+                    ? 'text-white border border-white/65 shadow-[0_6px_18px_rgba(47,111,174,0.42)]'
+                    : 'bg-white/95 text-[#594EAD] border border-white/80 hover:bg-white shadow-sm'
                 }`}
+                style={
+                  isActive
+                    ? { background: 'linear-gradient(135deg, #2E6FAE 0%, #5A9AD6 100%)' }
+                    : undefined
+                }
               >
                 {tab.label}
               </button>
@@ -378,7 +383,7 @@ export const MinimalPianoPractice: React.FC = () => {
           <div
             role="group"
             aria-label="Hand selection"
-            className="inline-flex items-center p-1 rounded-full bg-white/12 border border-white/20"
+            className="inline-flex items-center p-1 rounded-full bg-white/95 border border-[#594EAD]/15 shadow-sm"
           >
             {activeExercise.supportedHands.map((h) => {
               const active = effectiveHand === h;
@@ -395,8 +400,8 @@ export const MinimalPianoPractice: React.FC = () => {
                   }}
                   className={`px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#0EA5E9] text-white shadow-sm'
-                      : 'text-white/80 hover:text-white'
+                      ? 'bg-[#5A9AD6] text-white shadow-sm'
+                      : 'text-[#594EAD]/80 hover:text-[#594EAD]'
                   }`}
                 >
                   {label}
@@ -405,7 +410,7 @@ export const MinimalPianoPractice: React.FC = () => {
             })}
           </div>
         ) : (
-          <span className="px-3 py-1.5 rounded-full bg-white/12 border border-white/20 text-xs font-extrabold text-[#F6D781]">
+          <span className="px-3 py-1.5 rounded-full bg-[#F6D781]/45 border border-[#F6D781]/80 text-xs font-extrabold text-[#594EAD]">
             Both Hands
           </span>
         )}
@@ -414,7 +419,7 @@ export const MinimalPianoPractice: React.FC = () => {
           <div
             role="group"
             aria-label="Direction selection"
-            className="inline-flex items-center p-1 rounded-full bg-white/12 border border-white/20"
+            className="inline-flex items-center p-1 rounded-full bg-white/95 border border-[#594EAD]/15 shadow-sm"
           >
             {(
               [
@@ -436,7 +441,7 @@ export const MinimalPianoPractice: React.FC = () => {
                   className={`px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
                     active
                       ? 'bg-[#594EAD] text-white shadow-sm'
-                      : 'text-white/80 hover:text-white'
+                      : 'text-[#594EAD]/80 hover:text-[#594EAD]'
                   }`}
                 >
                   {d.label}
@@ -485,7 +490,7 @@ export const MinimalPianoPractice: React.FC = () => {
       </div>
 
       {/* 3. MAIN PIANO STAGE */}
-      <div className="rounded-[28px] bg-[#1E194D]/92 border border-white/18 p-4 sm:p-6 shadow-2xl flex flex-col gap-4">
+      <div className="rounded-[28px] bg-[#FBF0F0] border border-[#DB8084]/40 p-4 sm:p-6 shadow-[0_12px_28px_rgba(53,30,40,0.08)] flex flex-col gap-4 text-[#351E28]">
         {/* Exercise Name + Current & Next Key Indication */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
@@ -531,7 +536,9 @@ export const MinimalPianoPractice: React.FC = () => {
               onClick={handlePlayPause}
               className="px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-white flex items-center gap-2 cursor-pointer shadow-md transition-transform hover:scale-[1.02]"
               style={{
-                background: isPlaying ? '#594EAD' : '#F4607B',
+                background: isPlaying
+                  ? '#594EAD'
+                  : 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
                 boxShadow: isPlaying
                   ? '0 4px 14px rgba(89, 78, 173, 0.45)'
                   : '0 4px 14px rgba(244, 96, 123, 0.45)',

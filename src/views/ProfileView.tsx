@@ -48,11 +48,11 @@ interface ProfileViewProps {
 }
 
 const CREAM_CARD_STYLE: React.CSSProperties = {
-  background: 'rgba(255, 249, 253, 0.96)',
+  background: 'rgba(255, 255, 255, 0.95)',
   color: '#594EAD',
   borderRadius: '24px',
-  border: '1px solid rgba(255, 255, 255, 0.92)',
-  boxShadow: '0 10px 26px rgba(34, 22, 88, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.95)',
+  border: '1px solid rgba(89, 78, 173, 0.13)',
+  boxShadow: '0 12px 28px rgba(89, 78, 173, 0.10), 0 2px 6px rgba(89, 78, 173, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
 };
 
 const DURATION_OPTIONS = [
@@ -382,9 +382,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
         className="relative p-5 sm:p-6 rounded-[28px] flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 shadow-xl overflow-hidden"
         style={{
           background:
-            'linear-gradient(145deg, rgba(78, 63, 165, 0.9) 0%, rgba(136, 94, 194, 0.72) 100%)',
+            'linear-gradient(145deg, #4B4196 0%, #594EAD 46%, #3E7EBD 100%)',
           backdropFilter: 'blur(18px)',
-          border: '1.5px solid rgba(255, 255, 255, 0.28)',
+          border: '1.5px solid rgba(255, 255, 255, 0.32)',
         }}
       >
         {/* Subtle decorative headphones watermark matching reference */}
@@ -526,7 +526,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
                 className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${xpPercent}%`,
-                  background: 'linear-gradient(90deg, #E8B5F8 0%, #C69EF8 55%, #F4607B 100%)',
+                  background: 'linear-gradient(90deg, #5A9AD6 0%, #78C681 100%)',
                 }}
               />
             </div>
@@ -626,7 +626,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ streakCount }) => {
             }}
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-white shadow-md hover:brightness-105 active:scale-95 transition-all cursor-pointer shrink-0"
             style={{
-              background: 'linear-gradient(135deg, #594EAD 0%, #F4607B 100%)',
+              background: 'linear-gradient(135deg, #F4607B 0%, #F99E85 100%)',
+              boxShadow: '0 8px 18px rgba(244, 96, 123, 0.34)',
             }}
           >
             <RefreshCw className="w-4 h-4" />
